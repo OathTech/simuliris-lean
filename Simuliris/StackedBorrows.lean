@@ -14,3 +14,5 @@ public import Simuliris.StackedBorrows.Defs
 public import Simuliris.StackedBorrows.StepsForeach
 public import Simuliris.StackedBorrows.StepsList
 public import Simuliris.StackedBorrows.StepsAccess
+public import Simuliris.StackedBorrows.StepsWf
+public import Simuliris.StackedBorrows.StepsProgress

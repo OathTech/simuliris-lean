@@ -81,10 +81,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/steps_foreach.v | StackedBorrows.StepsForeach | for_each_dom |
 | stacked_borrows/steps_list.v | StackedBorrows.StepsList | stack_item_tagged_NoDup_eq |
 | stacked_borrows/steps_access.v | StackedBorrows.StepsAccess | dealloc1_singleton_Some |
+| stacked_borrows/steps_wf.v | StackedBorrows.StepsWf | base_step_wf |
+| stacked_borrows/steps_progress.v | StackedBorrows.StepsProgress | retag_base_step |
 
-Sixty-nine files complete. The next gap is `wf_init_state` in
-`stacked_borrows/steps_wf.v`. State preservation, the remaining borrow
-semantics lemmas, the logic and examples, and Tree Borrows remain open.
+Seventy-one files complete. The next gap is `tag_on_top` in
+`stacked_borrows/steps_retag.v`. The retagging laws, logical relations,
+simulation rules, examples and Tree Borrows remain open.
 
 ## logic/satisfiable.v
 
@@ -1624,3 +1626,39 @@ program and value arguments are available directly to clients.
   lemmas supply stack and nonemptiness fields. `deallocBlocked` uses
   the full-stack condition even when a protected item lies below the
   write grant.
+
+## stacked_borrows/steps_wf.v and steps_progress.v
+
+* Well-formedness lines 8–240 split zero-size allocation from nonempty
+  allocation. The counter advances in both branches. Memory and stack
+  domains are coupled by the insert and delete folds. Both kinds of
+  successful access use the access lemmas, and a failed read leaves
+  the state alone. Lines 241–554 prove the grant and freshness laws
+  before lifting to ranges. The monotonicity instances on predicates
+  use implications with ordered arguments in Lean (exception 2).
+* Lines 555–831 carry the two sizes of an unfinished visit separately.
+  Lean's mutual induction principle for `visitFreezeSensitive'` and
+  `visitLR` supplies the two motives of the Equations eliminator
+  (exception 2). It generates separate frozen and non-frozen branches
+  for unions, products and sums. The three inductions prove offsets,
+  unchanged locations, then well-formedness using the earlier two.
+  Lines 832–959 instantiate the splitting premise with `TagFresh` and
+  dispatch retagging on pointer and retag kinds. `base_step_wf` uses
+  each of the eight step lemmas and excludes the silent event by
+  memory-step inversion. See `wellFormedInContext` and `zeroSizedAlloc`.
+* Progress lines 9–208 keep the exact block premise for deallocation.
+  The two read inductions use `readMem.go.induct` (exception 2). The
+  second invariant relates the accumulator to cells at signed offsets
+  before the current address. `readAfterWrite` uses the converse and
+  the prior file's write lookup theorem. Lines 209–481 retain distinct
+  read and write preconditions, the first matching index and the
+  source's explicit well-formedness premises even where unused. The
+  allocation and deallocation interfaces supply the same base steps
+  required at steps_refl lines 44–61 and 127–138.
+* Lines 482–838 carry the indexed visit invariant through both
+  subintervals and use the size identity in the product case.
+  `grant_is_Some` keeps the stronger access premise for shared
+  read-write grants. Progress for retagging uses a frozen block,
+  and the step requires a live call. `retagPreserves` composes that
+  result with the general step theorem. These progress lemmas give
+  sufficient preconditions, without claiming progress for every term.

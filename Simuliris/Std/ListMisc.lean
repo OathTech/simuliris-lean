@@ -16,6 +16,16 @@ def listFind {A : Type _} (P : A → Prop) [DecidablePred P] : List A → Option
   | [] => none
   | x :: xs => if P x then some (0, x) else (listFind P xs).map (Prod.map Nat.succ id)
 
+theorem list_find_elem_of {A : Type _} (P : A → Prop) [DecidablePred P] (l : List A)
+    (x : A) (hx : x ∈ l) (px : P x) : (listFind P l).isSome := by
+  induction hx with
+  | head => simp [listFind, px]
+  | tail y _ ih =>
+    rw [listFind]
+    split
+    · rfl
+    · rwa [Option.isSome_map]
+
 theorem list_find_None {A : Type _} (P : A → Prop) [DecidablePred P] (l : List A) :
     listFind P l = none ↔ ∀ x ∈ l, ¬ P x := by
   induction l with

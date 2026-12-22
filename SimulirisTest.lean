@@ -67,3 +67,5 @@ import SimulirisTest.StackedBorrows.Defs
 import SimulirisTest.StackedBorrows.StepsForeach
 import SimulirisTest.StackedBorrows.StepsList
 import SimulirisTest.StackedBorrows.StepsAccess
+import SimulirisTest.StackedBorrows.StepsWf
+import SimulirisTest.StackedBorrows.StepsProgress
