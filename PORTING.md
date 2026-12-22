@@ -1260,7 +1260,11 @@ program and value arguments are available directly to clients.
   predicates. No second heap is selected by default behind this syntax.
 * Lines 99–155 use ghost-map validity, agreement, combination, exclusion
   and fraction updates under the seal. The general combining instance
-  has lower priority than the fractional one. Lines 159–214 split
+  at lines 128–134 runs after the fractional rule and before the
+  generic fallback. Lean uses `default - 15` as in
+  `Iris/BI/Lib/GenHeap.lean:177–179` (exception 2). Subtracting
+  Rocq's cost of 60 would place it below `combineSepAs_default`,
+  leaving two separate assertions after `icombine`. Lines 159–214 split
   reservation tokens on disjoint masks and recover disjointness in
   the reverse direction from combined validity. Agreement first
   identifies the names and then the encoded values. Setting metadata

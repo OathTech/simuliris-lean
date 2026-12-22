@@ -26,6 +26,24 @@ section
 variable {GF : BundledGFunctors}
 local bi (IProp GF)
 
+-- Arbitrary discardable fractions use pointsto_combine_as, including
+-- the case where the values have not yet been proved equal.
+example {γh γm : GName} [hG : GenHeapGSNamed Ident Nat GF γh γm]
+    (l : Ident) (a b : DFrac) (v w : Nat) :
+    ⊢ pointsto (hG := hG) l a v -∗ pointsto (hG := hG) l b w -∗
+      pointsto (hG := hG) l (a • b) v := by
+  iintro H₁ H₂
+  icombine H₁ H₂ as H
+  iexact H
+
+example {γh γm : GName} [hG : GenHeapGSNamed Ident Nat GF γh γm]
+    (l : Ident) (p q : Qp) (v : Nat) :
+    ⊢ pointsto (hG := hG) l (.own p) v -∗ pointsto (hG := hG) l (.own q) v -∗
+      pointsto (hG := hG) l (.own (p + q)) v := by
+  iintro H₁ H₂
+  icombine H₁ H₂ as H
+  iexact H
+
 -- Both sides have the same key and value types. As in gen_heap_bij.v
 -- only the named instances distinguish the two points-to predicates.
 private theorem updateOne (gs : GenSimHeapGS Ident Ident Nat Nat GF)

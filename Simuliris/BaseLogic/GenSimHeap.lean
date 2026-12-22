@@ -201,8 +201,9 @@ theorem pointsto_combine (l : L) (dq₁ dq₂ : DFrac) (v₁ v₂ : V) :
   rw [pointsto_unseal]
   exact ghost_map_elem_combine γh l dq₁ dq₂ v₁ v₂
 
+-- As in Iris.BI.Lib.GenHeap, try fractions first and the generic pair last.
 @[rocq_alias simuliris.base_logic.gen_sim_heap.pointsto_combine_as]
-instance (priority := default - 60) pointsto_combineAs (l : L) (dq₁ dq₂ : DFrac) (v₁ v₂ : V) :
+instance (priority := default - 15) pointsto_combineAs (l : L) (dq₁ dq₂ : DFrac) (v₁ v₂ : V) :
     CombineSepAs (l ↦ₕ{dq₁} v₁) (l ↦ₕ{dq₂} v₂) (l ↦ₕ{dq₁ • dq₂} v₁) where
   combine_sep_as := by
     iintro ⟨H₁, H₂⟩
