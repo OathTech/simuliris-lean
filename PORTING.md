@@ -34,10 +34,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/class_instances.v | SimuLang.ClassInstances | pure_match_inr |
 | simulang/logical_heap.v | SimuLang.LogicalHeap | heap_init |
 | base_logic/gen_sim_prog.v | BaseLogic.GenSimProg | gen_sim_prog_init |
+| simulang/primitive_laws.v | SimuLang.PrimitiveLaws | sim_rec_rec |
 
-Twenty-two files complete through paired program initialization. The
-next gap is `sheapGS` in `simulang/primitive_laws.v`. The combined
-state interpretation, proof mode and invariant developments remain open.
+Twenty-three files complete through both recursive calls. The next gap
+is `tac_sim_expr_eval` in `simulang/proofmode.v`. The logical relations
+and invariant developments that use the proof mode remain open.
 
 ## logic/satisfiable.v
 
@@ -774,3 +775,50 @@ program and value arguments are available directly to clients.
   heterogeneous tables, both lookup directions at the same type, and
   token distribution from a single signature as in
   `simulang/primitive_laws.v:231–236,560,573`.
+
+## simulang/primitive_laws.v
+
+* Lines 18–144 combine heap and program signatures. The invariant is a
+  predicate of the source table, state and pool. The pure law quantifies
+  over states with the same globals. Load, store, allocation, free and
+  fork have separate support classes and state-independent instances.
+  `sheapGS_simulirisGS` frames the two program tables and two heaps before
+  using that law. The external relation is a separate field.
+* Exception 2 at lines 18–34. Rocq priority 1 wins over 10. With both
+  classes present, `Set Printing All. Check @sheap_init.` and
+  `Check @simplang_adequacy.` show the projection `sheapG_heapG` of the
+  quantified `sheapGS`. Lean priorities 1100 and 1000 respectively give
+  this order. For the program membership, the Rocq search below goes
+  through the named target entry. Lean cannot infer an intermediate
+  name absent from the instance head. `SHeapGS.progPreTarget` composes
+  those very projections. The tests check both choices by reduction.
+
+  ```coq
+  From simuliris.simulang Require Import primitive_laws.
+  Definition pick_prog {Σ : gFunctors} {pre : sheapGpreS Σ} {gs : sheapGS Σ}
+    : gen_progGpreS Σ string func := ltac:(apply _).
+  Set Printing All. Print pick_prog.
+  ```
+
+* Lines 146–243 retain the four scalar and vector forms per side,
+  program, size, freeable and global assertions. Scoped notation uses
+  braces for fractions. Abbreviations tie the names to the bundle of
+  the result. `sheap_init` allocates both heaps and then the two tables
+  before choosing a witness. The invariant remains universal inside
+  that existential. It distributes tokens by `hasProg_all_funs` and
+  obtains `progsAre` by two uses of `hasProg_agree`. The test
+  `chooseAfterInit` exercises the order in `gen_adequacy.v:39–41`.
+* Lines 245–579 derive target and source reductions from the corresponding
+  lifting rules. Target allocation handles every permitted block. Source
+  allocation uses `fresh`. Non-atomic target operations use the two heap
+  continuations and source operations use two no-fork steps. Inverting
+  loads requires the pair and reader count equalities from a repeated
+  lookup, now in `inv_base_step` and its regression test. The source
+  load restores the original map by `insert_insert_same` and `insert_id`.
+  `writeThenRead` tests the non-atomic rules together.
+* Lines 581–701 use call lifting, paired base-step lifting for fork, pure
+  coinduction for two loops and base-step coinduction for the other
+  three combinations. In each recursive case the invariant carries the
+  next arguments. Program ownership gives the call lookup, and the
+  pure-step law restores the source invariant. The two mixed directions
+  accept the one-sided invariants of `simple_inv/examples/while.v:132,152`.

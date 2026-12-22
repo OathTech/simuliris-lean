@@ -20,3 +20,4 @@ import SimulirisTest.SimuLang.Tactics
 import SimulirisTest.SimuLang.ClassInstances
 import SimulirisTest.SimuLang.LogicalHeap
 import SimulirisTest.BaseLogic.GenSimProg
+import SimulirisTest.SimuLang.PrimitiveLaws

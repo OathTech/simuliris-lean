@@ -201,6 +201,11 @@ theorem erase_eq_self {m : GMap K V} {k : K} (h : m[k]? = none) : m.erase k = m 
 @[simp] theorem erase_idem (m : GMap K V) (k : K) :
     (m.erase k).erase k = m.erase k := erase_eq_self (by simp)
 
+theorem insert_insert_same {m : GMap K V} {k : K} {v w : V} :
+    (m.insert k v).insert k w = m.insert k w := by
+  simp only [← partialMap_insert]
+  exact Iris.Std.LawfulPartialMap.insert_insert_same
+
 theorem insert_id {m : GMap K V} {k : K} {v : V} (h : m[k]? = some v) :
     m.insert k v = m := by
   rw [← partialMap_insert]

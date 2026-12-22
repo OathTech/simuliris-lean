@@ -108,6 +108,7 @@ meta partial def invBaseStep : TacticM Unit := do
   let rec loop (g : MVarId) : TacticM (List MVarId) := do
     let gs ← run g do
       evalTactic (← `(tactic| (simp_all (config := { failIfUnchanged := false }) only [Option.some.injEq,
+        Prod.mk.injEq, LockState.read.injEq, Nat.add_right_cancel_iff,
         _root_.Std.ExtTreeMap.getElem?_insert_self, _root_.Std.ExtTreeMap.getElem?_erase_self,
         _root_.Std.ExtTreeMap.getElem?_empty, SimpLang.to_of_val]) <;> subst_vars))
     let mut out := []

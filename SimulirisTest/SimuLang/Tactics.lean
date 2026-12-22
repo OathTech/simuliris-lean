@@ -19,6 +19,13 @@ example (P : SimpLang.Prog) (v w : Val) (σ σ' : State) (t : Expr) (ts : List E
     (h : BaseStep P (.pair (.val v) (.val w)) σ t σ' ts) : t = .val (.pair v w) := by
   inv_base_step
 
+-- A second lookup from the step must agree on the reader count and value.
+example (P : SimpLang.Prog) (l : Loc) (v : Val) (σ σ' : State) (t : Expr) (ts : List Expr)
+    (n : Nat) (hl : σ.heap[l]? = some (.read n, v))
+    (h : BaseStep P (.load .na1 sl(#l)) σ t σ' ts) :
+    σ' = stateUpdHeap (·.insert l (.read (n + 1), v)) σ := by
+  inv_base_step
+
 example (e : Expr) (v : Val) (h : SimpLang.toVal e = some v) : e = .val v := by
   inv_base_step
 
