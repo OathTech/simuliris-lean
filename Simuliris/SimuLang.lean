@@ -15,3 +15,5 @@ public import Simuliris.SimuLang.Proofmode
 public import Simuliris.SimuLang.LogRelStructural
 public import Simuliris.SimuLang.Heapbij
 public import Simuliris.SimuLang.Globalbij
+public import Simuliris.SimuLang.SimpleInv.Inv
+public import Simuliris.SimuLang.Hoare

@@ -26,3 +26,5 @@ import SimulirisTest.SimuLang.LogRelStructural
 import SimulirisTest.BaseLogic.GenSimHeap
 import SimulirisTest.SimuLang.Heapbij
 import SimulirisTest.SimuLang.Globalbij
+import SimulirisTest.SimuLang.SimpleInv.Inv
+import SimulirisTest.SimuLang.Hoare

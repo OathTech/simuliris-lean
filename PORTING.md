@@ -40,10 +40,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | base_logic/gen_sim_heap.v | BaseLogic.GenSimHeap | gen_sim_heap_init |
 | simulang/heapbij.v | SimuLang.Heapbij | heapbij_block_size_ne |
 | simulang/globalbij.v | SimuLang.Globalbij | log_rel_global_var |
+| simulang/simple_inv/inv.v | SimuLang.SimpleInv.Inv | sim_free |
+| simulang/hoare.v | SimuLang.Hoare | source triple notation |
 
-Twenty-eight files complete through the block and global variable
-relations. Next is `simpleGS` in `simulang/simple_inv/inv.v`.
-Neither concrete invariant development has been completed.
+Thirty files complete through the simple invariant's rules and Hoare
+notation. The next declaration is `gen_log_rel_func` in `simulang/gen_refl.v`.
+Concrete reflexivity, adequacy and the paper clients remain open.
 
 ## logic/satisfiable.v
 
@@ -968,3 +970,40 @@ program and value arguments are available directly to clients.
   reduces the source then the target. `logRel_global_var` invokes it
   under an arbitrary substitution and uses `liftPost_val`.
   Compare the global case in `pure_refl.v:42` and the test under fork.
+
+## simulang/simple_inv/inv.v
+
+* Lines 1–36. `SimpleGS` supplies the two projected instances.
+  `simpleInv` existentially hides the bijection, fixes each optional
+  share to `some 1`, and keeps the global relation. The pure-step and
+  state-independence laws are identities. Containment projects the
+  global conjunct. The external relation ignores the thread ID.
+* Lines 38–192. Each order has its own proof from
+  `sim_lift_base_step_both`, `pool_safe_implies`, `heapbij_access`
+  and a full `allocRel_read`. The SC load leaves the heaps unchanged.
+  Non-atomic loads change the reader count in both heaps. Stores
+  either write immediately or keep the old related values while
+  taking the writer lock. The first non-atomic steps invoke their
+  respective second-step results. The general rules split on order.
+  `sim_bij_free` uses the source range and dynamic-block evidence
+  with `allocRel_free` before inverting the target step.
+* Lines 193–232. `sim_bij_insertN` uses `sim_updateSI`, the two
+  freeable tokens and `heapbij_insertN`. The single-cell rule uses
+  the singleton vector and separating conjunction laws.
+* Lines 234–end (exception 2, as in `proofmode.v`). The three tactic
+  lemmas take checked BI context splits. The Lean tactic supplies the
+  name and freshness check for a new persistent entry. Load and store
+  reconstruct the environment after lookup. Free uses its remainder
+  even when the entry was persistent, matching `envs_delete true`.
+  The tactic syntax is scoped to `SimpleInv`. Tests cover name clashes,
+  unequal orders, continuation resources and the insertion followed by
+  a read used in `simple_inv/examples/paper.v:95–99`.
+
+## simulang/hoare.v
+
+* Lines 10–23. All three predicates box the wand from the precondition
+  to the corresponding expression simulation or one-sided reduction.
+  The notation uses Lean binding powers (exception 2) and preserves the
+  input order, direction markers and BI parsing inside both delimiters.
+  The tests include the base argument of
+  `simple_inv/examples/derived.v:73–77` and both one-sided base rules.
