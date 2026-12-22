@@ -37,10 +37,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/primitive_laws.v | SimuLang.PrimitiveLaws | sim_rec_rec |
 | simulang/proofmode.v | SimuLang.Proofmode | log_rel |
 | simulang/log_rel_structural.v | SimuLang.LogRelStructural | sim_refl |
+| base_logic/gen_sim_heap.v | BaseLogic.GenSimHeap | gen_sim_heap_init |
 
-Twenty-five files complete through structural closure and both substitution
-corollaries. The next gap is `gen_heapGpreS` in
-`base_logic/gen_sim_heap.v`. Both invariant developments are still open.
+Twenty-six files complete through paired ghost heap initialization.
+The next gap is `heapbijGS` in `simulang/heapbij.v`. Both invariant
+developments and the examples remain open.
 
 ## logic/satisfiable.v
 
@@ -887,3 +888,34 @@ program and value arguments are available directly to clients.
   premises of stdpp's projection lemmas. The tests use the second
   occurrence under fork and the projected substitution maps in
   `na_inv/examples/paper.v:163–179`, with arbitrary thread ownership.
+
+## base_logic/gen_sim_heap.v
+
+* Lines 22–76. `GenHeapGpreS` contains two ghost maps and one reservation
+  map. `GenHeapGSNamed` takes both names as parameters. The paired class
+  gives all four names and then the source and target memberships.
+  Each heap interpretation existentially quantifies the metadata map
+  with domain inclusion. `pointsto`, `metaToken` and `metaAt` retain
+  separate seals. Compare the distinct implicit orders with
+  `Set Printing All.` and `Check @pointsto.`, `Check @gen_heap_valid.`
+  and `Check @gen_sim_heap_init.` in Rocq.
+* Exception 2 at lines 22–45 and 80–87. As for the program map, the
+  finite map order is explicit. The heterogeneous test derives it for
+  a key without a built-in order. Iris-Lean's singleton heap uses
+  `↦` globally, so these four local forms use `↦ₕ` and the named
+  predicates. No second heap is selected by default behind this syntax.
+* Lines 99–155 use ghost-map validity, agreement, combination, exclusion
+  and fraction updates under the seal. The general combining instance
+  has lower priority than the fractional one. Lines 159–214 split
+  reservation tokens on disjoint masks and recover disjointness in
+  the reverse direction from combined validity. Agreement first
+  identifies the names and then the encoded values. Setting metadata
+  uses a point in the namespace closure and a reservation update.
+* Lines 216–302 allocate one value, a fresh reservation token and a
+  persistent metadata entry. Bulk allocation uses insertion induction.
+  Validation yields a pure lookup without an update. Value update uses
+  that lookup to preserve the domain. The initial interpretation uses
+  empty maps before bulk allocation. The paired initializer applies the
+  named initializer twice. The tests follow `base_logic/gen_heap_bij.v:22–35`
+  in selecting each membership explicitly, reject crossed ownership,
+  and initialize both heaps from a single concrete signature.
