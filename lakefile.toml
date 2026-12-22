@@ -1,6 +1,15 @@
 name = "simuliris"
 version = "0.1.0"
-defaultTargets = ["Simuliris"]
+defaultTargets = ["Simuliris", "SimulirisTest"]
 
 [[lean_lib]]
 name = "Simuliris"
+
+[[require]]
+name = "iris"
+git = "https://github.com/leanprover-community/iris-lean"
+rev = "dd3afcc7bf8f47737f92249b08ecbc0cf254c9aa"
+subDir = "Iris"
+
+[[lean_lib]]
+name = "SimulirisTest"

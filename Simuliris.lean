@@ -1,1 +1,3 @@
-/-! Root module for the port of the upstream Simuliris development. -/
+module
+
+public import Simuliris.Logic

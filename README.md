@@ -1,17 +1,31 @@
 # Simuliris for Lean
 
-This directory is reserved for a structurally faithful Lean port of the
-[Simuliris Rocq development](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9).
-The [upstream file list](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/_RocqProject)
-and source at the pinned revision define the module structure, interfaces,
-internal definitions and proof decomposition. API compatibility and
-agreement on examples alone do not establish correspondence.
+This is an independent Lean port of [Simuliris at 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9).
+The goal is to preserve the definitions, interfaces and proof structure of
+all 171 files in the [source inventory](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/_RocqProject).
+The project is in progress. See [correspondence and coverage](PORTING.md)
+for completed modules, differences and the next gap.
 
-The package currently contains **only Lake scaffolding**. No upstream
-declarations have been ported. The root module is empty. The package
-has no compiler dependency.
+## Using the library
 
-From this directory, `lake build` checks the package setup on Lean 4.36.0.
-As modules are ported, include them in the default build and inspect the
-axioms of the translated theorems. Use `lake check` for isolated kernel
-replay. Report source correspondence separately from Lean verification.
+Run the following commands from this directory with Elan available.
+
+```sh
+lake build
+lake check
+```
+
+The toolchain is Lean 4.36.0. The manifest pins
+[Iris-Lean at dd3afcc7](https://github.com/leanprover-community/iris-lean/tree/dd3afcc7bf8f47737f92249b08ecbc0cf254c9aa/Iris)
+and its dependencies. Use `lake --no-cache build` for a source build.
+The default targets include the library and the `SimulirisTest` client
+checks. To use the library, `import Simuliris` or import the individual
+module, then `open Simuliris`.
+
+The correctness checks are a successful build, inspection of
+`#print axioms` on the headline results in `SimulirisTest/` (only
+`propext`, `Classical.choice` and `Quot.sound` are standard) and isolated
+kernel replay with `lake check`. Replay with the sandbox disabled is
+a diagnostic only. Source correspondence requires separate review.
+
+Upstream copyright and redistribution terms are in [LICENSE](LICENSE).
