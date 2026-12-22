@@ -22,6 +22,25 @@ The default targets include the library and the `SimulirisTest` client
 checks. To use the library, `import Simuliris` or import the individual
 module, then `open Simuliris`.
 
+The first four modules support composition of whole-program refinements.
+For a checked client see [the composition test](SimulirisTest/Behavior.lean).
+Here `hi` proves that related initial states are equal, and `ho` proves
+transitivity of the observation relation.
+
+```lean
+import Simuliris.Simulation.Behavior
+open Simuliris
+
+example {Λ : Language} (I : Λ.state → Λ.state → Prop) (main : Ident)
+    (u : Λ.val) (O : Λ.val → Λ.val → Prop)
+    (hi : ∀ t s, I t s → t = s) (ho : ∀ a b c, O a b → O b c → O a c)
+    (p₁ p₂ p₃ : Prog Λ) (h₁ : ProgRef I main u O p₁ p₂)
+    (h₂ : ProgRef I main u O p₂ p₃) : ProgRef I main u O p₁ p₃ :=
+  prog_ref_trans I main u O hi ho p₁ p₂ p₃ h₁ h₂
+```
+
+## Verification
+
 The correctness checks are a successful build, inspection of
 `#print axioms` on the headline results in `SimulirisTest/` (only
 `propext`, `Classical.choice` and `Quot.sound` are standard) and isolated

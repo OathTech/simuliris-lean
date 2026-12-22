@@ -1,3 +1,5 @@
 module
 
 public import Simuliris.Simulation.Language
+public import Simuliris.Simulation.Fairness
+public import Simuliris.Simulation.Behavior

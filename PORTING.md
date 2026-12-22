@@ -14,9 +14,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | --- | --- | --- |
 | logic/satisfiable.v | Logic.Satisfiable | isat_later_false |
 | simulation/language.v | Simulation.Language | thread_id_equiv |
+| simulation/fairness.v | Simulation.Fairness | fair_div_traditional_coind |
+| simulation/behavior.v | Simulation.Behavior | prog_ref_trans |
 
-Two files complete. The next file is `simulation/fairness.v`, beginning
-with `enabled`. No simulation or adequacy result is claimed.
+Four files complete. Whole-program refinement composes under the
+hypotheses below. The next file is `simulang/base.v`, beginning with
+`big_sepL2_exist`. The simulation construction and its adequacy remain open.
 
 ## logic/satisfiable.v
 
@@ -38,11 +41,11 @@ with `enabled`. No simulation or adequacy result is claimed.
 
 ### Encoding differences
 
-* **Iris-Lean feature (4), lines 8–133.** At dd3afcc7,
-  `Iris/BI/BI.lean` uses `local stepindex Nat`. `Satisfiable`, its rules
-  and the concrete `UPred` instance therefore support natural step
-  indices. The upstream BI instances over other step-index types are
-  outside this specialization. The resource type remains arbitrary.
+Rocq's implicit step index in this file is already natural. In a Rocq
+session importing `simuliris.logic.satisfiable`, use `Set Printing All.`
+then `Check @Satisfiable.` and `Check @isat.` to expose
+`stepindex_finite.natSI`. No step-index cases are lost here.
+
 * **Lean idiom (2), lines 17, 27–33.** Lean class fields cannot quantify
   over universe levels. `Satisfiable.sat_exists` quantifies at the carrier
   universe. The public `sat_exists` theorem derives elimination at any
@@ -54,7 +57,10 @@ with `enabled`. No simulation or adequacy result is claimed.
 * **Lean idiom (2), lines 108–121.** `UPred.holds` accepts `ValidAt M 0`,
   so `isat` packs the resource with its validity proof. `isat_iff` proves
   equivalence to the unpacked witness statement. `validN_op_left` discards
-  the unit frame from the updated validity witness.
+  the unit frame from the updated validity witness. The resource binder
+  uses Iris-Lean's `UORA`, the interface of its `UPred` and `IResUR`.
+  `UCMRA` extends it in `Iris/Algebra/CMRA.lean`, so the instance also
+  specializes to the source's classical unital algebras.
 
 ## simulation/language.v
 
@@ -109,3 +115,68 @@ All of these are Lean idioms (2).
   OFE equivalence. The instance on the natural-number abbreviation
   `ThreadId` is scoped to `Simuliris` to avoid changing unrelated clients.
   Tests check both distance relations definitionally.
+
+## simulation/fairness.v
+
+* Lines 16–193 keep executions as functions into left-associated triples,
+  with `DivExec` bundling the initial-state and step proofs. Advancement,
+  extension and trace extraction use the same indices. Active threads are
+  defined by filtering indexed expressions. The proof from activity to
+  enabledness requires pool safety.
+* Lines 201–298 use well-founded induction on strict subsets of the
+  initially active threads. The bound combines the chosen thread and
+  remaining set by one plus their maximum. Coinduction uses the pair of
+  fair divergence and safety as the invariant.
+* Lines 305–472 distinguish single steps, finite traces, infinite steps
+  and infinite nonempty traces with delays. `StepDecr` applies to every
+  other entry in the original map. The proof of service for all active
+  threads nests induction on a chosen delay inside strict subset induction.
+* Lines 475–634 reconstruct delays backwards, resetting the scheduled
+  entry to zero after incrementing the rest. Trace independence holds
+  after filtering to active threads. `fair_div_coind_unfold` uses it to
+  match the next round's chosen delays.
+* Lines 639–776 construct an execution from the chosen successor.
+  Induction on the initial delay bounds the wait. Advancing the execution
+  to the point of continuous enabledness then gives fairness. The
+  traditional-to-coinductive direction assumes safety. The converse and
+  the coinductive-to-delay equivalence do not. Compare the conversions
+  at `simulation/adequacy.v:223–227` with `SimulirisTest/Fairness.lean`.
+
+### Encoding differences
+
+* **Lean idiom (2), lines 19–75, 690–697.** Tuple projections on the
+  abbreviation `ExecEntry` implement the pool, state and id notation.
+  `CoeFun` projects the execution. Rocq program obligations are the
+  `exec_diverges` fields of the corresponding structure literals.
+* **Lean idiom (2), lines 201–206, 330–342.** Lean's `coinductive`
+  predicates generate a `coinduct` rule. The invariant carries the
+  arguments generalized by each Rocq `cofix`. Each recursive invocation
+  supplies the next witness of that invariant, preserving the nonempty
+  round or single-step premise.
+* **Lean idiom (2), lines 586–593, 646–697.** The strong trace and step
+  inversion use `Classical.indefiniteDescription` to return subtypes
+  with the original witnesses. Definitions using this choice are
+  `noncomputable`. The recursion on the requested time remains structural.
+  Rocq's `Print Assumptions fair_div_traditional_coind.` reports classical
+  logic and constructive indefinite description. Lean uses standard choice.
+
+## simulation/behavior.v
+
+* Lines 14–64 preserve target before source, the safe source premise,
+  divergence, return and safety in order. The alternate judgment permits
+  any target behavior when the source has undefined behavior.
+* Lines 67–168 use induction on behaviors and pool steps. The classical
+  cases in the equivalence proof are separate from `prog_ref_trans`.
+* Lines 170–201 require initial related states to be equal. Reflexivity
+  and transitivity each need only the corresponding observation law.
+  The transitivity proof obtains intermediate safety from the second
+  refinement before applying the first. It uses the matched intermediate
+  return as input to the second return clause.
+  `SimulirisTest/Behavior.lean` tests the shared initializer pattern used
+  by `simulang/behavior.v:14–15,52–56` and the directions of safety and
+  divergence.
+
+**Lean idiom (2), lines 170–201.** The relation laws are given as their
+universally quantified propositions. This keeps transitivity in `Prop`
+while Lean's general `Trans` class is data in `Type`. The quantified
+program and value arguments are available directly to clients.

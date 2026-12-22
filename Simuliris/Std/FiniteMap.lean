@@ -43,5 +43,29 @@ abbrev dom (m : GMap K V) : GSet K := Iris.Std.FiniteMap.dom_set m
 theorem ext {xs ys : GMap K V} (h : ∀ k : K, xs[k]? = ys[k]?) : xs = ys :=
   Std.ExtTreeMap.ext_getElem? h
 
+theorem lookup_insert_ne {m : GMap K V} {k j : K} {v : V} (hne : j ≠ k) :
+    (m.insert k v)[j]? = m[j]? := by
+  rw [Std.ExtTreeMap.getElem?_insert,
+    ite_eq_right (mt Std.LawfulEqOrd.compare_eq_iff_eq.mp (Ne.symm hne))]
+
+abbrev filter (p : K → V → Bool) (m : GMap K V) : GMap K V := Iris.Std.PartialMap.filter p m
+
+theorem lookup_filter {p : K → V → Bool} {m : GMap K V} {k : K} :
+    (filter p m)[k]? = m[k]?.filter (p k) := by
+  change Iris.Std.get? (filter p m) k = _
+  rw [filter, Iris.Std.LawfulPartialMap.get?_filter]
+  change m[k]?.bind _ = _
+  cases m[k]? <;> simp [Option.filter]
+
+theorem lookup_filter_some {p : K → V → Bool} {m : GMap K V} {k : K} {v : V} :
+    (filter p m)[k]? = some v ↔ m[k]? = some v ∧ p k v := by
+  rw [lookup_filter, Option.filter_eq_some_iff]
+
+abbrev ofSet (v : V) (s : GSet K) : GMap K V := Iris.Std.FiniteMap.ofSet v s
+
+theorem lookup_ofSet_of_mem [DecidableEq K] {s : GSet K} {k : K} {v : V} (h : k ∈ s) :
+    (ofSet v s)[k]? = some v :=
+  Iris.Std.LawfulFiniteMap.get?_ofSet_of_mem (M := (Std.ExtTreeMap K ·)) h
+
 end GMap
 end Simuliris
