@@ -343,7 +343,8 @@ theorem sim_write_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
   · subst sz
     source_apply (.write _ _) using source_write_zero as %hvs
     subst vₛ
-    ihave %hlen := valueRel_length $$ Hv
+    unfold valueRel
+    ihave %hlen := bigSepL2_length $$ Hv
     have hh := List.length_eq_zero_iff.mp hlen
     subst vₜ
     target_apply (.write _ _) using target_write_zero as

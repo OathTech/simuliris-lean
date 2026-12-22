@@ -331,7 +331,8 @@ theorem heapPointsto_combine_0 (l : Loc) (q₁ q₂ : Qp) (v : Val) (st : LockSt
   | write =>
     refine iOwn_cmraValid.trans ?_
     iintro %hv
-    exact False.elim (Iris.Heap.singleton_valid_iff.mp (Auth.frag_valid.mp hv)).1.2
+    rw [Auth.frag_valid, Iris.Heap.singleton_valid_iff, Prod.mk_valid] at hv
+    exact False.elim hv.1.2
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto_fractional]
 instance heapPointsto_fractional (l : Loc) (v : Val) : Fractional (fun q => l ↦{q} v) where
@@ -387,12 +388,13 @@ theorem heapPointsto_agree (l : Loc) (q₁ q₂ : Qp) (v₁ v₂ : Val) (st₁ s
     l ↦[st₁]{q₁} v₁ ∗ l ↦[st₂]{q₂} v₂ ⊢ ⌜v₁ = v₂⌝ := by
   rw [heapPointsto_eq]
   unfold heapPointstoDef
-  refine iOwn_op.mpr.trans (iOwn_cmraValid.trans ?_)
-  iintro %h
-  rw [Auth.frag_op_valid, Iris.Heap.singleton_op_singleton, Prod.mk_op_mk,
+  refine iOwn_op.mpr.trans ?_
+  rw [← Auth.frag_op]
+  refine iOwn_cmraValid.trans (internalCmraValid_discrete.mp.trans ?_)
+  refine pure_elim _ .rfl fun h => ?_
+  rw [Auth.frag_valid, Iris.Heap.singleton_op_singleton, Prod.mk_op_mk,
     Iris.Heap.singleton_valid_iff] at h
-  ipureintro
-  exact toAgree_op_valid_iff_eq.mp h.2
+  exact pure_intro (toAgree_op_valid_iff_eq.mp h.2)
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto_valid]
 theorem heapPointsto_valid (l : Loc) (q : Qp) (v : Val) (st : LockState) :
@@ -401,7 +403,8 @@ theorem heapPointsto_valid (l : Loc) (q : Qp) (v : Val) (st : LockState) :
   refine iOwn_cmraValid.trans ?_
   iintro %h
   ipureintro
-  exact (Iris.Heap.singleton_valid_iff.mp (Auth.frag_valid.mp h)).1.1
+  rw [Auth.frag_valid, Iris.Heap.singleton_valid_iff, Prod.mk_valid, Prod.mk_valid] at h
+  exact h.1.1
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto_ne]
 theorem heapPointsto_ne (l₁ l₂ : Loc) (q : Qp) (v₁ v₂ : Val) :
@@ -830,7 +833,7 @@ theorem heap_free_vs (h : SimpLang.Heap) (l : Loc) (vl : List Val) (sts : List L
           (singleton (l +ₗ (1 + i)) ((1, toLockStateR w.1), toAgree w.2) : HeapUR)) l = none := by
         specialize hv l
         rw [Iris.Heap.get?_op, LawfulPartialMap.get?_singleton_eq rfl] at hv
-        exact Option.exclusive_some_left hv
+        exact Option.exclusiveN_some_left ((valid_iff_validN' 0).mp hv)
       rw [← Iris.Heap.insert_eq_singleton_op_singleton ht]
       refine (Iris.Heap.delete_local_update (i := l) ((1, toLockStateR st), toAgree v)
         (LawfulPartialMap.get?_insert_eq rfl)).trans ?_

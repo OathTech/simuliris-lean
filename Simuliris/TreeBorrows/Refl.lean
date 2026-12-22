@@ -627,7 +627,7 @@ theorem logRel_case (eₜ eₛ : Expr) (ts ss : List Expr) :
       simp only [freeVars, mem_union] at hk ⊢
       exact hk.imp Or.inl Or.inl
     · itrivial
-  simp only [substMapList_eq_map, (bigSepL2_map _ _).to_eq]
+  simp only [substMapList_eq_map, (bigSepL2_map_left _).to_eq, (bigSepL2_map_right _).to_eq]
   iapply bigSepL2_impl $$ IH₂
   iintro !> %i %t %s %ht %hs #He
   sim_finish

@@ -807,7 +807,8 @@ theorem pubCid_endCall (σₛ σₜ : State) (c : CallId)
   iframe Halive
   iexists M
   iframe Hauth
-  iapply (bigSepM_delete hl).mpr
+  rw (occs := .pos [2]) [← LawfulPartialMap.insert_delete_cancel hl]
+  iapply (bigSepM_insert (get?_delete_eq rfl)).mpr
   isplitr [Hrest]
   · iframe Hpublic
     ileft
@@ -815,7 +816,8 @@ theorem pubCid_endCall (σₛ σₜ : State) (c : CallId)
     exact ⟨fun h => (mem_diff.mp h).2 (mem_singleton.mpr rfl),
       fun h => (mem_diff.mp h).2 (mem_singleton.mpr rfl), hltt, hlts⟩
   · iapply bigSepM_mono $$ Hrest
-    intro c' _ _
+    intro c' u hc
+    obtain ⟨_hne, _hsome⟩ := LawfulPartialMap.get?_delete_some_iff.mp hc
     iintro ⟨Hpub, $⟩
     icases Hpub with ⟨%ha|Hown⟩
     · ileft
@@ -1820,8 +1822,7 @@ theorem valueRel_app (vₜ₁ vₛ₁ vₜ₂ vₛ₂ : Value) :
   iintro Hv₁ Hv₂
   ihave %hlen := valueRel_length $$ Hv₁
   unfold valueRel
-  iapply (bigSepL2_append (.inl hlen)).mpr
-  iframe Hv₁ Hv₂
+  iapply bigSepL2_app_wand $$ Hv₁ Hv₂
 
 @[rocq_alias simuliris.tree_borrows.logical_state.will_read_in_simulation]
 def willReadInSimulation (vsrc vtgt : Value) (_lrd : Loc) (_t : Tag) : IProp GF :=

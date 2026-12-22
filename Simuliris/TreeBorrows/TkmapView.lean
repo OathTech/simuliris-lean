@@ -170,18 +170,22 @@ private theorem tkmapViewRelRaw_mono (n₁ n₂ : Nat) (m₁ m₂ : GMap K (TagK
   obtain ⟨htk₀, hv⟩ := hd
   change tk₀ = tk'' at htk₀
   subst tk''
-  refine ⟨v', tk₀, ?_, ?_, hm₂⟩
-  · refine Dist.trans ?_ (NonExpansive.ne (f := toAgree) hv)
-    refine Dist.trans ?_ (hag.le hn)
-    rcases hi with heq | hin
-    · exact heq.2
-    · apply Agree.valid_includedN _ (Prod.incN_def.mp hin).2
-      exact validN_ne (hag.le hn).symm Agree.toAgree_validN
-  · refine Dist.trans ?_ (htk.le hn)
-    rcases hi with heq | hin
-    · exact heq.1
-    · apply Eq.dist
-      apply tagKindR_incl_eq _ _ _ ((inc_iff_incN _).mpr (Prod.incN_def.mp hin).1)
+  refine ⟨v', tk₀, ?_⟩
+  rw [← and_assoc]
+  refine ⟨?_, hm₂⟩
+  have hv' := (hag.le hn).trans (NonExpansive.ne (f := toAgree) hv)
+  rcases hi with heq | hin
+  · obtain ⟨heqt, heqv⟩ := heq
+    refine ⟨heqv.trans hv', ?_⟩
+    rw [show tk = tk' from (OFE.Discrete.discrete_iff n₂).mpr heqt]
+    exact htk.le hn
+  · obtain ⟨hit, hiv⟩ := (Prod.mk_incN_mk ..).mp hin
+    constructor
+    · refine Dist.trans (Agree.valid_includedN ?_ hiv) hv'
+      exact validN_of_le hn (validN_ne hag.symm Agree.toAgree_validN)
+    · refine Dist.trans ?_ (htk.le hn)
+      apply (OFE.Discrete.discrete_iff n₂).mp
+      apply tagKindR_incl_eq _ _ _ ((inc_iff_incN _).mpr hit)
       change tk' ≡{n₁}≡ toTgkR tk₀ at htk
       rw [discrete htk]
       exact toTgkR_valid _
@@ -335,20 +339,21 @@ private theorem tkmapViewRel_lookup (n : Nat) (m : GMap K (TagKind × V))
     rw [hm, toTgkR_inj n ht]
     exact some_dist_some.mpr ⟨rfl, (toAgree.inj hag).symm⟩
   · intro h j dv hj
-    obtain ⟨⟨tk', v'⟩, hm, hd⟩ := dist_some_inv_r h rfl
+    obtain ⟨⟨tk', v'⟩, hm, hd⟩ := dist_some h
     change get? (PartialMap.singleton k (toTgkR tk, toAgree v) : GMap K _) j = some dv at hj
     by_cases he : k = j
     · subst j
       rw [get?_singleton_eq rfl] at hj
       cases hj
-      exact ⟨v', tk', toAgree.ne.ne hd.2.symm, (congrArg toTgkR (show tk' = tk from hd.1)).symm.dist, hm⟩
+      exact ⟨v', tk', toAgree.ne.ne hd.2, (congrArg toTgkR (show tk = tk' from hd.1)).dist, hm⟩
     · rw [get?_singleton_ne he] at hj
       contradiction
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_auth_frac_op]
 theorem tkmapViewAuth_frac_op (p q : Qp) (m : GMap K (TagKind × V)) :
-    tkmapViewAuth (p + q) m = tkmapViewAuth p m • tkmapViewAuth q m :=
-  View.auth_op_auth_eqv (dq1 := .own p) (dq2 := .own q) (R := tkmapViewRelRaw K V) (a := m)
+    tkmapViewAuth (p + q) m = tkmapViewAuth p m • tkmapViewAuth q m := by
+  unfold tkmapViewAuth
+  rw [← DFrac.op_own, View.auth_op_auth_eqv]
 
 -- IsOp changes the output parameters with the direction, as in Iris.HeapView.
 set_option synthInstance.checkSynthOrder false in
@@ -416,20 +421,22 @@ theorem tkmapViewAuth_op_valid (m₁ m₂ : GMap K (TagKind × V)) :
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_frag_validN]
 theorem tkmapViewFrag_validN (n : Nat) (k : K) (tk : TagKind) (v : V) :
     ✓{n} (tkmapViewFrag k tk v) := by
-  rw [tkmapViewFrag, View.frag_validN_iff, tkmapViewRel_exists, Heap.singleton_validN_iff]
+  rw [tkmapViewFrag, View.frag_validN_iff, tkmapViewRel_exists,
+    Heap.singleton_validN_iff, Prod.mk_validN]
   exact ⟨toTgkR_validN tk n, Agree.toAgree_validN⟩
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_frag_valid]
 theorem tkmapViewFrag_valid (k : K) (tk : TagKind) (v : V) :
     ✓ (tkmapViewFrag k tk v) :=
-  valid_iff_validN.mpr fun n => tkmapViewFrag_validN n k tk v
+  valid_validN.mpr fun n => tkmapViewFrag_validN n k tk v
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_frag_op_validN]
 theorem tkmapViewFrag_op_validN (n : Nat) (k : K) (tk₁ tk₂ : TagKind) (v₁ v₂ : V) :
     ✓{n} (tkmapViewFrag k tk₁ v₁ • tkmapViewFrag k tk₂ v₂) ↔
       ✓ (toTgkR tk₁ • toTgkR tk₂) ∧ v₁ ≡{n}≡ v₂ := by
   rw [tkmapViewFrag, tkmapViewFrag, ← View.frag_op_eq, View.frag_validN_iff,
-    tkmapViewRel_exists, Heap.singleton_op_singleton, Heap.singleton_validN_iff]
+    tkmapViewRel_exists, Heap.singleton_op_singleton, Heap.singleton_validN_iff,
+    Prod.mk_op_mk, Prod.mk_validN]
   exact and_congr (valid_iff_validN' n).symm Agree.toAgree_op_validN_iff_dist
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_frag_op_valid]
@@ -437,9 +444,8 @@ theorem tkmapViewFrag_op_valid (k : K) (tk₁ tk₂ : TagKind) (v₁ v₂ : V) :
     ✓ (tkmapViewFrag k tk₁ v₁ • tkmapViewFrag k tk₂ v₂) ↔
       ✓ (toTgkR tk₁ • toTgkR tk₂) ∧ v₁ = v₂ := by
   rw [tkmapViewFrag, tkmapViewFrag, ← View.frag_op_eq, View.frag_valid_iff]
-  simp only [tkmapViewRel_exists, ← valid_iff_validN, Heap.singleton_op_singleton,
-    Heap.singleton_valid_iff]
-  exact and_congr Iff.rfl toAgree_op_valid_iff_eq
+  simp only [tkmapViewRel_exists, ← valid_validN, Heap.singleton_op_singleton,
+    Heap.singleton_valid_iff, Prod.mk_op_mk, Prod.mk_valid, toAgree_op_valid_iff_eq]
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_frag_op_valid_L]
 theorem tkmapViewFrag_op_valid_L (k : K) (tk₁ tk₂ : TagKind) (v₁ v₂ : V) :
@@ -583,8 +589,11 @@ theorem tkmapView_update (m : GMap K (TagKind × V)) (k : K) (tk tk' : TagKind) 
       | none => rfl
       | some w =>
         rw [he] at hv
+        change ✓{n} ((toTgkR tk, toAgree v) • w) at hv
+        rcases w with ⟨tkr, va⟩
+        rw [Prod.mk_op_mk] at hv
         haveI := toTgkR_not_pub_excl tk ht
-        exact False.elim (not_valid_exclN_op_left (n := n) (x := toTgkR tk) (y := w.1) hv.1)
+        exact False.elim (not_valid_exclN_op_left (n := n) (x := toTgkR tk) (y := tkr) hv.1)
     rw [singletonFrame_lookup, hb] at hj
     change some _ = some dv at hj
     cases hj
@@ -901,10 +910,10 @@ theorem tkmap_delete {γ : GName} {m : GMap K (TagKind × V)} {tk : TagKind} {k 
     (ht : tk ≠ .pub) :
     ⊢ tkmapAuth γ 1 m -∗ k ↪[γ]{tk} v ==∗ tkmapAuth γ 1 (m.erase k) := by
   unseal_tkmap
-  iintro Hauth Hel
-  icombine Hauth Hel as H
-  rw [fmap_delete]
-  iapply iOwn_update $$ H
+  apply entails_wand
+  apply wand_intro
+  rw [← iOwn_op.to_eq, fmap_delete]
+  apply iOwn_update
   exact tkmapView_delete _ _ _ _ ht
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_update]
@@ -912,10 +921,10 @@ theorem tkmap_update {γ : GName} {m : GMap K (TagKind × V)} {tk : TagKind} {k 
     (w : V) (ht : tk ≠ .pub) :
     ⊢ tkmapAuth γ 1 m -∗ k ↪[γ]{tk} v ==∗ tkmapAuth γ 1 (m.insert k (tk, w)) ∗ k ↪[γ]{tk} w := by
   unseal_tkmap
-  iintro Hauth Hel
-  icombine Hauth Hel as H
-  rw [← iOwn_op.to_eq, fmap_insert]
-  iapply iOwn_update $$ H
+  apply entails_wand
+  apply wand_intro
+  rw [← iOwn_op.to_eq, ← iOwn_op.to_eq, fmap_insert]
+  apply iOwn_update
   exact tkmapView_update _ _ _ _ _ (DiscreteO.mk w) ht
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_update_strong]
@@ -923,10 +932,10 @@ theorem tkmap_update_strong {γ : GName} {m : GMap K (TagKind × V)} {tk : TagKi
     (tk' : TagKind) (w : V) (ht : tk ≠ .pub) :
     ⊢ tkmapAuth γ 1 m -∗ k ↪[γ]{tk} v ==∗ tkmapAuth γ 1 (m.insert k (tk', w)) ∗ k ↪[γ]{tk'} w := by
   unseal_tkmap
-  iintro Hauth Hel
-  icombine Hauth Hel as H
-  rw [← iOwn_op.to_eq, fmap_insert]
-  iapply iOwn_update $$ H
+  apply entails_wand
+  apply wand_intro
+  rw [← iOwn_op.to_eq, ← iOwn_op.to_eq, fmap_insert]
+  apply iOwn_update
   exact tkmapView_update _ _ _ _ _ (DiscreteO.mk w) ht
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_lookup_big]
@@ -945,10 +954,10 @@ theorem tkmap_insert_big {γ : GName} {m : GMap K (TagKind × V)} (m' : GMap K (
     (hd : PartialMap.disjoint m' m) :
     ⊢ tkmapAuth γ 1 m ==∗ tkmapAuth γ 1 (m' ∪ₘ m) ∗ [∗map] k ↦ va ∈ m', k ↪[γ]{va.1} va.2 := by
   unseal_tkmap
-  iintro Hauth
-  iapply BIUpdate.mono <| sep_mono_right <| bigOpM_iOwn_entail γ _ m'
-  iapply BIUpdate.mono <| iOwn_op.mp
-  iapply iOwn_update $$ Hauth
+  apply entails_wand
+  refine Entails.trans ?_ (BIUpdate.mono (sep_mono_right (bigOpM_iOwn_entail γ _ m')))
+  rw [← iOwn_op.to_eq]
+  apply iOwn_update
   have hu := tkmapView_alloc_big (fmap tkmapDiscrete m) (fmap tkmapDiscrete m')
     (LawfulPartialMap.disjoint_map hd)
   have hmap : fmap tkmapDiscrete (m' ∪ₘ m) = fmap tkmapDiscrete m' ∪ₘ fmap tkmapDiscrete m :=
