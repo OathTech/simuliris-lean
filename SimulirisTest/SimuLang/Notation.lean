@@ -36,8 +36,25 @@ example : sl(a + b * c quot d) = sl(a + (b * (c quot d))) := rfl
 example : sl(a * b rem c +ₗ d ≪ e) = sl((a * (b rem c)) +ₗ (d ≪ e)) := rfl
 example : sl(a - b - c ≫ d) = sl((a - b) - (c ≫ d)) := rfl
 example : sl(a ≠ b) = sl(~(a = b)) := rfl
-example : sl(-x ≤ y && x < z) = sl(if: ((-x) ≤ y) then (x < z) else #false) := rfl
+example : sl((-x ≤ y) && (x < z)) = sl(if: ((-x) ≤ y) then (x < z) else #false) := rfl
 example : sl(a || b) = sl(if: a then #true else b) := rfl
+
+example : sl(#false = #false && #false) = sl(#false = (#false && #false)) := rfl
+example : sl(#true || #false = #true) = sl((#true || #false) = #true) := rfl
+example : sl(a && b * c) = sl((a && b) * c) := rfl
+example : sl(a || b + c) = sl((a || b) + c) := rfl
+example : sl(a <- b <-ˢᶜ c) = sl((a <- b) <-ˢᶜ c) := rfl
+
+-- Negating the entire conditional changes the result of this program.
+theorem Simuliris.SimuLang.Test.negateConjunction (p : SimpLang.Prog) (s : State) :
+    PrimStep (Λ := simpLang) p sl(~ #true && #false) s sl(~ #false) s [] ∧
+    PrimStep (Λ := simpLang) p sl(~ #false) s sl(#true) s [] := by
+  constructor
+  · exact prim_step' (Λ := simpLang) p [.unOp .neg] sl(#true && #false) s sl(#false) s []
+      (BaseStep.ifTrue _ _ _)
+  · exact base_prim_step (Λ := simpLang) _ _ _ _ _ _ (BaseStep.unOp _ _ _ _ rfl)
+
+#print axioms Simuliris.SimuLang.Test.negateConjunction
 
 example (l : Loc) : sl(#l <- !ˢᶜx ;; #l <-ˢᶜ !x ;; #()) =
     .let_ .anon (.store .na1 sl(#l) (.load .sc sl(x)))

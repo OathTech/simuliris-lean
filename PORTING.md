@@ -726,8 +726,14 @@ program and value arguments are available directly to clients.
   Use `&` for a host term and `v(...)` to put a quoted value in an
   expression. `quot` and `rem` are scoped words because Lean rejects
   backtick-delimited atoms. Shift, quotient and remainder bind more
-  tightly than multiplication (stdpp/numbers.v:505–508). The printing
-  macros use canonical left-first match order. A function prints as
+  tightly than multiplication (stdpp/numbers.v:505–508).
+  At lines 104–108, `&&` and `||` inherit the levels of multiplication
+  and addition. Both bind more tightly than equality and negation.
+  `negateConjunction` checks both steps of `~ #true && #false` to
+  `#true`. Chained stores group to the left as accepted by the pin
+  with a level-tolerance warning. To check the levels, run
+  `From simuliris.simulang Require Import notation. Print Grammar constr.`
+  The printing macros use canonical left-first match order. A function prints as
   the underlying pair because `Func` is a product abbreviation. The
   formatting and escape syntax differ, the constructors are the same.
 

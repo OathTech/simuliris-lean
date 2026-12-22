@@ -160,15 +160,16 @@ macro_rules
   | `(sl($a ≠ $b)) => `(Expr.unOp .neg (Expr.binOp .eq sl($a) sl($b)))
 
 syntax:40 "~" sl_exp:40 : sl_exp
-syntax:25 sl_exp:26 " <- " sl_exp:26 : sl_exp
-syntax:25 sl_exp:26 " <-ˢᶜ " sl_exp:26 : sl_exp
+syntax:25 sl_exp:25 " <- " sl_exp:26 : sl_exp
+syntax:25 sl_exp:25 " <-ˢᶜ " sl_exp:26 : sl_exp
 syntax:max "while: " sl_exp " do " sl_exp " od" : sl_exp
 syntax:98 "if: " sl_exp " then " sl_exp " else " sl_exp : sl_exp
 syntax:98 "λ: " sl_name ", " sl_exp : sl_exp
 syntax:98 "let: " sl_binder " := " sl_exp " in " sl_exp : sl_exp
 syntax:15 sl_exp:16 " ;; " sl_exp:15 : sl_exp
-syntax:35 sl_exp:35 " && " sl_exp:36 : sl_exp
-syntax:30 sl_exp:30 " || " sl_exp:31 : sl_exp
+-- In expr_scope, && shares the level of * and || the level of +.
+syntax:70 sl_exp:70 " && " sl_exp:71 : sl_exp
+syntax:65 sl_exp:65 " || " sl_exp:66 : sl_exp
 
 macro_rules
   | `(sl(~$e)) => `(Expr.unOp .neg sl($e))
