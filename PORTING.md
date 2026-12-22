@@ -87,10 +87,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/steps_inv.v | StackedBorrows.StepsInv | head_alloc_inv |
 | stacked_borrows/class_instances.v | StackedBorrows.ClassInstances | safe_implies_retag_weak_result |
 | stacked_borrows/tkmap_view.v | StackedBorrows.TkmapView | tkmap_insert_big |
+| stacked_borrows/logical_state.v | StackedBorrows.LogicalState | sbor_init |
 
-Seventy-five files complete. The next gap is `bor_stateGS` in
-`stacked_borrows/logical_state.v`. The borrow logics, simulation rules,
-adequacy proofs and examples remain open.
+Seventy-six files complete. The next gap is `init_mem_dom_L` in
+`stacked_borrows/inv_accessors.v`.
 
 ## logic/satisfiable.v
 
@@ -1743,3 +1743,46 @@ program and value arguments are available directly to clients.
   and lookup as in logical_state line 1342 and inv_accessors lines
   186 and 246. Separate tests cover public duplication, local
   non-persistence under instance search and the absent aborted rule.
+
+## stacked_borrows/logical_state.v
+
+* Lines 13–234 give the two classes, five-entry signature and state
+  relations parameterized by an arbitrary scalar relation. As in the
+  Rocq section, `stateRel` itself needs no ghost-state class. Its domain
+  equality runs from source to target. The projection lemma reverses
+  it. Public writes change both heaps. The two private-write proofs
+  keep their distinct target and source premises.
+* Lines 237–544 separate call protection, conditional control of a
+  location, ownership, per-tag domain agreement and tag interpretation.
+  `Std/FiniteMapLookup.lean` supplies the domain calculations over
+  Iris-Lean's partial-map difference and left-biased union. The
+  notations use `@@`, `↦t[tk]{t}`, `↦s[tk]{t}` and their array forms.
+  Line 547 becomes `t $$ᵏ tk` (exception 2). Plain `$$` parses a
+  proof-mode application such as `iapply bigSepM_mono $$ Hpub` as a
+  tag token. This change affects syntax only.
+* Lines 560–868 keep separate public-call and tainted-tag maps.
+  `pubCid_endCall` isolates the call with the big-separation deletion
+  law, recovering its empty call-set token before rebuilding the map.
+  Retagging uses preservation via membership and the change in the
+  next tag. `borInterp` keeps both interpretations outside `borAuth`
+  and requires well-formedness on both sides.
+* Lines 872–1075 retain the recursive array map, the two lookup
+  directions, update in head-first order and insertion in tail-first
+  order. The client `allocateAndCheck` uses a fresh tag to insert
+  a poison-filled target array and check every offset by lookup
+  (inv_accessors lines 184 and 249).
+* Lines 1077–1287 relate arbitrary target scalars to source poison.
+  Target poison forces source poison. Tests check both directions
+  with pointers. `indexedPublicPointer` uses the total lookup of
+  steps_refl line 475 followed by pointer inversion. Both lookup
+  proofs use the persistent big-separation characterization and a
+  length bound. `Std/ListLookup.lean` provides std++ total lookup and
+  its link to partial lookup.
+* Lines 1289–1377 combine the borrow and program signatures.
+  `sbor_init` allocates the six maps in order, initializes both
+  programs, supplies the four empty witnesses and proves program
+  agreement from both persistent authorities. The second heap-view
+  allocation uses the same signature slot as the first. The two name
+  fields are populated in constructor order as at the pin. Client
+  tests synthesize the pre-class from `sborSig` and recover
+  `borInterp` and `progsAre` from the initialized instance.

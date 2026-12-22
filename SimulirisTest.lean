@@ -73,3 +73,4 @@ import SimulirisTest.StackedBorrows.StepsRetag
 import SimulirisTest.StackedBorrows.StepsInv
 import SimulirisTest.StackedBorrows.ClassInstances
 import SimulirisTest.StackedBorrows.TkmapView
+import SimulirisTest.StackedBorrows.LogicalState
