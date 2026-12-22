@@ -44,8 +44,6 @@ theorem loop (n : Nat) (π : ThreadId) :
     target_while
     target_load
     sim_pures
-    rw [decide_eq_false (show ¬ (0 : Int) < ((0 : Nat) : Int) by decide)]
-    sim_pures
     sim_val
     imodintro
     apply pure_intro
@@ -54,8 +52,6 @@ theorem loop (n : Nat) (π : ThreadId) :
     iintro Hl
     target_while
     target_load
-    sim_pures
-    rw [decide_eq_true (show (0 : Int) < (n.succ : Int) by omega)]
     sim_pures
     target_load
     target_store
@@ -87,8 +83,6 @@ theorem loop_lem (n₀ n m : Nat) (la ln : Loc) :
     sim_pures
     target_load
     sim_pures
-    rw [decide_eq_false (show ¬ (0 : Int) < ((0 : Nat) : Int) by decide)]
-    sim_pures
     rw [show (n₀ : Int) - ((0 : Nat) : Int) = n₀ by omega]
     imodintro
     iframe Hn Hm
@@ -98,8 +92,6 @@ theorem loop_lem (n₀ n m : Nat) (la ln : Loc) :
     iintro Hn Hm
     target_while
     target_load
-    sim_pures
-    rw [decide_eq_true (show (0 : Int) < (n.succ : Int) by omega)]
     sim_pures
     target_load
     target_store
@@ -158,8 +150,6 @@ theorem loop_lem' (n₀ n m : Nat) (la ln : Loc) (π : ThreadId) :
     sim_pures
     source_load
     sim_pures
-    rw [decide_eq_false (show ¬ (0 : Int) < ((0 : Nat) : Int) by decide)]
-    sim_pures
     rw [show (n₀ : Int) - ((0 : Nat) : Int) = n₀ by omega]
     imodintro
     iframe Hn Hm
@@ -169,8 +159,6 @@ theorem loop_lem' (n₀ n m : Nat) (la ln : Loc) (π : ThreadId) :
     iintro Hn Hm
     source_while
     source_load
-    sim_pures
-    rw [decide_eq_true (show (0 : Int) < (n.succ : Int) by omega)]
     sim_pures
     source_load
     source_store

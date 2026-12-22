@@ -93,7 +93,9 @@ theorem mul2_sim (π : ThreadId) :
   discr_source
   · cases hv with
     | injL h =>
-      sim_pures
+      source_pures
+      to_sim
+      sim_finish
       discr_source
       cases h
       sim_pures
@@ -102,7 +104,9 @@ theorem mul2_sim (π : ThreadId) :
       exact .lit _
   · cases hv with
     | injR h =>
-      sim_pures
+      source_pures
+      to_sim
+      sim_finish
       discr_source
       cases h
       sim_pures

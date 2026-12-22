@@ -568,6 +568,12 @@ program and value arguments are available directly to clients.
   least-fixpoint distance lemma and keeps the body proof for
   `least_fixpoint_ne'` required by Rocq even though Iris-Lean's
   instance is unconditional (`BI/Lib/Fixpoint.lean:36–47`).
+  At line 341, `sim_proper` gives congruence in all four arguments.
+  Rocq's `setoid_rewrite` selects it when rewriting the projections
+  of the zipped map in `simulang/log_rel_structural.v:95–98` and both
+  borrow versions at lines 106–109. Lean rewrites by equality under
+  `sim` directly. The same applies to `true_sep` in the case, loop and
+  fork proofs in both borrow versions of `refl.v`.
 * **Lean idiom (2), lines 265–275,898–902,1085–1089,1185–1191.**
   Each opaque `Stdpp.Seal` stores a term and its equality. The three
   public projections require those equalities to unfold. Lean leaves
@@ -865,9 +871,14 @@ program and value arguments are available directly to clients.
 * Lines 367–406 use Lean elaborators for Ltac, the same exception 2 as
   for the other tactics. Lean callbacks and syntax quotations replace
   Ltac pattern matching and hint databases. Kernel reduction and
-  simplification supply the computation proofs. The tactics check the
-  resulting term against the requested type. Both aliases of the free
-  variable function work. `SimulirisTest/SimuLang/Tactics.lean` checks
+  simplification supply the computation proofs. At the combination
+  step the two equations of `W.addSubstMap` reduce known lists. For
+  an opaque map, its `toList` need not reduce to either constructor.
+  In `na_inv/examples/data_races.v:417` the corresponding proof uses
+  `W.toExpr_addSubstMap` and `listToMap_toList` for that case. The
+  tactics check the resulting term against the requested type. Both
+  aliases of the free variable function work.
+  `SimulirisTest/SimuLang/Tactics.lean` checks
   cross-module invocation, context search, head steps, shadowing, nested
   substitution on open terms and rejection of false closure goals.
 
@@ -1060,6 +1071,16 @@ program and value arguments are available directly to clients.
   unresolved premise, and unrolling a loop is explicit. Application
   poses a lemma once per attempt and searches evaluation contexts
   before the smart variant retries after pure steps.
+* Lines 430–440 and 517–525 (exception 2). `to_sim` and `sim_finish`
+  also make conversions explicit where `iApply` in Rocq can match
+  across the two interfaces. For example, omitting `sim_finish` in
+  `sim_load_sc_public` (`na_inv/examples/derived.v:364–370`) leaves
+  `simExpr (liftPost …)` where Iris-Lean's `iapply sim_value` expects
+  `sim`. The evaluation rule checks the two expression equalities,
+  then `tac_sim_expr_to_sim` or its converse passes the proof unchanged.
+  The same conversion occurs at result postconditions in Stacked
+  Borrows (`proofmode.v:170–179`) and Tree Borrows
+  (`early_proofmode.v:184–193`).
 * Lines 1073–1175 use the state-independent safety consequence, both
   safe-reach rules, and reflective substitution. `logRelSubstL` takes
   the last occurrences of free names as in stdpp, introduces related
@@ -1498,7 +1519,14 @@ program and value arguments are available directly to clients.
 * Lines 35–99 keep the tags, function bodies and both tables. In
   particular the expression `"diverge"` in both calls is a variable.
   `mul2_sim` uses source safety for the injection and the integer, then
-  inverts the relation for each. `client_sim` takes two target calls,
+  inverts the relation for each. At lines 67–82 (exception 2)
+  `simpl_subst` exposes the source match for instance search. Lean
+  cannot infer `irred_unless_match` on the unreduced substitution.
+  In both branches `source_pures`, `to_sim` and `sim_finish` give the
+  same intermediate goal as the second Rocq `sim_pures`. The source has
+  selected its arithmetic operation and the target still tests the tag.
+  The last `sim_pures` computes the tag comparison and both results.
+  `client_sim` takes two target calls,
   one source call, then `sim_call` on related arguments and
   `liftPost_val`. As at the pin, the target binding for `inj1_enc` is
   an independent premise. Only the source table lists it. Tests check
@@ -2089,8 +2117,12 @@ program and value arguments are available directly to clients.
   `elements`. The tactic applies `genLogRel_subst` with poison for
   each variable, rewrites singleton substitutions, and proves the
   premises of `genLogRel_closed` by simplifying free variables before
-  reverting the introduced names. The `variableGoal` client exercises
-  the opening sequence from examples/opt1.v:56–57.
+  reverting the introduced names. For each unknown result the proof
+  uses `freeVars_result` (parallel_subst.v:201–203). This performs
+  the same two cases as the `destruct` at line 627 without duplicating
+  the entire remaining goal for every combination of result shapes.
+  The `variableGoal` client exercises the opening sequence from
+  examples/opt1.v:56–57.
 
 ## stacked_borrows/wf.v, log_rel_structural.v and behavior.v
 
@@ -2829,7 +2861,9 @@ program and value arguments are available directly to clients.
   helpers and tactic forms use the same translation, with natural
   sizes in place expressions. The same exception 2 applies to
   environment interpretation, tactic syntax and free-variable
-  enumeration. Imports of the language tactics and instances are
+  enumeration. The closure proof uses the corresponding two cases
+  of `freeVars_result` (parallel_subst.v:203–205).
+  Imports of the language tactics and instances are
   public to support the exported scoped commands. Tests include
   `log_rel`, a failing projection side condition, places, arbitrary
   results and `sim_apply` on an owned EndCall.

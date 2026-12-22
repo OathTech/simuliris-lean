@@ -50,6 +50,16 @@ example (π : ThreadId) (Φ : Val → Val → IProp GF) :
   imodintro
   iexact H
 
+-- The tag tests in examples/sum.v must compute even without a pending substitution.
+example (π : ThreadId) (Φ : Val → Val → IProp GF) :
+    ⊢ Φ sv(#7) sv(#7) -∗ simV Φ π
+      sl(if: #2 = #1 then #0 else #7) sl(if: #2 = #2 then #7 else #0) := by
+  iintro H
+  sim_pures
+  sim_val
+  imodintro
+  iexact H
+
 example (π : ThreadId) (v w : Val) (Φ : Val → Val → IProp GF) :
     ⊢ Φ v w -∗ simV Φ π (.fst (.pair (.val v) (.val w))) (.snd (.val (.pair v w))) := by
   iintro H

@@ -533,9 +533,9 @@ meta def simplSubst : TacticM Unit := withMainContext do
     let g' ← simplifySubstAt g goal redex
     let gs ← run g' do
       evalTactic (← `(tactic| simp (config := { decide := true }) only
-        [W.toExpr, W.subst, W.combineSubstMap, singleton_toList, listToMap_nil,
-          SimpLang.substMap_empty,
-          W.toExpr_addSubstMap, listToMap_toList, List.append_nil, List.nil_append, List.cons_append,
+        [W.toExpr, W.subst, W.combineSubstMap, W.addSubstMap.eq_1, W.addSubstMap.eq_2,
+          singleton_toList, listToMap_nil, W.toExpr_addSubstMap, SimpLang.substMap_empty,
+          listToMap_toList, List.append_nil, List.nil_append, List.cons_append, List.cons_ne_nil,
           Std.ExtTreeMap.map_fst_toList_eq_keys, Std.ExtTreeMap.mem_keys,
           Std.ExtTreeMap.mem_insert, Std.ExtTreeMap.not_mem_empty, ite_true, ite_false, ite_self,
           List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_false_eq_true,
