@@ -164,6 +164,7 @@ theorem mem_apply_range'_defined_lookup_Some (fn : Option X → X) (r : Range') 
     exact .inr ⟨hr, hs.symm.trans h⟩
 
 /-- The parsing abbreviation `IsTag` in the Rocq file. -/
+@[rocq_alias simuliris.tree_borrows.bor_semantics.IsTag]
 abbrev IsTag (t : Tag) (it : Item) := it.itag = t
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.HasRootTag]
@@ -194,7 +195,8 @@ def StrictParentChildIn (t t' : Tag) : Tree Item → Prop :=
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.StrictParentChildIn_dec]
 instance strictParentChildInDec (t t' : Tag) (tr : Tree Item) :
-    Decidable (StrictParentChildIn t t' tr) := by unfold StrictParentChildIn; infer_instance
+    Decidable (StrictParentChildIn t t' tr) :=
+  inferInstanceAs (Decidable (EverySubtree (fun br => HasRootTag t br → HasStrictChildTag t' br) tr))
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.ParentChildIn]
 def ParentChildIn (t t' : Tag) (tr : Tree Item) : Prop := t = t' ∨ StrictParentChildIn t t' tr
@@ -210,7 +212,8 @@ def ImmediateParentChildIn (t t' : Tag) : Tree Item → Prop :=
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.ImmediateParentChildIn_dec]
 instance immediateParentChildInDec (t t' : Tag) (tr : Tree Item) :
-    Decidable (ImmediateParentChildIn t t' tr) := by unfold ImmediateParentChildIn; infer_instance
+    Decidable (ImmediateParentChildIn t t' tr) :=
+  inferInstanceAs (Decidable (EverySubtree (fun br => HasRootTag t br → HasImmediateChildTag t' br) tr))
 
 /-- `relDec tr t t'` is the position of `t` relative to `t'`. -/
 @[rocq_alias simuliris.tree_borrows.bor_semantics.rel_dec]
@@ -617,6 +620,7 @@ def TreeContains (tg : Tag) (tr : Tree Item) : Prop := ExistsNode (IsTag tg) tr
 def TreeItemDetermined (tg : Tag) (it : Item) (tr : Tree Item) : Prop :=
   EveryNode (fun it' => IsTag tg it' → it' = it) tr
 
+@[rocq_alias simuliris.tree_borrows.bor_semantics.has_tag]
 abbrev hasTag (tg : Tag) (it : Item) := decide (IsTag tg it)
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.tree_count_tg]

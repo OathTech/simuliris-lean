@@ -31,6 +31,8 @@ inductive MixinExprClass (Val : Type v) where
 attribute [rocq_alias simuliris.simulation.language.ExprVal] MixinExprClass.exprVal
 attribute [rocq_alias simuliris.simulation.language.ExprCall] MixinExprClass.exprCall
 
+local notation "mixin_prog " F:max => GMap Ident F
+
 @[rocq_alias simuliris.simulation.language.LanguageMixin]
 structure LanguageMixin {Expr : Type e} {Val : Type v} {Func : Type f}
     {Ectx : Type k} {State : Type s}
@@ -39,7 +41,7 @@ structure LanguageMixin {Expr : Type e} {Val : Type v} {Func : Type f}
     (emptyEctx : Ectx) (compEctx : Ectx → Ectx → Ectx) (fill : Ectx → Expr → Expr)
     (substMap : GMap Ident Val → Expr → Expr) (freeVars : Expr → GSet Ident)
     (applyFunc : Func → Val → Expr)
-    (baseStep : GMap Ident Func → Expr → State → Expr → State → List Expr → Prop) : Prop where
+    (baseStep : mixin_prog Func → Expr → State → Expr → State → List Expr → Prop) : Prop where
   to_of_class (c) : toClass (ofClass c) = some c
   of_to_class (e c) : toClass e = some c → ofClass c = e
   val_base_step (p v σ₁ e₂ σ₂ efs) :
@@ -70,6 +72,7 @@ structure LanguageMixin {Expr : Type e} {Val : Type v} {Func : Type f}
     baseStep p (fill K e) σ₁ e₂ σ₂ efs →
     K = emptyEctx ∨ ∃ v, toClass e = some (.exprVal v)
 
+attribute [rocq_alias simuliris.simulation.language.Build_LanguageMixin] LanguageMixin.mk
 attribute [rocq_alias simuliris.simulation.language.mixin_to_of_class] LanguageMixin.to_of_class
 attribute [rocq_alias simuliris.simulation.language.mixin_of_to_class] LanguageMixin.of_to_class
 attribute [rocq_alias simuliris.simulation.language.mixin_val_base_step] LanguageMixin.val_base_step
@@ -87,6 +90,8 @@ attribute [rocq_alias simuliris.simulation.language.mixin_base_ctx_step_val] Lan
 
 end LanguageMixin
 
+local notation "mixin_prog " F:max => GMap Ident F
+
 @[rocq_alias simuliris.simulation.language.language]
 structure Language where
   expr : Type e
@@ -102,7 +107,7 @@ structure Language where
   substMap : GMap Ident val → expr → expr
   freeVars : expr → GSet Ident
   applyFunc : func → val → expr
-  baseStep : GMap Ident func → expr → state → expr → state → List expr → Prop
+  baseStep : mixin_prog func → expr → state → expr → state → List expr → Prop
   languageMixin : LanguageMixin ofClass toClass emptyEctx compEctx fill
     substMap freeVars applyFunc baseStep
 
@@ -127,7 +132,8 @@ attribute [rocq_alias simuliris.simulation.language.language_mixin] Language.lan
 abbrev ExprClass (Λ : Language) := MixinExprClass Λ.val
 
 /-- A program maps function names to their bodies. -/
-abbrev Prog (Λ : Language) := GMap Ident Λ.func
+@[rocq_alias simuliris.simulation.language.prog]
+abbrev Prog (Λ : Language) := mixin_prog Λ.func
 
 variable {Λ : Language}
 

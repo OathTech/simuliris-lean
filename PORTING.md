@@ -15,184 +15,226 @@ definitions. Lean uses implicit arguments for terms recovered by
 unification where the source proof uses `eapply` or `iApply`. The
 application with `@` exposes those arguments (exception 2).
 
+For a first review, start at the [inventory](#coverage), the
+[notation index](#reading-rocq-names) or the [adequacy argument](#simulationadequacyv).
+The pinned [Simuliris paper index](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/README.md)
+and [Tree Borrows index](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/theories/tree_borrows/README.md)
+give the Rocq names for the examples.
+
+The exception numbers distinguish upstream corrections (1), changes of
+encoding required by Lean (2), client requirements (3) and specializations
+due to gaps in Iris-Lean (4). This port uses 2 and 4. The step-index
+restrictions are localized in [Sim and SimE](#simulationsimulationv),
+[SimuLang's paired-list laws](#simulangbasev-and-simulanglocationsv)
+and the [Stacked](#stacked_borrowstkmap_viewv) and
+[Tree](#tree_borrowstkmap_viewv) Borrows tag-map algebras.
+
 ## Coverage
 
 | Rocq file | Lean module under Simuliris | Last declaration |
 | --- | --- | --- |
-| logic/satisfiable.v | Logic.Satisfiable | isat_later_false |
-| simulation/language.v | Simulation.Language | thread_id_equiv |
-| simulation/fairness.v | Simulation.Fairness | fair_div_traditional_coind |
-| simulation/behavior.v | Simulation.Behavior | prog_ref_trans |
-| simulang/base.v | SimuLang.Base | big_sepL2_to_sepL_r |
-| simulang/locations.v | SimuLang.Locations | Loc_add |
-| simulang/lang.v | SimuLang.Lang | simp_lang |
-| simulang/wf.v | SimuLang.Wf | expr_gen_ctx_wf_fill |
-| simulation/simulation.v | Simulation.Simulation | SimE |
-| simulation/slsls.v | Simulation.Slsls | target_red_wand and instance hints |
-| simulation/lifting.v | Simulation.Lifting | sim_lift_base_coind' |
-| simulang/notation.v | SimuLang.Notation | both option match orders |
-| simulang/gen_val_rel.v | SimuLang.GenValRel | gen_val_rel_inj |
-| simulang/behavior.v | SimuLang.Behavior | ctx_ref_refl |
-| simulation/gen_log_rel.v | Simulation.GenLogRel | gen_log_rel_subst |
-| simulation/closed_sim.v | Simulation.ClosedSim | open_to_closed_call |
-| simulation/fairness_adequacy.v | Simulation.FairnessAdequacy | sim_pool_preserves_fair_termination |
-| simulation/adequacy.v | Simulation.Adequacy | slsls_adequacy |
-| simulang/tactics.v | SimuLang.Tactics | solve_is_closed |
-| simulang/class_instances.v | SimuLang.ClassInstances | pure_match_inr |
-| simulang/logical_heap.v | SimuLang.LogicalHeap | heap_init |
-| base_logic/gen_sim_prog.v | BaseLogic.GenSimProg | gen_sim_prog_init |
-| simulang/primitive_laws.v | SimuLang.PrimitiveLaws | sim_rec_rec |
-| simulang/proofmode.v | SimuLang.Proofmode | log_rel |
-| simulang/log_rel_structural.v | SimuLang.LogRelStructural | sim_refl |
-| base_logic/gen_sim_heap.v | BaseLogic.GenSimHeap | gen_sim_heap_init |
-| simulang/heapbij.v | SimuLang.Heapbij | heapbij_block_size_ne |
-| simulang/globalbij.v | SimuLang.Globalbij | log_rel_global_var |
-| simulang/simple_inv/inv.v | SimuLang.SimpleInv.Inv | sim_free |
-| simulang/hoare.v | SimuLang.Hoare | source triple notation |
-| simulang/gen_refl.v | SimuLang.GenRefl | log_rel_val |
-| simulang/gen_adequacy.v | SimuLang.GenAdequacy | simplang_adequacy |
-| simulang/pure_refl.v | SimuLang.PureRefl | pure_log_rel_structural |
-| simulang/simple_inv/refl.v | SimuLang.SimpleInv.Refl | log_rel_func |
-| simulang/simple_inv/adequacy.v | SimuLang.SimpleInv.Adequacy | log_rel_adequacy |
-| simulang/simple_inv/examples/paper.v | SimuLang.SimpleInv.Examples.Paper | ex_2_4_ctx |
-| simulang/na_inv/na_locs.v | SimuLang.NaInv.NaLocs | na_locs_in_L_extend |
-| simulang/na_inv/inv.v | SimuLang.NaInv.Inv | sim_bij_freeable_ne |
-| simulang/na_inv/refl.v | SimuLang.NaInv.Refl | log_rel_func |
-| simulang/na_inv/adequacy.v | SimuLang.NaInv.Adequacy | log_rel_adequacy |
-| simulang/na_inv/readonly_refl.v | SimuLang.NaInv.ReadonlyRefl | readonly_log_rel_structural |
-| simulang/na_inv/examples/paper.v | SimuLang.NaInv.Examples.Paper | hoist_load_both_ctx |
-| playground/fixpoints.v | Playground.Fixpoints | gfp_mono |
-| playground/language.v | Playground.Language | fair_div_iff |
-| playground/pure_threadpool_sim.v | Playground.PureThreadpoolSim | sim_expr_all_preserves_fair_termination |
-| simulang/examples/sum.v | SimuLang.Examples.Sum | client_sim |
-| simulang/na_inv/examples/data_races.v | SimuLang.NaInv.Examples.DataRaces | hoist_load_unknown_ctx |
-| simulang/na_inv/examples/remove_alloc.v | SimuLang.NaInv.Examples.RemoveAlloc | remove_alloc_sim |
-| simulang/na_inv/examples/program_transformations_in_weak_memory_models.v | SimuLang.NaInv.Examples.ProgramTransformationsInWeakMemoryModels | R_RW_sim |
-| simulang/na_inv/examples/derived.v | SimuLang.NaInv.Examples.Derived | sim_exploit_release |
-| simulang/simple_inv/examples/heap_test.v | SimuLang.SimpleInv.Examples.HeapTest | bij_test.test_bij_free |
-| simulang/simple_inv/examples/reorder_malloc.v | SimuLang.SimpleInv.Examples.ReorderMalloc | alloc2_reorder_ctx |
-| simulang/simple_inv/examples/while.v | SimuLang.SimpleInv.Examples.While | loop_rec' |
-| simulang/simple_inv/examples/derived.v | SimuLang.SimpleInv.Examples.Derived | sim_free_public |
-| base_logic/gen_heap_bij.v | BaseLogic.GenHeapBij | gen_heap_bij_init |
-| stacked_borrows/helpers.v | StackedBorrows.Helpers | repeat_lookup_lt_length |
-| stacked_borrows/type.v | StackedBorrows.Type | sub_ref_types_sum_further |
-| stacked_borrows/locations.v | StackedBorrows.Locations | shift_loc_block |
-| stacked_borrows/lang_base.v | StackedBorrows.LangBase | event |
-| stacked_borrows/notation.v | StackedBorrows.Notation | solve_closed |
-| stacked_borrows/expr_semantics.v | StackedBorrows.ExprSemantics | mem_expr_step |
-| stacked_borrows/bor_semantics.v | StackedBorrows.BorSemantics | bor_step |
-| stacked_borrows/parallel_subst.v | StackedBorrows.ParallelSubst | free_vars_subst_map |
-| stacked_borrows/lang.v | StackedBorrows.Lang | bor_lang |
-| stacked_borrows/tactics.v | StackedBorrows.Tactics | base_step |
-| stacked_borrows/defs.v | StackedBorrows.Defs | state_upd_calls |
-| stacked_borrows/steps_foreach.v | StackedBorrows.StepsForeach | for_each_dom |
-| stacked_borrows/steps_list.v | StackedBorrows.StepsList | stack_item_tagged_NoDup_eq |
-| stacked_borrows/steps_access.v | StackedBorrows.StepsAccess | dealloc1_singleton_Some |
-| stacked_borrows/steps_wf.v | StackedBorrows.StepsWf | base_step_wf |
-| stacked_borrows/steps_progress.v | StackedBorrows.StepsProgress | retag_base_step |
-| stacked_borrows/steps_retag.v | StackedBorrows.StepsRetag | retag_fn_entry_item_active |
-| stacked_borrows/steps_inv.v | StackedBorrows.StepsInv | head_alloc_inv |
-| stacked_borrows/class_instances.v | StackedBorrows.ClassInstances | safe_implies_retag_weak_result |
-| stacked_borrows/tkmap_view.v | StackedBorrows.TkmapView | tkmap_insert_big |
-| stacked_borrows/logical_state.v | StackedBorrows.LogicalState | sbor_init |
-| stacked_borrows/inv_accessors.v | StackedBorrows.InvAccessors | bor_state_own_access1_write |
-| stacked_borrows/steps_refl.v | StackedBorrows.StepsRefl | sim_fork |
-| stacked_borrows/steps_opt.v | StackedBorrows.StepsOpt | source_red_call |
-| stacked_borrows/primitive_laws.v | StackedBorrows.PrimitiveLaws | exports |
-| stacked_borrows/proofmode.v | StackedBorrows.Proofmode | log_rel |
-| stacked_borrows/wf.v | StackedBorrows.Wf | expr_gen_ctx_wf_fill |
-| stacked_borrows/log_rel_structural.v | StackedBorrows.LogRelStructural | sim_refl |
-| stacked_borrows/behavior.v | StackedBorrows.Behavior | ctx_ref |
-| stacked_borrows/refl.v | StackedBorrows.Refl | log_rel_closed_1 |
-| stacked_borrows/adequacy.v | StackedBorrows.Adequacy | log_rel_adequacy |
-| stacked_borrows/examples/lib.v | StackedBorrows.Examples.Lib | new_place_safe_reach |
-| stacked_borrows/examples/pure.v | StackedBorrows.Examples.Pure | test1 |
-| stacked_borrows/examples/opt1.v | StackedBorrows.Examples.Opt1 | sim_opt1'_ctx |
-| stacked_borrows/examples/opt1_down.v | StackedBorrows.Examples.Opt1Down | sim_opt1_down_ctx |
-| stacked_borrows/examples/opt2.v | StackedBorrows.Examples.Opt2 | sim_opt2'_ctx |
-| stacked_borrows/examples/opt2_down.v | StackedBorrows.Examples.Opt2Down | sim_opt2_down_ctx |
-| stacked_borrows/examples/opt3.v | StackedBorrows.Examples.Opt3 | sim_opt3_ctx |
-| stacked_borrows/examples/opt3_down.v | StackedBorrows.Examples.Opt3Down | sim_opt3_down_ctx |
-| stacked_borrows/examples/coinductive.v | StackedBorrows.Examples.Coinductive | sim_loop_ctx |
-| tree_borrows/locations.v | TreeBorrows.Locations | shift_loc_block |
-| tree_borrows/tree.v | TreeBorrows.Tree | exists_immediate_child_dec |
-| tree_borrows/lang_base.v | TreeBorrows.LangBase | event |
-| tree_borrows/notation.v | TreeBorrows.Notation | solve_closed |
-| tree_borrows/expr_semantics.v | TreeBorrows.ExprSemantics | mem_expr_step |
-| tree_borrows/tree_lemmas.v | TreeBorrows.TreeLemmas | fold_immediate_children_at_count |
-| tree_borrows/bor_semantics.v | TreeBorrows.BorSemantics | bor_steps |
-| tree_borrows/bor_lemmas.v | TreeBorrows.BorLemmas | create_child_same_rel_dec |
-| tree_borrows/parallel_subst.v | TreeBorrows.ParallelSubst | free_vars_subst_map |
-| tree_borrows/lang.v | TreeBorrows.Lang | bor_lang |
-| tree_borrows/tactics.v | TreeBorrows.Tactics | base_step |
-| tree_borrows/defs.v | TreeBorrows.Defs | state_upd_calls |
-| tree_borrows/steps_foreach.v | TreeBorrows.StepsForeach | init_mem_lookup_fresh_inv |
-| tree_borrows/steps_preserve.v | TreeBorrows.StepsPreserve | memory_access_protected_initialized_preserves_nondis |
-| tree_borrows/steps_wf.v | TreeBorrows.StepsWf | zero_sized_memory_access_unchanged |
-| tree_borrows/steps_progress.v | TreeBorrows.StepsProgress | end_call_base_step |
-| tree_borrows/steps_inv.v | TreeBorrows.StepsInv | head_alloc_inv |
-| tree_borrows/class_instances.v | TreeBorrows.ClassInstances | safe_implies_retag_result_weak |
-| tree_borrows/tkmap_view.v | TreeBorrows.TkmapView | tkmap_insert_big |
-| tree_borrows/trees_equal/disabled_in_practice.v | TreeBorrows.TreesEqual.DisabledInPractice | active_child |
-| tree_borrows/trees_equal/trees_equal_base.v | TreeBorrows.TreesEqual.TreesEqualBase | tree_equal_asymmetric_write_pre_protected |
-| tree_borrows/logical_state.v | TreeBorrows.LogicalState | sbor_init |
-| tree_borrows/trees_equal/random_lemmas.v | TreeBorrows.TreesEqual.RandomLemmas | parents_not_disabled_child_not_active |
-| tree_borrows/inv_accessors.v | TreeBorrows.InvAccessors | loc_controlled_dealloc_update |
-| tree_borrows/tree_access_laws.v | TreeBorrows.TreeAccessLaws | local_access_preserves_unchanged |
-| tree_borrows/tag_protected_laws.v | TreeBorrows.TagProtectedLaws | call_set_interp_mono |
-| tree_borrows/loc_controlled_laws.v | TreeBorrows.LocControlledLaws | bor_state_own_no_active_child |
-| tree_borrows/wishlist.v | TreeBorrows.Wishlist | reexports |
-| tree_borrows/trees_equal/trees_equal_initcall.v | TreeBorrows.TreesEqual.TreesEqualInitcall | trees_equal_mono |
-| tree_borrows/step_laws/steps_refl.v | TreeBorrows.StepLaws.StepsRefl | sim_fork |
-| tree_borrows/trees_equal/trees_equal_more_access.v | TreeBorrows.TreesEqual.TreesEqualMoreAccess | trees_equal_allows_more_access |
-| tree_borrows/trees_equal/trees_equal_preserved_by_access_base.v | TreeBorrows.TreesEqual.TreesEqualPreservedByAccessBase | disabled_tag_tree_apply_access_irreversible |
-| tree_borrows/trees_equal/trees_equal_transitivity.v | TreeBorrows.TreesEqual.TreesEqualTransitivity | trees_equal_trans |
-| tree_borrows/trees_equal/trees_equal_preserved_by_access.v | TreeBorrows.TreesEqual.TreesEqualPreservedByAccess | trees_equal_preserved_by_access |
-| tree_borrows/trees_equal/trees_equal_dealloc.v | TreeBorrows.TreesEqual.TreesEqualDealloc | tree_equal_allows_more_deallocation |
-| tree_borrows/step_laws/steps_refl_delete.v | TreeBorrows.StepLaws.StepsReflDelete | sim_free_public |
-| tree_borrows/trees_equal/trees_equal_endcall_law.v | TreeBorrows.TreesEqual.TreesEqualEndcallLaw | disabled_tag_remove_call |
-| tree_borrows/trees_equal/trees_equal_endcall_law_2.v | TreeBorrows.TreesEqual.TreesEqualEndcallLaw2 | disabled_tag_access_all_protected_initialized |
-| tree_borrows/step_laws/steps_refl_endcall.v | TreeBorrows.StepLaws.StepsReflEndcall | sim_endcall |
-| tree_borrows/early_proofmode.v | TreeBorrows.EarlyProofmode | log_rel |
-| tree_borrows/step_laws/steps_read_write_simple.v | TreeBorrows.StepLaws.StepsReadWriteSimple | sim_write_public |
-| tree_borrows/trees_equal/trees_equal_create_child.v | TreeBorrows.TreesEqual.TreesEqualCreateChild | trees_equal_create_child |
-| tree_borrows/step_laws/steps_retag.v | TreeBorrows.StepLaws.StepsRetag | sim_retag_public |
-| tree_borrows/step_laws/steps_opt.v | TreeBorrows.StepLaws.StepsOpt | source_red_call |
-| tree_borrows/step_laws/steps_local.v | TreeBorrows.StepLaws.StepsLocal | sim_free_local |
-| tree_borrows/trees_equal/disabled_tag_rejects_read_precisely.v | TreeBorrows.TreesEqual.DisabledTagRejectsReadPrecisely | read_fails_disabled_tag_or_prot_act_child |
-| tree_borrows/step_laws/steps_unique.v | TreeBorrows.StepLaws.StepsUnique | sim_write_activate_protected |
-| tree_borrows/trees_equal/trees_equal_asymmetric_prot.v | TreeBorrows.TreesEqual.TreesEqualAsymmetricProt | tree_equal_asymmetric_write_protected |
-| tree_borrows/step_laws/steps_prot.v | TreeBorrows.StepLaws.StepsProt | source_write_protected_active |
-| tree_borrows/trees_equal/trees_equal_source_read.v | TreeBorrows.TreesEqual.TreesEqualSourceRead | tree_equal_asymmetric_read_source |
-| tree_borrows/step_laws/steps_source_only.v | TreeBorrows.StepLaws.StepsSourceOnly | source_copy_in_simulation |
-| tree_borrows/steps_all.v | TreeBorrows.StepsAll | reexports |
-| tree_borrows/primitive_laws.v | TreeBorrows.PrimitiveLaws | reexports |
-| tree_borrows/proofmode.v | TreeBorrows.Proofmode | reexports |
-| tree_borrows/wf.v | TreeBorrows.Wf | expr_genCtxWf_fill |
-| tree_borrows/log_rel_structural.v | TreeBorrows.LogRelStructural | sim_refl |
-| tree_borrows/behavior.v | TreeBorrows.Behavior | ctx_ref |
-| tree_borrows/refl.v | TreeBorrows.Refl | log_rel_closed_1 |
-| tree_borrows/adequacy.v | TreeBorrows.Adequacy | log_rel_adequacy |
-| tree_borrows/examples/lib.v | TreeBorrows.Examples.Lib | new_place_safe_reach |
-| tree_borrows/examples/protected/mutable_reorder_read_down.v | TreeBorrows.Examples.Protected.MutableReorderReadDown | prot_mutable_reorder_read_down_ctx |
-| tree_borrows/examples/protected/mutable_reorder_read_up.v | TreeBorrows.Examples.Protected.MutableReorderReadUp | prot_mutable_reorder_read_up_ctx |
-| tree_borrows/examples/protected/shared_reorder_read_down_escaped.v | TreeBorrows.Examples.Protected.SharedReorderReadDownEscaped | prot_shared_reorder_read_down_escaped_ctx |
-| tree_borrows/examples/protected/shared_reorder_read_up_escaped.v | TreeBorrows.Examples.Protected.SharedReorderReadUpEscaped | prot_shared_reorder_read_up_escaped_ctx |
-| tree_borrows/examples/protected/shared_insert_read.v | TreeBorrows.Examples.Protected.SharedInsertRead | prot_shared_insert_read_ctx |
-| tree_borrows/examples/protected/shared_insert_read_coinductive.v | TreeBorrows.Examples.Protected.SharedInsertReadCoinductive | unprot_shared_insert_read_coinductive_ctx |
-| tree_borrows/examples/protected/mutable_reorder_write_down_activated.v | TreeBorrows.Examples.Protected.MutableReorderWriteDownActivated | prot_mutable_reorder_write_down_activated_ctx |
-| tree_borrows/examples/protected/mutable_reorder_write_up_activated.v | TreeBorrows.Examples.Protected.MutableReorderWriteUpActivated | prot_mutable_reorder_write_up_activated_ctx |
-| tree_borrows/examples/protected/mutable_reorder_write_up_activated_paper.v | TreeBorrows.Examples.Protected.MutableReorderWriteUpActivatedPaper | prot_mutable_reorder_write_up_activated_paper_ctx |
-| tree_borrows/examples/unprotected/mutable_delete_read.v | TreeBorrows.Examples.Unprotected.MutableDeleteRead | unprot_mutable_delete_read_ctx |
-| tree_borrows/examples/unprotected/shared_delete_read_escaped.v | TreeBorrows.Examples.Unprotected.SharedDeleteReadEscaped | unprot_shared_delete_read_escaped_ctx |
-| tree_borrows/examples/unprotected/shared_delete_read_escaped_coinductive.v | TreeBorrows.Examples.Unprotected.SharedDeleteReadEscapedCoinductive | unprot_shared_delete_read_escaped_coinductive_ctx |
-| tree_borrows/examples/pure.v | TreeBorrows.Examples.Pure | test1 |
-| tree_borrows/read_read_reorder/low_level.v | TreeBorrows.ReadReadReorder.LowLevel | bor_steps_CopyEvt_commutes |
-| tree_borrows/read_read_reorder/equivalence_def.v | TreeBorrows.ReadReadReorder.EquivalenceDef | eventually_equal |
-| tree_borrows/read_read_reorder/read_reorder.v | TreeBorrows.ReadReadReorder.ReadReorder | read_reorder |
+| logic/satisfiable.v | [Logic.Satisfiable](Simuliris/Logic/Satisfiable.lean) | isat_later_false |
+| simulation/language.v | [Simulation.Language](Simuliris/Simulation/Language.lean) | thread_id_equiv |
+| simulation/fairness.v | [Simulation.Fairness](Simuliris/Simulation/Fairness.lean) | fair_div_traditional_coind |
+| simulation/behavior.v | [Simulation.Behavior](Simuliris/Simulation/Behavior.lean) | prog_ref_trans |
+| simulang/base.v | [SimuLang.Base](Simuliris/SimuLang/Base.lean) | big_sepL2_to_sepL_r |
+| simulang/locations.v | [SimuLang.Locations](Simuliris/SimuLang/Locations.lean) | Loc_add |
+| simulang/lang.v | [SimuLang.Lang](Simuliris/SimuLang/Lang.lean) | simp_lang |
+| simulang/wf.v | [SimuLang.Wf](Simuliris/SimuLang/Wf.lean) | expr_gen_ctx_wf_fill |
+| simulation/simulation.v | [Simulation.Simulation](Simuliris/Simulation/Simulation.lean) | SimE |
+| simulation/slsls.v | [Simulation.Slsls](Simuliris/Simulation/Slsls.lean) | target_red_wand and instance hints |
+| simulation/lifting.v | [Simulation.Lifting](Simuliris/Simulation/Lifting.lean) | sim_lift_base_coind' |
+| simulang/notation.v | [SimuLang.Notation](Simuliris/SimuLang/Notation.lean) | both option match orders |
+| simulang/gen_val_rel.v | [SimuLang.GenValRel](Simuliris/SimuLang/GenValRel.lean) | gen_val_rel_inj |
+| simulang/behavior.v | [SimuLang.Behavior](Simuliris/SimuLang/Behavior.lean) | ctx_ref_refl |
+| simulation/gen_log_rel.v | [Simulation.GenLogRel](Simuliris/Simulation/GenLogRel.lean) | gen_log_rel_subst |
+| simulation/closed_sim.v | [Simulation.ClosedSim](Simuliris/Simulation/ClosedSim.lean) | open_to_closed_call |
+| simulation/fairness_adequacy.v | [Simulation.FairnessAdequacy](Simuliris/Simulation/FairnessAdequacy.lean) | sim_pool_preserves_fair_termination |
+| simulation/adequacy.v | [Simulation.Adequacy](Simuliris/Simulation/Adequacy.lean) | slsls_adequacy |
+| simulang/tactics.v | [SimuLang.Tactics](Simuliris/SimuLang/Tactics.lean) | solve_is_closed |
+| simulang/class_instances.v | [SimuLang.ClassInstances](Simuliris/SimuLang/ClassInstances.lean) | pure_match_inr |
+| simulang/logical_heap.v | [SimuLang.LogicalHeap](Simuliris/SimuLang/LogicalHeap.lean) | heap_init |
+| base_logic/gen_sim_prog.v | [BaseLogic.GenSimProg](Simuliris/BaseLogic/GenSimProg.lean) | gen_sim_prog_init |
+| simulang/primitive_laws.v | [SimuLang.PrimitiveLaws](Simuliris/SimuLang/PrimitiveLaws.lean) | sim_rec_rec |
+| simulang/proofmode.v | [SimuLang.Proofmode](Simuliris/SimuLang/Proofmode.lean) | log_rel |
+| simulang/log_rel_structural.v | [SimuLang.LogRelStructural](Simuliris/SimuLang/LogRelStructural.lean) | sim_refl |
+| base_logic/gen_sim_heap.v | [BaseLogic.GenSimHeap](Simuliris/BaseLogic/GenSimHeap.lean) | gen_sim_heap_init |
+| simulang/heapbij.v | [SimuLang.Heapbij](Simuliris/SimuLang/Heapbij.lean) | heapbij_block_size_ne |
+| simulang/globalbij.v | [SimuLang.Globalbij](Simuliris/SimuLang/Globalbij.lean) | log_rel_global_var |
+| simulang/simple_inv/inv.v | [SimuLang.SimpleInv.Inv](Simuliris/SimuLang/SimpleInv/Inv.lean) | sim_free |
+| simulang/hoare.v | [SimuLang.Hoare](Simuliris/SimuLang/Hoare.lean) | source triple notation |
+| simulang/gen_refl.v | [SimuLang.GenRefl](Simuliris/SimuLang/GenRefl.lean) | log_rel_val |
+| simulang/gen_adequacy.v | [SimuLang.GenAdequacy](Simuliris/SimuLang/GenAdequacy.lean) | simplang_adequacy |
+| simulang/pure_refl.v | [SimuLang.PureRefl](Simuliris/SimuLang/PureRefl.lean) | pure_log_rel_structural |
+| simulang/simple_inv/refl.v | [SimuLang.SimpleInv.Refl](Simuliris/SimuLang/SimpleInv/Refl.lean) | log_rel_func |
+| simulang/simple_inv/adequacy.v | [SimuLang.SimpleInv.Adequacy](Simuliris/SimuLang/SimpleInv/Adequacy.lean) | log_rel_adequacy |
+| simulang/simple_inv/examples/paper.v | [SimuLang.SimpleInv.Examples.Paper](Simuliris/SimuLang/SimpleInv/Examples/Paper.lean) | ex_2_4_ctx |
+| simulang/na_inv/na_locs.v | [SimuLang.NaInv.NaLocs](Simuliris/SimuLang/NaInv/NaLocs.lean) | na_locs_in_L_extend |
+| simulang/na_inv/inv.v | [SimuLang.NaInv.Inv](Simuliris/SimuLang/NaInv/Inv.lean) | sim_bij_freeable_ne |
+| simulang/na_inv/refl.v | [SimuLang.NaInv.Refl](Simuliris/SimuLang/NaInv/Refl.lean) | log_rel_func |
+| simulang/na_inv/adequacy.v | [SimuLang.NaInv.Adequacy](Simuliris/SimuLang/NaInv/Adequacy.lean) | log_rel_adequacy |
+| simulang/na_inv/readonly_refl.v | [SimuLang.NaInv.ReadonlyRefl](Simuliris/SimuLang/NaInv/ReadonlyRefl.lean) | readonly_log_rel_structural |
+| simulang/na_inv/examples/paper.v | [SimuLang.NaInv.Examples.Paper](Simuliris/SimuLang/NaInv/Examples/Paper.lean) | hoist_load_both_ctx |
+| playground/fixpoints.v | [Playground.Fixpoints](Simuliris/Playground/Fixpoints.lean) | gfp_mono |
+| playground/language.v | [Playground.Language](Simuliris/Playground/Language.lean) | fair_div_iff |
+| playground/pure_threadpool_sim.v | [Playground.PureThreadpoolSim](Simuliris/Playground/PureThreadpoolSim.lean) | sim_expr_all_preserves_fair_termination |
+| simulang/examples/sum.v | [SimuLang.Examples.Sum](Simuliris/SimuLang/Examples/Sum.lean) | client_sim |
+| simulang/na_inv/examples/data_races.v | [SimuLang.NaInv.Examples.DataRaces](Simuliris/SimuLang/NaInv/Examples/DataRaces.lean) | hoist_load_unknown_ctx |
+| simulang/na_inv/examples/remove_alloc.v | [SimuLang.NaInv.Examples.RemoveAlloc](Simuliris/SimuLang/NaInv/Examples/RemoveAlloc.lean) | remove_alloc_sim |
+| simulang/na_inv/examples/program_transformations_in_weak_memory_models.v | [SimuLang.NaInv.Examples.ProgramTransformationsInWeakMemoryModels](Simuliris/SimuLang/NaInv/Examples/ProgramTransformationsInWeakMemoryModels.lean) | R_RW_sim |
+| simulang/na_inv/examples/derived.v | [SimuLang.NaInv.Examples.Derived](Simuliris/SimuLang/NaInv/Examples/Derived.lean) | sim_exploit_release |
+| simulang/simple_inv/examples/heap_test.v | [SimuLang.SimpleInv.Examples.HeapTest](Simuliris/SimuLang/SimpleInv/Examples/HeapTest.lean) | bij_test.test_bij_free |
+| simulang/simple_inv/examples/reorder_malloc.v | [SimuLang.SimpleInv.Examples.ReorderMalloc](Simuliris/SimuLang/SimpleInv/Examples/ReorderMalloc.lean) | alloc2_reorder_ctx |
+| simulang/simple_inv/examples/while.v | [SimuLang.SimpleInv.Examples.While](Simuliris/SimuLang/SimpleInv/Examples/While.lean) | loop_rec' |
+| simulang/simple_inv/examples/derived.v | [SimuLang.SimpleInv.Examples.Derived](Simuliris/SimuLang/SimpleInv/Examples/Derived.lean) | sim_free_public |
+| base_logic/gen_heap_bij.v | [BaseLogic.GenHeapBij](Simuliris/BaseLogic/GenHeapBij.lean) | gen_heap_bij_init |
+| stacked_borrows/helpers.v | [StackedBorrows.Helpers](Simuliris/StackedBorrows/Helpers.lean) | repeat_lookup_lt_length |
+| stacked_borrows/type.v | [StackedBorrows.Type](Simuliris/StackedBorrows/Type.lean) | sub_ref_types_sum_further |
+| stacked_borrows/locations.v | [StackedBorrows.Locations](Simuliris/StackedBorrows/Locations.lean) | shift_loc_block |
+| stacked_borrows/lang_base.v | [StackedBorrows.LangBase](Simuliris/StackedBorrows/LangBase.lean) | event |
+| stacked_borrows/notation.v | [StackedBorrows.Notation](Simuliris/StackedBorrows/Notation.lean) | solve_closed |
+| stacked_borrows/expr_semantics.v | [StackedBorrows.ExprSemantics](Simuliris/StackedBorrows/ExprSemantics.lean) | mem_expr_step |
+| stacked_borrows/bor_semantics.v | [StackedBorrows.BorSemantics](Simuliris/StackedBorrows/BorSemantics.lean) | bor_step |
+| stacked_borrows/parallel_subst.v | [StackedBorrows.ParallelSubst](Simuliris/StackedBorrows/ParallelSubst.lean) | free_vars_subst_map |
+| stacked_borrows/lang.v | [StackedBorrows.Lang](Simuliris/StackedBorrows/Lang.lean) | bor_lang |
+| stacked_borrows/tactics.v | [StackedBorrows.Tactics](Simuliris/StackedBorrows/Tactics.lean) | base_step |
+| stacked_borrows/defs.v | [StackedBorrows.Defs](Simuliris/StackedBorrows/Defs.lean) | state_upd_calls |
+| stacked_borrows/steps_foreach.v | [StackedBorrows.StepsForeach](Simuliris/StackedBorrows/StepsForeach.lean) | for_each_dom |
+| stacked_borrows/steps_list.v | [StackedBorrows.StepsList](Simuliris/StackedBorrows/StepsList.lean) | stack_item_tagged_NoDup_eq |
+| stacked_borrows/steps_access.v | [StackedBorrows.StepsAccess](Simuliris/StackedBorrows/StepsAccess.lean) | dealloc1_singleton_Some |
+| stacked_borrows/steps_wf.v | [StackedBorrows.StepsWf](Simuliris/StackedBorrows/StepsWf.lean) | base_step_wf |
+| stacked_borrows/steps_progress.v | [StackedBorrows.StepsProgress](Simuliris/StackedBorrows/StepsProgress.lean) | retag_base_step |
+| stacked_borrows/steps_retag.v | [StackedBorrows.StepsRetag](Simuliris/StackedBorrows/StepsRetag.lean) | retag_fn_entry_item_active |
+| stacked_borrows/steps_inv.v | [StackedBorrows.StepsInv](Simuliris/StackedBorrows/StepsInv.lean) | head_alloc_inv |
+| stacked_borrows/class_instances.v | [StackedBorrows.ClassInstances](Simuliris/StackedBorrows/ClassInstances.lean) | safe_implies_retag_weak_result |
+| stacked_borrows/tkmap_view.v | [StackedBorrows.TkmapView](Simuliris/StackedBorrows/TkmapView.lean) | tkmap_insert_big |
+| stacked_borrows/logical_state.v | [StackedBorrows.LogicalState](Simuliris/StackedBorrows/LogicalState.lean) | sbor_init |
+| stacked_borrows/inv_accessors.v | [StackedBorrows.InvAccessors](Simuliris/StackedBorrows/InvAccessors.lean) | bor_state_own_access1_write |
+| stacked_borrows/steps_refl.v | [StackedBorrows.StepsRefl](Simuliris/StackedBorrows/StepsRefl.lean) | sim_fork |
+| stacked_borrows/steps_opt.v | [StackedBorrows.StepsOpt](Simuliris/StackedBorrows/StepsOpt.lean) | source_red_call |
+| stacked_borrows/primitive_laws.v | [StackedBorrows.PrimitiveLaws](Simuliris/StackedBorrows/PrimitiveLaws.lean) | exports |
+| stacked_borrows/proofmode.v | [StackedBorrows.Proofmode](Simuliris/StackedBorrows/Proofmode.lean) | log_rel |
+| stacked_borrows/wf.v | [StackedBorrows.Wf](Simuliris/StackedBorrows/Wf.lean) | expr_gen_ctx_wf_fill |
+| stacked_borrows/log_rel_structural.v | [StackedBorrows.LogRelStructural](Simuliris/StackedBorrows/LogRelStructural.lean) | sim_refl |
+| stacked_borrows/behavior.v | [StackedBorrows.Behavior](Simuliris/StackedBorrows/Behavior.lean) | ctx_ref |
+| stacked_borrows/refl.v | [StackedBorrows.Refl](Simuliris/StackedBorrows/Refl.lean) | log_rel_closed_1 |
+| stacked_borrows/adequacy.v | [StackedBorrows.Adequacy](Simuliris/StackedBorrows/Adequacy.lean) | log_rel_adequacy |
+| stacked_borrows/examples/lib.v | [StackedBorrows.Examples.Lib](Simuliris/StackedBorrows/Examples/Lib.lean) | new_place_safe_reach |
+| stacked_borrows/examples/pure.v | [StackedBorrows.Examples.Pure](Simuliris/StackedBorrows/Examples/Pure.lean) | test1 |
+| stacked_borrows/examples/opt1.v | [StackedBorrows.Examples.Opt1](Simuliris/StackedBorrows/Examples/Opt1.lean) | sim_opt1'_ctx |
+| stacked_borrows/examples/opt1_down.v | [StackedBorrows.Examples.Opt1Down](Simuliris/StackedBorrows/Examples/Opt1Down.lean) | sim_opt1_down_ctx |
+| stacked_borrows/examples/opt2.v | [StackedBorrows.Examples.Opt2](Simuliris/StackedBorrows/Examples/Opt2.lean) | sim_opt2'_ctx |
+| stacked_borrows/examples/opt2_down.v | [StackedBorrows.Examples.Opt2Down](Simuliris/StackedBorrows/Examples/Opt2Down.lean) | sim_opt2_down_ctx |
+| stacked_borrows/examples/opt3.v | [StackedBorrows.Examples.Opt3](Simuliris/StackedBorrows/Examples/Opt3.lean) | sim_opt3_ctx |
+| stacked_borrows/examples/opt3_down.v | [StackedBorrows.Examples.Opt3Down](Simuliris/StackedBorrows/Examples/Opt3Down.lean) | sim_opt3_down_ctx |
+| stacked_borrows/examples/coinductive.v | [StackedBorrows.Examples.Coinductive](Simuliris/StackedBorrows/Examples/Coinductive.lean) | sim_loop_ctx |
+| tree_borrows/locations.v | [TreeBorrows.Locations](Simuliris/TreeBorrows/Locations.lean) | shift_loc_block |
+| tree_borrows/tree.v | [TreeBorrows.Tree](Simuliris/TreeBorrows/Tree.lean) | exists_immediate_child_dec |
+| tree_borrows/lang_base.v | [TreeBorrows.LangBase](Simuliris/TreeBorrows/LangBase.lean) | event |
+| tree_borrows/notation.v | [TreeBorrows.Notation](Simuliris/TreeBorrows/Notation.lean) | solve_closed |
+| tree_borrows/expr_semantics.v | [TreeBorrows.ExprSemantics](Simuliris/TreeBorrows/ExprSemantics.lean) | mem_expr_step |
+| tree_borrows/tree_lemmas.v | [TreeBorrows.TreeLemmas](Simuliris/TreeBorrows/TreeLemmas.lean) | fold_immediate_children_at_count |
+| tree_borrows/bor_semantics.v | [TreeBorrows.BorSemantics](Simuliris/TreeBorrows/BorSemantics.lean) | bor_steps |
+| tree_borrows/bor_lemmas.v | [TreeBorrows.BorLemmas](Simuliris/TreeBorrows/BorLemmas.lean) | create_child_same_rel_dec |
+| tree_borrows/parallel_subst.v | [TreeBorrows.ParallelSubst](Simuliris/TreeBorrows/ParallelSubst.lean) | free_vars_subst_map |
+| tree_borrows/lang.v | [TreeBorrows.Lang](Simuliris/TreeBorrows/Lang.lean) | bor_lang |
+| tree_borrows/tactics.v | [TreeBorrows.Tactics](Simuliris/TreeBorrows/Tactics.lean) | base_step |
+| tree_borrows/defs.v | [TreeBorrows.Defs](Simuliris/TreeBorrows/Defs.lean) | state_upd_calls |
+| tree_borrows/steps_foreach.v | [TreeBorrows.StepsForeach](Simuliris/TreeBorrows/StepsForeach.lean) | init_mem_lookup_fresh_inv |
+| tree_borrows/steps_preserve.v | [TreeBorrows.StepsPreserve](Simuliris/TreeBorrows/StepsPreserve.lean) | memory_access_protected_initialized_preserves_nondis |
+| tree_borrows/steps_wf.v | [TreeBorrows.StepsWf](Simuliris/TreeBorrows/StepsWf.lean) | zero_sized_memory_access_unchanged |
+| tree_borrows/steps_progress.v | [TreeBorrows.StepsProgress](Simuliris/TreeBorrows/StepsProgress.lean) | end_call_base_step |
+| tree_borrows/steps_inv.v | [TreeBorrows.StepsInv](Simuliris/TreeBorrows/StepsInv.lean) | head_alloc_inv |
+| tree_borrows/class_instances.v | [TreeBorrows.ClassInstances](Simuliris/TreeBorrows/ClassInstances.lean) | safe_implies_retag_result_weak |
+| tree_borrows/tkmap_view.v | [TreeBorrows.TkmapView](Simuliris/TreeBorrows/TkmapView.lean) | tkmap_insert_big |
+| tree_borrows/trees_equal/disabled_in_practice.v | [TreeBorrows.TreesEqual.DisabledInPractice](Simuliris/TreeBorrows/TreesEqual/DisabledInPractice.lean) | active_child |
+| tree_borrows/trees_equal/trees_equal_base.v | [TreeBorrows.TreesEqual.TreesEqualBase](Simuliris/TreeBorrows/TreesEqual/TreesEqualBase.lean) | tree_equal_asymmetric_write_pre_protected |
+| tree_borrows/logical_state.v | [TreeBorrows.LogicalState](Simuliris/TreeBorrows/LogicalState.lean) | sbor_init |
+| tree_borrows/trees_equal/random_lemmas.v | [TreeBorrows.TreesEqual.RandomLemmas](Simuliris/TreeBorrows/TreesEqual/RandomLemmas.lean) | parents_not_disabled_child_not_active |
+| tree_borrows/inv_accessors.v | [TreeBorrows.InvAccessors](Simuliris/TreeBorrows/InvAccessors.lean) | loc_controlled_dealloc_update |
+| tree_borrows/tree_access_laws.v | [TreeBorrows.TreeAccessLaws](Simuliris/TreeBorrows/TreeAccessLaws.lean) | local_access_preserves_unchanged |
+| tree_borrows/tag_protected_laws.v | [TreeBorrows.TagProtectedLaws](Simuliris/TreeBorrows/TagProtectedLaws.lean) | call_set_interp_mono |
+| tree_borrows/loc_controlled_laws.v | [TreeBorrows.LocControlledLaws](Simuliris/TreeBorrows/LocControlledLaws.lean) | bor_state_own_no_active_child |
+| tree_borrows/wishlist.v | [TreeBorrows.Wishlist](Simuliris/TreeBorrows/Wishlist.lean) | reexports |
+| tree_borrows/trees_equal/trees_equal_initcall.v | [TreeBorrows.TreesEqual.TreesEqualInitcall](Simuliris/TreeBorrows/TreesEqual/TreesEqualInitcall.lean) | trees_equal_mono |
+| tree_borrows/step_laws/steps_refl.v | [TreeBorrows.StepLaws.StepsRefl](Simuliris/TreeBorrows/StepLaws/StepsRefl.lean) | sim_fork |
+| tree_borrows/trees_equal/trees_equal_more_access.v | [TreeBorrows.TreesEqual.TreesEqualMoreAccess](Simuliris/TreeBorrows/TreesEqual/TreesEqualMoreAccess.lean) | trees_equal_allows_more_access |
+| tree_borrows/trees_equal/trees_equal_preserved_by_access_base.v | [TreeBorrows.TreesEqual.TreesEqualPreservedByAccessBase](Simuliris/TreeBorrows/TreesEqual/TreesEqualPreservedByAccessBase.lean) | disabled_tag_tree_apply_access_irreversible |
+| tree_borrows/trees_equal/trees_equal_transitivity.v | [TreeBorrows.TreesEqual.TreesEqualTransitivity](Simuliris/TreeBorrows/TreesEqual/TreesEqualTransitivity.lean) | trees_equal_trans |
+| tree_borrows/trees_equal/trees_equal_preserved_by_access.v | [TreeBorrows.TreesEqual.TreesEqualPreservedByAccess](Simuliris/TreeBorrows/TreesEqual/TreesEqualPreservedByAccess.lean) | trees_equal_preserved_by_access |
+| tree_borrows/trees_equal/trees_equal_dealloc.v | [TreeBorrows.TreesEqual.TreesEqualDealloc](Simuliris/TreeBorrows/TreesEqual/TreesEqualDealloc.lean) | tree_equal_allows_more_deallocation |
+| tree_borrows/step_laws/steps_refl_delete.v | [TreeBorrows.StepLaws.StepsReflDelete](Simuliris/TreeBorrows/StepLaws/StepsReflDelete.lean) | sim_free_public |
+| tree_borrows/trees_equal/trees_equal_endcall_law.v | [TreeBorrows.TreesEqual.TreesEqualEndcallLaw](Simuliris/TreeBorrows/TreesEqual/TreesEqualEndcallLaw.lean) | disabled_tag_remove_call |
+| tree_borrows/trees_equal/trees_equal_endcall_law_2.v | [TreeBorrows.TreesEqual.TreesEqualEndcallLaw2](Simuliris/TreeBorrows/TreesEqual/TreesEqualEndcallLaw2.lean) | disabled_tag_access_all_protected_initialized |
+| tree_borrows/step_laws/steps_refl_endcall.v | [TreeBorrows.StepLaws.StepsReflEndcall](Simuliris/TreeBorrows/StepLaws/StepsReflEndcall.lean) | sim_endcall |
+| tree_borrows/early_proofmode.v | [TreeBorrows.EarlyProofmode](Simuliris/TreeBorrows/EarlyProofmode.lean) | log_rel |
+| tree_borrows/step_laws/steps_read_write_simple.v | [TreeBorrows.StepLaws.StepsReadWriteSimple](Simuliris/TreeBorrows/StepLaws/StepsReadWriteSimple.lean) | sim_write_public |
+| tree_borrows/trees_equal/trees_equal_create_child.v | [TreeBorrows.TreesEqual.TreesEqualCreateChild](Simuliris/TreeBorrows/TreesEqual/TreesEqualCreateChild.lean) | trees_equal_create_child |
+| tree_borrows/step_laws/steps_retag.v | [TreeBorrows.StepLaws.StepsRetag](Simuliris/TreeBorrows/StepLaws/StepsRetag.lean) | sim_retag_public |
+| tree_borrows/step_laws/steps_opt.v | [TreeBorrows.StepLaws.StepsOpt](Simuliris/TreeBorrows/StepLaws/StepsOpt.lean) | source_red_call |
+| tree_borrows/step_laws/steps_local.v | [TreeBorrows.StepLaws.StepsLocal](Simuliris/TreeBorrows/StepLaws/StepsLocal.lean) | sim_free_local |
+| tree_borrows/trees_equal/disabled_tag_rejects_read_precisely.v | [TreeBorrows.TreesEqual.DisabledTagRejectsReadPrecisely](Simuliris/TreeBorrows/TreesEqual/DisabledTagRejectsReadPrecisely.lean) | read_fails_disabled_tag_or_prot_act_child |
+| tree_borrows/step_laws/steps_unique.v | [TreeBorrows.StepLaws.StepsUnique](Simuliris/TreeBorrows/StepLaws/StepsUnique.lean) | sim_write_activate_protected |
+| tree_borrows/trees_equal/trees_equal_asymmetric_prot.v | [TreeBorrows.TreesEqual.TreesEqualAsymmetricProt](Simuliris/TreeBorrows/TreesEqual/TreesEqualAsymmetricProt.lean) | tree_equal_asymmetric_write_protected |
+| tree_borrows/step_laws/steps_prot.v | [TreeBorrows.StepLaws.StepsProt](Simuliris/TreeBorrows/StepLaws/StepsProt.lean) | source_write_protected_active |
+| tree_borrows/trees_equal/trees_equal_source_read.v | [TreeBorrows.TreesEqual.TreesEqualSourceRead](Simuliris/TreeBorrows/TreesEqual/TreesEqualSourceRead.lean) | tree_equal_asymmetric_read_source |
+| tree_borrows/step_laws/steps_source_only.v | [TreeBorrows.StepLaws.StepsSourceOnly](Simuliris/TreeBorrows/StepLaws/StepsSourceOnly.lean) | source_copy_in_simulation |
+| tree_borrows/steps_all.v | [TreeBorrows.StepsAll](Simuliris/TreeBorrows/StepsAll.lean) | reexports |
+| tree_borrows/primitive_laws.v | [TreeBorrows.PrimitiveLaws](Simuliris/TreeBorrows/PrimitiveLaws.lean) | reexports |
+| tree_borrows/proofmode.v | [TreeBorrows.Proofmode](Simuliris/TreeBorrows/Proofmode.lean) | reexports |
+| tree_borrows/wf.v | [TreeBorrows.Wf](Simuliris/TreeBorrows/Wf.lean) | expr_genCtxWf_fill |
+| tree_borrows/log_rel_structural.v | [TreeBorrows.LogRelStructural](Simuliris/TreeBorrows/LogRelStructural.lean) | sim_refl |
+| tree_borrows/behavior.v | [TreeBorrows.Behavior](Simuliris/TreeBorrows/Behavior.lean) | ctx_ref |
+| tree_borrows/refl.v | [TreeBorrows.Refl](Simuliris/TreeBorrows/Refl.lean) | log_rel_closed_1 |
+| tree_borrows/adequacy.v | [TreeBorrows.Adequacy](Simuliris/TreeBorrows/Adequacy.lean) | log_rel_adequacy |
+| tree_borrows/examples/lib.v | [TreeBorrows.Examples.Lib](Simuliris/TreeBorrows/Examples/Lib.lean) | new_place_safe_reach |
+| tree_borrows/examples/protected/mutable_reorder_read_down.v | [TreeBorrows.Examples.Protected.MutableReorderReadDown](Simuliris/TreeBorrows/Examples/Protected/MutableReorderReadDown.lean) | prot_mutable_reorder_read_down_ctx |
+| tree_borrows/examples/protected/mutable_reorder_read_up.v | [TreeBorrows.Examples.Protected.MutableReorderReadUp](Simuliris/TreeBorrows/Examples/Protected/MutableReorderReadUp.lean) | prot_mutable_reorder_read_up_ctx |
+| tree_borrows/examples/protected/shared_reorder_read_down_escaped.v | [TreeBorrows.Examples.Protected.SharedReorderReadDownEscaped](Simuliris/TreeBorrows/Examples/Protected/SharedReorderReadDownEscaped.lean) | prot_shared_reorder_read_down_escaped_ctx |
+| tree_borrows/examples/protected/shared_reorder_read_up_escaped.v | [TreeBorrows.Examples.Protected.SharedReorderReadUpEscaped](Simuliris/TreeBorrows/Examples/Protected/SharedReorderReadUpEscaped.lean) | prot_shared_reorder_read_up_escaped_ctx |
+| tree_borrows/examples/protected/shared_insert_read.v | [TreeBorrows.Examples.Protected.SharedInsertRead](Simuliris/TreeBorrows/Examples/Protected/SharedInsertRead.lean) | prot_shared_insert_read_ctx |
+| tree_borrows/examples/protected/shared_insert_read_coinductive.v | [TreeBorrows.Examples.Protected.SharedInsertReadCoinductive](Simuliris/TreeBorrows/Examples/Protected/SharedInsertReadCoinductive.lean) | unprot_shared_insert_read_coinductive_ctx |
+| tree_borrows/examples/protected/mutable_reorder_write_down_activated.v | [TreeBorrows.Examples.Protected.MutableReorderWriteDownActivated](Simuliris/TreeBorrows/Examples/Protected/MutableReorderWriteDownActivated.lean) | prot_mutable_reorder_write_down_activated_ctx |
+| tree_borrows/examples/protected/mutable_reorder_write_up_activated.v | [TreeBorrows.Examples.Protected.MutableReorderWriteUpActivated](Simuliris/TreeBorrows/Examples/Protected/MutableReorderWriteUpActivated.lean) | prot_mutable_reorder_write_up_activated_ctx |
+| tree_borrows/examples/protected/mutable_reorder_write_up_activated_paper.v | [TreeBorrows.Examples.Protected.MutableReorderWriteUpActivatedPaper](Simuliris/TreeBorrows/Examples/Protected/MutableReorderWriteUpActivatedPaper.lean) | prot_mutable_reorder_write_up_activated_paper_ctx |
+| tree_borrows/examples/unprotected/mutable_delete_read.v | [TreeBorrows.Examples.Unprotected.MutableDeleteRead](Simuliris/TreeBorrows/Examples/Unprotected/MutableDeleteRead.lean) | unprot_mutable_delete_read_ctx |
+| tree_borrows/examples/unprotected/shared_delete_read_escaped.v | [TreeBorrows.Examples.Unprotected.SharedDeleteReadEscaped](Simuliris/TreeBorrows/Examples/Unprotected/SharedDeleteReadEscaped.lean) | unprot_shared_delete_read_escaped_ctx |
+| tree_borrows/examples/unprotected/shared_delete_read_escaped_coinductive.v | [TreeBorrows.Examples.Unprotected.SharedDeleteReadEscapedCoinductive](Simuliris/TreeBorrows/Examples/Unprotected/SharedDeleteReadEscapedCoinductive.lean) | unprot_shared_delete_read_escaped_coinductive_ctx |
+| tree_borrows/examples/pure.v | [TreeBorrows.Examples.Pure](Simuliris/TreeBorrows/Examples/Pure.lean) | test1 |
+| tree_borrows/read_read_reorder/low_level.v | [TreeBorrows.ReadReadReorder.LowLevel](Simuliris/TreeBorrows/ReadReadReorder/LowLevel.lean) | bor_steps_CopyEvt_commutes |
+| tree_borrows/read_read_reorder/equivalence_def.v | [TreeBorrows.ReadReadReorder.EquivalenceDef](Simuliris/TreeBorrows/ReadReadReorder/EquivalenceDef.lean) | eventually_equal |
+| tree_borrows/read_read_reorder/read_reorder.v | [TreeBorrows.ReadReadReorder.ReadReorder](Simuliris/TreeBorrows/ReadReadReorder/ReadReorder.lean) | read_reorder |
 
 All 171 files in `_RocqProject` have counterparts. The sections below
 record the coverage, evidence and differences for each group.
+
+## Reading Rocq names
+
+A `rocq_alias` on a record's `mk` names its Rocq constructor, including
+the default `Build_…` names. Projection aliases follow the fields in record
+order. Some Rocq names denote syntax. Lean abbreviations with declarations
+carry aliases too. For syntax that expands directly, use this index
+(exception 2). Local notation ends with the section that introduced it.
+
+| Source | Rocq spelling | Where to look in Lean |
+| --- | --- | --- |
+| simulation/language.v:27,90 | `mixin_prog` | Local `mixin_prog F` in each scope. The first use supplies the mixin's `Func` binder. |
+| simulation/closed_sim.v:21 | `expr_rel` | The imported `ExprRel` from `Simulation.Slsls` has the same expansion. |
+| simulang/logical_heap.v:195 | `block_size` | Local `block_size` fixes the heap names. |
+| simulang/notation.v:13–16,110–113 | `Seq`, `SeqEctx`, `Alloc`, `Free`, `NONE`, `NONEV`, `SOME`, `SOMEV` | The first four take parenthesized operands. Use `sl` for option expressions and `sv` for option values. |
+| simulang/gen_refl.v:17–18, pure_refl.v:13–14, globalbij.v:15–16, log_rel_structural.v:10–11, heapbij.v:40 | `val_rel`, `log_rel` | Local `vrel` and `lrel`. Heapbij needs only `vrel`. |
+| simulang/simple_inv/inv.v:17–18 and na_inv/inv.v:67–68 | `val_rel`, `log_rel` | The same names scoped to the corresponding invariant. |
+| stacked_borrows/notation.v:45,96 and tree_borrows/notation.v:79 | `int`, `Skip` | `sbt(int)`, `sb(Skip)` and `tb(Skip)`. |
+| stacked_borrows/logical_state.v:111 and tree_borrows/logical_state.v:182 | `state_rel` | The local notation fixes the scalar relation in `BijectionLemmas`. Its earlier definition carries the alias. |
+| stacked_borrows/inv_accessors.v:16 and tree_borrows/inv_accessors.v:17–18 | `bor_interp`, `bor_interp_inner` | Local notation supplies `scRel`. Only Tree Borrows has the inner interpretation. |
+| tree_borrows/bor_semantics.v:1011 | `unwrap` | Local `unwrap` supplies the equality proof to `unpackOption`. |
+
+Two declarations end in `Abort` at the pin. Neither
+`simulang/na_inv/examples/derived.v:251–254`'s `target_store_sc` nor
+`stacked_borrows/tkmap_view.v:445–450`'s `tkmap_view_make_public`
+exports a theorem. The sixteen `Succeed Example foo` checks in
+`tree_borrows/bor_semantics.v:1033–1048` likewise leave no constant.
+The corresponding anonymous Lean examples check the same equalities.
 
 ## logic/satisfiable.v
 

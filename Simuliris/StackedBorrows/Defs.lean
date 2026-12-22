@@ -77,6 +77,7 @@ structure StateWf (s : State) : Prop where
   nonEmpty : WfNonEmpty s.sst
   cidAgree : WfCidIncl s.scs s.snc
 
+attribute [rocq_alias simuliris.stacked_borrows.defs.Build_state_wf] StateWf.mk
 attribute [rocq_alias simuliris.stacked_borrows.defs.state_wf_dom] StateWf.dom
 attribute [rocq_alias simuliris.stacked_borrows.defs.state_wf_stack_item] StateWf.stackItem
 attribute [rocq_alias simuliris.stacked_borrows.defs.state_wf_non_empty] StateWf.nonEmpty

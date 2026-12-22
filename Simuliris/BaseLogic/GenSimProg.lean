@@ -31,6 +31,7 @@ class GenProgGpreS (GF : BundledGFunctors) (F C : Type) [DecidableEq F] [Pos.Cou
     [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F] where
   genProgPreInG : ElemG GF (constOF (GenProgR F C))
 
+attribute [rocq_alias simuliris.base_logic.gen_sim_prog.Build_gen_progGpreS] GenProgGpreS.mk
 attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_pre_inG] GenProgGpreS.genProgPreInG
 attribute [reducible, instance] GenProgGpreS.genProgPreInG
 

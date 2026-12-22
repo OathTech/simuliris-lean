@@ -19,11 +19,13 @@ https://gitlab.mpi-sws.org/FP/stacked-borrows -/
 
 namespace Simuliris.StackedBorrows
 
+@[rocq_alias simuliris.stacked_borrows.lang_base.call_id]
 abbrev CallId := Nat
 
 @[rocq_alias simuliris.stacked_borrows.lang_base.call_id_set]
 abbrev CallIdSet := GSet CallId
 
+@[rocq_alias simuliris.stacked_borrows.lang_base.ptr_id]
 abbrev PtrId := Nat
 
 @[rocq_alias simuliris.stacked_borrows.lang_base.tag]
@@ -123,6 +125,7 @@ attribute [rocq_alias simuliris.stacked_borrows.lang_base.LtOp] BinOp.lt
 attribute [rocq_alias simuliris.stacked_borrows.lang_base.LeOp] BinOp.le
 attribute [rocq_alias simuliris.stacked_borrows.lang_base.OffsetOp] BinOp.offset
 
+@[rocq_alias simuliris.stacked_borrows.lang_base.fname]
 abbrev FName := Ident
 
 @[rocq_alias simuliris.stacked_borrows.lang_base.scalar]

@@ -218,6 +218,7 @@ fixpoint and finally the thread's delay. -/
 def csimExprAll (π : Nat) (P : PairPool Λ) : PROP :=
   iprop([∗list] i ↦ p ∈ P, csimExpr (liftPost (extRel (π + i))) (π + i) p.1 p.2)
 
+@[rocq_alias simuliris.simulation.fairness_adequacy.must_step_all]
 abbrev mustStepAll (π : Nat) : MustStepFunc PROP Λ := mustStep (csimExprAll π)
 
 theorem PairPool.lookup_pair {P : PairPool Λ} {i : Nat} {t u : Λ.expr}

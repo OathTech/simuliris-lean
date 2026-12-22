@@ -48,8 +48,11 @@ def StackedBorrowsWf : ExprHead → Prop
   | .place .. => False
   | _ => True
 
+@[rocq_alias simuliris.stacked_borrows.behavior.expr_wf]
 abbrev ExprWf := GenExprWf StackedBorrowsWf
+@[rocq_alias simuliris.stacked_borrows.behavior.ectx_wf]
 abbrev EctxWf := GenEctxWf StackedBorrowsWf
+@[rocq_alias simuliris.stacked_borrows.behavior.ctx_wf]
 abbrev CtxWf := GenCtxWf StackedBorrowsWf
 
 @[rocq_alias simuliris.stacked_borrows.behavior.ctx_ref]

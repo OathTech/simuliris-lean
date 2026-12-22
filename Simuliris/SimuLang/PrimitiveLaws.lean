@@ -96,6 +96,7 @@ class SHeapInvSupportsLoad (o : Order) : Prop where
     HeapWf σₛ →
     s.sheapInv Pₛ σₛ Tₛ ⊢ s.sheapInv Pₛ σₛ (Tₛ.set π (fill Kₛ (.val v)))
 
+attribute [rocq_alias simuliris.simulang.primitive_laws.Build_sheapInvSupportsLoad] SHeapInvSupportsLoad.mk
 attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_load] SHeapInvSupportsLoad.sheapInv_load
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsStore]
@@ -109,6 +110,7 @@ class SHeapInvSupportsStore (o : Order) : Prop where
     s.sheapInv Pₛ σₛ Tₛ ⊢
       s.sheapInv Pₛ (stateUpdHeap (·.insert lₛ (.read 0, v')) σₛ) (Tₛ.set π (fill Kₛ sl(#())))
 
+attribute [rocq_alias simuliris.simulang.primitive_laws.Build_sheapInvSupportsStore] SHeapInvSupportsStore.mk
 attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_store] SHeapInvSupportsStore.sheapInv_store
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsAlloc]
@@ -125,6 +127,7 @@ class SHeapInvSupportsAlloc : Prop where
           {fresh σₛ.usedDynBlocks} ∪ σₛ.usedDynBlocks, σₛ.globals⟩
         (Tₛ.set π (fill Kₛ sl(#(dynLoc (fresh σₛ.usedDynBlocks)))))
 
+attribute [rocq_alias simuliris.simulang.primitive_laws.Build_sheapInvSupportsAlloc] SHeapInvSupportsAlloc.mk
 attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_alloc] SHeapInvSupportsAlloc.sheapInv_alloc
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsFree]
@@ -138,6 +141,7 @@ class SHeapInvSupportsFree : Prop where
     s.sheapInv Pₛ σₛ Tₛ ⊢
       s.sheapInv Pₛ (stateUpdHeap (freeMem l n.toNat) σₛ) (Tₛ.set π (fill Kₛ sl(#())))
 
+attribute [rocq_alias simuliris.simulang.primitive_laws.Build_sheapInvSupportsFree] SHeapInvSupportsFree.mk
 attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_free] SHeapInvSupportsFree.sheapInv_free
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsFork]
@@ -149,6 +153,7 @@ class SHeapInvSupportsFork : Prop where
     HeapWf σₛ →
     s.sheapInv Pₛ σₛ Tₛ ⊢ s.sheapInv Pₛ σₛ (Tₛ.set π (fill Kₛ sl(#())) ++ [eₛ])
 
+attribute [rocq_alias simuliris.simulang.primitive_laws.Build_sheapInvSupportsFork] SHeapInvSupportsFork.mk
 attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_fork] SHeapInvSupportsFork.sheapInv_fork
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvStateIndependent]
@@ -157,6 +162,7 @@ class SHeapInvStateIndependent : Prop where
       (P₂ : SimpLang.Prog) (σ₂ : State) (T₂ : List Expr) :
     s.sheapInv P₁ σ₁ T₁ ⊢ s.sheapInv P₂ σ₂ T₂
 
+attribute [rocq_alias simuliris.simulang.primitive_laws.Build_sheapInvStateIndependent] SHeapInvStateIndependent.mk
 attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_state_independent] SHeapInvStateIndependent.sheapInv_state_independent
 
 export SHeapInvSupportsLoad (sheapInv_load)
@@ -267,8 +273,10 @@ scoped notation:65 f:66 " @ₜ " fn:66 =>
 scoped notation:65 f:66 " @ₛ " fn:66 =>
   hasFun (hG := sheapG_genProgG.genProgInGSource) f fn
 
+@[rocq_alias simuliris.simulang.primitive_laws.target_block_size]
 abbrev targetBlockSize (l : Loc) := heapBlockSize (GF := GF) gs.sheapG_heapTarget l 1
 
+@[rocq_alias simuliris.simulang.primitive_laws.source_block_size]
 abbrev sourceBlockSize (l : Loc) := heapBlockSize (GF := GF) gs.sheapG_heapSource l 1
 
 abbrev targetFreeable (l : Loc) := heapFreeable (GF := GF) gs.sheapG_heapTarget l 1
@@ -283,12 +291,16 @@ scoped notation:50 "† " l:51 " …?s " n:51 => sourceFreeable l n
 scoped notation:50 "† " l:51 " …s " n:51 => sourceFreeable l (some n)
 scoped notation:50 "† " l:51 " …s " "-" => sourceFreeable l none
 
+@[rocq_alias simuliris.simulang.primitive_laws.target_globals]
 abbrev targetGlobals := heapGlobals (GF := GF) gs.sheapG_heapTarget
 
+@[rocq_alias simuliris.simulang.primitive_laws.target_global]
 abbrev targetGlobal := heapGlobal (GF := GF) gs.sheapG_heapTarget
 
+@[rocq_alias simuliris.simulang.primitive_laws.source_globals]
 abbrev sourceGlobals := heapGlobals (GF := GF) gs.sheapG_heapSource
 
+@[rocq_alias simuliris.simulang.primitive_laws.source_global]
 abbrev sourceGlobal := heapGlobal (GF := GF) gs.sheapG_heapSource
 
 end Notation

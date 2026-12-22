@@ -38,6 +38,7 @@ structure DivExec (p : Prog Λ) (T : TPool Λ) (σ : Λ.state) where
   theExec : Exec Λ
   exec_diverges : Diverges p theExec T σ
 
+attribute [rocq_alias simuliris.simulation.fairness.Build_div_exec] DivExec.mk
 attribute [rocq_alias simuliris.simulation.fairness.the_exec] DivExec.theExec
 attribute [rocq_alias simuliris.simulation.fairness.exec_diverges] DivExec.exec_diverges
 
@@ -519,6 +520,7 @@ def delaysForTrace : List Nat → Delays → Delays
 def activeOnly (T : TPool Λ) (D : Delays) : Delays :=
   GMap.filter (fun i _ => decide (i ∈ activeThreads T)) D
 
+@[rocq_alias simuliris.simulation.fairness.trace_delays]
 abbrev traceDelays (T : TPool Λ) (I : List Nat) (D : Delays) := activeOnly T (delaysForTrace I D)
 
 @[rocq_alias simuliris.simulation.fairness.pool_step_to_fair_pool_step]

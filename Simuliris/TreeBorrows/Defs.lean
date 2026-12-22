@@ -36,6 +36,7 @@ structure ItemWf (it : Item) (nxtp : Tag) (nxtc : CallId) : Prop where
   permsValid : GMap.Forall (fun _ => LazyPermWf) it.iperm
   permReachable : it.initp ≠ .disabled → GMap.Forall (fun _ v => Reach it.initp v.perm) it.iperm
 
+attribute [rocq_alias simuliris.tree_borrows.defs.Build_item_wf] ItemWf.mk
 attribute [rocq_alias simuliris.tree_borrows.defs.item_tag_valid] ItemWf.tagValid
 attribute [rocq_alias simuliris.tree_borrows.defs.item_cid_valid] ItemWf.cidValid
 attribute [rocq_alias simuliris.tree_borrows.defs.item_default_perm_valid] ItemWf.defaultPermValid
@@ -161,6 +162,7 @@ structure StateWf (s : State) : Prop where
   rootsActive : TreeRootsCompatible s.strs s.shp
   cidAgree : WfCidIncl s.scs s.snc
 
+attribute [rocq_alias simuliris.tree_borrows.defs.Build_state_wf] StateWf.mk
 attribute [rocq_alias simuliris.tree_borrows.defs.state_wf_dom] StateWf.dom
 attribute [rocq_alias simuliris.tree_borrows.defs.state_wf_tree_unq] StateWf.treeUnq
 attribute [rocq_alias simuliris.tree_borrows.defs.state_wf_tree_more_init] StateWf.treeMoreInit

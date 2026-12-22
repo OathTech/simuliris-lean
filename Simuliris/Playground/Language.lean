@@ -34,8 +34,11 @@ attribute [rocq_alias simuliris.playground.language.is_val] Language.isVal
 attribute [rocq_alias simuliris.playground.language.val_no_step] Language.val_no_step
 attribute [reducible, instance] Language.isVal
 
+@[rocq_alias simuliris.playground.language.pool]
 abbrev Pool (Λ : Language) := List (Λ.expr × Λ.expr)
+@[rocq_alias simuliris.playground.language.trace]
 abbrev Trace := List Nat
+@[rocq_alias simuliris.playground.language.delays]
 abbrev Delays := GMap Nat Nat
 
 abbrev Pool.tgt {Λ : Language} (P : Pool Λ) := P.map Prod.fst
@@ -366,6 +369,7 @@ def delaysForTrace : List Nat → Delays → Delays
 def activeOnly (T : List Λ.expr) (D : Delays) : Delays :=
   GMap.filter (fun i _ => decide (i ∈ activeThreads T)) D
 
+@[rocq_alias simuliris.playground.language.trace_delays]
 abbrev traceDelays (T : List Λ.expr) (I : List Nat) (D : Delays) := activeOnly T (delaysForTrace I D)
 
 omit Λ in

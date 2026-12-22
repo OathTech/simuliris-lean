@@ -72,6 +72,7 @@ structure HeapNames where
   heapBlockSizeName : GName
   heapGlobalsName : GName
 
+attribute [rocq_alias simuliris.simulang.logical_heap.Build_heap_names] HeapNames.mk
 attribute [rocq_alias simuliris.simulang.logical_heap.heap_name] HeapNames.heapName
 attribute [rocq_alias simuliris.simulang.logical_heap.heap_block_size_name] HeapNames.heapBlockSizeName
 attribute [rocq_alias simuliris.simulang.logical_heap.heap_globals_name] HeapNames.heapGlobalsName

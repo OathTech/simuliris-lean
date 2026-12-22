@@ -28,6 +28,7 @@ structure PureStep (e₁ e₂ : Λ.expr) : Prop where
   det (P σ₁ e₂' σ₂ efs) :
     PrimStep P e₁ σ₁ e₂' σ₂ efs → σ₂ = σ₁ ∧ e₂' = e₂ ∧ efs = []
 
+attribute [rocq_alias simuliris.simulation.lifting.Build_pure_step] PureStep.mk
 attribute [rocq_alias simuliris.simulation.lifting.pure_step_safe] PureStep.safe
 attribute [rocq_alias simuliris.simulation.lifting.pure_step_det] PureStep.det
 
@@ -81,6 +82,7 @@ structure PureBaseStep (e₁ e₂ : Λ.expr) : Prop where
   det (P σ₁ e₂' σ₂ efs) :
     Λ.baseStep P e₁ σ₁ e₂' σ₂ efs → σ₂ = σ₁ ∧ e₂' = e₂ ∧ efs = []
 
+attribute [rocq_alias simuliris.simulation.lifting.Build_pure_base_step] PureBaseStep.mk
 attribute [rocq_alias simuliris.simulation.lifting.pure_base_step_safe] PureBaseStep.safe
 attribute [rocq_alias simuliris.simulation.lifting.pure_base_step_det] PureBaseStep.det
 

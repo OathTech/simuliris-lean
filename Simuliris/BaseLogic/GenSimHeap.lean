@@ -36,6 +36,7 @@ class GenHeapGpreS (L V : Type) (GF : BundledGFunctors)
   genHeapPreMetaG : GhostMapG GF L GName (GMap L)
   genHeapPreDataG : ElemG GF (constOF MetaUR)
 
+attribute [rocq_alias simuliris.base_logic.gen_sim_heap.Build_gen_heapGpreS] GenHeapGpreS.mk
 attribute [rocq_alias simuliris.base_logic.gen_sim_heap.gen_heap_pre_heapG] GenHeapGpreS.genHeapPreHeapG
 attribute [rocq_alias simuliris.base_logic.gen_sim_heap.gen_heap_pre_metaG] GenHeapGpreS.genHeapPreMetaG
 attribute [rocq_alias simuliris.base_logic.gen_sim_heap.gen_heap_pre_dataG] GenHeapGpreS.genHeapPreDataG

@@ -30,6 +30,8 @@ variable (R : Loc → Loc → IProp GF) [∀ t s, Persistent (R t s)]
 variable (threadOwn : ThreadId → IProp GF)
 local stepindex Nat
 local bi (IProp GF)
+local notation "vrel" => genValRel R
+local notation "lrel" => genLogRel (Λ := simpLang) vrel threadOwn
 
 /-- Global names are pure here. Their interpretation still needs the
 global bijection in the invariant. -/

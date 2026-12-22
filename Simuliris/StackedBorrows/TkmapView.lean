@@ -240,6 +240,7 @@ instance tkmapViewRel_discrete [OFE.Discrete V] : IsViewRelDiscrete (tkmapViewRe
 
 end Rel
 
+@[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view]
 abbrev TkmapView (K V : Type _) [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V] :=
   View (tkmapViewRelRaw K V)
 

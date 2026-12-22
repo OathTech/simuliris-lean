@@ -30,6 +30,7 @@ local bi (IProp GF)
 variable {GF : BundledGFunctors}
 
 section Lemmas
+local notation "bor_interp" => borInterp scRel
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.init_mem_dom_L]
 theorem initMem_dom_L (l : Loc) (n : Nat) (h : Mem) :
@@ -199,8 +200,8 @@ theorem borInterp_alloc_local [BorStateGS GF] (σₜ σₛ : State) (T : Ty) :
     let nt := σₜ.snp
     StateWf ⟨initMem lₜ (tsize T) σₜ.shp, initStacks σₜ.sst lₜ (tsize T) (.tagged nt), σₜ.scs, σₜ.snp.succ, σₜ.snc⟩ →
     StateWf ⟨initMem lₛ (tsize T) σₛ.shp, initStacks σₛ.sst lₛ (tsize T) (.tagged nt), σₛ.scs, σₛ.snp.succ, σₛ.snc⟩ →
-    ⊢ borInterp scRel σₜ σₛ ==∗
-      borInterp scRel
+    ⊢ bor_interp σₜ σₛ ==∗
+      bor_interp
         ⟨initMem lₜ (tsize T) σₜ.shp, initStacks σₜ.sst lₜ (tsize T) (.tagged nt), σₜ.scs, σₜ.snp.succ, σₜ.snc⟩
         ⟨initMem lₛ (tsize T) σₛ.shp, initStacks σₛ.sst lₛ (tsize T) (.tagged nt), σₛ.scs, σₛ.snp.succ, σₛ.snc⟩ ∗
       nt $$ᵏ .local_ ∗ lₜ ↦t∗[.local_]{nt} (List.replicate (tsize T) .poison) ∗
@@ -316,7 +317,7 @@ theorem borInterp_alloc_local [BorStateGS GF] (σₜ σₛ : State) (T : Ty) :
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_readN_target_local]
 theorem borInterp_readN_target_local [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (l : Loc) (v : Value) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦t∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦t∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗
       ⌜∀ i : Nat, i < v.length → σₜ.shp[l +ₗ i]? = v[i]?⌝ ∗
       ⌜∀ i : Nat, i < v.length → BorStateOwn (l +ₗ i) t .local_ σₜ⌝ := by
   unfold borInterp borAuth
@@ -341,7 +342,7 @@ theorem borInterp_readN_target_local [BorStateGS GF] (σₜ σₛ : State) (t : 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_readN_target_protected]
 theorem borInterp_readN_target_protected [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (tk : TagKind) (l : Loc) (v : Value)
     (c : CallId) (M : CallSet) (hprot : ∀ i : Nat, i < v.length → CallSetIn M t (l +ₗ i)) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦t∗[tk]{t} v -∗ t $$ᵏ tk -∗ c @@ M -∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦t∗[tk]{t} v -∗ t $$ᵏ tk -∗ c @@ M -∗
       ⌜∀ i : Nat, i < v.length → σₜ.shp[l +ₗ i]? = v[i]?⌝ ∗
       ⌜∀ i : Nat, i < v.length → BorStateOwn (l +ₗ i) t tk σₜ⌝ := by
   unfold borInterp borAuth
@@ -369,7 +370,7 @@ theorem borInterp_readN_target_protected [BorStateGS GF] (σₜ σₛ : State) (
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_readN_target]
 theorem borInterp_readN_target [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (tk : TagKind) (l : Loc) (v : Value) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦t∗[tk]{t} v -∗ t $$ᵏ tk -∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦t∗[tk]{t} v -∗ t $$ᵏ tk -∗
       ⌜∀ i : Nat, i < v.length → LocControlled (l +ₗ i) t tk (v !!! i) σₜ⌝ := by
   unfold borInterp borAuth
   dsimp only [tagToken, arrayTagTarget, arrayTag]
@@ -386,7 +387,7 @@ theorem borInterp_readN_target [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_readN_source]
 theorem borInterp_readN_source [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (tk : TagKind) (l : Loc) (v : Value) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦s∗[tk]{t} v -∗ t $$ᵏ tk -∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦s∗[tk]{t} v -∗ t $$ᵏ tk -∗
       ⌜∀ i : Nat, i < v.length → LocControlled (l +ₗ i) t tk (v !!! i) σₛ⌝ := by
   unfold borInterp borAuth
   dsimp only [tagToken, arrayTagSource, arrayTag]
@@ -404,7 +405,7 @@ theorem borInterp_readN_source [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_readN_source_protected]
 theorem borInterp_readN_source_protected [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (tk : TagKind) (l : Loc) (v : Value)
     (c : CallId) (M : CallSet) (hprot : ∀ i : Nat, i < v.length → CallSetIn M t (l +ₗ i)) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦s∗[tk]{t} v -∗ t $$ᵏ tk -∗ c @@ M -∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦s∗[tk]{t} v -∗ t $$ᵏ tk -∗ c @@ M -∗
       ⌜∀ i : Nat, i < v.length → σₛ.shp[l +ₗ i]? = v[i]?⌝ ∗
       ⌜∀ i : Nat, i < v.length → BorStateOwn (l +ₗ i) t tk σₛ⌝ := by
   unfold borInterp borAuth
@@ -433,7 +434,7 @@ theorem borInterp_readN_source_protected [BorStateGS GF] (σₜ σₛ : State) (
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_readN_source_local]
 theorem borInterp_readN_source_local [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (l : Loc) (v : Value) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦s∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦s∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗
       ⌜∀ i : Nat, i < v.length → σₛ.shp[l +ₗ i]? = v[i]?⌝ ∗
       ⌜∀ i : Nat, i < v.length → BorStateOwn (l +ₗ i) t .local_ σₛ⌝ := by
   unfold borInterp borAuth
@@ -563,8 +564,8 @@ theorem stateWf_upd_mem (σ : State) (l : Loc) (sc : Scalar) (hs : σ.shp[l]?.is
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_write_target_local]
 theorem borInterp_write_target_local [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (l : Loc)
     (sc sc' : Scalar) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦t[.local_]{t} sc -∗ t $$ᵏ .local_ ==∗
-      borInterp scRel (stateUpdMem (fun h => h.insert l sc') σₜ) σₛ ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦t[.local_]{t} sc -∗ t $$ᵏ .local_ ==∗
+      bor_interp (stateUpdMem (fun h => h.insert l sc') σₜ) σₛ ∗
       l ↦t[.local_]{t} sc' ∗ t $$ᵏ .local_ := by
   unfold borInterp borAuth
   dsimp only [heapViewTarget, tkToFrac, tagToken]
@@ -635,8 +636,8 @@ theorem borInterp_write_target_local [BorStateGS GF] (σₜ σₛ : State) (t : 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_writeN_target_local]
 theorem borInterp_writeN_target_local [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
     (l : Loc) (v v' : Value) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦t∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗ ⌜v'.length = v.length⌝ ==∗
-      borInterp scRel (stateUpdMem (writeMem l v') σₜ) σₛ ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦t∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗ ⌜v'.length = v.length⌝ ==∗
+      bor_interp (stateUpdMem (writeMem l v') σₜ) σₛ ∗
       l ↦t∗[.local_]{t} v' ∗ t $$ᵏ .local_ := by
   dsimp only [arrayTagTarget, arrayTag]
   irevert %l %v
@@ -678,8 +679,8 @@ theorem borInterp_writeN_target_local [BorStateGS GF] (σₜ σₛ : State) (t :
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_write_source_local]
 theorem borInterp_write_source_local [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (l : Loc)
     (sc sc' : Scalar) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦s[.local_]{t} sc -∗ t $$ᵏ .local_ ==∗
-      borInterp scRel σₜ (stateUpdMem (fun h => h.insert l sc') σₛ) ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦s[.local_]{t} sc -∗ t $$ᵏ .local_ ==∗
+      bor_interp σₜ (stateUpdMem (fun h => h.insert l sc') σₛ) ∗
       l ↦s[.local_]{t} sc' ∗ t $$ᵏ .local_ := by
   unfold borInterp borAuth
   dsimp only [heapViewSource, tkToFrac, tagToken]
@@ -755,8 +756,8 @@ theorem borInterp_write_source_local [BorStateGS GF] (σₜ σₛ : State) (t : 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_writeN_source_local]
 theorem borInterp_writeN_source_local [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
     (l : Loc) (v v' : Value) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦s∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗ ⌜v'.length = v.length⌝ ==∗
-      borInterp scRel σₜ (stateUpdMem (writeMem l v') σₛ) ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦s∗[.local_]{t} v -∗ t $$ᵏ .local_ -∗ ⌜v'.length = v.length⌝ ==∗
+      bor_interp σₜ (stateUpdMem (writeMem l v') σₛ) ∗
       l ↦s∗[.local_]{t} v' ∗ t $$ᵏ .local_ := by
   dsimp only [arrayTagSource, arrayTag]
   irevert %l %v
@@ -803,8 +804,8 @@ theorem locProtectedBy_mem_insert (σ : State) (t : PtrId) (l : Loc) (c : CallId
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_write_target_protected]
 theorem borInterp_write_target_protected [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (l : Loc)
     (sc sc' : Scalar) (c : CallId) (M : CallSet) (hl : CallSetIn M t l) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦t[.unq]{t} sc -∗ c @@ M -∗ t $$ᵏ .unq ==∗
-      borInterp scRel (stateUpdMem (fun h => h.insert l sc') σₜ) σₛ ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦t[.unq]{t} sc -∗ c @@ M -∗ t $$ᵏ .unq ==∗
+      bor_interp (stateUpdMem (fun h => h.insert l sc') σₜ) σₛ ∗
       l ↦t[.unq]{t} sc' ∗ c @@ M ∗ t $$ᵏ .unq := by
   unfold borInterp borAuth
   dsimp only [heapViewTarget, tkToFrac, tagToken, callSetToken, callSetIs]
@@ -880,8 +881,8 @@ theorem borInterp_write_target_protected [BorStateGS GF] (σₜ σₛ : State) (
 theorem borInterp_writeN_target_protected [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
     (l : Loc) (v v' : Value) (c : CallId) (M : CallSet)
     (hin : ∀ i : Nat, i < v.length → CallSetIn M t (l +ₗ i)) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦t∗[.unq]{t} v -∗ t $$ᵏ .unq -∗ c @@ M -∗ ⌜v'.length = v.length⌝ ==∗
-      borInterp scRel (stateUpdMem (writeMem l v') σₜ) σₛ ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦t∗[.unq]{t} v -∗ t $$ᵏ .unq -∗ c @@ M -∗ ⌜v'.length = v.length⌝ ==∗
+      bor_interp (stateUpdMem (writeMem l v') σₜ) σₛ ∗
       l ↦t∗[.unq]{t} v' ∗ c @@ M ∗ t $$ᵏ .unq := by
   dsimp only [arrayTagTarget, arrayTag]
   irevert %l %v %hin
@@ -927,8 +928,8 @@ theorem borInterp_writeN_target_protected [BorStateGS GF] (σₜ σₛ : State) 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_write_source_protected]
 theorem borInterp_write_source_protected [BorStateGS GF] (σₜ σₛ : State) (t : PtrId) (l : Loc)
     (sc sc' : Scalar) (c : CallId) (M : CallSet) (hl : CallSetIn M t l) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦s[.unq]{t} sc -∗ c @@ M -∗ t $$ᵏ .unq ==∗
-      borInterp scRel σₜ (stateUpdMem (fun h => h.insert l sc') σₛ) ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦s[.unq]{t} sc -∗ c @@ M -∗ t $$ᵏ .unq ==∗
+      bor_interp σₜ (stateUpdMem (fun h => h.insert l sc') σₛ) ∗
       l ↦s[.unq]{t} sc' ∗ c @@ M ∗ t $$ᵏ .unq := by
   unfold borInterp borAuth
   dsimp only [heapViewSource, tkToFrac, tagToken, callSetToken, callSetIs]
@@ -1010,8 +1011,8 @@ theorem borInterp_write_source_protected [BorStateGS GF] (σₜ σₛ : State) (
 theorem borInterp_writeN_source_protected [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
     (l : Loc) (v v' : Value) (c : CallId) (M : CallSet)
     (hin : ∀ i : Nat, i < v.length → CallSetIn M t (l +ₗ i)) :
-    ⊢ borInterp scRel σₜ σₛ -∗ l ↦s∗[.unq]{t} v -∗ t $$ᵏ .unq -∗ c @@ M -∗ ⌜v'.length = v.length⌝ ==∗
-      borInterp scRel σₜ (stateUpdMem (writeMem l v') σₛ) ∗
+    ⊢ bor_interp σₜ σₛ -∗ l ↦s∗[.unq]{t} v -∗ t $$ᵏ .unq -∗ c @@ M -∗ ⌜v'.length = v.length⌝ ==∗
+      bor_interp σₜ (stateUpdMem (writeMem l v') σₛ) ∗
       l ↦s∗[.unq]{t} v' ∗ c @@ M ∗ t $$ᵏ .unq := by
   dsimp only [arrayTagSource, arrayTag]
   irevert %l %v %hin

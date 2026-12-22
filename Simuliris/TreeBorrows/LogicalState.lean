@@ -96,6 +96,7 @@ class BorStateGpreS (GF : BundledGFunctors) where
   pubCallPreInG : GhostMapG GF CallId Unit (GMap CallId)
   taintedTagPreCollection : GhostMapG GF (Tag × Loc) Unit (GMap (Tag × Loc))
 
+attribute [rocq_alias simuliris.tree_borrows.logical_state.Build_bor_stateGpreS] BorStateGpreS.mk
 attribute [rocq_alias simuliris.tree_borrows.logical_state.call_pre_inG] BorStateGpreS.callPreInG
 attribute [rocq_alias simuliris.tree_borrows.logical_state.tag_pre_inG] BorStateGpreS.tagPreInG
 attribute [rocq_alias simuliris.tree_borrows.logical_state.heap_view_pre_inG] BorStateGpreS.heapViewPreInG
@@ -227,24 +228,25 @@ end StateBijection
 section BijectionLemmas
 
 variable (R : Scalar → Scalar → IProp GF)
+local notation "state_rel" => stateRel R
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_get_pure]
 theorem stateRel_get_pure (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ ⌜TreesEqual σₛ.scs .forwards σₛ.strs σₜ.strs ∧ σₛ.snp = σₜ.snp ∧ σₛ.snc = σₜ.snc ∧ σₛ.scs = σₜ.scs⌝ := by
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ ⌜TreesEqual σₛ.scs .forwards σₛ.strs σₜ.strs ∧ σₛ.snp = σₜ.snp ∧ σₛ.snc = σₜ.snc ∧ σₛ.scs = σₜ.scs⌝ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, -⟩
   exact pure_intro ⟨hs, hp, hn, hc⟩
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_trees_eq]
 theorem stateRel_trees_eq (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ ⌜TreesEqual σₛ.scs .forwards σₛ.strs σₜ.strs⌝ := by
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ ⌜TreesEqual σₛ.scs .forwards σₛ.strs σₜ.strs⌝ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, -⟩
   exact pure_intro hs
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_trees_eq_2]
 theorem stateRel_trees_eq_2 (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ ⌜TreesEqual σₜ.scs .forwards σₛ.strs σₜ.strs⌝ := by
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ ⌜TreesEqual σₜ.scs .forwards σₛ.strs σₜ.strs⌝ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, -⟩
   ipureintro
@@ -253,28 +255,28 @@ theorem stateRel_trees_eq_2 (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_snp_eq]
 theorem stateRel_snp_eq (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ ⌜σₛ.snp = σₜ.snp⌝ := by
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ ⌜σₛ.snp = σₜ.snp⌝ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, -⟩
   exact pure_intro hp
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_snc_eq]
 theorem stateRel_snc_eq (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ ⌜σₛ.snc = σₜ.snc⌝ := by
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ ⌜σₛ.snc = σₜ.snc⌝ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, -⟩
   exact pure_intro hn
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_calls_eq]
 theorem stateRel_calls_eq (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ ⌜σₛ.scs = σₜ.scs⌝ := by
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ ⌜σₛ.scs = σₜ.scs⌝ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, -⟩
   exact pure_intro hc
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_dom_eq]
 theorem stateRel_dom_eq (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ ⌜dom σₜ.shp = dom σₛ.shp⌝ := by
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ ⌜dom σₜ.shp = dom σₛ.shp⌝ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, -⟩
   exact pure_intro hd.symm
@@ -282,7 +284,7 @@ theorem stateRel_dom_eq (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (�
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_upd_pub_both]
 theorem stateRel_upd_pub_both (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State)
     (l : Loc) (scₜ scₛ : Scalar) :
-    ⊢ R scₜ scₛ -∗ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ stateRel R Mtag Mₜ Mcall
+    ⊢ R scₜ scₛ -∗ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ state_rel Mtag Mₜ Mcall
       (stateUpdMem (fun h => h.insert l scₜ) σₜ) (stateUpdMem (fun h => h.insert l scₛ) σₛ) := by
   unfold stateRel
   iintro Hs ⟨%hd, %hs, %hp, %hn, %hc, Hrel⟩
@@ -326,7 +328,7 @@ theorem privLoc_upd_insert (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap)
 theorem stateRel_upd_priv_target (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State)
     (l : Loc) (t : Tag) (sc : Scalar) (hsome : σₜ.shp[l]?.isSome)
     (hpriv : PrivLoc Mtag Mₜ Mcall t l) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ stateRel R Mtag (heapletInsert Mₜ (t, l) sc) Mcall
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ state_rel Mtag (heapletInsert Mₜ (t, l) sc) Mcall
       (stateUpdMem (fun h => h.insert l sc) σₜ) σₛ := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, Hrel⟩
@@ -353,7 +355,7 @@ theorem stateRel_upd_priv_target (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : Ca
 theorem stateRel_upd_priv_source (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State)
     (l : Loc) (t : Tag) (sc : Scalar) (hsome : σₜ.shp[l]?.isSome)
     (hpriv : PrivLoc Mtag Mₜ Mcall t l) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗ stateRel R Mtag Mₜ Mcall σₜ
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗ state_rel Mtag Mₜ Mcall σₜ
       (stateUpdMem (fun h => h.insert l sc) σₛ) := by
   unfold stateRel
   iintro ⟨%hd, %hs, %hp, %hn, %hc, Hrel⟩
@@ -377,7 +379,7 @@ theorem stateRel_upd_priv_source (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : Ca
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_pub_if_not_priv]
 theorem stateRel_pub_if_not_priv (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) (l : Loc) :
-    ⊢ ⌜σₜ.shp[l]?.isSome⌝ -∗ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗
+    ⊢ ⌜σₜ.shp[l]?.isSome⌝ -∗ state_rel Mtag Mₜ Mcall σₜ σₛ -∗
       ⌜∀ t, ¬ PrivLoc Mtag Mₜ Mcall t l⌝ -∗ pubLoc R σₜ σₛ l := by
   unfold stateRel
   iintro %h ⟨-, -, -, -, -, Hrel⟩ %hn
@@ -388,7 +390,7 @@ theorem stateRel_pub_if_not_priv (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : Ca
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_heap_lookup_Some]
 theorem stateRel_heap_lookup_Some (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) :
-    ⊢ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗
+    ⊢ state_rel Mtag Mₜ Mcall σₜ σₛ -∗
       ∀ l : Loc, ⌜σₜ.shp[l]?.isSome⌝ ↔ ⌜σₛ.shp[l]?.isSome⌝ := by
   unfold stateRel
   iintro ⟨%hd, -⟩
@@ -402,7 +404,7 @@ theorem stateRel_heap_lookup_Some (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : C
 
 @[rocq_alias simuliris.tree_borrows.logical_state.state_rel_pub_or_priv]
 theorem stateRel_pub_or_priv (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : CallMap) (σₜ σₛ : State) (l : Loc) :
-    ⊢ ⌜σₜ.shp[l]?.isSome⌝ -∗ stateRel R Mtag Mₜ Mcall σₜ σₛ -∗
+    ⊢ ⌜σₜ.shp[l]?.isSome⌝ -∗ state_rel Mtag Mₜ Mcall σₜ σₛ -∗
       pubLoc R σₜ σₛ l ∨ ⌜∃ t, PrivLoc Mtag Mₜ Mcall t l⌝ := by
   unfold stateRel
   iintro Hsome ⟨-, -, -, -, -, Hl⟩
@@ -1867,6 +1869,7 @@ instance sborGS_simulirisGS [gs : SBorGS GF] : SimulirisGS (IProp GF) borLang wh
     iintro H
     iexact H
 
+@[rocq_alias simuliris.tree_borrows.logical_state.log_rel]
 abbrev logRel [SBorGS GF] :=
   genLogRel (Λ := borLang) (PROP := IProp GF) rrel (fun _ => iprop(True))
 

@@ -27,6 +27,8 @@ variable (R : Loc → Loc → IProp GF) [∀ t s, Persistent (R t s)]
 variable (threadOwn : ThreadId → IProp GF)
 local stepindex Nat
 local bi (IProp GF)
+local notation "vrel" => genValRel R
+local notation "lrel" => genLogRel (Λ := simpLang) vrel threadOwn
 
 @[rocq_alias simuliris.simulang.globalbij.globalbij_interp]
 def globalbijInterp : IProp GF :=
@@ -84,7 +86,7 @@ theorem sim_global_var (x : Ident) (π : ThreadId) (Φ : Expr → Expr → IProp
 
 @[rocq_alias simuliris.simulang.globalbij.log_rel_global_var]
 theorem logRel_global_var (x : Ident) (hr : SHeapInvContainsGlobalbij R) :
-    ⊢ genLogRel (Λ := simpLang) (genValRel R) threadOwn (.globalVar x) (.globalVar x) := by
+    ⊢ lrel (.globalVar x) (.globalVar x) := by
   unfold genLogRel
   iintro !> %π %xs #Hs Ht
   to_sim

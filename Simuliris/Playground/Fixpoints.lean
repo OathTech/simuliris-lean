@@ -37,6 +37,7 @@ class Lattice (L : Type u) (leq : outParam (L → L → Prop)) [HasEquiv.{_,0} L
   lattice_preorder : PreOrder leq
   lattice_equivalence : IsEquivalence (L := L) (· ≈ ·)
 
+attribute [rocq_alias simuliris.playground.fixpoints.Build_Lattice] Lattice.mk
 attribute [rocq_alias simuliris.playground.fixpoints.sup] Lattice.sup
 attribute [rocq_alias simuliris.playground.fixpoints.inf] Lattice.inf
 attribute [rocq_alias simuliris.playground.fixpoints.sup_is_upper_bound] Lattice.sup_is_upper_bound
@@ -54,6 +55,7 @@ class Mono {L : Type u} {leq : L → L → Prop} [HasEquiv.{_,0} L] [Lattice L l
     (f : L → L) : Prop where
   mono (l₁ l₂ : L) : leq l₁ l₂ → leq (f l₁) (f l₂)
 
+attribute [rocq_alias simuliris.playground.fixpoints.Build_Mono] Mono.mk
 attribute [rocq_alias simuliris.playground.fixpoints.mono] Mono.mono
 open Mono
 

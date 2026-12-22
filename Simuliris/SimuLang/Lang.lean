@@ -148,6 +148,7 @@ attribute [rocq_alias simuliris.simulang.lang.simp_lang.FreeN] Expr.freeN
 attribute [rocq_alias simuliris.simulang.lang.simp_lang.Load] Expr.load
 attribute [rocq_alias simuliris.simulang.lang.simp_lang.Store] Expr.store
 
+@[rocq_alias simuliris.simulang.lang.simp_lang.of_val]
 abbrev ofVal := Expr.val
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.to_val]

@@ -48,8 +48,11 @@ def TreeBorrowsWf : ExprHead → Prop
   | .place .. => False
   | _ => True
 
+@[rocq_alias simuliris.tree_borrows.behavior.expr_wf]
 abbrev ExprWf := GenExprWf TreeBorrowsWf
+@[rocq_alias simuliris.tree_borrows.behavior.ectx_wf]
 abbrev EctxWf := GenEctxWf TreeBorrowsWf
+@[rocq_alias simuliris.tree_borrows.behavior.ctx_wf]
 abbrev CtxWf := GenCtxWf TreeBorrowsWf
 
 @[rocq_alias simuliris.tree_borrows.behavior.ctx_ref]

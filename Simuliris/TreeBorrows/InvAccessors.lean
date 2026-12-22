@@ -31,6 +31,8 @@ local bi (IProp GF)
 variable {GF : BundledGFunctors}
 
 section Lemmas
+local notation "bor_interp" => borInterp scRel
+local notation "bor_interp_inner" => borInterpInner scRel
 
 @[rocq_alias simuliris.tree_borrows.inv_accessors.init_mem_dom_L]
 theorem initMem_dom_L (l : Loc) (n : Nat) (h : Mem) :
@@ -168,7 +170,7 @@ variable [BorStateGS GF]
 @[rocq_alias simuliris.tree_borrows.inv_accessors.bor_interp_local_shapes_tree_target]
 theorem bor_interp_local_shapes_tree_target (σₜ σₛ : State)
     (Mcall : CallMap) (Mtag : TagMap) (Mₜ Mₛ : TaggedHeap) (t : Tag) (l : Loc) (scs : Value) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦t∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦t∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
       ⌜∃ it, σₜ.strs[l.1]? = some (.branch it .empty .empty) ∧
         RootInvariant l.1 it σₜ.shp ∧ t = it.itag⌝ := by
   unfold borInterpInner borAuth
@@ -215,7 +217,7 @@ theorem bor_interp_local_shapes_tree_target (σₜ σₛ : State)
 @[rocq_alias simuliris.tree_borrows.inv_accessors.bor_interp_local_shapes_tree_source]
 theorem bor_interp_local_shapes_tree_source (σₜ σₛ : State)
     (Mcall : CallMap) (Mtag : TagMap) (Mₜ Mₛ : TaggedHeap) (t : Tag) (l : Loc) (scs : Value) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦s∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦s∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
       ⌜∃ it, σₛ.strs[l.1]? = some (.branch it .empty .empty) ∧
         RootInvariant l.1 it σₛ.shp ∧ t = it.itag⌝ := by
   unfold borInterpInner borAuth
@@ -262,7 +264,7 @@ theorem bor_interp_local_shapes_tree_source (σₜ σₛ : State)
 @[rocq_alias simuliris.tree_borrows.inv_accessors.bor_interp_readN_target_local]
 theorem bor_interp_readN_target_local (σₜ σₛ : State)
     (Mcall : CallMap) (Mtag : TagMap) (Mₜ Mₛ : TaggedHeap) (t : Tag) (l : Loc) (scs : Value) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦t∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦t∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
       ⌜∀ i : Nat, i < scs.length → σₜ.shp[l +ₗ i]? = scs[i]?⌝ ∗
       ⌜∃ it, σₜ.strs[l.1]? = some (.branch it .empty .empty) ∧
         RootInvariant l.1 it σₜ.shp ∧ t = it.itag⌝ := by
@@ -293,7 +295,7 @@ theorem bor_interp_readN_target_local (σₜ σₛ : State)
 @[rocq_alias simuliris.tree_borrows.inv_accessors.bor_interp_readN_source_local]
 theorem bor_interp_readN_source_local (σₜ σₛ : State)
     (Mcall : CallMap) (Mtag : TagMap) (Mₜ Mₛ : TaggedHeap) (t : Tag) (l : Loc) (scs : Value) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦s∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦s∗[.local_]{t} scs -∗ t $$ᵏ .local_ -∗
       ⌜∀ i : Nat, i < scs.length → σₛ.shp[l +ₗ i]? = scs[i]?⌝ ∗
       ⌜∃ it, σₛ.strs[l.1]? = some (.branch it .empty .empty) ∧
         RootInvariant l.1 it σₛ.shp ∧ t = it.itag⌝ := by
@@ -340,7 +342,7 @@ theorem bor_interp_readN_target_protected (σₜ σₛ : State)
     (hl : ∀ off, Range'Contains (lrd.2, sz) off →
       ∃ ae, L[(lrd.1, off)]? = some (.ensuringAccess ae))
     (hm : M[t]? = some L) (hn : scsrd.length ≠ 0) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ c @@ M -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ c @@ M -∗
       lhl ↦t∗[tk]{t} scshl -∗ t $$ᵏ tk -∗
       ∃ it tr, ⌜σₜ.strs[lrd.1]? = some tr ∧ TreeLookup tr t it ∧
         ProtectorIsActive it.iprot σₜ.scs ∧ ∀ i : Nat, i < scsrd.length →
@@ -502,7 +504,7 @@ theorem bor_interp_readN_source_protected (σₜ σₛ : State)
     (hl : ∀ off, Range'Contains (lrd.2, sz) off →
       ∃ ae, L[(lrd.1, off)]? = some (.ensuringAccess ae))
     (hm : M[t]? = some L) (hn : scsrd.length ≠ 0) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ c @@ M -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ c @@ M -∗
       lhl ↦s∗[tk]{t} scshl -∗ t $$ᵏ tk -∗
       ∃ it tr, ⌜σₛ.strs[lrd.1]? = some tr ∧ TreeLookup tr t it ∧
         ProtectorIsActive it.iprot σₛ.scs ∧ ∀ i : Nat, i < scsrd.length →
@@ -562,7 +564,7 @@ theorem bor_interp_readN_source_protected (σₜ σₛ : State)
 theorem bor_interp_readN_target (σₜ σₛ : State)
     (Mcall : CallMap) (Mtag : TagMap) (Mₜ Mₛ : TaggedHeap) (t : Tag) (tk : TagKind)
     (l : Loc) (vₜ : Value) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦t∗[tk]{t} vₜ -∗ t $$ᵏ tk -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦t∗[tk]{t} vₜ -∗ t $$ᵏ tk -∗
       ⌜∀ i : Nat, i < vₜ.length → LocControlled (l +ₗ i) t tk (vₜ !!! i) σₜ⌝ := by
   unfold borInterpInner borAuth
   iintro ⟨⟨Hc, HtagAuth, HtAuth, HsAuth⟩, Htainted, Hpub, #Hrel, %hc, %ht, %hws, %hwt⟩
@@ -583,7 +585,7 @@ theorem bor_interp_readN_target (σₜ σₛ : State)
 theorem bor_interp_readN_source (σₜ σₛ : State)
     (Mcall : CallMap) (Mtag : TagMap) (Mₜ Mₛ : TaggedHeap) (t : Tag) (tk : TagKind)
     (l : Loc) (vₛ : Value) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦s∗[tk]{t} vₛ -∗ t $$ᵏ tk -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ l ↦s∗[tk]{t} vₛ -∗ t $$ᵏ tk -∗
       ⌜∀ i : Nat, i < vₛ.length → LocControlled (l +ₗ i) t tk (vₛ !!! i) σₛ⌝ := by
   unfold borInterpInner borAuth
   iintro ⟨⟨Hc, HtagAuth, HtAuth, HsAuth⟩, Htainted, Hpub, #Hrel, %hc, %ht, %hws, %hwt⟩
@@ -608,7 +610,7 @@ theorem bor_interp_readN_source_after_accesss (b : Bool) (σₜ σₛ : State)
     (hn : scsrd.length ≠ 0) (hcontains : TreesContain t σₛ.strs lrd.1)
     (ha : (applyWithinTrees (memoryAccessMaybeNonchildrenOnly b .read σₛ.scs t
       (lrd.2, scsrd.length)) lrd.1 σₛ.strs).isSome) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ lhl ↦s∗[tk]{t} scshl -∗ t $$ᵏ tk -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ lhl ↦s∗[tk]{t} scshl -∗ t $$ᵏ tk -∗
       ∃ it tr, ⌜σₛ.strs[lrd.1]? = some tr ∧ TreeLookup tr t it ∧
         ∀ i : Nat, i < scsrd.length → BorStateOwnOn (lrd +ₗ i) t tk σₛ it tr ∧
           σₛ.shp[lrd +ₗ i]? = scsrd[i]?⌝ := by
@@ -680,7 +682,7 @@ theorem bor_interp_readN_target_after_accesss (b : Bool) (σₜ σₛ : State)
     (hn : scsrd.length ≠ 0) (hcontains : TreesContain t σₜ.strs lrd.1)
     (ha : (applyWithinTrees (memoryAccessMaybeNonchildrenOnly b .read σₜ.scs t
       (lrd.2, scsrd.length)) lrd.1 σₜ.strs).isSome) :
-    ⊢ borInterpInner scRel σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ lhl ↦t∗[tk]{t} scshl -∗ t $$ᵏ tk -∗
+    ⊢ bor_interp_inner σₜ σₛ Mcall Mtag Mₜ Mₛ -∗ lhl ↦t∗[tk]{t} scshl -∗ t $$ᵏ tk -∗
       ∃ it tr, ⌜σₜ.strs[lrd.1]? = some tr ∧ TreeLookup tr t it ∧
         ∀ i : Nat, i < scsrd.length → BorStateOwnOn (lrd +ₗ i) t tk σₜ it tr ∧
           σₜ.shp[lrd +ₗ i]? = scsrd[i]?⌝ := by

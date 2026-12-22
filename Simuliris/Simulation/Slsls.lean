@@ -43,6 +43,7 @@ variable {PROP : Type _} [BI PROP] [upd : BIUpdate PROP] [aff : BIAffine PROP]
 variable {Λ : Language} [s : SimulirisGS PROP Λ]
 local bi PROP
 
+@[rocq_alias simuliris.simulation.slsls.expr_rel]
 abbrev ExprRel (PROP : Type _) (Λ : Language) := Λ.expr → Λ.expr → PROP
 abbrev SimFunc (PROP : Type _) (Λ : Language) := ExprRel PROP Λ → ThreadId → ExprRel PROP Λ
 

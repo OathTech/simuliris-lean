@@ -190,6 +190,7 @@ instance simPool_mono : Mono (SimPoolBody (Λ := Λ)) where
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_expr_all]
 def SimExprAll (P : Pool Λ) := ∀ t s, (t, s) ∈ P → SimExpr t s
 
+@[rocq_alias simuliris.playground.pure_threadpool_sim.local_all]
 abbrev LocalAll := lfp (MustStep (SimExprAll (Λ := Λ)))
 
 private theorem projected_lookup {P : Pool Λ} {j : Nat} {t s : Λ.expr}

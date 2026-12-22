@@ -26,6 +26,7 @@ class Satisfiable (sat : PROP → Prop) : Prop where
   sat_bupd (P : PROP) : sat iprop(|==> P) → sat P
   sat_exists {X : Type u} (Φ : X → PROP) : sat iprop(∃ x, Φ x) → ∃ x, sat (Φ x)
 
+attribute [rocq_alias simuliris.logic.satisfiable.Build_Satisfiable] Satisfiable.mk
 attribute [rocq_alias simuliris.logic.satisfiable.sat_mono] Satisfiable.sat_mono
 attribute [rocq_alias simuliris.logic.satisfiable.sat_elim] Satisfiable.sat_elim
 attribute [rocq_alias simuliris.logic.satisfiable.sat_bupd] Satisfiable.sat_bupd
