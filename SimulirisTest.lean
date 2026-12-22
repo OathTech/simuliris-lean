@@ -144,3 +144,12 @@ import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualAsymmetricProt
 import SimulirisTest.TreeBorrows.StepLaws.StepsProt
 import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualSourceRead
 import SimulirisTest.TreeBorrows.StepLaws.StepsSourceOnly
+import SimulirisTest.TreeBorrows.StepsAll
+import SimulirisTest.TreeBorrows.PrimitiveLaws
+import SimulirisTest.TreeBorrows.Proofmode
+import SimulirisTest.TreeBorrows.Wf
+import SimulirisTest.TreeBorrows.LogRelStructural
+import SimulirisTest.TreeBorrows.Behavior
+import SimulirisTest.TreeBorrows.Refl
+import SimulirisTest.TreeBorrows.Adequacy
+import SimulirisTest.TreeBorrows.Examples.Lib

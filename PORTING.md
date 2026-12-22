@@ -158,9 +158,18 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/step_laws/steps_prot.v | TreeBorrows.StepLaws.StepsProt | source_write_protected_active |
 | tree_borrows/trees_equal/trees_equal_source_read.v | TreeBorrows.TreesEqual.TreesEqualSourceRead | tree_equal_asymmetric_read_source |
 | tree_borrows/step_laws/steps_source_only.v | TreeBorrows.StepLaws.StepsSourceOnly | source_copy_in_simulation |
+| tree_borrows/steps_all.v | TreeBorrows.StepsAll | reexports |
+| tree_borrows/primitive_laws.v | TreeBorrows.PrimitiveLaws | reexports |
+| tree_borrows/proofmode.v | TreeBorrows.Proofmode | reexports |
+| tree_borrows/wf.v | TreeBorrows.Wf | expr_genCtxWf_fill |
+| tree_borrows/log_rel_structural.v | TreeBorrows.LogRelStructural | sim_refl |
+| tree_borrows/behavior.v | TreeBorrows.Behavior | ctx_ref |
+| tree_borrows/refl.v | TreeBorrows.Refl | log_rel_closed_1 |
+| tree_borrows/adequacy.v | TreeBorrows.Adequacy | log_rel_adequacy |
+| tree_borrows/examples/lib.v | TreeBorrows.Examples.Lib | new_place_safe_reach |
 
-One hundred and forty-six files complete. The next gap is the export
-list in `tree_borrows/steps_all.v`.
+One hundred and fifty-five files complete. The next gap is
+`tree_borrows/examples/protected/mutable_reorder_read_down.v`.
 
 ## logic/satisfiable.v
 
@@ -2919,3 +2928,75 @@ program and value arguments are available directly to clients.
   exposes LogicalState. Unfold `willReadInSimulation` immediately
   before introducing the persistent relation so Lean can find
   the instance on `valueRel`.
+
+## tree_borrows/steps_all.v, primitive_laws.v and proofmode.v
+
+* The three export lists first gather all ten step modules,
+  then add the two generic program and heap interfaces,
+  language notation and tactics, then EarlyProofmode.
+  The import-only tests use a theorem from each step module,
+  a zero-sized source write and a target write under
+  `target_apply`. Exception 2 at proofmode.v:3. Lean opens
+  `Iris.BI` and the scoped `SimProof` notation in the client.
+
+## tree_borrows/wf.v, log_rel_structural.v and behavior.v
+
+* Wf lines 8–101. Well-formed values exclude pointer and call
+  literals. As in Stacked Borrows, expression head restrictions
+  are parameters, case branches use the mapped predicates, and
+  filling is proved by induction over contexts. Match both
+  interior mutability and size in the retag head. The client
+  checks a middle arm inside a fork.
+* LogRelStructural lines 16–113. Preserve the source head
+  hypothesis and head equality. Use expression induction and
+  paired list lookup, then reverse induction on evaluation and
+  arbitrary contexts. `sim_refl` specializes to the zipped
+  substitutions and weakens the relation on them. The generic
+  results live under `LogRelStructural` to leave room for the
+  concrete corollaries (exception 2). The import of the proof
+  mode here and in Refl and Adequacy goes to EarlyProofmode.
+* Behavior lines 8–58. Both states must be initial. The result
+  observation relates any two places, compares values pointwise
+  and permits any scalar for source poison. The default predicate
+  excludes literal places. `contextAtMain` chooses a caller and
+  checks the free variable condition on the two filled terms.
+
+## tree_borrows/refl.v and adequacy.v
+
+* Refl lines 8–140. Discharge singleton substitutions for
+  functions, reinsert a let binding, simulate the argument before
+  the function and use the public call-ID laws. Lines 141–459
+  transfer pointer equality in both directions by agreement of
+  heap domains and inequality by scalar inversion. Invert the
+  target step separately from the safety witness. For retagging,
+  retain size, mutability and retag kind in the compatibility
+  lemma. The private case rule uses paired branch lookup, also
+  in the recursive while proof. The pointer test supplies the
+  public tag and assumes no allocation.
+* Lines 461–547 keep the upstream `sb` prefix even for Tree
+  Borrows. Split source and target, eliminate the literal place,
+  apply the compatibility lemmas, then specialize reflexivity
+  and both context rules. The closed simulation uses
+  `genLogRel_closed_1`.
+* Adequacy lines 8–64. Extract call-ID equality directly from
+  `scRel`. Induct on the target value for paired observations.
+  `progRel_adequacy` uses `slsls_adequacy`, `sat_mono`,
+  `sbor_init` and `rrel_obs`. `logRel_adequacy` uses
+  `isat_intro`, `progRel_refl_insert`, `logRel_func`,
+  `logRel_ctx` and `logRel_refl`. Checked these direct
+  dependencies in the proof terms. The clients use the
+  concrete signature for poison refinement and well-formed
+  reflexivity.
+
+## tree_borrows/examples/lib.v
+
+* Lines 7–88. Scalars occupy one slot. Keep both place
+  constructors, prove the whole-range update by index and use
+  source safety for size before the two local stores. The reach
+  proof uses strong allocation safety, constructs the memory
+  and borrow steps and binds the let. Weak write safety yields
+  the initializer length and the place alternative is impossible.
+  Both consequences are checked separately. Exception 2 at
+  line 10 uses a reducible abbreviation for binding the
+  allocation under substitution, as in the Stacked Borrows
+  examples.
