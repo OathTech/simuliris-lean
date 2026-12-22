@@ -31,9 +31,14 @@ abbrev ord (A : Type) [Countable A] : Ord A := ⟨compareOn encode⟩
 theorem transOrd (A : Type) [Countable A] : @Std.TransOrd A (ord A) :=
   inferInstanceAs (Std.TransCmp (compareOn (encode (A := A))))
 
-theorem lawfulEqOrd (A : Type) [Countable A] : @Std.LawfulEqOrd A (ord A) where
+/-- A positive encoding also works for keys above the universe of `Countable`. -/
+theorem lawfulEqOrdOfInjective {A : Type _} {f : A → Pos} (hf : f.Injective) :
+    @Std.LawfulEqOrd A ⟨compareOn f⟩ where
   compare_self := Std.ReflCmp.compare_self (cmp := Ord.compare (α := Pos))
-  eq_of_compare h := encode_inj (Std.LawfulEqOrd.eq_of_compare (α := Pos) h)
+  eq_of_compare h := hf (Std.LawfulEqOrd.eq_of_compare (α := Pos) h)
+
+theorem lawfulEqOrd (A : Type) [Countable A] : @Std.LawfulEqOrd A (ord A) :=
+  lawfulEqOrdOfInjective (f := encode) encode_inj
 
 end Pos.Countable
 

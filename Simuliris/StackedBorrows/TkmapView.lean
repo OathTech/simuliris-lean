@@ -112,15 +112,18 @@ theorem tagKindR_incl_eq (k₁ k₂ : TagKindR) (hv : ✓ k₂) (incl : k₁ ≼
 end TagKind
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_fragUR]
-private abbrev tkmapViewFragUR {K V : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V] : UORA (GMap K (TagKindR × Agree V)) :=
+private abbrev tkmapViewFragUR (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+    (V : Type _) [OFE V] : UORA (GMap K (TagKindR × Agree V)) :=
   inferInstance
 
 section Rel
 
-variable {K V : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V]
+variable {K : Type _} [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+  {V : Type _} [OFE V]
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_rel_raw]
-def tkmapViewRelRaw (K V : Type _) [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V]
+def tkmapViewRelRaw (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+    (V : Type _) [OFE V]
     (n : Nat) (m : GMap K (TagKind × V)) (f : GMap K (TagKindR × Agree V)) : Prop :=
   GMap.Forall (fun k dv => ∃ v tk, dv.2 ≡{n}≡ toAgree v ∧ dv.1 ≡{n}≡ toTgkR tk ∧
     m[k]? = some (tk, v)) f
@@ -245,23 +248,28 @@ instance tkmapViewRel_discrete [OFE.Discrete V] : IsViewRelDiscrete (tkmapViewRe
 end Rel
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view]
-abbrev TkmapView (K V : Type _) [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V] :=
+abbrev TkmapView (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+    (V : Type _) [OFE V] :=
   View (tkmapViewRelRaw K V)
 
 section ViewTypes
 
-variable {K V : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V]
+variable {K : Type _} [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+  {V : Type _} [OFE V]
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_viewO]
-abbrev tkmapViewO (K V : Type _) [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V] :
+abbrev tkmapViewO (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+    (V : Type _) [OFE V] :
     OFE (TkmapView K V) := inferInstance
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_viewR]
-abbrev tkmapViewR (K V : Type _) [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V] :
+abbrev tkmapViewR (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+    (V : Type _) [OFE V] :
     ORA (TkmapView K V) := inferInstance
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_viewUR]
-abbrev tkmapViewUR (K V : Type _) [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [OFE V] :
+abbrev tkmapViewUR (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+    (V : Type _) [OFE V] :
     UORA (TkmapView K V) := inferInstance
 
 open View One PartialMap LawfulPartialMap
@@ -464,43 +472,33 @@ theorem tkmapView_both_valid_L (m : GMap K (TagKind × V)) (k : K) (tk : TagKind
 
 open Algebra GMap
 
-private theorem singletonFrame_lookup {W : Type _} [ORA W] (k : K) (x : W) (bf : GMap K W) :
-    (PartialMap.singleton k x • bf)[k]? = some x • bf[k]? := by
-  change get? (PartialMap.singleton k x • bf) k = _
-  rw [Heap.get?_op, get?_singleton_eq rfl]
-  rfl
-
-private theorem singletonFrame_lookup_ne {W : Type _} [ORA W] {j k : K} (x : W) (bf : GMap K W)
-    (h : j ≠ k) : (PartialMap.singleton k x • bf)[j]? = bf[j]? := by
-  change get? (PartialMap.singleton k x • bf) j = _
-  rw [Heap.get?_op, get?_singleton_ne (Ne.symm h)]
-  rfl
-
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_alloc]
 theorem tkmapView_alloc (m : GMap K (TagKind × V)) (k : K) (tk : TagKind) (v : V)
     (hf : m[k]? = none) :
     tkmapViewAuth 1 m ~~> tkmapViewAuth 1 (m.insert k (tk, v)) • tkmapViewFrag k tk v := by
   apply View.auth_one_alloc
   intro n bf hr j dv hj
+  change get? (M := GMap K) _ j = some dv at hj
+  rw [Heap.get?_op] at hj
   by_cases h : j = k
   · subst j
-    have hb : bf[k]? = none := by
-      cases he : bf[k]? with
+    have hb : get? bf k = none := by
+      cases he : get? bf k with
       | none => rfl
       | some w =>
         obtain ⟨_, _, _, _, hm⟩ := hr k w he
         rw [hf] at hm
         contradiction
-    rw [singletonFrame_lookup, hb] at hj
+    rw [get?_singleton_eq rfl, hb] at hj
     change some _ = some dv at hj
     cases hj
     exact ⟨v, tk, .rfl, .rfl, Std.ExtTreeMap.getElem?_insert_self⟩
-  · rw [singletonFrame_lookup_ne _ _ h] at hj
+  · rw [get?_singleton_ne (Ne.symm h)] at hj
     obtain ⟨v', tk', ha, ht, hm⟩ := hr j dv hj
     exact ⟨v', tk', ha, ht, (lookup_insert_ne h).trans hm⟩
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_alloc_big]
-theorem tkmapView_alloc_big [DecidableEq K] (m m' : GMap K (TagKind × V))
+theorem tkmapView_alloc_big (m m' : GMap K (TagKind × V))
     (hd : PartialMap.disjoint m' m) :
     tkmapViewAuth 1 m ~~> tkmapViewAuth 1 (m' ∪ₘ m) •
       ([^ op map] k ↦ va ∈ m', tkmapViewFrag k va.1 va.2) := by
@@ -538,14 +536,19 @@ theorem tkmapView_delete (m : GMap K (TagKind × V)) (k : K) (v : V) (tk : TagKi
   by_cases h : j = k
   · subst j
     obtain ⟨_, tk', _, he, _⟩ := hr k ((toTgkR tk, toAgree v) • dv) (by
-      rw [singletonFrame_lookup, hj]; rfl)
+      change get? (M := GMap K) _ k = some _
+      rw [Heap.get?_op, get?_singleton_eq rfl, show get? bf k = some dv from hj]
+      rfl)
     haveI := exclusive_of_local_or_unq tk ht
     change toTgkR tk • dv.1 ≡{n}≡ toTgkR tk' at he
     exfalso
     apply not_valid_exclN_op_left (n := n) (x := toTgkR tk) (y := dv.1)
     rw [← valid_iff_validN', discrete he]
     exact toTgkR_valid tk'
-  · obtain ⟨v', tk', ha, he, hm⟩ := hr j dv ((singletonFrame_lookup_ne _ _ h).trans hj)
+  · obtain ⟨v', tk', ha, he, hm⟩ := hr j dv (by
+      change get? (M := GMap K) _ j = some dv
+      rw [Heap.get?_op, get?_singleton_ne (Ne.symm h)]
+      exact hj)
     exact ⟨v', tk', ha, he, (lookup_erase_ne h).trans hm⟩
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_update]
@@ -555,13 +558,15 @@ theorem tkmapView_update (m : GMap K (TagKind × V)) (k : K) (tk : TagKind) (v v
       tkmapViewAuth 1 (m.insert k (tk, v')) • tkmapViewFrag k tk v' := by
   apply View.auth_one_op_frag_update
   intro n bf hr j dv hj
+  change get? (M := GMap K) _ j = some dv at hj
+  rw [Heap.get?_op] at hj
   by_cases h : j = k
   · subst j
-    have hb : bf[k]? = none := by
-      have hv : ✓{n} (PartialMap.singleton k (toTgkR tk, toAgree v) • bf)[k]? :=
+    have hb : get? bf k = none := by
+      have hv : ✓{n} get? (PartialMap.singleton k (toTgkR tk, toAgree v) • bf) k :=
         IsViewRel.rel_validN n m _ hr k
-      rw [singletonFrame_lookup] at hv
-      cases he : bf[k]? with
+      rw [Heap.get?_op, get?_singleton_eq rfl] at hv
+      cases he : get? bf k with
       | none => rfl
       | some w =>
         rw [he] at hv
@@ -570,12 +575,15 @@ theorem tkmapView_update (m : GMap K (TagKind × V)) (k : K) (tk : TagKind) (v v
         rw [Prod.mk_op_mk] at hv
         haveI := exclusive_of_local_or_unq tk ht
         exact False.elim (not_valid_exclN_op_left (n := n) (x := toTgkR tk) (y := tkr) hv.1)
-    rw [singletonFrame_lookup, hb] at hj
+    rw [get?_singleton_eq rfl, hb] at hj
     change some _ = some dv at hj
     cases hj
     exact ⟨v', tk, .rfl, .rfl, Std.ExtTreeMap.getElem?_insert_self⟩
-  · rw [singletonFrame_lookup_ne _ _ h] at hj
-    obtain ⟨v'', tk', ha, he, hm⟩ := hr j dv ((singletonFrame_lookup_ne _ _ h).trans hj)
+  · rw [get?_singleton_ne (Ne.symm h)] at hj
+    obtain ⟨v'', tk', ha, he, hm⟩ := hr j dv (by
+      change get? (M := GMap K) _ j = some dv
+      rw [Heap.get?_op, get?_singleton_ne (Ne.symm h)]
+      exact hj)
     exact ⟨v'', tk', ha, he, (lookup_insert_ne h).trans hm⟩
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_frag_core_id]

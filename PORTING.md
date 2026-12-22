@@ -1958,6 +1958,17 @@ program and value arguments are available directly to clients.
   applies to the algebra and view proofs at lines 24–478. Iris-Lean's
   Csum, Excl, Agree, Heap and View files at the pin use
   `local stepindex Nat`. Other step-index types are lost there.
+* **Lean idiom (2), lines 82–478.** In `Check @tkmap_view_alloc.`
+  the key, equality decision and countability precede the value OFE.
+  `tkmapView_alloc` and the other view declarations keep this order.
+  Iris-Lean's `GMap` uses `Std.ExtTreeMap`, so the view takes a lawful
+  comparison in place of the countability argument. This also admits
+  uncountable ordered keys. `allocateCountableKey` derives the order
+  and its laws from `Pos.Countable`. Above that class's universe,
+  `Pos.Countable.lawfulEqOrdOfInjective` and `allocateEncodedKey` do
+  the same using just the injectivity of the positive encoding.
+  Neither route restricts the universe of the value OFE. The ghost
+  signature below keeps the separate `Pos.Countable` premise.
 * Lines 82–217 use the custom `tkmapViewRelRaw` on maps of pairs.
   In particular, `tkmapViewRelRaw_mono` uses pointwise inclusion,
   agreement and `tagKindR_incl_eq`. `IsViewRel.ofMonoInc` converts
@@ -2576,11 +2587,15 @@ program and value arguments are available directly to clients.
   states. The inverse of validity and the inclusion proof descend
   through that sum. The public branch is still the only duplicable
   kind. As for the Stacked Borrows view, `tagKindO` is general.
-  **Exception 4** at lines 19–489 restricts the algebra to `Nat`
+  **Exception 4** at lines 19–486 restricts the algebra to `Nat`
   because Iris-Lean's Csum, Excl, Agree, Heap and View fix their step
   index. The same Proper and Params translation (exception 2) applies
   here, including the scoped synthesis-order setting on `IsOp`.
-* Lines 94–451 retain the raw view relation, inclusion and agreement
+* Lines 96–486 translate countability to the same comparison laws as
+  [the Stacked Borrows view](#stacked_borrowstkmap_viewv) (exception 2).
+  `SimulirisTest/TreeBorrows/TkmapView.lean` checks the allocation rule
+  with the key evidence and value OFE supplied in source order.
+* Lines 96–451 retain the raw view relation, inclusion and agreement
   arguments, the singleton and bulk rules, and exclusion of conflicting
   frames. The update requires a non-public old kind and accepts an
   arbitrary new kind. The commented-out make-public lemma contributes

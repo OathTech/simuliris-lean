@@ -7,6 +7,21 @@ open Iris Iris.BI Iris.ORA
 
 local stepindex Nat
 
+section
+variable {K : Type} [DecidableEq K] [Pos.Countable K]
+local instance : Ord K := Pos.Countable.ord K
+local instance : Std.TransOrd K := Pos.Countable.transOrd K
+local instance : Std.LawfulEqOrd K := Pos.Countable.lawfulEqOrd K
+
+-- The key and its evidence precede the OFE, as in @tkmap_view_alloc.
+private theorem allocateCountableKey {V : Type _} [OFE V]
+    (m : GMap K (TagKind × V)) (k : K) (tk : TagKind) (v : V) (hf : m[k]? = none) :
+    tkmapViewAuth 1 m ~~> tkmapViewAuth 1 (m.insert k (tk, v)) • tkmapViewFrag k tk v :=
+  @tkmapView_alloc K _ _ _ _ V _ m k tk v hf
+
+#print axioms allocateCountableKey
+end
+
 example (t t' : TagKind) (n : Nat) (v w : Unit)
     (hv : ✓{n} (tkmapViewFrag (4 : Nat) t v • tkmapViewFrag (4 : Nat) t' w)) :
     t = .pub ∧ t' = .pub :=
