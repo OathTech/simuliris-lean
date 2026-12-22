@@ -706,6 +706,22 @@ def finishSide (k : Judgment) : TacticM Unit :=
 def simplifySide (k : Judgment) : TacticM Unit :=
   if k == .target then targetExprSimpl else sourceExprSimpl
 
+/-- Qq patterns and instance search use restricted transparency. Expose
+the chosen operation and its value operands as Rocq conversion does.
+Leave non-value subexpressions and suspended bodies alone. -/
+def exposeStep (e : Q(SimpLang.Expr)) : MetaM Q(SimpLang.Expr) := do
+  let op ← whnf e
+  unless ← isConstructorApp op do return e
+  let args ← op.getAppArgs.mapM fun a => do
+    unless (← whnf (← inferType a)).isConstOf ``SimpLang.Expr do return a
+    let arg ← whnf a
+    unless arg.isAppOf ``SimpLang.Expr.val do return a
+    let v ← whnf arg.appArg!
+    if v.isAppOf ``SimpLang.Val.lit then
+      return mkApp arg.appFn! (mkApp v.appFn! (← whnf v.appArg!))
+    return mkApp arg.appFn! v
+  return mkAppN op.getAppFn args
+
 /-- A single step can leave a pure side condition. Iterated stepping
 only succeeds when this condition was discharged. -/
 def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false) :
@@ -717,6 +733,7 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
   let focus ← focusExpr pat
   let some _ ← reshapeExpr (m := TacticM) e fun K t => do
     guard (← withAssignableSyntheticOpaque (isDefEq focus t))
+    let t ← exposeStep t
     let (hp, pending) ← if unroll then do
         let ~q(SimpLang.Expr.while_ $c $b) := t | failure
         pure (q(pure_while $c $b), [])
@@ -982,6 +999,7 @@ def redex (k : Judgment) (test : Q(SimpLang.Expr) → MetaM Bool) :
   let g ← expect k
   let e : Q(SimpLang.Expr) := g.goal.getAppArgs[6]!
   let some r ← reshapeExpr (m := TacticM) e fun K t => do
+    let t ← exposeStep t
     guard (← test t)
     return (K, t)
   | throwError "requested redex not found in {e}"

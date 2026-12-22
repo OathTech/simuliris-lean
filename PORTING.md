@@ -1190,6 +1190,10 @@ program and value arguments are available directly to clients.
   syntax. Patterns are terms with holes, lemma arguments use proof-mode
   terms and allocation names are identifiers or `_`. The elaborators
   use `reshapeExpr`, IPM instance search and the corresponding rules.
+  Qq patterns and instance search do not unfold ordinary definitions
+  as far as Rocq conversion. `exposeStep` reveals the operation and
+  direct value operands for pure steps and one-sided commands. See
+  the named loop and `targetWriteRead` in the proof-mode test.
   A single pure step can leave a premise. Repetition stops before an
   unresolved premise, and unrolling a loop is explicit. Application
   poses a lemma once per attempt and searches evaluation contexts
@@ -2325,8 +2329,10 @@ program and value arguments are available directly to clients.
   elsewhere. The switch, finish and bind tactics use the matching
   lemma with a checked assignment. Unknown `ofResult` expressions
   remain intact in simplification. A single pure step can leave a
-  condition. Repetition requires all conditions discharged, and
-  while unrolling is explicit. The application forms take focus
+  condition. The step exposes a named operation before `PureExec`
+  search, as checked by the named projection in `selectIndex`.
+  Repetition requires all conditions discharged, and while
+  unrolling is explicit. The application forms take focus
   terms followed by `using`, an Iris proof-mode term, `as` and the
   introduction patterns. Only the final subgoal gets those patterns.
   Tests cover projection, case, result binding, two local copies,

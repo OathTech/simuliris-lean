@@ -13,8 +13,10 @@ local notation "simE" => simExpr (Λ := borLang)
 local notation "simV" => sim (Λ := borLang)
 open scoped SimProof
 
+private def projHelper : Expr := .proj (.val [.int 0, .int 1]) (.val [.int 1])
+
 theorem selectIndex (π : ThreadId) : ⊢ simV rrel π
-    (.proj (.val [.int 0, .int 1]) (.val [.int 1]))
+    projHelper
     tb(if: #[.int 1] then #[.int 1] else #[.int 2]) := by
   sim_pures
   sim_val

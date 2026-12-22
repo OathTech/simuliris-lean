@@ -530,6 +530,8 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
   let focus ← focusExpr pat
   let some _ ← reshapeExpr (m := TacticM) e fun K t => do
     guard (← withAssignableSyntheticOpaque (isDefEq focus t))
+    -- PureExec search needs the constructor even for a named expression.
+    let t : Q(TreeBorrows.Expr) ← whnf t
     let (hp, pending) ← if unroll then do
         let ~q(TreeBorrows.Expr.while_ $c $b) := t | failure
         pure (q(pure_while $c $b), [])

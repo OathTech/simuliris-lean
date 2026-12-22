@@ -70,8 +70,10 @@ example (π : ThreadId) (v w : Val) (Φ : Val → Val → IProp GF) :
   imodintro
   iexact H
 
+private def loop (e : Expr) : Expr := .while_ sl(#false) e
+
 example (Ψ : Expr → IProp GF) (e : Expr) :
-    ⊢ Ψ sl(#()) -∗ tred (.while_ sl(#false) e) Ψ := by
+    ⊢ Ψ sl(#()) -∗ tred (loop e) Ψ := by
   iintro H
   fail_if_success target_pure _
   target_while
@@ -131,8 +133,12 @@ example (π : ThreadId) (f : Ident) (v : Val) (Ψ : Expr → IProp GF) :
   iapply H $$ Hf
 
 
+-- The rule must see through both a named operation and a named value operand.
+private def writeCell (l : Loc) (v : Val) := sl(#l <- &v)
+private def cellAddr (l : Loc) : simpLang.expr := sl(#l)
+
 private theorem targetWriteRead (v v' : Val) (l : Loc) :
-    ⊢ l ↦t v -∗ tred (.let_ .anon (.store .na1 sl(#l) (.val v')) (.load .sc sl(#l)))
+    ⊢ l ↦t v -∗ tred (.let_ .anon (writeCell l v') (.load .sc (cellAddr l)))
       (fun t => iprop(⌜t = .val v'⌝ ∗ l ↦t v')) := by
   iintro Hl
   target_store
