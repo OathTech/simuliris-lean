@@ -1293,7 +1293,7 @@ theorem write_range_is_Some_read_range {T : Type _} (hlBase start : Int) (vals i
 theorem write_range_to_list_is_Some {T : Type _} (hlBase start : Int) (vals into out : List T)
     (h : writeRange hlBase start vals into = some out) :
     ∃ base, writeRangeToList base vals into = out ∧ start = hlBase + base ∧
-      base + vals.length ≤ into.length := by
+      (base : Int) + vals.length ≤ into.length := by
   unfold writeRange at h
   split at h
   · exact ⟨(start - hlBase).toNat, Option.some.inj h, by omega⟩
@@ -1726,9 +1726,10 @@ theorem rrel_singleton_source (rₜ : Result) (scₛ : Scalar) :
   exact pure_intro rfl
 
 @[rocq_alias simuliris.tree_borrows.logical_state.value_rel_lookup]
-theorem valueRel_lookup (vₜ vₛ : Value) (i : Nat) (hi : i < vₜ.length) :
+theorem valueRel_lookup (vₜ vₛ : Value) (i : Nat) (hi : (i : Int) < vₜ.length) :
     ⊢ valueRel vₜ vₛ -∗
       ∃ scₜ scₛ, ⌜vₜ[i]? = some scₜ⌝ ∗ ⌜vₛ[i]? = some scₛ⌝ ∗ scRel scₜ scₛ := by
+  have hi := Int.ofNat_lt.mp hi
   unfold valueRel
   iintro Hv
   icases (bigSepL2_forall (Φ := fun _ a b => scRel (GF := GF) a b)
@@ -1744,8 +1745,9 @@ theorem valueRel_lookup (vₜ vₛ : Value) (i : Nat) (hi : i < vₜ.length) :
   iapply H $$ %ht %hs
 
 @[rocq_alias simuliris.tree_borrows.logical_state.value_rel_lookup_total]
-theorem valueRel_lookup_total (vₜ vₛ : Value) (i : Nat) (hi : i < vₜ.length) :
+theorem valueRel_lookup_total (vₜ vₛ : Value) (i : Nat) (hi : (i : Int) < vₜ.length) :
     ⊢ valueRel vₜ vₛ -∗ scRel (vₜ !!! i) (vₛ !!! i) := by
+  have hi := Int.ofNat_lt.mp hi
   unfold valueRel
   iintro Hv
   icases (bigSepL2_forall (Φ := fun _ a b => scRel (GF := GF) a b)

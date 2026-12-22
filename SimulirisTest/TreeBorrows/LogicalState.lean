@@ -9,6 +9,10 @@ open BorLang GMap Stdpp Iris Iris.BI
 
 local stepindex Nat
 
+example {T : Type _} (b s : Int) (xs ys zs : List T) (h : writeRange b s xs ys = some zs) :
+    ∃ i, writeRangeToList i xs ys = zs ∧ s = b + i ∧ (i : Int) + xs.length ≤ ys.length :=
+  write_range_to_list_is_Some b s xs ys zs h
+
 example : SBorGpreS (GFunctors.bundle sborSig) := inferInstance
 
 variable {GF : BundledGFunctors}
@@ -44,7 +48,7 @@ theorem allocateAndCheck (l : Loc) (nt : Tag) (v : Value) (M : TaggedHeap)
   rw [singleton_union, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, list_to_heaplet_nth]
 
 theorem indexedPublicPointer (vₜ vₛ : Value) (i : Nat) (l : Loc) (t : Tag)
-    (hi : i < vₜ.length) (hs : vₛ !!! i = Scalar.ptr l t) :
+    (hi : (i : Int) < vₜ.length) (hs : vₛ !!! i = Scalar.ptr l t) :
     ⊢ valueRel vₜ vₛ -∗ ⌜vₜ !!! i = Scalar.ptr l t⌝ ∗ t $$ᵏ .pub := by
   iintro Hv
   ihave Hsc := valueRel_lookup_total vₜ vₛ i hi $$ Hv
@@ -107,6 +111,7 @@ theorem writeAndRead (l w : Loc) (v vals out : Value) (hp : Mem)
 #print axioms scRel_ptr_target
 #print axioms rrel_place_source
 #print axioms valueRel_lookup
+#print axioms valueRel_lookup_total
 #print axioms valueRel_app
 #print axioms sborGS_simulirisGS
 #print axioms sbor_init

@@ -701,7 +701,7 @@ theorem sim_write_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
       isplit
       · ipureintro
         exact (heq _ hi').trans (list_lookup_lookup_total _ _ (by rw [List.getElem?_eq_getElem hi']; rfl))
-      · iapply valueRel_lookup_total vₜ' vₛ' i hi $$ Hv
+      · iapply valueRel_lookup_total vₜ' vₛ' i (Int.ofNat_lt.mpr hi) $$ Hv
     · rw [hwrite] at hl
       icases Hstate $$ %l %hl with ⟨Hpl|Hpr⟩
       · ileft

@@ -809,7 +809,7 @@ theorem sim_protected_unprotectN (M : CallSet) (L : GSet Loc) (l : Loc) (c : Cal
           have hi' : i < vₛ.length := hlen ▸ hi
           rw [hvs i hi']
           exact list_lookup_lookup_total vₛ i (by rw [List.getElem?_eq_getElem hi']; rfl)
-        ihave Hsc := valueRel_lookup_total _ _ i hi $$ Hvrel
+        ihave Hsc := valueRel_lookup_total _ _ i (Int.ofNat_lt.mpr hi) $$ Hvrel
         rw [← list_lookup_total_correct _ _ _ hsc']
         iexact Hsc
       iright
@@ -1099,7 +1099,7 @@ theorem sim_write_unique_unprotected (π : ThreadId) (l : Loc) (t : PtrId) (T : 
       isplit
       · ipureintro
         exact (heq _ hi').trans (list_lookup_lookup_total _ _ (by rw [List.getElem?_eq_getElem hi']; rfl))
-      · iapply valueRel_lookup_total vₜ' vₛ' i hi $$ Hv
+      · iapply valueRel_lookup_total vₜ' vₛ' i (Int.ofNat_lt.mpr hi) $$ Hv
     · rw [hwrite] at hl
       icases Hstate $$ %l' %hl with ⟨Hpl|Hpr⟩
       · ileft

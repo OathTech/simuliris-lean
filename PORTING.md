@@ -1787,7 +1787,10 @@ program and value arguments are available directly to clients.
   follow the source child order. See their consumer in `lang.v`.
 * Lines 333–474 preserve non-complementary scalar comparisons, separate
   decisions, field traversal, the optional read accumulator and freshness
-  by permutation of domain elements. Lines 475–558 keep pure steps with
+  by permutation of domain elements. In `fieldAccess` at line 422,
+  the fixed-size guard compares integer casts while subtraction stays
+  on naturals, as in `Set Printing All. Print field_access.`
+  Lines 475–558 keep pure steps with
   a function table separate from memory steps with an emitted event.
   The allocation constructor expands the local binding of the fresh pair
   inline because a Lean constructor must end in the inductive application
@@ -2026,7 +2029,9 @@ program and value arguments are available directly to clients.
   `pubCid_endCall` isolates the call with the big-separation deletion
   law, recovering its empty call-set token before rebuilding the map.
   Retagging uses preservation via membership and the change in the
-  next tag. `borInterp` keeps both interpretations outside `borAuth`
+  next tag. `Print is_fresh_tag.` exposes an integer comparison at
+  line 754. `IsFreshTag` keeps the casts and the retag proof applies
+  `Int.ofNat_le`. `borInterp` keeps both interpretations outside `borAuth`
   and requires well-formedness on both sides.
 * Lines 872–1075 retain the recursive array map, the two lookup
   directions, update in head-first order and insertion in tail-first
@@ -2038,7 +2043,11 @@ program and value arguments are available directly to clients.
   with pointers. `indexedPublicPointer` uses the total lookup of
   steps_refl line 475 followed by pointer inversion. Both lookup
   proofs use the persistent big-separation characterization and a
-  length bound. `Std/ListLookup.lean` provides std++ total lookup and
+  length bound. In `Check @value_rel_lookup.` and
+  `Check @value_rel_lookup_total.` with all arguments printed, both
+  sides of the bound are coerced to integers (lines 1210–1232).
+  `Int.ofNat_lt` recovers the list-index bound in each proof.
+  `Std/ListLookup.lean` provides std++ total lookup and
   its link to partial lookup.
 * Lines 1289–1377 combine the borrow and program signatures.
   `sbor_init` allocates the six maps in order, initializes both
@@ -2521,8 +2530,11 @@ program and value arguments are available directly to clients.
   equation with a second fold and changes the initial accumulator.
 * Lines 27–679. The element and forest bounds are implications
   parameterized by the two inequalities in the Rocq Proper instances.
-  The protected ReservedIM case uses a fresh offset outside the old
-  map. `Std/InfiniteInt` uses the integer maximum from stdpp. The
+  At lines 255–301, both `tree_items_compat_next_not_containing`
+  and the new-tag premise of `apply_within_trees_compat_both` compare
+  the integer images of the two tags. The protected ReservedIM case
+  uses a fresh offset outside the old map. `Std/InfiniteInt` uses
+  the integer maximum from stdpp. The
   allocation proof at lines 680–879 establishes root agreement for both
   the inserted block and unchanged blocks.
 * Lines 881–1665. The parent proofs extract both determined items,
@@ -2569,9 +2581,14 @@ program and value arguments are available directly to clients.
 
 ## tree_borrows/class_instances.v
 
-* As in Stacked Borrows, purity and safety are separate. The proof
-  tactic at lines 115–125 uses reflexive pool reachability, the
-  sub-redex argument and `prim_base_step` before inversion. Unifying
+* As in Stacked Borrows, purity and safety are separate. For
+  `pure_proj` and `pure_case` at lines 47–65, the lookup premise
+  determines the output after synthesis. Only these two instances
+  disable `synthInstance.checkSynthOrder` locally (exception 2).
+  The tests synthesize both and check that `pure_while` needs
+  explicit application.
+* The proof tactic at lines 115–125 uses reflexive pool reachability,
+  the sub-redex argument and `prim_base_step` before inversion. Unifying
   the nested equalities first lets the depth-20 search find the two
   forests of an effective retag. The no-op case retains the test on
   `retagPerm`. Call exit inverts the protected read as well as the ID.
@@ -2653,7 +2670,10 @@ program and value arguments are available directly to clients.
   `stateRel_get_pure` and `stateRel_dom_eq`.
 * Lines 851–1250. Each array assertion is a single ghost element.
   Offset induction, domain bounds and indexed reads connect
-  heaplets to physical memory. Both write proofs use induction on
+  heaplets to physical memory. The last bound of
+  `write_range_to_list_is_Some` at 1075 adds the integer base offset
+  and the integer length. The witness used to index the list remains
+  a natural. Both write proofs use induction on
   the values and commute the earlier insert out of the recursive
   memory write. The two list lookup lemmas retain the old length
   bound, including when an out-of-range set does nothing. The ghost
@@ -2661,7 +2681,9 @@ program and value arguments are available directly to clients.
   be applied without it.
 * Lines 1252–1556. Scalar inversion uses wands where the pin uses
   wands. Pointer equality carries the public tag and any target may
-  refine source poison. `willReadInSimulation` takes the source first
+  refine source poison. The two lookup premises at 1384–1406
+  compare the integer images of the index and length, as in
+  Stacked Borrows. `willReadInSimulation` takes the source first
   but passes the target first to `valueRel`. The commented poison
   alternative is absent. The signature, program and tag notations
   follow the Stacked Borrows encodings. Proof-term inspection of

@@ -257,21 +257,21 @@ theorem apply_within_trees_compat (h : applyWithinTrees fn blk trs = some trs')
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_items_compat_next_not_containing]
 theorem tree_items_compat_next_not_containing {tg p : Tag} {tr : Tree Item} {c : CallId}
     (h : TreeContains tg tr)
-    (hw : TreeItemsCompatNexts tr p c) (hle : tg ≥ p) : False := by
+    (hw : TreeItemsCompatNexts tr p c) (hle : (tg : Int) ≥ p) : False := by
   suffices ExistsNode (fun _ => False) tr from
     ((existsNode_eqv_existential _ _).mp this).elim fun _ h => h.2
   apply existsNode_increasing _ _ _ h
   apply everyNode_increasing _ _ _ hw
   apply (everyNode_eqv_universal _ _).mpr
   intro n _ hn ht
-  exact Nat.not_lt_of_ge hle (hn.tagValid tg ht)
+  exact Nat.not_lt_of_ge (Int.ofNat_le.mp hle) (hn.tagValid tg ht)
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.apply_within_trees_compat_both]
 theorem apply_within_trees_compat_both (h : applyWithinTrees fn blk trs = some trs')
     (ht : ∀ t, TreeItemsCompatNexts t p c → TreeItemsCompatNexts t p' c')
     (hf : ∀ t t', fn t = some t' → TreeItemsCompatNexts t p c → WfTree t →
       TreeItemsCompatNexts t' p' c' ∧ WfTree t')
-    (hnew : ∀ t t' tg, fn t = some t' → TreeContains tg t' → TreeContains tg t ∨ tg ≥ p)
+    (hnew : ∀ t t' tg, fn t = some t' → TreeContains tg t' → TreeContains tg t ∨ (tg : Int) ≥ p)
     (hw : TreesCompatNexts trs p c ∧ WfTrees trs) : TreesCompatNexts trs' p' c' ∧ WfTrees trs' := by
   unfold applyWithinTrees at h
   obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
@@ -849,7 +849,7 @@ theorem alloc_step_wf {σ σ' : State} {e e' : Expr} {l : Block} {bor : Tag} {pt
     intro b t tg ht hi ho
     have he := init_tree_contains_only hi
     subst tg
-    exact tree_items_compat_next_not_containing ho (hw.treeCompat _ _ ht) (Nat.le_refl _)
+    exact tree_items_compat_next_not_containing ho (hw.treeCompat _ _ ht) (Int.le_refl _)
   · exact extend_trees_more_init _ _ _ _ hw.treeMoreInit
   · exact extend_trees_more_active _ _ _ _ hw.treeMoreActive
   · exact extend_trees_not_disabled _ _ _ _ hw.treeNotDisabled
@@ -2870,7 +2870,7 @@ theorem insert_child_wf {itnew : Item} (hit : ItemWf itnew nxtp.succ nxtc)
     by_cases htg : tg = nxtp
     · subst tg
       have hf : ¬TreeContains nxtp tro :=
-        fun hx => tree_items_compat_next_not_containing hx hc (Nat.le_refl _)
+        fun hx => tree_items_compat_next_not_containing hx hc (Int.le_refl _)
       obtain ⟨it, _, _, _⟩ := create_child_determined _ _ _ _ _ _ _ he hf _ _ h₂
       cases h
       exact inserted_unique _ _ _ _ (new_item_has_tag _ _ _ _ _ _ hn) hf (hw _ he)
@@ -3322,7 +3322,7 @@ theorem retag_step_wf_inner {σ : State} {blk : Block} {ot : Tag} {pk : PointerK
       exact insert_child_wf (create_new_item_wf (hw.cidAgree _ ha) hit) hit hcr hco hwo
     · intro tr tr' tg hx ht
       by_cases hne : tg = σ.snp
-      · exact .inr (Nat.le_of_eq hne.symm)
+      · exact .inr (Int.ofNat_le.mpr (Nat.le_of_eq hne.symm))
       · exact .inl (insertion_minimal_tags (Ne.symm hne) ht hx)
   constructor
   · exact ⟨(apply_within_trees_same_dom h).symm.trans hw.dom, hwm,

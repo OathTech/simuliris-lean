@@ -894,7 +894,7 @@ theorem tagTaintedInterp_lookup (σₛ : State) (t : PtrId) (l : Loc) :
 def IsFreshTag (σ : State) (tg : Tag) : Prop :=
   match tg with
   | .untagged => True
-  | .tagged t => σ.snp ≤ t
+  | .tagged t => (σ.snp : Int) ≤ t
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.tag_tainted_interp_preserve]
 theorem tagTaintedInterp_preserve (σₛ σₛ' : State) (hge : σₛ'.snp ≥ σₛ.snp)
@@ -915,7 +915,7 @@ theorem tagTaintedInterp_preserve (σₛ σₛ' : State) (hge : σₛ'.snp ≥ �
     · left
       intro he
       rw [he] at hfresh
-      exact Nat.not_le.mpr hlt hfresh
+      exact Nat.not_le.mpr hlt (Int.ofNat_le.mp hfresh)
     · exact .inr hd
     · exact hstack stk it hstk hit'
 
@@ -953,7 +953,7 @@ theorem tagTaintedInterp_retag (σₛ : State) (c : CallId) (l : Loc) (old : Tag
   | tagged t =>
     by_cases hlt : t < σₛ.snp
     · exact .inr (.inr (h t it hs hit ht hd hlt))
-    · exact .inl (Nat.le_of_not_lt hlt)
+    · exact .inl (Int.ofNat_le.mpr (Nat.le_of_not_lt hlt))
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.tag_tainted_interp_alloc]
 theorem tagTaintedInterp_alloc (σ : State) (l : Loc) (n : Nat) :
@@ -970,7 +970,7 @@ theorem tagTaintedInterp_alloc (σ : State) (l : Loc) (n : Nat) :
     rw [(initStacks_lookup ..).1 i hi] at hs
     cases hs
     cases List.mem_singleton.mp hit
-    exact Nat.le_refl _
+    exact Int.le_refl _
 
 end TaintedTags
 
@@ -1516,9 +1516,10 @@ theorem rrel_singleton_source (rₜ : Result) (scₛ : Scalar) :
   exact pure_intro rfl
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.value_rel_lookup]
-theorem valueRel_lookup (vₜ vₛ : Value) (i : Nat) (hi : i < vₜ.length) :
+theorem valueRel_lookup (vₜ vₛ : Value) (i : Nat) (hi : (i : Int) < vₜ.length) :
     ⊢ valueRel vₜ vₛ -∗
       ∃ scₜ scₛ, ⌜vₜ[i]? = some scₜ⌝ ∗ ⌜vₛ[i]? = some scₛ⌝ ∗ scRel scₜ scₛ := by
+  have hi := Int.ofNat_lt.mp hi
   unfold valueRel
   iintro Hv
   icases (bigSepL2_forall (Φ := fun _ a b => scRel (GF := GF) a b)
@@ -1534,8 +1535,9 @@ theorem valueRel_lookup (vₜ vₛ : Value) (i : Nat) (hi : i < vₜ.length) :
   iapply H $$ %ht %hs
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.value_rel_lookup_total]
-theorem valueRel_lookup_total (vₜ vₛ : Value) (i : Nat) (hi : i < vₜ.length) :
+theorem valueRel_lookup_total (vₜ vₛ : Value) (i : Nat) (hi : (i : Int) < vₜ.length) :
     ⊢ valueRel vₜ vₛ -∗ scRel (vₜ !!! i) (vₛ !!! i) := by
+  have hi := Int.ofNat_lt.mp hi
   unfold valueRel
   iintro Hv
   icases (bigSepL2_forall (Φ := fun _ a b => scRel (GF := GF) a b)

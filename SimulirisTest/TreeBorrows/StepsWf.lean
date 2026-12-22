@@ -10,6 +10,10 @@ example (b : Bool) (t u : Tree Item) (k : AccessKind) (cs : CallIdSet) (tg : Tag
     WfTree t → memoryAccessMaybeNonchildrenOnly b k cs tg r t = some u → WfTree u :=
   @memory_access_wf b t u k cs tg r
 
+example (tg p : Tag) (t : Tree Item) (c : CallId) :
+    TreeContains tg t → TreeItemsCompatNexts t p c → (tg : Int) ≥ p → False :=
+  @tree_items_compat_next_not_containing tg p t c
+
 example (ts us : Trees) (blk : Block) (f : Tree Item → Option (Tree Item)) :
     applyWithinTrees f blk ts = some us → PreserveTreeTagCount f → WfTrees ts → WfTrees us :=
   @apply_within_trees_wf ts us blk f

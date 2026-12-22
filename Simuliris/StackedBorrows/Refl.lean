@@ -434,7 +434,7 @@ theorem logRel_proj (t₁ s₁ t₂ s₂ : Expr) :
   rename_i v i sc hi hlook w
   ihave %hlen := valueRel_length $$ Hv₂
   have hb : i.toNat < w.length := hlen.symm ▸ (List.getElem?_eq_some_iff.mp hlook).choose
-  icases valueRel_lookup w v i.toNat hb $$ Hv₂ with ⟨%x, %y, %ht, %hs, Hsc⟩
+  icases valueRel_lookup w v i.toNat (Int.ofNat_lt.mpr hb) $$ Hv₂ with ⟨%x, %y, %ht, %hs, Hsc⟩
   target_proj
   source_proj
   solve_rrel_refl

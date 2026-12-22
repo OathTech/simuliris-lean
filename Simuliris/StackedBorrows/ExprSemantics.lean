@@ -521,7 +521,7 @@ def fieldAccess (t : Ty) : List Nat → Option (Nat × Ty)
   | [] => some (0, t)
   | i :: path =>
     match t with
-    | .fixedSize sz => if i ≤ sz then some (i, .fixedSize (sz - i)) else none
+    | .fixedSize sz => if (i : Int) ≤ sz then some (i, .fixedSize (sz - i)) else none
     | .reference .. => match i with | 0 => some (0, t) | _ => none
     | .unsafeCell u => fieldAccess u path
     | .union ts => do fieldAccess (← ts[i]?) path

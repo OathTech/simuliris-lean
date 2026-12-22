@@ -7,6 +7,8 @@ open BorLang GMap Stdpp Iris Iris.BI
 
 local stepindex Nat
 
+example (σ : State) (t : PtrId) : IsFreshTag σ (.tagged t) ↔ (σ.snp : Int) ≤ t := Iff.rfl
+
 example : SBorGpreS (GFunctors.bundle sborSig) := inferInstance
 
 variable {GF : BundledGFunctors}
@@ -47,7 +49,7 @@ theorem allocateAndCheck (l : Loc) (nt : PtrId) (T : Ty) (M : TaggedHeap)
 
 -- steps_refl.v:475 uses a total lookup only after the length check.
 theorem indexedPublicPointer (vₜ vₛ : Value) (i : Nat) (l : Loc) (t : PtrId)
-    (hi : i < vₜ.length) (hs : vₛ !!! i = Scalar.ptr l (.tagged t)) :
+    (hi : (i : Int) < vₜ.length) (hs : vₛ !!! i = Scalar.ptr l (.tagged t)) :
     ⊢ valueRel vₜ vₛ -∗ ⌜vₜ !!! i = Scalar.ptr l (.tagged t)⌝ ∗ t $$ᵏ .pub := by
   iintro Hv
   ihave Hsc := valueRel_lookup_total vₜ vₛ i hi $$ Hv
@@ -82,6 +84,7 @@ example (l : Loc) (t : PtrId) : scRel .poison (.ptr l (.tagged t)) ⊢ False := 
 #print axioms scRel_ptr_target
 #print axioms rrel_place_source
 #print axioms valueRel_lookup
+#print axioms valueRel_lookup_total
 #print axioms valueRel_app
 #print axioms sborGS_simulirisGS
 #print axioms sbor_init

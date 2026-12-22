@@ -349,7 +349,7 @@ private theorem activate_rel (b : Bool) (c : CallId) (M : CallSet)
         rw [hwrite i hi']
         exact list_lookup_lookup_total _ _ (by rw [List.getElem?_eq_getElem hi']; rfl)
       · rw [← list_lookup_total_correct _ _ _ hsc]
-        iapply valueRel_lookup_total _ _ i hi $$ Hval
+        iapply valueRel_lookup_total _ _ i (Int.ofNat_lt.mpr hi) $$ Hval
     | false =>
       iright
       rw [ite_eq_right Bool.false_ne_true]

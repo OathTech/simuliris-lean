@@ -10,6 +10,11 @@ theorem danglingComparison (h : Mem) (l l' : Loc) (a b : Tag)
     BinOpEval h .eq (.ptr l a) (.ptr l' b) (scOfBool false) :=
   ⟨.eqTrue _ _ (.locUnallocL _ _ _ _ unalloc), .eqFalse _ _ (.locNeq _ _ _ _ hne)⟩
 
+-- Z_scope applies to the guard, while the field size uses subtraction on naturals.
+example (sz i : Nat) : fieldAccess (.fixedSize sz) [i] =
+    if (i : Int) ≤ sz then some (i, .fixedSize (sz - i)) else none := by
+  rw [fieldAccess]
+
 example (h : Mem) : ¬ ScalarEq h .poison .poison := by intro he; cases he
 
 example (c : Expr) (xs ys : List Expr) (e : Expr) :
