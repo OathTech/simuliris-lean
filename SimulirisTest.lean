@@ -84,3 +84,12 @@ import SimulirisTest.StackedBorrows.LogRelStructural
 import SimulirisTest.StackedBorrows.Behavior
 import SimulirisTest.StackedBorrows.Refl
 import SimulirisTest.StackedBorrows.Adequacy
+import SimulirisTest.StackedBorrows.Examples.Lib
+import SimulirisTest.StackedBorrows.Examples.Pure
+import SimulirisTest.StackedBorrows.Examples.Opt1
+import SimulirisTest.StackedBorrows.Examples.Opt1Down
+import SimulirisTest.StackedBorrows.Examples.Opt2Down
+import SimulirisTest.StackedBorrows.Examples.Opt2
+import SimulirisTest.StackedBorrows.Examples.Opt3Down
+import SimulirisTest.StackedBorrows.Examples.Opt3
+import SimulirisTest.StackedBorrows.Examples.Coinductive

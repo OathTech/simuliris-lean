@@ -802,7 +802,7 @@ def logRel : TacticM Unit := withMainContext do
           evalTactic (← `(tactic| (apply Iris.Std.LawfulSet.ext; intro x; simp
             [StackedBorrows.freeVars, StackedBorrows.freeVarsList, StackedBorrows.freeVars_result,
              StackedBorrows.freeVars.binderToCtx, Iris.Std.LawfulSet.mem_union, Iris.Std.LawfulSet.mem_diff,
-             Iris.Std.LawfulSet.mem_singleton, Iris.Std.LawfulSet.mem_empty])))
+             Iris.Std.LawfulSet.mem_singleton, Iris.Std.LawfulSet.mem_empty] <;> grind only)))
           | throwError "unresolved closure goal for {e}"
         Term.exprToSyntax (← instantiateMVars h)
       let ht ← closed g.goal.appFn!.appArg!

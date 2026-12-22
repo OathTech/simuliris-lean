@@ -98,9 +98,18 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/behavior.v | StackedBorrows.Behavior | ctx_ref |
 | stacked_borrows/refl.v | StackedBorrows.Refl | log_rel_closed_1 |
 | stacked_borrows/adequacy.v | StackedBorrows.Adequacy | log_rel_adequacy |
+| stacked_borrows/examples/lib.v | StackedBorrows.Examples.Lib | new_place_safe_reach |
+| stacked_borrows/examples/pure.v | StackedBorrows.Examples.Pure | test1 |
+| stacked_borrows/examples/opt1.v | StackedBorrows.Examples.Opt1 | sim_opt1'_ctx |
+| stacked_borrows/examples/opt1_down.v | StackedBorrows.Examples.Opt1Down | sim_opt1_down_ctx |
+| stacked_borrows/examples/opt2.v | StackedBorrows.Examples.Opt2 | sim_opt2'_ctx |
+| stacked_borrows/examples/opt2_down.v | StackedBorrows.Examples.Opt2Down | sim_opt2_down_ctx |
+| stacked_borrows/examples/opt3.v | StackedBorrows.Examples.Opt3 | sim_opt3_ctx |
+| stacked_borrows/examples/opt3_down.v | StackedBorrows.Examples.Opt3Down | sim_opt3_down_ctx |
+| stacked_borrows/examples/coinductive.v | StackedBorrows.Examples.Coinductive | sim_loop_ctx |
 
-Eighty-six files complete. The next gap is `new_place` in
-`stacked_borrows/examples/lib.v`.
+Ninety-five files complete, covering the source inventory outside
+Tree Borrows. The next gap is `block` in `tree_borrows/locations.v`.
 
 ## logic/satisfiable.v
 
@@ -1989,3 +1998,53 @@ program and value arguments are available directly to clients.
   edited body and `logRel_refl` for the other entries. The test
   instantiates `sborSig` for a source poison refined to an integer
   and for a well-formed expression in any admissible caller.
+
+## stacked_borrows/examples
+
+* Lib lines 5–66. `newPlace` allocates, writes and returns the place.
+  It is an `abbrev` (exception 2) because proof-mode unification at
+  opt1.v:59–67 must see the let after substitution. `retagPlace`
+  evaluates the place once and replaces the stored pointer.
+  `sim_new_place_local` binds allocation, derives the source length
+  by the weak write rule, then performs the two local writes.
+  `newPlace_safe_reach` uses the allocation step, the pure let step
+  and write safety. Tests extract the length and rule out a place
+  initializer. Pure lines 7–16 use the pure reductions followed by
+  result equality at an arbitrary thread.
+* Opt1 lines 12–198. Both proofs use the above reach and simulation
+  lemmas before default retagging and a paired unprotected write.
+  `sim_opt1` returns 42 against either the original read or poison.
+  `sim_opt1'` moves the read, uses `target_copy_deferred` and
+  resolves the obligation in the source after the call. Only the
+  primed version has an upstream context theorem. The test derives
+  the constant variant separately through `logRel_adequacy`.
+  Nested lets in the examples need propositional reasoning after
+  membership simplification at proofmode.v:617–628. The Lean tactic
+  uses `grind only` for the remaining logic. Unfolding the place
+  helpers before `log_rel` and exposing `ofResult` at `sim_call`
+  implement Rocq conversion (exception 2).
+* Opt1_down lines 12–128. Moving the read after the call requires a
+  function-entry retag. The protected target read uses the call map.
+  The proof frees the local variable, removes protection over the
+  range, deletes the empty entry, ends the call and handles poison
+  via `bigSepL2_forall`. Opt2 and opt2_down pass the shared pointer
+  to the unknown function. The shared read moves earlier with a
+  protector or, in the primed variant, by deferring the read.
+  It moves later with a protector. The default and function-entry
+  variants have distinct source expressions.
+* Opt3 and opt3_down both start from a write of 42, a call, and a
+  write of 13. Each uses the two protected write rules and returns
+  the related call results. The target's single write occurs before
+  the call in Opt3 and after it in Opt3Down. The downstream tests
+  apply the context theorems at `main` with argument `i`.
+* Coinductive lines 31–241. Five source projections recover the
+  reference, two environments and two function pointers. The length
+  proof rules out each short target list. One target copy precedes
+  `sim_while_while`. Its seven-part invariant carries both local
+  arrays, the local token, the deferred read, both public arrays
+  and the public token. Persistence of `deferredRead` is inferred
+  locally by unfolding it and `tagTaintedFor` (exception 2 for
+  instance search). Each iteration resolves the read before the
+  condition call. The proof constrains the case index to 0 or 1,
+  frees on exit, and restores the invariant after the second call.
+  `loopMain` tests the contextual result at argument `p`.

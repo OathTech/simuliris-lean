@@ -81,6 +81,13 @@ combines two of the paper's optimizations. `composeLoads` first applies
 `load_na_ctx` to remove the last load. The intermediate function is
 the same on both sides of the use of `prog_ref_trans`.
 
+For Stacked Borrows, open `Simuliris.StackedBorrows` and
+`Simuliris.StackedBorrows.BorLang`. The [loop proof](Simuliris/StackedBorrows/Examples/Coinductive.lean)
+moves a shared-reference read out of a loop. It keeps the deferred
+read in the invariant and resolves it on each iteration. The
+[caller](SimulirisTest/StackedBorrows/Examples/Coinductive.lean)
+checks the variable binding and applies `sim_loop_ctx` at `main`.
+
 ## Verification
 
 The correctness checks are a successful build, inspection of

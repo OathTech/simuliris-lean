@@ -31,3 +31,12 @@ public import Simuliris.StackedBorrows.LogRelStructural
 public import Simuliris.StackedBorrows.Behavior
 public import Simuliris.StackedBorrows.Refl
 public import Simuliris.StackedBorrows.Adequacy
+public import Simuliris.StackedBorrows.Examples.Lib
+public import Simuliris.StackedBorrows.Examples.Pure
+public import Simuliris.StackedBorrows.Examples.Opt1
+public import Simuliris.StackedBorrows.Examples.Opt1Down
+public import Simuliris.StackedBorrows.Examples.Opt2Down
+public import Simuliris.StackedBorrows.Examples.Opt2
+public import Simuliris.StackedBorrows.Examples.Opt3Down
+public import Simuliris.StackedBorrows.Examples.Opt3
+public import Simuliris.StackedBorrows.Examples.Coinductive
