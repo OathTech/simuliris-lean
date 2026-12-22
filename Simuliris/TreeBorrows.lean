@@ -28,3 +28,5 @@ public import Simuliris.TreeBorrows.TreeAccessLaws
 public import Simuliris.TreeBorrows.TagProtectedLaws
 public import Simuliris.TreeBorrows.LocControlledLaws
 public import Simuliris.TreeBorrows.Wishlist
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualInitcall
+public import Simuliris.TreeBorrows.StepLaws.StepsRefl

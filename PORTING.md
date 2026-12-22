@@ -135,9 +135,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/tag_protected_laws.v | TreeBorrows.TagProtectedLaws | call_set_interp_mono |
 | tree_borrows/loc_controlled_laws.v | TreeBorrows.LocControlledLaws | bor_state_own_no_active_child |
 | tree_borrows/wishlist.v | TreeBorrows.Wishlist | reexports |
+| tree_borrows/trees_equal/trees_equal_initcall.v | TreeBorrows.TreesEqual.TreesEqualInitcall | trees_equal_mono |
+| tree_borrows/step_laws/steps_refl.v | TreeBorrows.StepLaws.StepsRefl | sim_fork |
 
-One hundred and twenty-three files complete. The next gap is
-`call_is_active_mono` in `tree_borrows/trees_equal/trees_equal_initcall.v`.
+One hundred and twenty-five files complete. The next gap is
+`cousin_write_for_initialized_protected_nondisabled_is_ub` in
+`tree_borrows/trees_equal/trees_equal_more_access.v`.
 
 ## logic/satisfiable.v
 
@@ -2510,3 +2513,29 @@ program and value arguments are available directly to clients.
   public for their types in signatures. Wishlist has only exports.
   Its client uses all three sets of laws in an end-call argument
   with no other import.
+
+## tree_borrows/trees_equal/trees_equal_initcall.v and step_laws/steps_refl.v
+
+* Initcall lines 16–186. Monotonicity of activity and the fresh
+  upper bound for inactive protectors give both directions of
+  the one-sided simulation step. Lift the seven permission cases
+  through locations, items, trees and maps. The client reorders
+  the union as at the use in `borInterp_init_call`.
+* Steps lines 23–174 retain the positive-size consequence of
+  source safety, target inversion, public tag insertion, source
+  step by determinacy of the fresh block and re-establishment of
+  each interpretation. The domain and fresh poison cases use
+  `initMem_dom` and the fresh lookup inversion. The final two pure
+  arguments are factored as `alloc_call_interp` and
+  `alloc_tag_interp`. The new public tag has no heaplets.
+* Lines 178–326. Fresh call insertion uses `disabled_tag_mono`
+  and `trees_equal_mono`, the two active-call arguments share
+  `init_call_control` and both final states use
+  `initcall_step_wf_inner`. The lifting lemma invokes this
+  update. Publication updates the interpretation separately.
+  The call rule uses call lifting, the loop uses pure
+  coinduction and fork discharges a singleton list relation.
+  Clients reproduce the simulations in refl.v:117–125,439–444.
+* Exception 2 at imports 9–11 exposes LogicalState in StepsRefl
+  and TreesEqualBase in TreesEqualInitcall for Lean public
+  signatures. No changes to the proof premises.

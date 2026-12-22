@@ -121,3 +121,5 @@ import SimulirisTest.TreeBorrows.TreeAccessLaws
 import SimulirisTest.TreeBorrows.TagProtectedLaws
 import SimulirisTest.TreeBorrows.LocControlledLaws
 import SimulirisTest.TreeBorrows.Wishlist
+import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualInitcall
+import SimulirisTest.TreeBorrows.StepLaws.StepsRefl
