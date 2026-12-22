@@ -329,8 +329,10 @@ All of these are Lean idioms (2).
   round or single-step premise.
 * **Lean idiom (2), lines 586–593, 646–697.** The strong trace and step
   inversion use `Classical.indefiniteDescription` to return subtypes
-  with the original witnesses. Definitions using this choice are
-  `noncomputable`. The recursion on the requested time remains structural.
+  with the original witnesses. As in the two `Qed` proofs, these
+  witnesses are opaque. Clients use their projections. The execution
+  and delay functions are `noncomputable`. Recursion on the requested
+  time remains structural.
   Rocq's `Print Assumptions fair_div_traditional_coind.` reports classical
   logic and constructive indefinite description. Lean uses standard choice.
 
@@ -505,6 +507,8 @@ program and value arguments are available directly to clients.
   composes prefixes under pool safety. Source stuckness contradicts
   safety. Target reduction feeds the stuttering branch. The target
   bind proof inverts an arbitrary step of a filled reducible expression.
+  Both bind proofs open the seal and apply the underlying fixpoint's
+  unfolding law again in the continuation case.
   `SimulirisTest/Slsls.lean` checks all three seals, postcondition
   non-expansiveness, the scope of the outer update, and composition
   of the one-sided rules.
@@ -1416,7 +1420,8 @@ program and value arguments are available directly to clients.
   and the chosen thread's delay. Lines 343–564 build the counters
   backwards, filter active threads and use the independence of each
   visited index from its final delay. `Classical.indefiniteDescription`
-  supplies the trace witness as in the generic fairness development.
+  supplies the opaque trace witness as in the generic fairness
+  development.
   `fair_div_alt_inv` and the two coinductions give `fair_div_iff`.
   The client checks a looping thread and a value with no successor.
 
@@ -1815,7 +1820,9 @@ program and value arguments are available directly to clients.
   exception as SimuLang's operators (exception 2). Both are tested.
   Equality has no pure rule and `pure_while` requires explicit use.
   The safety tactic uses the reflexive pool trace, context induction
-  and `prim_base_step` before inversion. All three low-priority
+  and `prim_base_step` before inversion. In a singleton context it
+  rewrites with `to_val_of_result`. For longer contexts it uses
+  `language_to_val_eq` and `fillItem_no_result`. All three low-priority
   weakenings use `safe_implies_weaken`. As at steps_opt line 205,
   `retagInThread` obtains the strong conjunction via instance search
   and `pool_safe_implies` under a context.

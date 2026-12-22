@@ -466,7 +466,7 @@ theorem fair_div_alt_trace (T : List Λ.expr) (h : FairDivAlt T) :
   | step T' I hs hsub hf => exact ⟨I, T', hsub, hs, hf⟩
 
 @[rocq_alias simuliris.playground.language.fair_div_alt_trace_strong]
-noncomputable def fairDivAltTraceStrong (T : List Λ.expr) (div : FairDivAlt T) :
+noncomputable opaque fairDivAltTraceStrong (T : List Λ.expr) (div : FairDivAlt T) :
     { I : List Nat // ∃ T', (∅ ⊂ activeThreads T ∧ activeThreads T ⊆ LawfulSet.ofList I) ∧
       PoolSteps T I T' ∧ FairDivAlt T' } :=
   Classical.indefiniteDescription _ (fair_div_alt_trace T div)

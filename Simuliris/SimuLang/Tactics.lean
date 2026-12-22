@@ -292,11 +292,14 @@ def subst (x : Ident) (v : Val) : Expr → Expr
 theorem toExpr_subst (x : Ident) (v : Val) (e : Expr) :
     toExpr (subst x v e) = SimpLang.subst x v (toExpr e) := by
   induction e
-  case expr => simp only [subst, toExpr, listToMap_cons, listToMap_nil, substMap_singleton]
+  case expr =>
+    simp only [subst, toExpr, listToMap_cons, listToMap_nil]
+    rw [← substMap_subst, SimpLang.substMap_empty]
   case closedExpr f e h =>
     rw [subst]
     split
-    · simp only [toExpr, listToMap_cons, listToMap_nil, substMap_singleton]
+    · simp only [toExpr, listToMap_cons, listToMap_nil]
+      rw [← substMap_subst, SimpLang.substMap_empty]
     · rename_i hn
       rw [toExpr, SimpLang.subst_freeVars _ _ _ (fun he => hn (LawfulSet.mem_ofList.mpr (h x he)))]
   case substMap xs e ih =>

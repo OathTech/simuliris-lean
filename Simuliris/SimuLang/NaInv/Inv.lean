@@ -492,7 +492,9 @@ theorem sim_bij_store_sc (Kₜ Kₛ : Ectx) (π : ThreadId) (lₜ lₛ : Loc) (v
   iintro %Pt %Ps %σt %σs %T %K ⟨⟨HPt, HPs, Ht, Hs, Hinv⟩, %h⟩
   obtain ⟨hT, hsafe⟩ := h
   ihave %hwf := heapCtx_wf gs.naGS_heapGS.sheapG_heapSource σs $$ Hs
-  rw [← fill_append] at hT
+  have hfill (e : Expr) : fill K (fill Kₛ e) = fill (Kₛ ++ K) e :=
+    fill_comp (Λ := simpLang) K Kₛ e
+  rw [hfill] at hT
   obtain ⟨l, v, he, hv⟩ := pool_safe_implies (hi := safe_implies_storeSc σs _ Ps _) hsafe hT
   simp only [Val.lit.injEq, BaseLit.loc.injEq] at he
   subst l
@@ -538,7 +540,7 @@ theorem sim_bij_store_sc (Kₜ Kₛ : Ectx) (π : ThreadId) (lₜ lₛ : Loc) (v
       (base_prim_step Ps _ _ _ _ _ (BaseStep.storeSc _ v vₛ σs hv))
   iframe HPt HPs Ht Hs
   isplitl [Hclose Hcols Halloc]
-  · rw [List.append_nil, ← fill_append]
+  · rw [List.append_nil, hfill]
     iapply Hclose $$ %cols [] [] [] [] Hcols Halloc
     · ipureintro
       rwa [List.length_set]
@@ -546,7 +548,7 @@ theorem sim_bij_store_sc (Kₜ Kₛ : Ectx) (π : ThreadId) (lₜ lₛ : Loc) (v
       refine naLocsWf_store σs _ v vₛ T π (Kₛ ++ K) Ps cols col .sc hw hc
         (.inr ⟨rfl, ?_⟩) hv hT hsafe hwf hlen
       intro l t ns τ hk
-      rw [fill_append]
+      rw [← hfill]
       exact fill_safe_reach (Λ := simpLang) Ps _ _ _ K (hr l t ns Ps τ hk)
     · ipureintro
       exact fun _ c _ v hi hk => .inr ⟨c, v, hi, hk⟩
@@ -561,8 +563,9 @@ theorem sim_bij_store_sc (Kₜ Kₛ : Ectx) (π : ThreadId) (lₜ lₛ : Loc) (v
 theorem sim_bij_store_sc_empty (π : ThreadId) (lₜ lₛ : Loc) (vₜ vₛ : Val) (Φ : Expr → Expr → IProp GF) :
     ⊢ lₜ ↔h lₛ -∗ naLocs π ∅ -∗ val_rel vₜ vₛ -∗
       (naLocs π ∅ -∗ simE Φ π sl(#()) sl(#())) -∗
-      simE Φ π (.store .sc sl(#lₜ) (.val vₜ)) (.store .sc sl(#lₛ) (.val vₛ)) :=
-  sim_bij_store_sc [] [] π lₜ lₛ vₜ vₛ Φ ∅ (by simp) (by simp)
+      simE Φ π (.store .sc sl(#lₜ) (.val vₜ)) (.store .sc sl(#lₛ) (.val vₛ)) := by
+  have hempty (e : Expr) : fill [] e = e := fill_empty (Λ := simpLang) e
+  simpa only [hempty] using sim_bij_store_sc [] [] π lₜ lₛ vₜ vₛ Φ ∅ (by simp) (by simp)
 
 @[rocq_alias simuliris.simulang.na_inv.inv.sim_bij_store_sc_source]
 theorem sim_bij_store_sc_source (π : ThreadId) (lₛ : Loc) (vₛ vₛ' : Val) (Φ : Expr → IProp GF) :

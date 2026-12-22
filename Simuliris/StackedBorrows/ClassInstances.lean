@@ -170,10 +170,9 @@ meta def solveSubRedexesAreValues : Lean.Elab.Tactic.TacticM Unit := do
       exfalso
       induction K generalizing ki e' with
       | nil =>
-        rw [language_to_val_eq] at hv
         cases ki <;> simp only [fill, List.foldl_cons, List.foldl_nil,
           flip, fillItem] at he <;> injection he <;> subst_vars <;>
-          first | rw [to_of_result] at hv; contradiction | contradiction
+          first | rw [to_val_of_result] at hv; contradiction | contradiction
       | cons ki' K ih =>
         refine ih (fillItem ki e') ?_ ki' he
         rw [language_to_val_eq]

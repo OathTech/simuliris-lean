@@ -29,6 +29,12 @@ private theorem round : FairDivAlt (Λ := looping) [false] := by
     | zero => exact Iris.Std.LawfulSet.mem_ofList.mp (by simp)
     | succ i => simp at h
 
+example : ∃ T', PoolSteps (Λ := looping) [false] (fairDivAltTraceStrong _ round).val T' ∧
+    FairDivAlt T' := by
+  fail_if_success unfold fairDivAltTraceStrong
+  obtain ⟨T', _, hs, hf⟩ := (fairDivAltTraceStrong _ round).property
+  exact ⟨T', hs, hf⟩
+
 private theorem oneDelay : ∃ D, FairDiv (Λ := looping) [false] D :=
   (fair_div_iff _).mp round
 
@@ -44,6 +50,7 @@ private theorem noRound : ¬ FairDivAlt (Λ := looping) [true] := by
 
 #print axioms pool_step_iff
 #print axioms fair_div_active_threads_steps
+#print axioms fairDivAltTraceStrong
 #print axioms fair_div_alt_inv
 #print axioms fair_div_iff
 #print axioms oneDelay

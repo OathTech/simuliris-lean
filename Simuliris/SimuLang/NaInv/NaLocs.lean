@@ -796,7 +796,8 @@ theorem naLocsWf_store (σ : State) (l : Loc) (v v' : Val)
       refine naAltExec_intro _ _ P _ _ π [] _ _ (fill K sl(#()))
         (heapWf_insert σ l _ hwf (by rw [hl]; rfl)) (fun _ h => h) rfl
         (fun _ _ => rfl) ?_ (hcol p t _ · he)
-      rw [List.set_set]
+      have hempty (e : Expr) : fill [] e = e := fill_empty (Λ := simpLang) e
+      rw [hempty, List.set_set]
       refine pool_safe_no_forks (Λ := simpLang) P T _ _ π _ _ hs ht
         (fill_no_forks (Λ := simpLang) P _ _ _ _ K ?_)
       exact .step _ _ _ _ _ _ (base_prim_step (Λ := simpLang) P _ _ _ _ _

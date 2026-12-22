@@ -629,7 +629,7 @@ theorem fair_div_coind_trace (p : Prog Λ) (T σ) (h : FairDivCoind p T σ) :
   | step T' σ' I hs hsub hf => exact ⟨I, T', σ', hsub, hs, hf⟩
 
 @[rocq_alias simuliris.simulation.fairness.fair_div_coind_trace_strong]
-noncomputable def fairDivCoindTraceStrong (div : FairDivCoind p T σ) :
+noncomputable opaque fairDivCoindTraceStrong (div : FairDivCoind p T σ) :
     { I : List Nat // ∃ T' σ', (∅ ⊂ activeThreads T ∧ activeThreads T ⊆ LawfulSet.ofList I) ∧
       PoolSteps p T σ I T' σ' ∧ FairDivCoind p T' σ' } :=
   Classical.indefiniteDescription _ (fair_div_coind_trace p T σ div)
@@ -700,7 +700,7 @@ theorem fair_div_delay_step_inv (p : Prog Λ) (T D σ) (h : FairDivDelay p T D �
     exact ⟨i, T', D', σ', hp, hdecr, hd, hf⟩
 
 @[rocq_alias simuliris.simulation.fairness.fair_div_delay_step_inv_strong]
-noncomputable def fairDivDelayStepInvStrong (h : FairDivDelay p T D σ) :
+noncomputable opaque fairDivDelayStepInvStrong (h : FairDivDelay p T D σ) :
     { x : ExecEntry Λ × Delays // FairDivDelay p x.1.pool x.2 x.1.state ∧
       PoolStep p T σ x.1.id x.1.pool x.1.state ∧ StepDecr x.1.id D x.2 ∧ DelaysFor T D } := by
   obtain ⟨i, hi⟩ := Classical.indefiniteDescription _ (fair_div_delay_step_inv p T D σ h)

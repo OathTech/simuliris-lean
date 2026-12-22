@@ -1679,7 +1679,8 @@ theorem sourceRed_bind (eₛ : Λ.expr) (Kₛ : Λ.ectx) (π : ThreadId) (Ψ : �
   · clear eₛ
     iintro !> %e HI
     unfold F
-    iapply (sourceRed_unfold ..).mpr
+    rw [sourceRed_eq]
+    iapply (sourceRedDef_unfold ..).mpr
     unfold sourceRedRec
     iintro %Pₜ %σₜ %Pₛ %σₛ %T %K ⟨Hs, %h⟩
     imod HI $$ %Pₜ %σₜ %Pₛ %σₛ %T %(Λ.compEctx K Kₛ) [Hs] with ⟨Hstep|⟨Hs, Hr⟩⟩
@@ -1695,7 +1696,8 @@ theorem sourceRed_bind (eₛ : Λ.expr) (Kₛ : Λ.ectx) (π : ThreadId) (Ψ : �
       iframe
       ipureintro
       exact fill_no_forks _ _ _ _ _ _ hnf
-    · ihave H := (sourceRed_unfold ..).mp $$ Hr
+    · ihave H := (sourceRedDef_unfold ..).mp $$ Hr
+      unfold sourceRedRec
       iapply H
       iframe Hs
       ipureintro
@@ -1881,8 +1883,10 @@ theorem targetRed_bind (eₜ : Λ.expr) (Kₜ : Λ.ectx) (Ψ : Λ.expr → PROP)
   iapply targetRed_ind F F (fun _ _ he => congrArg F he) $$ [] [He]
   · clear eₜ
     iintro !> %e HI
-    unfold targetRedRec F
-    iapply (targetRed_unfold ..).mpr
+    unfold F
+    rw [targetRed_eq]
+    iapply (targetRedDef_unfold ..).mpr
+    unfold targetRedRec
     iintro %_ %_ %_ %_ %_ Hstate
     imod HI $$ Hstate with ⟨⟨%hred, Hstep⟩|⟨Hstate, Hr⟩⟩
     · imodintro
@@ -1893,7 +1897,8 @@ theorem targetRed_bind (eₜ : Λ.expr) (Kₜ : Λ.ectx) (Ψ : Λ.expr → PROP)
       iintro %t %σₜ' %efsₜ %hprim
       obtain ⟨t', rfl, hstep⟩ := fill_reducible_prim_step _ _ _ _ _ _ _ hred hprim
       iapply Hstep $$ %t' %σₜ' %efsₜ %hstep
-    · ihave H := (targetRed_unfold ..).mp $$ Hr
+    · ihave H := (targetRedDef_unfold ..).mp $$ Hr
+      unfold targetRedRec
       iapply H $$ Hstate
   · unfold F
     rw [targetRed_eq]
