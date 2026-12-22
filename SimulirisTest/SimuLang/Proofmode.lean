@@ -215,6 +215,14 @@ example (l : Loc) (v : Val) (Ψ : Expr → IProp GF) :
   fail_if_success target_load
   iexact H
 
+-- A store must replace a full spatial entry. An arbitrary read share does not suffice.
+example (l : Loc) (v w : Val) (q : Qp) (Ψ : Expr → IProp GF) :
+    ⊢ l ↦t{q} v -∗ tred (.store .sc sl(#l) (.val w)) Ψ -∗
+      tred (.store .sc sl(#l) (.val w)) Ψ := by
+  iintro Hl H
+  fail_if_success target_store
+  iexact H
+
 example (l : Loc) (v : Val) (Ψ : Expr → IProp GF) :
     ⊢ l ↦t v -∗ tred (Free(sl(#l))) Ψ -∗ tred (Free(sl(#l))) Ψ := by
   iintro Hl H

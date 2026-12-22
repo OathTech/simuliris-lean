@@ -35,6 +35,20 @@ private theorem writeAndFree (π : ThreadId) (t s : Loc) (v w : Val)
   imodintro
   iexact HΦ
 
+-- A store through a persistent bijection leaves the entry available to the next load.
+private theorem storeThenLoad (π : ThreadId) (t s : Loc) (v w : Val) :
+    ⊢ t ↔h s -∗ val_rel v w -∗
+      simV (fun x y => iprop(t ↔h s ∗ val_rel x y)) π
+        (.let_ .anon (.store .na1 sl(#t) (.val v)) sl(!ˢᶜ#t))
+        (.let_ .anon (.store .na1 sl(#s) (.val w)) sl(!ˢᶜ#s)) := by
+  iintro #Hbij Hv
+  sim_store
+  · iexact Hv
+  sim_load vt vs as Hread
+  sim_val
+  imodintro
+  iframe Hbij Hread
+
 private theorem pairedRead (π : ThreadId) (t s : Loc) :
     ⊢ t ↔h s -∗ simV val_rel π sl(!ˢᶜ#t) sl(!ˢᶜ#s) := by
   iintro Hbij
@@ -72,6 +86,7 @@ private theorem escapeAndRead (π : ThreadId) (t s : Loc) (v w : Val) :
 #print axioms sim_bij_insert
 #print axioms loadUnderContext
 #print axioms writeAndFree
+#print axioms storeThenLoad
 #print axioms pairedRead
 
 end Simuliris.SimuLang.SimpleInv.Test

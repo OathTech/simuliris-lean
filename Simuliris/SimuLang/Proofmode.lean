@@ -323,7 +323,7 @@ theorem tac_target_red_store {Δ Δ' : IProp GF} {K : Ectx} {l : Loc} {v v' : Va
     Δ ⊢ tred (fill K (.store o sl(#l) (.val v'))) Ψ := by
   refine .trans ?_ (targetRed_bind (Λ := simpLang) _ K Ψ)
   refine wand_apply (wand_entails (targetRed_store l v' v o _ ho)) ?_
-  refine hi.mp.trans (sep_comm.mp.trans (sep_mono_right (wand_intro ?_)))
+  refine (replace_spatial _ hi).trans (sep_mono_right (wand_mono .rfl ?_))
   exact h.trans (bupd_intro.trans (targetRed_base (Λ := simpLang)
     (fun e => tred (fill K e) Ψ) _))
 
@@ -343,7 +343,7 @@ theorem tac_source_red_store {π : ThreadId} {Δ Δ' : IProp GF} {K : Ectx} {l :
     Δ ⊢ sred (fill K (.store o sl(#l) (.val v'))) π Ψ := by
   refine .trans ?_ (sourceRed_bind (Λ := simpLang) _ K π Ψ)
   refine wand_apply (wand_entails (sourceRed_store π l v' v o _ ho)) ?_
-  refine hi.mp.trans (sep_comm.mp.trans (sep_mono_right (wand_intro ?_)))
+  refine (replace_spatial _ hi).trans (sep_mono_right (wand_mono .rfl ?_))
   exact h.trans (bupd_intro.trans (sourceRed_base (Λ := simpLang)
     (fun e => sred (fill K e) π Ψ) _ π))
 

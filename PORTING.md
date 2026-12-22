@@ -1062,10 +1062,13 @@ program and value arguments are available directly to clients.
   `Δ` as a separating conjunction. Rocq's `envs_lookup`, deletion and
   append equations are unavailable. Following Iris-Lean's HeapLang,
   `splitEntry` produces a checked `Δ ⊣⊢ Δ' ∗ □?b P` via `Hyps.removeG`.
-  `Simuliris.lookup_split` proves the restoration wand for both values
-  of the persistence flag. Loads and calls restore the original context.
-  Stores replace the spatial entry, and free takes two splits and
-  discards the freed size. Freshness and hypothesis identities belong
+  `Simuliris.lookup_split_boxed` proves the restoration wand with the
+  same persistence flag on both occurrences, as in `envs_lookup_split`.
+  `lookup_split` factors out the two cases used by loads and calls. A
+  spatial entry is returned directly. The persistent case uses a saved
+  copy. `replace_spatial` is the one-entry `envs_simple_replace_sound`
+  used by stores. Free takes two splits and discards the freed size.
+  Freshness and hypothesis identities belong
   to the tactic. The rule accepts any certified split, so direct Lean
   clients need no syntactic environment or names.
 * Lines 443–1071 cover the switches, evaluation, pure steps, binds,
@@ -1222,10 +1225,12 @@ program and value arguments are available directly to clients.
 * Lines 234–end (exception 2, as in `proofmode.v`). The three tactic
   lemmas take checked BI context splits. The Lean tactic supplies the
   name and freshness check for a new persistent entry. Load and store
-  reconstruct the environment after lookup. Free uses its remainder
+  use `lookup_split_boxed` to reconstruct the environment before
+  eliminating the persistence flag. Free uses its remainder
   even when the entry was persistent, matching `envs_delete true`.
   The tactic syntax is scoped to `SimpleInv`. Tests cover name clashes,
-  unequal orders, continuation resources and the insertion followed by
+  unequal orders, a store followed by a read through the same persistent
+  bijection, continuation resources and the insertion followed by
   a read used in `simple_inv/examples/paper.v:95–99`.
 
 ## simulang/hoare.v

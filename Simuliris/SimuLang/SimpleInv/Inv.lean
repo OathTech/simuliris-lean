@@ -482,10 +482,11 @@ theorem tac_bij_load {π : ThreadId} {Δ Δ' : IProp GF} {b : Bool} {Kₜ Kₛ :
       (fill Kₛ (.load o (.val (.lit (.loc lₛ))))) := by
   refine .trans ?_ (simExpr_bind (Λ := simpLang) Kₜ Kₛ _ _ Φ π)
   refine wand_apply (wand_entails (sim_bij_load π lₜ lₛ o _)) ?_
-  refine (lookup_split hi).trans ?_
+  refine (lookup_split_boxed hi).trans ?_
   iintro ⟨#Ha, He⟩
   ihave HΔ := He $$ Ha
-  iframe Ha
+  isplitr
+  · iapply intuitionisticallyIf_elim $$ Ha
   iintro %t %s #Hv
   iapply simExpr_base
   iapply h t s
@@ -500,10 +501,11 @@ theorem tac_bij_store {π : ThreadId} {Δ Δ' : IProp GF} {Kₜ Kₛ : Ectx} {b 
       (fill Kₛ (.store o (.val (.lit (.loc lₛ))) (.val vₛ))) := by
   refine .trans ?_ (simExpr_bind (Λ := simpLang) Kₜ Kₛ _ _ Φ π)
   refine (persistently_entails_right (hv.trans Persistent.persistent)).trans ?_
-  refine (sep_mono_left (lookup_split hi)).trans ?_
+  refine (sep_mono_left (lookup_split_boxed hi)).trans ?_
   iintro ⟨⟨#Hbij, He⟩, #Hv⟩
   ihave HΔ := He $$ Hbij
-  iapply sim_bij_store $$ Hbij Hv
+  ihave Hb := intuitionisticallyIf_elim $$ Hbij
+  iapply sim_bij_store $$ Hb Hv
   iapply simExpr_base
   iapply h $$ HΔ
 
