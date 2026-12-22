@@ -53,9 +53,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/na_inv/refl.v | SimuLang.NaInv.Refl | log_rel_func |
 | simulang/na_inv/adequacy.v | SimuLang.NaInv.Adequacy | log_rel_adequacy |
 | simulang/na_inv/readonly_refl.v | SimuLang.NaInv.ReadonlyRefl | readonly_log_rel_structural |
+| simulang/na_inv/examples/paper.v | SimuLang.NaInv.Examples.Paper | hoist_load_both_ctx |
 
-Forty-one files complete. Next is `load_na_sc_unopt` in
-`simulang/na_inv/examples/paper.v`.
+Forty-two files complete, through both sets of paper examples.
+The next gap is `Lattice` in `playground/fixpoints.v`.
 
 ## logic/satisfiable.v
 
@@ -1211,3 +1212,27 @@ program and value arguments are available directly to clients.
   allocation by replication and load by the preceding lemma. External
   tests check allowed and forbidden heads and coverage at an arbitrary
   positive share.
+
+## simulang/na_inv/examples/paper.v
+
+* Lines 14–115. The quadruple and the logical proof of the first
+  optimization each establish the future store, execute both stores,
+  split on aliasing, read the source and release exclusivity. The
+  logical proof first obtains locations through safety and the value
+  relation. `discr_source` uses the appropriate safety implication.
+* Lines 119–197. `load_na_log` handles an arbitrary read-only expression.
+  It looks up the open variable, weakens the substituted domain, applies
+  `sim_refl'` with `readonly_logRel_structural` and a one-element
+  resource list, and recovers both points-to assertions before release.
+  `mapZip_fst_snd` supplies the projection and recombination equality.
+* Lines 204–401. `hoist_load_both_log` takes one share for the
+  accumulator input and, only when distinct, a second for the loop
+  bound. As in Rocq the first substitution pair closes the program's
+  `y`. Each branch separately applies `sim_while_while` with the
+  corresponding invariant. Source comparison, target discrimination,
+  and source arithmetic safety determine exit and iteration.
+* Lines 404–432. Each contextual result uses the closed `naSig` bundle
+  and `logRel_adequacy`. The external `composeLoads` test combines
+  `ex_2_1_ctx` and `load_na_ctx` using two different contexts and
+  the same intermediate function. It discharges read-only syntax,
+  context well-formedness and free-variable conditions separately.

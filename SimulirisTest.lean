@@ -39,3 +39,4 @@ import SimulirisTest.SimuLang.NaInv.Inv
 import SimulirisTest.SimuLang.NaInv.Refl
 import SimulirisTest.SimuLang.NaInv.Adequacy
 import SimulirisTest.SimuLang.NaInv.ReadonlyRefl
+import SimulirisTest.SimuLang.NaInv.Examples.Paper

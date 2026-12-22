@@ -28,3 +28,4 @@ public import Simuliris.SimuLang.NaInv.Inv
 public import Simuliris.SimuLang.NaInv.Refl
 public import Simuliris.SimuLang.NaInv.Adequacy
 public import Simuliris.SimuLang.NaInv.ReadonlyRefl
+public import Simuliris.SimuLang.NaInv.Examples.Paper

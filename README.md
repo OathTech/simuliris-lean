@@ -74,6 +74,13 @@ target divergence to the source. The [SimuLang client](SimulirisTest/Adequacy.le
 shows how to use the theorem at `isat` with a setup premise for each
 initial globals map.
 
+The [two-invariant client](SimulirisTest/SimuLang/NaInv/Examples/Paper.lean)
+combines two of the paper's optimizations. `composeLoads` first applies
+`ex_2_1_ctx` to the expression between a store and a load. It proves
+`GenExprWf ReadonlyWf` for the resulting expression, then applies
+`load_na_ctx` to remove the last load. The intermediate function is
+the same on both sides of the use of `prog_ref_trans`.
+
 ## Verification
 
 The correctness checks are a successful build, inspection of
