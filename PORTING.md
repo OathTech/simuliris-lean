@@ -30,8 +30,9 @@ due to gaps in Iris-Lean (4). The upstream corrections affect
 [SimuLang application](#simulangproofmodev) and
 [`discr_source` in both borrow models](#stacked_borrowsproofmodev).
 The other recorded exceptions are 2 and 4. See the
-[review brief](review/DISCUSSION.md) for open differences in the
-following sections. The step-index restrictions are localized in [Sim and SimE](#simulationsimulationv),
+[review brief](review/DISCUSSION.md) for the client examples that
+exposed and now exercise the repairs to metadata, tactics and instance
+inference. The step-index restrictions are localized in [Sim and SimE](#simulationsimulationv),
 [SimuLang's paired-list laws](#simulangbasev-and-simulanglocationsv)
 and the [Stacked](#stacked_borrowstkmap_viewv) and
 [Tree](#tree_borrowstkmap_viewv) Borrows tag-map algebras.
@@ -2420,10 +2421,17 @@ program and value arguments are available directly to clients.
   terms followed by `using`, an Iris proof-mode term, `as` and the
   introduction patterns. Only the final subgoal gets those patterns.
   Tests cover projection, case, result binding, two local copies,
-  and stopping at a negative projection index. In both borrow models
-  `sim_bind_base` requires a global constant with the expected binder
-  names. The upstream term argument is more general. The
-  [client examples](review/Clients.lean) exhibit this open difference.
+  and stopping at a negative projection index.
+* Lines 473–493 and tree_borrows/early_proofmode.v:486–506.
+  `sim_bind_base` accepts a Lean rule term, including a local proof or
+  partial application. Both borrow models use the same
+  [rule application](Simuliris/Iris/BindRule.lean) (exception 2).
+  It supplies the target and source contexts in that order, matches
+  the selected fills against the conclusion, checks both equations
+  and leaves the continuation in proof mode. The empty pair of
+  contexts needs no application. The [paired clients](review/Clients.lean)
+  check the rule with renamed binders, a local term and a reversal
+  that fails when the two contexts differ.
 * **Upstream correction (1), line 563.** The `source_red` pattern
   has two arguments. It needs three (simulation/slsls.v:900–901).
   This also affects tree_borrows/early_proofmode.v:576. Replacing

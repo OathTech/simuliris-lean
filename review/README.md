@@ -3,7 +3,7 @@
 This optional report helps reviewers navigate the [port](../PORTING.md).
 It reads both compiled libraries, including opaque proofs. Nothing in
 the Lean build depends on these tools or on a Rocq installation.
-The [review brief](DISCUSSION.md) gives the open findings and
+The [review brief](DISCUSSION.md) describes the findings, their fixes and
 instructions for the paired client examples in this directory.
 
 ## Running the report
@@ -114,7 +114,7 @@ in the pinned toolchain.
 
 At the pinned versions the 5,295 paired declarations use only
 `propext`, `Classical.choice` and `Quot.sound`. There are no reachable
-unsafe or partial logical definitions. All 64 `extern` annotations are
+unsafe or partial logical definitions. All 65 `extern` annotations are
 in Lean's `Init`. Of 77 `implemented_by` annotations, 72 belong to
 compiler-generated `ctorIdx` definitions, including all 55 Simuliris
 overrides reachable from the paired roots.

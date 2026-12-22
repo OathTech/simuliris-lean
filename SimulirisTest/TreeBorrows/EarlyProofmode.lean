@@ -65,6 +65,31 @@ theorem underEndCall (c : CallId) (π : ThreadId) (Φ : Expr → Expr → IProp 
   sim_apply (.endCall _) (.endCall _) using sim_endcall_own c π _ $$ Hc as
   iexact H
 
+-- A local rule must see two different contexts. A bad term or an
+-- incompatible specialization leaves both the goal and H available.
+theorem localBindRule (π : ThreadId) (Φ : Expr → Expr → IProp GF) (t u : Expr) :
+    ⊢ simV (fun v w => simE Φ π (.free (ofResult v)) (.let_ .anon (ofResult w) t)) π t u -∗
+      simE Φ π (.free t) (.let_ .anon u t) := by
+  iintro H
+  have localBind := @tac_sim_bind_val
+  fail_if_success sim_bind_base True.intro t u
+  fail_if_success sim_bind_base (show False from True.intro) t u
+  fail_if_success sim_bind_base (@localBind GF _ [] []) t u
+  have swapped := fun (kt ks : Ectx) => @tac_sim_bind_val GF inferInstance ks kt
+  fail_if_success sim_bind_base swapped t u
+  sim_bind_base localBind t u
+  iexact H
+
+-- The extra argument must be supplied, but the heap instance is
+-- determined only when the conclusion matches the goal.
+theorem partialBindRule (π : ThreadId) (Φ : Expr → Expr → IProp GF) (t u : Expr) :
+    ⊢ simE (fun v w => simE Φ π (.free v) w) π t u -∗ simE Φ π (.free t) u := by
+  iintro H
+  have wrapped := fun (_ : True) => @tac_sim_bind
+  fail_if_success sim_bind_base wrapped t u
+  sim_bind_base (wrapped True.intro) t u
+  iexact H
+
 theorem underLet (π : ThreadId) :
     ⊢ simV rrel π tb(let: x := #[.int 1] in x) tb(let: x := #[.int 1] in x) := by
   sim_bind_val (.val _) (.val _)
@@ -130,6 +155,8 @@ theorem invalidIndex (v : Value) (π : ThreadId) (Φ : Expr → Expr → IProp G
 #print axioms selectIndex
 #print axioms variableGoal
 #print axioms twoVariableGoal
+#print axioms localBindRule
+#print axioms partialBindRule
 #print axioms underLet
 #print axioms underEndCall
 #print axioms sim_value_result

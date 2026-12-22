@@ -37,7 +37,7 @@ local stepindex Nat
 local bi (IProp GF)
 variable {GF : BundledGFunctors} [SBorGS GF]
 
--- Changing the name of Kₜ alone is sufficient to break the rule application.
+-- Changing just the target context's name must leave the rule usable.
 theorem renamed {ctxT Kₛ : Ectx} {Δ : IProp GF} {Φ : Expr → Expr → IProp GF}
     {eₜ : Expr} {fₜ : Expr → Expr} {eₛ : Expr} {fₛ : Expr → Expr} {π : ThreadId}
     (ht : fₜ = fun t => fill ctxT t) (hs : fₛ = fun u => fill Kₛ u)
@@ -46,20 +46,27 @@ theorem renamed {ctxT Kₛ : Ectx} {Δ : IProp GF} {Φ : Expr → Expr → IProp
     Δ ⊢ simExpr (Λ := borLang) Φ π (fill ctxT eₜ) (fill Kₛ eₛ) :=
   tac_sim_bind_val ht hs h
 
--- The same rule succeeds by its global name but fails as a local term.
+-- As in Clients.v, supply the rule via a local term.
 example (π : ThreadId) :
-    ⊢ sim (Λ := borLang) rrel π sb(let: x := #[.int 1] in x) sb(let: x := #[.int 1] in x) := by
-  fail_if_success sim_bind_base renamed (.val _) (.val _)
+    ⊢ sim (Λ := borLang) rrel π sb(let: x := #[.int 1] in x) sb(#[.int 1]) := by
+  have swapped := fun (kt ks : Ectx) => @tac_sim_bind_val GF inferInstance ks kt
+  fail_if_success sim_bind_base swapped (.val _) (.val _)
   have localBind := @tac_sim_bind_val
-  fail_if_success sim_bind_base localBind (.val _) (.val _)
-  clear localBind
-  sim_bind_base tac_sim_bind_val (.val _) (.val _)
+  sim_bind_base localBind (.val _) (.val _)
   sim_val
   sim_pures
   sim_val
   imodintro
   rw [(rrel_valueRel ..).to_eq]
   iapply valueRel_int
+
+example (π : ThreadId) (Φ : Expr → Expr → IProp GF) (t u : Expr) :
+    ⊢ sim (Λ := borLang)
+        (fun v w => simExpr (Λ := borLang) Φ π (.free (ofResult v)) (ofResult w)) π t u -∗
+      simExpr (Λ := borLang) Φ π (.free t) u := by
+  iintro H
+  sim_bind_base renamed t u
+  iexact H
 
 end StackedBorrows.Review
 
@@ -70,13 +77,13 @@ local stepindex Nat
 local bi (IProp GF)
 variable {GF : BundledGFunctors} [SBorGS GF]
 
--- The same rule succeeds by its global name but fails as a local term.
+-- As in Clients.v, supply the rule via a local term.
 example (π : ThreadId) :
-    ⊢ sim (Λ := borLang) rrel π tb(let: x := #[.int 1] in x) tb(let: x := #[.int 1] in x) := by
+    ⊢ sim (Λ := borLang) rrel π tb(let: x := #[.int 1] in x) tb(#[.int 1]) := by
+  have swapped := fun (kt ks : Ectx) => @tac_sim_bind_val GF inferInstance ks kt
+  fail_if_success sim_bind_base swapped (.val _) (.val _)
   have localBind := @tac_sim_bind_val
-  fail_if_success sim_bind_base localBind (.val _) (.val _)
-  clear localBind
-  sim_bind_base tac_sim_bind_val (.val _) (.val _)
+  sim_bind_base localBind (.val _) (.val _)
   sim_val
   sim_pures
   sim_val

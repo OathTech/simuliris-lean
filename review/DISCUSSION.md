@@ -47,18 +47,17 @@ retry after successive conditionals, reject an application after using
 the temporary hypothesis and exercise an instance premise determined by
 the application.
 
-* At `stacked_borrows/proofmode.v:473–493` and
-  `tree_borrows/early_proofmode.v:486–506`, `sim_bind_base` accepts
-  a rule term and applies it positionally. [Stacked Borrows](../Simuliris/StackedBorrows/Proofmode.lean#L632-L651)
-  and [Tree Borrows](../Simuliris/TreeBorrows/EarlyProofmode.lean#L668-L687)
-  resolve a global identifier and match binder names. Passing the
-  standard rule via a local binding fails. Renaming only `Kₜ` also
-  prevents a global rule from applying.
-
-**Recommendation.** For both borrow models, elaborate a rule
-term, check its arguments by position and keep the existing checks on
-the conclusion and side goals. Test backtracking, local and partially
-applied rules and failure with an ill-typed rule.
+At `stacked_borrows/proofmode.v:473–493` and
+`tree_borrows/early_proofmode.v:486–506`, `sim_bind_base` takes a
+rule term and supplies the target and source contexts in order.
+[Stacked Borrows](../Simuliris/StackedBorrows/Proofmode.lean) and
+[Tree Borrows](../Simuliris/TreeBorrows/EarlyProofmode.lean) now use
+the same [application code](../Simuliris/Iris/BindRule.lean).
+Previously the rule needed a global name and specific binder names.
+The paired clients apply a local rule under a target-side let and
+reject a rule with the two contexts reversed. The Lean tests also
+exercise renamed binders, partial applications, invalid terms and
+extra premises.
 
 ## 3. Competing instances
 

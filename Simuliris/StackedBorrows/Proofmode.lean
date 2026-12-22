@@ -9,7 +9,7 @@ Released under Apache 2.0 as described in LICENSE.iris-lean.
 -/
 module
 
-public import Iris.ProofMode
+public import Simuliris.Iris.BindRule
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.Simulation.Language
@@ -629,14 +629,14 @@ def fillFunction (K : Q(StackedBorrows.Ectx)) : TacticM (Lean.Expr × Lean.Expr)
   return (f, ← mkEqSymm h)
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.sim_bind_core]
-def simBindCore (rule : Name) (Kt Ks : Q(StackedBorrows.Ectx)) (t u : Q(StackedBorrows.Expr)) : TacticM Unit := do
+def simBindCore (rule : Lean.Expr) (Kt Ks : Q(StackedBorrows.Ectx)) (t u : Q(StackedBorrows.Expr)) : TacticM Unit := do
   if Kt.isAppOf ``List.nil && Ks.isAppOf ``List.nil then return
-  let (ft, ht) ← fillFunction Kt
-  let (fs, hs) ← fillFunction Ks
-  applyRule rule [(`Kₜ, Kt), (`Kₛ, Ks), (`eₜ, t), (`eₛ, u),
-    (`fₜ, ft), (`fₛ, fs), (`ht, ht), (`hs, hs)]
+  let (_, ht) ← fillFunction Kt
+  let (_, hs) ← fillFunction Ks
+  applyBindRule (← expect .simExpr) rule Kt Ks
+    q(StackedBorrows.fill $Kt $t) q(StackedBorrows.fill $Ks $u) ht hs
 
-def simBindBase (rule : Name) (pt ps : Syntax) : TacticM Unit := withMainContext do
+def simBindBase (rule : Lean.Expr) (pt ps : Syntax) : TacticM Unit := withMainContext do
   toSim
   let g ← expect .simExpr
   let ft ← focusExpr pt
@@ -644,11 +644,14 @@ def simBindBase (rule : Name) (pt ps : Syntax) : TacticM Unit := withMainContext
   atFocus g.goal.getAppArgs[6]! ft fun Kt t =>
     atFocus g.goal.getAppArgs[7]! fs fun Ks u => simBindCore rule Kt Ks t u
 
-scoped elab (priority := high) &"sim_bind_base" rule:ident pt:term:max ps:term:max : tactic => do
-  simBindBase (← resolveGlobalConstNoOverload rule) pt ps
+scoped elab (priority := high) &"sim_bind_base" rule:term:max pt:term:max ps:term:max : tactic =>
+  withBindRule rule fun r => simBindBase r pt ps
 
-scoped elab (priority := high) &"sim_bind" pt:term:max ps:term:max : tactic => simBindBase ``tac_sim_bind pt ps
-scoped elab (priority := high) &"sim_bind_val" pt:term:max ps:term:max : tactic => simBindBase ``tac_sim_bind_val pt ps
+scoped elab (priority := high) &"sim_bind" pt:term:max ps:term:max : tactic => do
+  simBindBase (← mkConstWithFreshMVarLevels ``tac_sim_bind) pt ps
+
+scoped elab (priority := high) &"sim_bind_val" pt:term:max ps:term:max : tactic => do
+  simBindBase (← mkConstWithFreshMVarLevels ``tac_sim_bind_val) pt ps
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.target_bind_core]
 def targetBindCore (K : Q(StackedBorrows.Ectx)) (t : Q(StackedBorrows.Expr)) : TacticM Unit := do
