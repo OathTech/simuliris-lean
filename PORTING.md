@@ -49,9 +49,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/simple_inv/adequacy.v | SimuLang.SimpleInv.Adequacy | log_rel_adequacy |
 | simulang/simple_inv/examples/paper.v | SimuLang.SimpleInv.Examples.Paper | ex_2_4_ctx |
 | simulang/na_inv/na_locs.v | SimuLang.NaInv.NaLocs | na_locs_in_L_extend |
+| simulang/na_inv/inv.v | SimuLang.NaInv.Inv | sim_bij_freeable_ne |
+| simulang/na_inv/refl.v | SimuLang.NaInv.Refl | log_rel_func |
+| simulang/na_inv/adequacy.v | SimuLang.NaInv.Adequacy | log_rel_adequacy |
+| simulang/na_inv/readonly_refl.v | SimuLang.NaInv.ReadonlyRefl | readonly_log_rel_structural |
 
-Thirty-seven files complete through the pure model of non-atomic
-locations. Next is `naGS` in `simulang/na_inv/inv.v`.
+Forty-one files complete. Next is `load_na_sc_unopt` in
+`simulang/na_inv/examples/paper.v`.
 
 ## logic/satisfiable.v
 
@@ -1148,3 +1152,62 @@ program and value arguments are available directly to clients.
   Fork appends an empty map. `NaLocsInL` covers the source block of
   every recorded cell. The redundant subset premise of
   `na_alt_exec_mono` and safety premise of `na_locs_wf_load` are retained.
+
+## simulang/na_inv/inv.v
+
+* Lines 14–115. `NaGS` combines the named heaps, block bijection and a
+  ghost map from thread IDs to maps of outstanding operations. `naBij_access`
+  keeps the global invariant and uses `heapbij_access` to focus on one
+  block pair. To close it, new entries must be covered and all other
+  blocks must preserve `AllocRelPred`. The store support instance is
+  specific to the first non-atomic phase.
+* Lines 116–238. The two exploit rules use pool safety, ghost lookup,
+  the corresponding combined-state lemma and `allocRel_remove_frac`.
+  A read splits the remaining share. `read_complement` proves the
+  subtraction equation for Iris-Lean's positive rationals via
+  `Qp.ofRat?` (exception 2, the counterpart of stdpp's partial
+  subtraction). The default is one. Release uses `allocRel_add_frac`
+  and the deletion equation. The private insertion and deletion lemmas
+  factor the repeated different-location and map-domain subproofs.
+* Lines 239–481. Non-atomic operations acquire, reduce the source and
+  target, then release. The sequentially consistent store retains the
+  continuation premise under both contexts. Read and free check the
+  combined permissions. Fork extends the sequence with an empty map at
+  the old pool length and applies `allocRel_mono` blockwise. The
+  zero-based sequence facts used by ghost lookup, update and insertion
+  are in `Std/MapSeq.lean`, proved for Iris-Lean's `FiniteMap.map_seq`.
+* Lines 482–538. Insertion uses `NaLocsInL` to rule out outstanding
+  entries on a fresh block. Both disjointness rules use the source
+  block-size resource, with the value case first. The external test
+  carries a second outstanding reader through a load and checks the
+  support instance boundary.
+
+## simulang/na_inv/refl.v and adequacy.v
+
+* `na_logRel_structural` uses the pure cases before call, fork,
+  allocation, free, load and store. These cases carry the thread's
+  empty map. The fork moves from lifted expression simulation to
+  value simulation via `sim_finish`. Well-formedness excludes second
+  phases in user programs. The three corollaries instantiate the
+  generic theorems.
+* `NaGpreS` and `naSig` add the map resource after the heaps, programs
+  and bijection. `progRel_adequacy` initializes the bijection and
+  ghost map for the single initial thread, inserts the globals and
+  splits off its fragment at zero. `logRel_adequacy` uses contextual
+  closure on the inserted function and reflexivity for the old table.
+  The external test instantiates the closed signature on a load of
+  an open variable.
+
+## simulang/na_inv/readonly_refl.v
+
+* Lines 8–50. `ReadonlyWf` permits allocation. `NaLocsInPointstoList`
+  checks a source entry against its target and share. For an entry
+  already held, `sim_bij_load_pointstolist` uses the indexed list
+  accessor, injectivity, and both load reductions. Iris-Lean's
+  accessor returns a list update, so `list_insert_id` restores the
+  list at the same index. With no entry the proof uses `sim_bij_load`.
+* Lines 52–83. `readonlyThreadOwn` retains the evidence, map and list
+  together. The structural proof invokes the pure cases and handles
+  allocation by replication and load by the preceding lemma. External
+  tests check allowed and forbidden heads and coverage at an arbitrary
+  positive share.

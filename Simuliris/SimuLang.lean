@@ -24,3 +24,7 @@ public import Simuliris.SimuLang.SimpleInv.Refl
 public import Simuliris.SimuLang.SimpleInv.Adequacy
 public import Simuliris.SimuLang.SimpleInv.Examples.Paper
 public import Simuliris.SimuLang.NaInv.NaLocs
+public import Simuliris.SimuLang.NaInv.Inv
+public import Simuliris.SimuLang.NaInv.Refl
+public import Simuliris.SimuLang.NaInv.Adequacy
+public import Simuliris.SimuLang.NaInv.ReadonlyRefl
