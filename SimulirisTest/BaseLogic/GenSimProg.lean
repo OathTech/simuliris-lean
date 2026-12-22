@@ -21,6 +21,17 @@ section
 variable {GF : BundledGFunctors}
 local bi (IProp GF)
 
+-- The unnamed membership selects the target even if the tables have the same type.
+example [gs : GenSimProgGS Nat Bool Bool GF] :
+    (inferInstance : GenProgGpreS GF Nat Bool) = gs.genProgInGTarget.genProgPreNameG := rfl
+example [gs : GenSimProgGS Nat Bool Bool GF] :
+    (inferInstance : GenProgGSNamed Nat Bool GF gs.genProgNameSource) = gs.genProgInGSource := rfl
+
+example [gs : GenSimProgGS Ident Nat Bool GF] :
+    (inferInstance : GenProgGpreS GF Ident Nat) = gs.genProgInGTarget.genProgPreNameG := rfl
+example [gs : GenSimProgGS Ident Nat Bool GF] :
+    (inferInstance : GenProgGpreS GF Ident Bool) = gs.genProgInGSource.genProgPreNameG := rfl
+
 example (name : GName) [gs : GenProgGSNamed Ident Func GF name] (p : GMap Ident Func) :
     ⊢ hasProg (hG := gs) p -∗ hasProg (hG := gs) p -∗ ⌜p = p⌝ :=
   @hasProg_agree Ident Func name GF _ _ _ _ _ gs p p

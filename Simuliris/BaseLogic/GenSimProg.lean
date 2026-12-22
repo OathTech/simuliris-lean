@@ -71,7 +71,9 @@ attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_name_target] Ge
 attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_name_source] GenSimProgGS.genProgNameSource
 attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_inG_source] GenSimProgGS.genProgInGSource
 attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_inG_target] GenSimProgGS.genProgInGTarget
-attribute [reducible, instance] GenSimProgGS.genProgInGSource GenSimProgGS.genProgInGTarget
+attribute [reducible, instance] GenSimProgGS.genProgInGSource
+-- Rocq uses the last projection when both body types coincide.
+attribute [reducible, instance default + 1] GenSimProgGS.genProgInGTarget
 
 section Definitions
 variable {F : Type} [DecidableEq F] [Pos.Countable F]

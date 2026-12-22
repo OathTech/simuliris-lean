@@ -53,7 +53,7 @@ attribute [reducible, instance 1000] SHeapGpreS.sbijPreHeapG SHeapGpreS.sbijPreP
 
 -- Rocq priority 1 wins over 10. With both classes in scope its search
 -- recovers the program pre-class through the named target projection.
--- Lean needs the intermediate name to be determined by the instance head.
+-- Prefer this route over the direct pre-class projection even when both apply.
 instance (priority := 1100) SHeapGS.progPreTarget {GF : BundledGFunctors} [gs : SHeapGS GF] :
     GenProgGpreS GF Ident Func :=
   gs.sheapG_genProgG.genProgInGTarget.genProgPreNameG

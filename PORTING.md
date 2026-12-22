@@ -1084,6 +1084,13 @@ program and value arguments are available directly to clients.
   injectivity. The map keeps the supplied lawful ordering
   as elsewhere in the port. `Pos.Countable.ord` supplies one for any
   countable key type. No equality or countability of the bodies is needed.
+* At lines 25–30 the target projection is declared last. With
+  ``Context {Σ : gFunctors} `{!gen_sim_progGS nat bool bool Σ}.``,
+  `Definition pick : gen_progGpreS Σ nat bool := ltac:(apply _).`
+  followed by `Set Printing All. Print pick.` shows
+  `gen_prog_inG_target`. Lean gives that projection priority
+  `default + 1` to break the tie. A named source or a distinct
+  source body type still selects the source.
 * Lines 55–94 use combined ownership validity before lookup injectivity,
   and distribute the persistent program across the map. The checked
   Rocq type of `has_fun_agree` omits the unused `Countable L` at line
@@ -1107,9 +1114,11 @@ program and value arguments are available directly to clients.
   `Check @simplang_adequacy.` show the projection `sheapG_heapG` of the
   quantified `sheapGS`. Lean priorities 1100 and 1000 respectively give
   this order. For the program membership, the Rocq search below goes
-  through the named target entry. Lean cannot infer an intermediate
-  name absent from the instance head. `SHeapGS.progPreTarget` composes
-  those very projections. The tests check both choices by reduction.
+  through the named target entry. With just `SHeapGS`, Lean infers
+  the same entry. With both classes present it would prefer the
+  direct pre-class projection. `SHeapGS.progPreTarget` composes the
+  target projections at priority 1100 to keep this choice. The
+  tests check the heap and program choices by reduction.
 
   ```coq
   From simuliris.simulang Require Import primitive_laws.
