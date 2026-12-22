@@ -29,3 +29,4 @@ kernel replay with `lake check`. Replay with the sandbox disabled is
 a diagnostic only. Source correspondence requires separate review.
 
 Upstream copyright and redistribution terms are in [LICENSE](LICENSE).
+The stdpp correspondence lemmas carry the [std++ terms](LICENSE.stdpp).

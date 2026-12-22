@@ -13,9 +13,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | Rocq file | Lean module under Simuliris | Last declaration |
 | --- | --- | --- |
 | logic/satisfiable.v | Logic.Satisfiable | isat_later_false |
+| simulation/language.v | Simulation.Language | thread_id_equiv |
 
-One file complete. The next file is `simulation/language.v`, beginning
-with `thread_id`. No simulation or adequacy result is claimed.
+Two files complete. The next file is `simulation/fairness.v`, beginning
+with `enabled`. No simulation or adequacy result is claimed.
 
 ## logic/satisfiable.v
 
@@ -54,3 +55,57 @@ with `thread_id`. No simulation or adequacy result is claimed.
   so `isat` packs the resource with its validity proof. `isat_iff` proves
   equivalence to the unpacked witness statement. `validN_op_left` discards
   the unit frame from the updated validity witness.
+
+## simulation/language.v
+
+* Lines 4–243 separate the classification type, 14 mixin laws, bundled
+  language and projections. The five carriers have independent universe
+  parameters. The call rule is an equivalence. The value rule is the
+  forward exclusion only. The primed forms of context laws still refer
+  to classification before the corresponding value lemmas.
+* Lines 244–498 keep `PrimStep` relational with two explicit fill
+  equations. `base_redex_unique` factors the contexts by `step_by_val`,
+  uses injectivity and excludes a value by `val_base_stuck`. The result
+  retains composition with the empty context. No unit law for context
+  composition is required. Compare `simulation/lifting.v:26–35` with the
+  decomposition using `fill_reducible_prim_step` in the language tests.
+* Lines 500–835 keep the pool split into prefix, scheduled thread and
+  suffix. Children go last. `pool_step_iff` proves the indexed update
+  characterization in both directions. The context lifting proof
+  distinguishes scheduling the selected occurrence from a different one.
+  Sub-pool steps may change the scheduled index.
+* Lines 836–1030 lift no-fork prefixes to singleton and general pools.
+  An empty prefix only gives trace inclusion. A following primitive
+  step gives equality with the singleton trace set. The entry lookup
+  test mirrors `simulation/adequacy.v:329` via `safe_call_in_prg`,
+  `pool_safe_call_in_prg`, `fill_not_stuck` and `prim_step_call_inv`.
+* Lines 1033–1143 retain safety as a premise of `SafeReach`, context
+  closure of the postcondition and the two pool rules. Both discrete
+  OFEs work at an arbitrary Iris-Lean step-index type.
+
+### Encoding differences
+
+All of these are Lean idioms (2).
+
+* Lines 10–147 use `Ident` (a list of bytes) for arbitrary Rocq strings.
+  `Ident.ofString` encodes text as UTF-8. Bytes outside UTF-8 remain
+  representable. `GMap` and `GSet` in `Std/FiniteMap.lean` use Lean's
+  extensional finite trees and Iris-Lean's lawful map and set instances.
+  `GMap.ext`, `mem_dom` and `lookup_union` give extensionality, domain
+  membership and the left-biased overlap rule. The distinct `∪ₘ`
+  notation selects Iris map union explicitly.
+* Lines 89–147, 199 and 322 use dependent record projections with Lean
+  dot notation, structure literals for construction and
+  `Function.Injective` theorems for `Inj (=) (=)`. The expression and
+  value types select the notation through their language. `Option.isSome`
+  is equivalent to the existential lookup by `Option.isSome_iff_exists`.
+  Lean's `List.set` preserves length even outside the domain.
+* Lines 787–859 use Batteries `List.Subperm` for stdpp `⊆+`.
+  `Stdpp.submseteq_iff_subperm` in `Std/Subperm.lean` proves equivalence
+  with the five stdpp rules. `List.Subperm.set` moves two matching
+  occurrences to the front and cancels them as in `submseteq_insert`.
+* Lines 1136–1143 give `exprO` and `threadIdO` as discrete OFE structures
+  with instances on the original carriers. Iris-Lean uses equality for
+  OFE equivalence. The instance on the natural-number abbreviation
+  `ThreadId` is scoped to `Simuliris` to avoid changing unrelated clients.
+  Tests check both distance relations definitionally.
