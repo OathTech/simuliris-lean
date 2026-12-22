@@ -164,7 +164,7 @@ macro_rules
         sc_discr_source $h:ident
       | icases rrel_place_source $$ $h:ident with ⟨%he, $h:ident⟩
       | icases rrel_value_source $$ $h:ident with ⟨%_, %he, #$h:ident⟩) <;>
-      subst_vars <;> simp (config := { failIfUnchanged := false }) only [ofResult.eq_1, ofResult.eq_2])
+      subst_vars <;> simp (config := { failIfUnchanged := false }) only [ofResult_val, ofResult_place])
 
 @[rocq_alias simuliris.tree_borrows.refl.log_rel_call]
 theorem logRel_call (t₁ s₁ t₂ s₂ : Expr) :
@@ -518,6 +518,7 @@ theorem logRel_copy (eₜ eₛ : Expr) :
   iintro %t %s ⟨-, #Hv⟩
   discr_source
   val_discr_source Hv
+  simp only [← ofResult_place]
   iapply sim_copy_public $$ []
   · iapply rrel_place
     iassumption

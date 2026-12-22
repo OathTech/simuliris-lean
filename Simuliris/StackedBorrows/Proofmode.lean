@@ -350,7 +350,7 @@ def evalExpr (e : Lean.Expr) (tac : Syntax) : TacticM (Lean.Expr × Lean.Expr) :
 def exprSimp : TacticM (TSyntax `tactic) :=
   `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
     [StackedBorrows.fill, List.foldl_cons, List.foldl_nil, flip, StackedBorrows.fillItem,
-      StackedBorrows.ofResult.eq_1, StackedBorrows.ofResult.eq_2, StackedBorrows.applyFunc,
+      StackedBorrows.ofResult_val, StackedBorrows.ofResult_place, StackedBorrows.applyFunc,
       subst'_named, subst'_anon, StackedBorrows.subst, StackedBorrows.substList,
       id_eq, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true,
       Int.reduceAdd, Int.reduceSub,

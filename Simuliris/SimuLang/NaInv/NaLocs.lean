@@ -310,7 +310,7 @@ section NaAltExec
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_intro]
 theorem naAltExec_intro (ns : NaLocsState) (σₛ' : State) (Pₛ : SimpLang.Prog)
-    (σₛ : State) (Tₛ : List Expr) (π : Nat) (Kₛ : Ectx) (lₛ : Loc) (ls : GSet Loc) (e : Expr)
+    (σₛ : State) (Tₛ : TPool simpLang) (π : ThreadId) (Kₛ : Ectx) (lₛ : Loc) (ls : GSet Loc) (e : Expr)
     (hw : HeapWf σₛ') (hu : σₛ'.usedDynBlocks ⊆ σₛ.usedDynBlocks)
     (hg : σₛ'.globals = σₛ.globals)
     (hh : ∀ l, l ∉ ls → σₛ.heap[l]? = σₛ'.heap[l]?)
@@ -327,7 +327,7 @@ theorem naAltExec_intro (ns : NaLocsState) (σₛ' : State) (Pₛ : SimpLang.Pro
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_mono]
 theorem naAltExec_mono (Pₛ : SimpLang.Prog) (σₛ σₛ' : State) (Tₛ Tₛ' : List Expr)
-    (π : Nat) (lₛ : Loc) (ns : NaLocsState) (ls ls' : GSet Loc)
+    (π : ThreadId) (lₛ : Loc) (ns : NaLocsState) (ls ls' : GSet Loc)
     (he : NaAltExec Pₛ σₛ' Tₛ' lₛ π ns ls')
     (hh : ∀ σ' : State, HeapWf σ' → σ'.usedDynBlocks ⊆ σₛ'.usedDynBlocks →
       HeapAgree σₛ'.heap σ'.heap ls' → HeapAgree σₛ.heap σ'.heap ls)
@@ -339,7 +339,7 @@ theorem naAltExec_mono (Pₛ : SimpLang.Prog) (σₛ σₛ' : State) (Tₛ Tₛ'
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_load_stuck]
 theorem naAltExec_load_stuck (o : Order) (P : SimpLang.Prog) (σ : State)
-    (T : List Expr) (π π' : Nat) (K : Ectx) (e : Expr) (l : Loc) (ls : GSet Loc)
+    (T : List Expr) (π π' : ThreadId) (K : Ectx) (e : Expr) (l : Loc) (ls : GSet Loc)
     (ha : NaAltExec P σ T l π' .naExcl ls) (ht : T[π]? = some (fill K e))
     (hlt : π' < T.length) (ho : o ≠ .na2) (hne : π ≠ π')
     (hsteps : ∀ P' σ', SafeReach (Λ := simpLang) P' e σ'
@@ -381,7 +381,7 @@ theorem naAltExec_load_stuck (o : Order) (P : SimpLang.Prog) (σ : State)
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_store_stuck]
 theorem naAltExec_store_stuck (o : Order) (P : SimpLang.Prog) (σ : State)
-    (T : List Expr) (π π' : Nat) (K : Ectx) (e : Expr) (l : Loc) (ls : GSet Loc) (ns : NaLocsState)
+    (T : List Expr) (π π' : ThreadId) (K : Ectx) (e : Expr) (l : Loc) (ls : GSet Loc) (ns : NaLocsState)
     (ha : NaAltExec P σ T l π' ns ls) (ht : T[π]? = some (fill K e))
     (hlt : π' < T.length) (ho : o ≠ .na2) (hne : π ≠ π')
     (hsteps : ∀ P' σ', SafeReach (Λ := simpLang) P' e σ'
@@ -447,7 +447,7 @@ theorem naAltExec_store_stuck (o : Order) (P : SimpLang.Prog) (σ : State)
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_free_stuck]
 theorem naAltExec_free_stuck (P : SimpLang.Prog) (σ : State)
-    (T : List Expr) (π π' : Nat) (K : Ectx) (e : Expr) (n : Int) (l : Loc) (ls : GSet Loc) (ns : NaLocsState) (i : Int)
+    (T : List Expr) (π π' : ThreadId) (K : Ectx) (e : Expr) (n : Int) (l : Loc) (ls : GSet Loc) (ns : NaLocsState) (i : Int)
     (ha : NaAltExec P σ T (l +ₗ i) π' ns ls) (ht : T[π]? = some (fill K e))
     (hlt : π' < T.length) (hne : π ≠ π')
     (hsteps : ∀ P' σ', SafeReach (Λ := simpLang) P' e σ'
@@ -509,7 +509,7 @@ theorem naAltExec_free_stuck (P : SimpLang.Prog) (σ : State)
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_step]
 theorem naAltExec_step (P : SimpLang.Prog) (σ σ' : State) (T : List Expr)
-    (π π' : Nat) (ns : NaLocsState) (ls : GSet Loc) (e e' : Expr) (l : Loc) (K : Ectx)
+    (π π' : ThreadId) (ns : NaLocsState) (ls : GSet Loc) (e e' : Expr) (l : Loc) (K : Ectx)
     (ha : NaAltExec P σ T l π' ns ls) (ht : T[π]? = some (fill K e)) (hne : π ≠ π')
     (hsteps : ∀ τ : State, HeapWf τ → τ.usedDynBlocks ⊆ σ.usedDynBlocks →
       τ.globals = σ.globals →
@@ -530,7 +530,7 @@ theorem naAltExec_step (P : SimpLang.Prog) (σ σ' : State) (T : List Expr)
   exact hs'
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_fork]
-theorem naAltExec_fork (P : SimpLang.Prog) (σ : State) (π π' : Nat) (T : List Expr)
+theorem naAltExec_fork (P : SimpLang.Prog) (σ : State) (π π' : ThreadId) (T : List Expr)
     (e e' : Expr) (p : Loc) (ns : NaLocsState) (ls : GSet Loc) (efs : List Expr)
     (ha : NaAltExec P σ T p π' ns ls) (ht : T[π]? = some e)
     (hne : π ≠ π') (hlt : π' < T.length)
@@ -549,7 +549,7 @@ theorem naAltExec_fork (P : SimpLang.Prog) (σ : State) (π π' : Nat) (T : List
   exact ht
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.na_alt_exec_pure]
-theorem naAltExec_pure (P : SimpLang.Prog) (σ : State) (π π' : Nat) (T : List Expr)
+theorem naAltExec_pure (P : SimpLang.Prog) (σ : State) (π : Nat) (π' : ThreadId) (T : List Expr)
     (e e' : Expr) (p : Loc) (ns : NaLocsState) (ls : GSet Loc)
     (ha : NaAltExec P σ T p π' ns ls) (ht : T[π]? = some e)
     (hstep : ∀ τ : State, τ.globals = σ.globals → PrimStep (Λ := simpLang) P e τ e' τ []) :

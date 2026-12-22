@@ -1366,6 +1366,7 @@ theorem target_copy_local (vₜ : Value) (T : Ty) (l : Loc) (t : PtrId)
   · exact pure_intro ⟨_, _, _, copy_base_step' Pₜ σₜ l _ T _ _ hw.1 hread heq⟩
   iintro %e' %efs %σ' %hh
   obtain ⟨rfl, hcases⟩ := head_copy_inv _ _ _ _ _ _ _ _ hh
+  dsimp only [ofResult_val] at hcases
   rcases hcases with ⟨v', α', hr, ha, rfl, rfl⟩ | ⟨_, hf, _⟩
   case inr => rw [heq] at hf; contradiction
   have hv := Option.some.inj (hr.symm.trans hread)
@@ -1409,6 +1410,7 @@ theorem source_copy_local (vₛ : Value) (T : Ty) (l : Loc) (t : PtrId)
   obtain ⟨e', σ', efs, hh⟩ := hred
   iexists e', σ'
   obtain ⟨rfl, hcases⟩ := head_copy_inv _ _ _ _ _ _ _ _ hh
+  dsimp only [ofResult_val] at hcases
   rcases hcases with ⟨v', α', hr, ha, rfl, rfl⟩ | ⟨_, hf, _⟩
   case inr => rw [heq] at hf; contradiction
   have hv := Option.some.inj (hr.symm.trans hread)
@@ -1453,6 +1455,7 @@ theorem target_copy_protected (vₜ : Value) (T : Ty) (l : Loc) (t : PtrId) (tk 
   · exact pure_intro ⟨_, _, _, copy_base_step' Pₜ σₜ l _ T _ _ hw.1 (readMem_values' _ _ _ _ hlen hd) heq⟩
   iintro %e' %efs %σ' %hh
   obtain ⟨rfl, hcases⟩ := head_copy_inv _ _ _ _ _ _ _ _ hh
+  dsimp only [ofResult_val] at hcases
   rcases hcases with ⟨v', α', hr, ha, rfl, rfl⟩ | ⟨_, hf, _⟩
   case inr => rw [heq] at hf; contradiction
   have hv := Option.some.inj (hr.symm.trans hread)
@@ -1654,6 +1657,7 @@ theorem target_copy_deferred (vₜ : Value) (T : Ty) (l : Loc) (t : PtrId) (tk :
         (readMem_values' _ _ _ _ hlen (fun i hi => (hsuccess i hi).1)) heq⟩
     iintro %e' %efs %σ' %hh
     obtain ⟨rfl, hcases⟩ := head_copy_inv _ _ _ _ _ _ _ _ hh
+    dsimp only [ofResult_val] at hcases
     rcases hcases with ⟨v', α', hr, ha, rfl, rfl⟩ | ⟨_, hf, _⟩
     case inr => rw [heq] at hf; contradiction
     have hv := Option.some.inj (hr.symm.trans hread)
@@ -1687,6 +1691,7 @@ theorem target_copy_deferred (vₜ : Value) (T : Ty) (l : Loc) (t : PtrId) (tk :
     · exact pure_intro ⟨_, _, _, failedCopy_base_step' Pₜ σₜ l _ T hw.1 hn⟩
     iintro %e' %efs %σ' %hh
     obtain ⟨rfl, hcases⟩ := head_copy_inv _ _ _ _ _ _ _ _ hh
+    dsimp only [ofResult_val] at hcases
     rcases hcases with ⟨_, _, _, ha, _⟩ | ⟨rfl, _, rfl⟩
     case inl => rw [hn] at ha; contradiction
     dsimp only [tagToken]

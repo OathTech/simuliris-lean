@@ -400,8 +400,9 @@ theorem sim_copy_public_controlled_update (σ : State) (l l' : Loc) (bor : Tag) 
 theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     (lₜ : Loc) (borₜ : Tag) (Tₜ : Ty) (lₛ : Loc) (borₛ : Tag) (Tₛ : Ty) :
     ⊢ rrel (.place lₜ borₜ Tₜ) (.place lₛ borₛ Tₛ) -∗
-      (∀ vₜ vₛ, valueRel vₜ vₛ -∗ simE Φ π (.val vₜ) (.val vₛ)) -∗
-      simE Φ π (.copy (.place lₜ borₜ Tₜ)) (.copy (.place lₛ borₛ Tₛ)) := by
+      (∀ vₜ vₛ, valueRel vₜ vₛ -∗ simE Φ π (.val vₜ) (ofResult (.val vₛ))) -∗
+      simE Φ π (.copy (ofResult (.place lₜ borₜ Tₜ))) (.copy (ofResult (.place lₛ borₛ Tₛ))) := by
+  dsimp only [ofResult_val, ofResult_place]
   iintro #Hplace Hsim
   iapply sim_lift_base_step_both (Λ := borLang)
   dsimp only [stateInterp, sborGS_simulirisGS]
@@ -436,7 +437,9 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
       rw [← hsst, ← hscs]
       exact hf
     iintro %eₜ' %efsₜ %σₜ' %ht
-    rcases head_copy_inv _ _ _ _ _ _ _ _ ht with ⟨rfl, ⟨_, _, _, h, _⟩ | ⟨rfl, _, rfl⟩⟩
+    have hcopy := head_copy_inv _ _ _ _ _ _ _ _ ht
+    dsimp only [ofResult_val] at hcopy
+    rcases hcopy with ⟨rfl, ⟨_, _, _, h, _⟩ | ⟨rfl, _, rfl⟩⟩
     · rw [← hsst, ← hscs, hf] at h
       contradiction
     imodintro
@@ -487,7 +490,9 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
       exact hss
     exact ⟨_, _, _, copy_base_step' Pₜ σₜ lₜ borₛ Tₜ vₜ α' hwt he ha⟩
   iintro %eₜ' %efsₜ %σₜ' %ht
-  rcases head_copy_inv _ _ _ _ _ _ _ _ ht with ⟨rfl, ⟨vₜ, α₀, hrt, hst, rfl, rfl⟩ | ⟨_, hf, _⟩⟩
+  have hcopy := head_copy_inv _ _ _ _ _ _ _ _ ht
+  dsimp only [ofResult_val] at hcopy
+  rcases hcopy with ⟨rfl, ⟨vₜ, α₀, hrt, hst, rfl, rfl⟩ | ⟨_, hf, _⟩⟩
   case inr =>
     rw [← hsst, ← hscs, hss] at hf
     contradiction

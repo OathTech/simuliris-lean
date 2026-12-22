@@ -53,7 +53,7 @@ instance pure_iota_val (x : Binder) (e₂ : Expr) (v₁ : Value) :
 
 @[rocq_alias simuliris.stacked_borrows.class_instances.pure_iota_place]
 instance pure_iota_place (x : Binder) (e₂ : Expr) (l : Loc) (t : Tag) (T : Ty) :
-    PureExec (Λ := borLang) True 1 (.let_ x (.place l t T) e₂) (subst' x (.place l t T) e₂) where
+    PureExec (Λ := borLang) True 1 (.let_ x (.place l t T) e₂) (subst' x (ofResult (.place l t T)) e₂) where
   pureExec := by solve_pure_exec
 
 @[rocq_alias simuliris.stacked_borrows.class_instances.pure_iota_result]

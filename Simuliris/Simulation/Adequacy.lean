@@ -110,7 +110,7 @@ theorem msim_add_val (vₜ : Λ.val) (Tₜ Tₛ : TPool Λ) (σₜ σₛ : Λ.st
     exact (val_prim_step _ _ _ _ _ _ hp).elim
 
 @[rocq_alias simuliris.simulation.adequacy.msim_proj_val]
-theorem msim_proj_val (Tₜ Tₛ : TPool Λ) (σₜ σₛ : Λ.state) (i : Nat) (V : GSet Nat)
+theorem msim_proj_val (Tₜ Tₛ : TPool Λ) (σₜ σₛ : Λ.state) (i : ThreadId) (V : GSet Nat)
     (hel : i ∈ V) (hsafe : PoolSafe pₛ Tₛ σₛ)
     (hsim : msim (sat := sat) pₜ pₛ Tₜ σₜ Tₛ σₛ V) :
     ∃ vₜ vₛ, Tₜ[i]? = some (ofVal vₜ) ∧ Tₛ[i]? = some (ofVal vₛ) ∧
@@ -363,7 +363,7 @@ theorem msim_return (Tₜ Tₜ' Tₛ : TPool Λ) (σₜ σₛ σₜ' I V)
     (htgt : PoolSteps pₜ Tₜ σₜ I Tₜ' σₜ') :
     ∃ Tₛ' σₛ' J U, PoolSteps pₛ Tₛ σₛ J Tₛ' σₛ' ∧
       msim (sat := sat) pₜ pₛ Tₜ' σₜ' Tₛ' σₛ' U ∧
-      (∀ (i : Nat) vₜ, Tₜ'[i]? = some (ofVal vₜ) →
+      (∀ (i : ThreadId) vₜ, Tₜ'[i]? = some (ofVal vₜ) →
         ∃ vₛ, Tₛ'[i]? = some (ofVal vₛ) ∧
           sat iprop(stateInterp pₜ σₜ' pₛ σₛ' Tₛ' ∗ extRel i vₜ vₛ)) := by
   -- First execute the simulation, then finish every thread whose target is a value.

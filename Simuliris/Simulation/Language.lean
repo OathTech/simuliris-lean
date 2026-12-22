@@ -878,9 +878,9 @@ theorem pool_safe_call_in_prg (p : Prog Λ) (K T T') (i : Nat) (I σ σ' f v)
 open scoped List
 
 @[rocq_alias simuliris.simulation.language.pool_step_sub_pool]
-theorem pool_step_sub_pool (p : Prog Λ) (T₁ T₁' σ i T₂ σ')
-    (hs : PoolStep p T₁ σ i T₁' σ') (hsub : T₁ <+~ T₂) :
-    ∃ T₂' j, T₁' <+~ T₂' ∧ PoolStep p T₂ σ j T₂' σ' := by
+theorem pool_step_sub_pool (p : Prog Λ) (T₁ T₁' : TPool Λ) (σ : Λ.state) (i : Nat)
+    (T₂ : TPool Λ) (σ' : Λ.state) (hs : PoolStep p T₁ σ i T₁' σ') (hsub : T₁ <+~ T₂) :
+    ∃ (T₂' : TPool Λ) (j : Nat), T₁' <+~ T₂' ∧ PoolStep p T₂ σ j T₂' σ' := by
   obtain ⟨e, e', efs, hp, hlook, rfl⟩ := (pool_step_iff p _ _ _ _ _).mp hs
   obtain ⟨j, hlook'⟩ := hsub.lookup hlook
   refine ⟨T₂.set j e' ++ efs, j, ?_, (pool_step_iff p _ _ _ _ _).mpr
@@ -888,9 +888,9 @@ theorem pool_step_sub_pool (p : Prog Λ) (T₁ T₁' σ i T₂ σ')
   exact (List.subperm_append_right efs).mpr (hsub.set hlook hlook' e')
 
 @[rocq_alias simuliris.simulation.language.pool_steps_sub_pool]
-theorem pool_steps_sub_pool (p : Prog Λ) (T₁ T₁' σ I T₂ σ')
-    (hs : PoolSteps p T₁ σ I T₁' σ') (hsub : T₁ <+~ T₂) :
-    ∃ T₂' J, T₁' <+~ T₂' ∧ PoolSteps p T₂ σ J T₂' σ' := by
+theorem pool_steps_sub_pool (p : Prog Λ) (T₁ T₁' : TPool Λ) (σ : Λ.state) (I : List Nat)
+    (T₂ : TPool Λ) (σ' : Λ.state) (hs : PoolSteps p T₁ σ I T₁' σ') (hsub : T₁ <+~ T₂) :
+    ∃ (T₂' : TPool Λ) (J : List Nat), T₁' <+~ T₂' ∧ PoolSteps p T₂ σ J T₂' σ' := by
   induction hs generalizing T₂ with
   | refl => exact ⟨T₂, [], hsub, .refl _ _⟩
   | step _ _ _ _ _ _ _ _ hs _ ih =>
@@ -899,16 +899,16 @@ theorem pool_steps_sub_pool (p : Prog Λ) (T₁ T₁' σ I T₂ σ')
     exact ⟨T₂'', j :: J, hsub'', .step _ _ _ _ _ _ _ _ hs' hs''⟩
 
 @[rocq_alias simuliris.simulation.language.pool_safe_sub_pool]
-theorem pool_safe_sub_pool (p : Prog Λ) (T₁ T₂ σ) (hsafe : PoolSafe p T₂ σ)
-    (hsub : T₁ <+~ T₂) : PoolSafe p T₁ σ := by
+theorem pool_safe_sub_pool (p : Prog Λ) (T₁ T₂ : TPool Λ) (σ : Λ.state)
+    (hsafe : PoolSafe p T₂ σ) (hsub : T₁ <+~ T₂) : PoolSafe p T₁ σ := by
   intro T' σ' I hs e i hlook
   obtain ⟨T₂', J, hsub', hs'⟩ := pool_steps_sub_pool p _ _ _ _ _ _ hs hsub
   obtain ⟨j, hlook'⟩ := hsub'.lookup hlook
   exact hsafe T₂' σ' J hs' e j hlook'
 
 @[rocq_alias simuliris.simulation.language.pool_reach_stuck_sub_pool]
-theorem pool_reach_stuck_sub_pool (p : Prog Λ) (T₁ T₂ σ) (hr : PoolReachStuck p T₁ σ)
-    (hsub : T₁ <+~ T₂) : PoolReachStuck p T₂ σ := by
+theorem pool_reach_stuck_sub_pool (p : Prog Λ) (T₁ T₂ : TPool Λ) (σ : Λ.state)
+    (hr : PoolReachStuck p T₁ σ) (hsub : T₁ <+~ T₂) : PoolReachStuck p T₂ σ := by
   obtain ⟨T₁', σ', I, hs, e, i, hlook, hst⟩ := hr
   obtain ⟨T₂', J, hsub', hs'⟩ := pool_steps_sub_pool p _ _ _ _ _ _ hs hsub
   obtain ⟨j, hlook'⟩ := hsub'.lookup hlook

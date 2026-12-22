@@ -52,12 +52,13 @@ theorem copyNewPlace (T : Ty) (π : ThreadId) :
   iapply sim_alloc_public
   iintro %t %l - Hr
   iapply simExpr_base (Λ := borLang)
+  simp only [← ofResult_place]
   iapply sim_copy_public $$ Hr
   iintro %vt %vs Hv
   ihave H := sim_value_result vt vs rrel π $$ [Hv]
   · rw [(rrel_valueRel ..).to_eq]
     iexact Hv
-  dsimp only [sim, simStutter, simDef, Φ]
+  dsimp only [sim, simStutter, simDef, Φ, ofResult_val]
   iexact H
 
 #print axioms sim_result

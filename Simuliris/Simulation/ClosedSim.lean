@@ -950,7 +950,7 @@ theorem bupd_csim_expr (Φ : ExprRel PROP Λ) (π eₜ eₛ) :
   iapply Hv $$ H
 
 @[rocq_alias simuliris.simulation.closed_sim.csim_step_source]
-theorem csim_step_source (eₜ eₛ : Λ.expr) (Φ : ExprRel PROP Λ) (π) :
+theorem csim_step_source (eₜ eₛ : Λ.expr) (Φ : ExprRel PROP Λ) (π : ThreadId) :
     ⊢ (∀ Pₛ σₛ Pₜ σₜ T K,
         stateInterp Pₜ σₜ Pₛ σₛ T ∗ ⌜T[π]? = some (Λ.fill K eₛ) ∧ PoolSafe Pₛ T σₛ⌝ ==∗
         ∃ u σₛ', ⌜StepsNoFork Pₛ eₛ σₛ u σₛ'⌝ ∗
@@ -1013,7 +1013,7 @@ theorem csim_step_source (eₜ eₛ : Λ.expr) (Φ : ExprRel PROP Λ) (π) :
 
 /-- Combine the two step alternatives into a reflexive, transitive source prefix. -/
 @[rocq_alias simuliris.simulation.closed_sim.csim_step_target]
-theorem csim_step_target (eₜ eₛ : Λ.expr) (Φ : ExprRel PROP Λ) (π) :
+theorem csim_step_target (eₜ eₛ : Λ.expr) (Φ : ExprRel PROP Λ) (π : ThreadId) :
     ⊢ (∀ Pₜ Pₛ σₜ σₛ T K,
         stateInterp Pₜ σₜ Pₛ σₛ T ∗ ⌜T[π]? = some (Λ.fill K eₛ) ∧ PoolSafe Pₛ T σₛ⌝ ==∗
         ⌜Reducible Pₜ eₜ σₜ⌝ ∗

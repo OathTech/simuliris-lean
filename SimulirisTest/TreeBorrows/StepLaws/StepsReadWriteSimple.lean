@@ -18,6 +18,7 @@ theorem copyResult (l : Loc) (t : Tag) (n : Nat) (π : ThreadId) :
     ⊢ t $$ᵏ .pub -∗ simV rrel π (.copy (.place l t n)) (.copy (.place l t n)) := by
   iintro Ht
   to_sim
+  simp only [← ofResult_place]
   iapply sim_copy_public $$ [Ht]
   · iapply rrel_place $$ Ht
   iintro %v %w Hv

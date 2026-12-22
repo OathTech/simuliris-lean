@@ -386,7 +386,7 @@ def evalExpr (e : Lean.Expr) (tac : Syntax) : TacticM (Lean.Expr × Lean.Expr) :
 def exprSimp : TacticM (TSyntax `tactic) :=
   `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
     [TreeBorrows.fill, List.foldl_cons, List.foldl_nil, flip, TreeBorrows.fillItem,
-      TreeBorrows.ofResult.eq_1, TreeBorrows.ofResult.eq_2, TreeBorrows.applyFunc,
+      TreeBorrows.ofResult_val, TreeBorrows.ofResult_place, TreeBorrows.applyFunc,
       subst'_named, subst'_anon, TreeBorrows.subst, TreeBorrows.substList,
       id_eq, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true,
       Int.reduceAdd, Int.reduceSub,

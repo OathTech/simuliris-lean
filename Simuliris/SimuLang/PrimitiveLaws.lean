@@ -71,7 +71,7 @@ opaque subG_sheapSig (GF : BundledGFunctors) [h : SubG sheapSig GF] : SHeapGpreS
 class SHeapInv (GF : BundledGFunctors) where
   sheapInv : SimpLang.Prog → State → List Expr → IProp GF
   sheapInv_pure_prim_step (Pₛ : SimpLang.Prog) (σₛ : State) (eₛ : Expr)
-      (T : List Expr) (π : ThreadId) (eₛ' : Expr) :
+      (T : List Expr) (π : Nat) (eₛ' : Expr) :
     T[π]? = some eₛ →
     (∀ σₛ' : State, σₛ'.globals = σₛ.globals → PrimStep (Λ := simpLang) Pₛ eₛ σₛ' eₛ' σₛ' []) →
     sheapInv Pₛ σₛ T ⊢ sheapInv Pₛ σₛ (T.set π eₛ')
@@ -88,8 +88,8 @@ variable {GF : BundledGFunctors} [s : SHeapInv GF]
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsLoad]
 class SHeapInvSupportsLoad (o : Order) : Prop where
-  sheapInv_load (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : List Expr) (lₛ : Loc)
-      (v : Val) (n : Nat) (Kₛ : Ectx) (π : ThreadId) :
+  sheapInv_load (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : TPool simpLang) (lₛ : Loc)
+      (v : Val) (n : Nat) (Kₛ : Ectx) (π : Nat) :
     Tₛ[π]? = some (fill Kₛ (.load o sl(#lₛ))) →
     σₛ.heap[lₛ]? = some (.read n, v) →
     o ≠ .na2 →
@@ -102,8 +102,8 @@ attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_load] SHeapInv
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsStore]
 class SHeapInvSupportsStore (o : Order) : Prop where
-  sheapInv_store (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : List Expr) (lₛ : Loc)
-      (v v' : Val) (Kₛ : Ectx) (π : ThreadId) :
+  sheapInv_store (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : TPool simpLang) (lₛ : Loc)
+      (v v' : Val) (Kₛ : Ectx) (π : Nat) :
     σₛ.heap[lₛ]? = some (.read 0, v) →
     Tₛ[π]? = some (fill Kₛ (.store o sl(#lₛ) (.val v'))) →
     PoolSafe (Λ := simpLang) Pₛ Tₛ σₛ →
@@ -116,8 +116,8 @@ attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_store] SHeapIn
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsAlloc]
 class SHeapInvSupportsAlloc : Prop where
-  sheapInv_alloc (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : List Expr)
-      (n : Int) (v : Val) (Kₛ : Ectx) (π : ThreadId) :
+  sheapInv_alloc (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : TPool simpLang)
+      (n : Int) (v : Val) (Kₛ : Ectx) (π : Nat) :
     0 < n →
     Tₛ[π]? = some (fill Kₛ (.allocN sl(#n) (.val v))) →
     PoolSafe (Λ := simpLang) Pₛ Tₛ σₛ →
@@ -133,8 +133,8 @@ attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_alloc] SHeapIn
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsFree]
 class SHeapInvSupportsFree : Prop where
-  sheapInv_free (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : List Expr)
-      (n : Int) (l : Loc) (Kₛ : Ectx) (π : ThreadId) :
+  sheapInv_free (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : TPool simpLang)
+      (n : Int) (l : Loc) (Kₛ : Ectx) (π : Nat) :
     0 < n →
     Tₛ[π]? = some (fill Kₛ (.freeN sl(#n) sl(#l))) →
     PoolSafe (Λ := simpLang) Pₛ Tₛ σₛ →
@@ -147,8 +147,8 @@ attribute [rocq_alias simuliris.simulang.primitive_laws.sheap_inv_free] SHeapInv
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInvSupportsFork]
 class SHeapInvSupportsFork : Prop where
-  sheapInv_fork (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : List Expr)
-      (Kₛ : Ectx) (π : ThreadId) (eₛ : Expr) :
+  sheapInv_fork (Pₛ : SimpLang.Prog) (σₛ : State) (Tₛ : TPool simpLang)
+      (Kₛ : Ectx) (π : Nat) (eₛ : Expr) :
     Tₛ[π]? = some (fill Kₛ (.fork eₛ)) →
     PoolSafe (Λ := simpLang) Pₛ Tₛ σₛ →
     HeapWf σₛ →
@@ -810,7 +810,7 @@ theorem sourceRed_call (π : ThreadId) (f : FName) (fn : Func) (v : Val) (Ψ : E
   exact BaseStep.call _ _ _ _ hf
 
 @[rocq_alias simuliris.simulang.primitive_laws.sim_call]
-theorem sim_call (π : ThreadId) (eₜ eₛ : Expr) (vₜ vₛ : Val) (fname : Ident) (Ψ : Expr → Expr → IProp GF)
+theorem sim_call (π : ThreadId) (eₜ eₛ : Expr) (vₜ vₛ : Val) (fname : FName) (Ψ : Expr → Expr → IProp GF)
     (ht : SimpLang.toVal eₜ = some vₜ) (hs : SimpLang.toVal eₛ = some vₛ) :
     ⊢ extRel (Λ := simpLang) π vₜ vₛ -∗
       (∀ vₜ' vₛ', extRel (Λ := simpLang) π vₜ' vₛ' -∗ Ψ (.val vₜ') (.val vₛ')) -∗

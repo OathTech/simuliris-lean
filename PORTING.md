@@ -14,6 +14,11 @@ section variables appear before the local binders, even on opaque
 definitions. Lean uses implicit arguments for terms recovered by
 unification where the source proof uses `eapply` or `iApply`. The
 application with `@` exposes those arguments (exception 2).
+`ThreadId`, `TPool` and SimuLang's `FName` abbreviate the types of
+thread indices, lists of expressions and function names. The source
+can infer different spellings for adjacent binders. For example,
+`na_alt_exec_pure` in `simulang/na_inv/na_locs.v` takes an index of
+type `nat` and an owner of type `thread_id`.
 
 For a first review, start at the [paper results](PAPERS.md), the
 [inventory](#coverage), the [notation index](#reading-rocq-names)
@@ -1939,6 +1944,16 @@ program and value arguments are available directly to clients.
   result indices before Lean's dependent elimination. This retains
   Rocq's equations for `of_result_value` and `of_result_place`
   (exception 2, class_instances lines 90–126).
+* The inserted `of_result` coercions in steps_inv lines 4–23,
+  class_instances line 20, examples/lib line 18 and steps_refl line 269
+  are explicit in the Lean statements. In particular, `sim_copy_public`
+  uses a plain target value and a coerced source result. For the
+  simplification in tactics lines 49–67, `inv_base_step` reduces
+  `ofResult_val` and `ofResult_place` only on known constructors.
+  Unfolding a variable result too early hides the premise used by
+  the safety rules (exception 2). See `copyNewPlace` in the StepsRefl
+  test for the rewrite with `← ofResult_place` before `iapply` and
+  the reduction with `ofResult_val` in the continuation.
 * Pure executions use the safe and deterministic halves of
   `pure_base_step_pure_step`. As at class_instances lines 45–65,
   the projection and case results are fixed by the explicit lookup
@@ -2581,6 +2596,11 @@ program and value arguments are available directly to clients.
 
 ## tree_borrows/class_instances.v
 
+* The same result coercions and inversion equations as in Stacked
+  Borrows apply to steps_inv line 4, class_instances line 19,
+  examples/lib line 35 and step_laws/steps_read_write_simple line 86
+  (exception 2, tactics lines 49–67). The test `copyResult` applies
+  `sim_copy_public` to two explicit places.
 * As in Stacked Borrows, purity and safety are separate. For
   `pure_proj` and `pure_case` at lines 47–65, the lookup premise
   determines the output after synthesis. Only these two instances

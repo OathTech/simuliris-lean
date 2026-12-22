@@ -20,7 +20,7 @@ open BorLang GMap
 
 @[rocq_alias simuliris.tree_borrows.steps_inv.head_free_inv]
 theorem head_free_inv (P : Prog) (l : Loc) (t : Tag) (sz : Nat) (σ σ' : State) (e' : Expr)
-    (efs : List Expr) (h : BaseStep P (.free (.place l t sz)) σ e' σ' efs) :
+    (efs : List Expr) (h : BaseStep P (.free (ofResult (.place l t sz))) σ e' σ' efs) :
     ∃ trs', (∀ m : Int, σ.shp[l +ₗ m]?.isSome ↔ 0 ≤ m ∧ m < (sz : Int)) ∧ sz > 0 ∧
       TreesContain t σ.strs l.1 ∧
       applyWithinTrees (memoryDeallocate σ.scs t (l.2, sz)) l.1 σ.strs = some trs' ∧

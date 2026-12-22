@@ -158,9 +158,9 @@ private theorem access_call_interp (σ : State) (ts : Trees) (h : Mem) (k : Acce
 theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     (lₜ : Loc) (tₜ : Tag) (sz : Nat) (lₛ : Loc) (tₛ : Tag) (szₜ : Nat) :
     ⊢ rrel (.place lₜ tₜ szₜ) (.place lₛ tₛ sz) -∗
-      (∀ vₜ vₛ, valueRel vₜ vₛ -∗ simE Φ π (.val vₜ) (.val vₛ)) -∗
-      simE Φ π (.copy (.place lₜ tₜ szₜ)) (.copy (.place lₛ tₛ sz)) := by
-  dsimp only [rrel]
+      (∀ vₜ vₛ, valueRel vₜ vₛ -∗ simE Φ π (.val vₜ) (ofResult (.val vₛ))) -∗
+      simE Φ π (.copy (ofResult (.place lₜ tₜ szₜ))) (.copy (ofResult (.place lₛ tₛ sz))) := by
+  dsimp only [ofResult_val, ofResult_place, rrel]
   iintro #Hr Hsim
   ihave Hsc := and_elim_l $$ Hr
   ihave %he := and_elim_r $$ Hr

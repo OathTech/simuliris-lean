@@ -357,7 +357,7 @@ theorem source_freeN (vs : List Val) (n : Nat) (l : Loc) (π : ThreadId) (hn : v
   rfl
 
 @[rocq_alias simuliris.simulang.simple_inv.examples.derived.source_call]
-theorem source_call (f x : Ident) (e : Expr) (v : Val) (P : IProp GF) (π : ThreadId)
+theorem source_call (f : FName) (x : Ident) (e : Expr) (v : Val) (P : IProp GF) (π : ThreadId)
     (Ψ : Expr → IProp GF)
     (hs : ⊢ [{{ f @ₛ (x, e) ∗ P }}] (applyFunc (x, e) v) @ π [{{ Ψ }}]s) :
     ⊢ [{{ f @ₛ (x, e) ∗ P }}] (.call sl(f#f) (.val v)) @ π [{{ Ψ }}]s := by
@@ -425,7 +425,7 @@ theorem target_free (vs : List Val) (n : Nat) (l : Loc) (hn : vs.length = n) :
   rfl
 
 @[rocq_alias simuliris.simulang.simple_inv.examples.derived.target_call]
-theorem target_call (f x : Ident) (e : Expr) (v : Val) (P : IProp GF)
+theorem target_call (f : FName) (x : Ident) (e : Expr) (v : Val) (P : IProp GF)
     (Ψ : Expr → IProp GF)
     (hs : ⊢ [{{ f @ₜ (x, e) ∗ P }}] (applyFunc (x, e) v) [{{ Ψ }}]t) :
     ⊢ [{{ f @ₜ (x, e) ∗ P }}] (.call sl(f#f) (.val v)) [{{ Ψ }}]t := by

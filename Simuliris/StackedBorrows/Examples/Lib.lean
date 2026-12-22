@@ -35,8 +35,10 @@ theorem sim_new_place_local {GF : BundledGFunctors} [SBorGS GF] (T : Ty) (vt vs 
     ⊢ ⌜vt.length = vs.length⌝ -∗
       (∀ t l, ⌜vs.length = tsize T⌝ -∗ ⌜vt.length = tsize T⌝ -∗
         t $$ᵏ .local_ -∗ l ↦t∗[.local_]{t} vt -∗ l ↦s∗[.local_]{t} vs -∗
-        simExpr (Λ := borLang) Φ π (.place l (.tagged t) T) (.place l (.tagged t) T)) -∗
+        simExpr (Λ := borLang) Φ π
+          (ofResult (.place l (.tagged t) T)) (ofResult (.place l (.tagged t) T))) -∗
       simExpr (Λ := borLang) Φ π (newPlace T (.val vt)) (newPlace T (.val vs)) := by
+  dsimp only [ofResult_place]
   iintro %hlen Hsim
   unfold newPlace
   sim_bind (.alloc _) (.alloc _)

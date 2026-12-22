@@ -20,7 +20,7 @@ open BorLang GMap
 
 @[rocq_alias simuliris.stacked_borrows.steps_inv.head_free_inv]
 theorem head_free_inv (P : Prog) (l : Loc) (bor : Tag) (T : Ty) (σ σ' : State) (e' : Expr)
-    (efs : List Expr) (h : BaseStep P (.free (.place l bor T)) σ e' σ' efs) :
+    (efs : List Expr) (h : BaseStep P (.free (ofResult (.place l bor T))) σ e' σ' efs) :
     ∃ α', memoryDeallocated σ.sst σ.scs l bor (tsize T) = some α' ∧
       (∀ m : Int, σ.shp[l +ₗ m]?.isSome ↔ 0 ≤ m ∧ m < (tsize T : Int)) ∧
       e' = sb(#[☠]) ∧ σ' = ⟨freeMem l (tsize T) σ.shp, α', σ.scs, σ.snp, σ.snc⟩ ∧ efs = [] := by
@@ -29,11 +29,11 @@ theorem head_free_inv (P : Prog) (l : Loc) (bor : Tag) (T : Ty) (σ σ' : State)
 
 @[rocq_alias simuliris.stacked_borrows.steps_inv.head_copy_inv]
 theorem head_copy_inv (P : Prog) (l : Loc) (t : Tag) (T : Ty) (σ : State) (e : Expr) (σ' : State)
-    (efs : List Expr) (h : BaseStep P (.copy (.place l t T)) σ e σ' efs) :
+    (efs : List Expr) (h : BaseStep P (.copy (ofResult (.place l t T))) σ e σ' efs) :
     efs = [] ∧
     ((∃ v α', readMem l (tsize T) σ.shp = some v ∧ memoryRead σ.sst σ.scs l t (tsize T) = some α' ∧
-        σ' = ⟨σ.shp, α', σ.scs, σ.snp, σ.snc⟩ ∧ e = .val v) ∨
-      e = .val (List.replicate (tsize T) .poison) ∧
+        σ' = ⟨σ.shp, α', σ.scs, σ.snp, σ.snc⟩ ∧ e = ofResult (.val v)) ∨
+      e = ofResult (.val (List.replicate (tsize T) .poison)) ∧
         memoryRead σ.sst σ.scs l t (tsize T) = none ∧ σ' = σ) := by
   inv_base_step
   · exact .inl ⟨_, _, rfl, rfl, rfl, rfl⟩

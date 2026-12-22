@@ -90,6 +90,12 @@ end Reshape
 
 section Inversion
 
+-- Reduce the coercion on constructors only, keeping a symbolic result available for inversion.
+theorem ofResult_val (v : Value) : ofResult (.val v) = Expr.val v := rfl
+
+theorem ofResult_place (l : Loc) (tg : Tag) (t : Ty) :
+    ofResult (.place l tg t) = Expr.place l tg t := rfl
+
 theorem ofVal_val (v : Value) : ofVal (Λ := borLang) (.val v) = Expr.val v := rfl
 
 theorem ofVal_place (l : Loc) (tg : Tag) (t : Ty) :
@@ -139,7 +145,8 @@ meta partial def invBaseStep : TacticM Unit := do
           Result.place.injEq, Scalar.int.injEq, Scalar.ptr.injEq, Scalar.callId.injEq,
           List.cons.injEq, Nat.add_right_cancel_iff, reduceCtorEq, true_and, and_true,
           _root_.Std.ExtTreeMap.getElem?_insert_self, _root_.Std.ExtTreeMap.getElem?_erase_self,
-          _root_.Std.ExtTreeMap.getElem?_empty, to_of_result, toValue, ofVal_val, ofVal_place]) <;> subst_vars <;> try rfl))
+          _root_.Std.ExtTreeMap.getElem?_empty, to_of_result, toValue, ofVal_val, ofVal_place,
+          ofResult_val, ofResult_place]) <;> subst_vars <;> try rfl))
     let mut out := []
     for g in gs do
       if let some next ← invertRedex g then

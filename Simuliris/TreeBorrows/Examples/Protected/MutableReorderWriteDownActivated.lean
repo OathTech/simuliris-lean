@@ -177,7 +177,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
   ihave %hlen₁ := valueRel_length $$ Hsame2
   obtain ⟨zₛ, rfl⟩ := List.length_eq_one_iff.mp hlen₂
   obtain ⟨zₜ, rfl⟩ := List.length_eq_one_iff.mp hlen₁
-  simp only [ofResult.eq_1]
+  simp only [ofResult_val]
   source_apply (.write (.place _ _ _) _) using source_write_protected_active _ [zₛ] 1 i i
     [zₛ] ti π _ c M L (by decide) (hwriteProt ..) rfl rfl hL hM
     $$ Hcall Hti His as His Hti Hcall

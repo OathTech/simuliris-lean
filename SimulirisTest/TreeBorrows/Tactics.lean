@@ -39,6 +39,14 @@ example (P : Prog) (σ : State) (a b : Int) :
     BaseReducible (Λ := borLang) P (.binOp .add tb(#[a]) tb(#[b])) σ := by
   solve_base_step
 
+-- Inversion computes the coercion on constructors and retains it on variables.
+example (l : Loc) (t : Tag) (sz : Nat) (v : Value)
+    (h : ofResult (.place l t sz) = Expr.val v) : False := by
+  inv_base_step
+
+example (v w : Value) (h : ofResult (.val v) = Expr.val w) : v = w := by
+  inv_base_step
+
 example (e : Expr) (r : Result) (h : toVal (Λ := borLang) e = some r) : ofResult r = e := by
   inv_base_step
 
