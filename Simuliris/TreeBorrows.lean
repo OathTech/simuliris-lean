@@ -22,3 +22,7 @@ public import Simuliris.TreeBorrows.TkmapView
 public import Simuliris.TreeBorrows.TreesEqual.DisabledInPractice
 public import Simuliris.TreeBorrows.TreesEqual.TreesEqualBase
 public import Simuliris.TreeBorrows.LogicalState
+public import Simuliris.TreeBorrows.TreesEqual.RandomLemmas
+public import Simuliris.TreeBorrows.InvAccessors
+public import Simuliris.TreeBorrows.TreeAccessLaws
+public import Simuliris.TreeBorrows.TagProtectedLaws

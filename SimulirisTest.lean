@@ -115,3 +115,7 @@ import SimulirisTest.TreeBorrows.TkmapView
 import SimulirisTest.TreeBorrows.TreesEqual.DisabledInPractice
 import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualBase
 import SimulirisTest.TreeBorrows.LogicalState
+import SimulirisTest.TreeBorrows.TreesEqual.RandomLemmas
+import SimulirisTest.TreeBorrows.InvAccessors
+import SimulirisTest.TreeBorrows.TreeAccessLaws
+import SimulirisTest.TreeBorrows.TagProtectedLaws

@@ -129,9 +129,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/trees_equal/disabled_in_practice.v | TreeBorrows.TreesEqual.DisabledInPractice | active_child |
 | tree_borrows/trees_equal/trees_equal_base.v | TreeBorrows.TreesEqual.TreesEqualBase | tree_equal_asymmetric_write_pre_protected |
 | tree_borrows/logical_state.v | TreeBorrows.LogicalState | sbor_init |
+| tree_borrows/trees_equal/random_lemmas.v | TreeBorrows.TreesEqual.RandomLemmas | parents_not_disabled_child_not_active |
+| tree_borrows/inv_accessors.v | TreeBorrows.InvAccessors | loc_controlled_dealloc_update |
+| tree_borrows/tree_access_laws.v | TreeBorrows.TreeAccessLaws | local_access_preserves_unchanged |
+| tree_borrows/tag_protected_laws.v | TreeBorrows.TagProtectedLaws | call_set_interp_mono |
 
-One hundred and seventeen files complete. The next gap is
-`every_node_iff_every_lookup` in `tree_borrows/trees_equal/random_lemmas.v`.
+One hundred and twenty-one files complete. The next gap is
+`loc_controlled_access_outside` in `tree_borrows/loc_controlled_laws.v`.
 
 ## logic/satisfiable.v
 
@@ -2408,3 +2412,57 @@ program and value arguments are available directly to clients.
   `sbor_init` finds ghost-map and tag-map allocation, program
   initialization, `trees_equal_empty`, `wf_init_state`, distribution
   of the function facts and program agreement.
+
+## tree_borrows/trees_equal/random_lemmas.v and inv_accessors.v
+
+* The 31 lookup and ancestry results include both transfers across
+  tree equality, antisymmetry at This and the protected-offset test.
+  The second transfer uses symmetry. Repeated names use the
+  `RandomLemmas` namespace (exception 2) to distinguish earlier
+  declarations such as `tree_lookup_unique`.
+* Accessors lines 15–158 retain the domain and fresh-block facts,
+  both directions of lookup under extension and the allocation
+  update. `InvAccessors.freeMem_dom` follows the Stacked Borrows
+  module qualification. The pin comments out the later allocation
+  update for the interpretation, the write and retag arguments
+  and old stack-specific material. The 27 live declarations
+  include the separate deallocation update.
+* The local shape proofs extract a first offset from a nonempty
+  heaplet and use tag uniqueness to exclude children. Each local
+  read invokes the corresponding shape proof. Protected reads
+  keep a single item across offsets. The source side transfers
+  protection through tree equality, using the Cell and disabled
+  cases. The two post-access proofs project the node action at
+  each offset. Clients recover concrete target and source reads.
+
+## tree_borrows/tree_access_laws.v and tag_protected_laws.v
+
+* Tree access lines 18–431 derive both directions on maps, separating
+  in-range accesses from other offsets and blocks. Reverse lookup
+  uses preservation of tag counts, forward lookup and uniqueness.
+  The four single-tree proofs use singleton maps. Lines 432–509
+  split the no-op and effect cases. `validated_access` factors the
+  two option inversions and protected-result check.
+* Lines 510–771. The private-location proof uses the local singleton
+  or the active protected node. In the latter case, a strict child
+  would have to access a disabled immediate child. The proof term
+  uses `callSetInterp_access`, `apply_trees_access_lookup_general`
+  and `immediate_sandwich`. The earlier-access proof compares the
+  two positions by child versus foreign, using preservation and
+  minimality of inserted ancestry. The local identity proof uses
+  the root invariant at each offset.
+* Protector lines 13–245. Initialization is conditional on the
+  complement of a same-tag in-range access. The ensuring case uses
+  forward lookup and the deallocable case reverse lookup. Both use
+  the same two-bind argument in `protected_access_in_range`.
+  Deletion factors out the write and uses the strong-protector scan
+  or the supplied exclusion of weak protection. Creation preserves
+  the old tag in both lookup directions.
+* Lines 246–411 lift via singleton maps, then induct over the map
+  of offsets and the list of tags. Call removal uses pointwise
+  preservation and retains the disjointness clause. The client
+  instantiates the post-state at steps_refl_endcall.v:74,147.
+  Both law modules publicly import `LogicalState` (exception 2
+  at the imports) because its types occur in public signatures.
+  Rocq imports the module without re-export. The extra Lean
+  visibility does not change any premises.
