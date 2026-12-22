@@ -38,8 +38,9 @@ The difference affects clients of the generic interface.
 **Recommendation.** Supply scoped stdpp-compatible encoders for the
 standard Simuliris payloads. Keep explicit client encoders and leave
 Iris-Lean's global instances alone. Test composed encodings and the
-allocated-heap witness. A Boolean change alone leaves the other rows
-open. Limiting the contract to same-type agreement would explicitly
+allocated-heap witness. [A local Boolean instance](Metadata.lean#L41-L64)
+restores both pinned Boolean lemmas and leaves the other rows open.
+Limiting the contract to same-type agreement would explicitly
 narrow what clients can recover by unsealing.
 
 ## 2. Tactic extension points (medium)

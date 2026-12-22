@@ -38,6 +38,31 @@ theorem trueExcludesZero (l : Nat) (N : Namespace) :
   ihave %h := metaAt_agree (hG := g) l N true false $$ A B
   contradiction
 
+-- An encoder can be local to the client. This restores only the Boolean row.
+section CompatibleBool
+
+-- stdpp/countable.v:147–150
+local instance stdppBool : Pos.Countable Bool where
+  encode b := if b then .xH else .xO .xH
+  decode p := match p with
+    | .xH => some true
+    | _ => some false
+  decode_encode b := by cases b <;> rfl
+
+theorem trueIsZero (l : Nat) (N : Namespace) :
+    metaAt (hG := g) l N true = metaAt (hG := g) l N (0 : Nat) := by
+  rw [metaAt_unseal]
+  rfl
+
+example (l : Nat) (N : Namespace) :
+    ⊢ metaAt (hG := g) l N false -∗ metaAt (hG := g) l N (0 : Nat) -∗ ⌜False⌝ := by
+  rw [← trueIsZero (g := g) l N]
+  iintro A B
+  ihave %h := metaAt_agree (hG := g) l N false true $$ A B
+  contradiction
+
+end CompatibleBool
+
 end Named
 
 private def sig : List GFunctor.{0,0,0} :=
