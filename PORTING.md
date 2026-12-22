@@ -35,10 +35,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/logical_heap.v | SimuLang.LogicalHeap | heap_init |
 | base_logic/gen_sim_prog.v | BaseLogic.GenSimProg | gen_sim_prog_init |
 | simulang/primitive_laws.v | SimuLang.PrimitiveLaws | sim_rec_rec |
+| simulang/proofmode.v | SimuLang.Proofmode | log_rel |
 
-Twenty-three files complete through both recursive calls. The next gap
-is `tac_sim_expr_eval` in `simulang/proofmode.v`. The logical relations
-and invariant developments that use the proof mode remain open.
+Twenty-four files complete through the SimuLang proof mode. The next gap
+is `log_rel_structural` in `simulang/log_rel_structural.v`. Both invariant
+developments and the contextual examples remain open.
 
 ## logic/satisfiable.v
 
@@ -825,3 +826,42 @@ program and value arguments are available directly to clients.
   next arguments. Program ownership gives the call lookup, and the
   pure-step law restores the source invariant. The two mixed directions
   accept the one-sided invariants of `simple_inv/examples/while.v:132,152`.
+
+## simulang/proofmode.v
+
+* Lines 1–440 give 40 rules in source order. Each side uses its own
+  reduction rules. Nonempty simulation binds produce value simulations
+  with expression continuations. The switches keep the thread and the
+  target/source order. The two forms of each base rule distinguish
+  an update already in the postcondition.
+* Exception 2 at the environment arguments in these rules. Iris-Lean's
+  `IrisGoal` stores a tree of named hypotheses with the interpretation
+  `Δ` as a separating conjunction. Rocq's `envs_lookup`, deletion and
+  append equations are unavailable. Following Iris-Lean's HeapLang,
+  `splitEntry` produces a checked `Δ ⊣⊢ Δ' ∗ □?b P` via `Hyps.removeG`.
+  `Simuliris.lookup_split` proves the restoration wand for both values
+  of the persistence flag. Loads and calls restore the original context.
+  Stores replace the spatial entry, and free takes two splits and
+  discards the freed size. Freshness and hypothesis identities belong
+  to the tactic. The rule accepts any certified split, so direct Lean
+  clients need no syntactic environment or names.
+* Lines 443–1071 cover the switches, evaluation, pure steps, binds,
+  applications, calls and heap operations. Exception 2 for Ltac and
+  tactic grammar throughout this file. All 54 notation forms use Lean
+  syntax. Patterns are terms with holes, lemma arguments use proof-mode
+  terms and allocation names are identifiers or `_`. The elaborators
+  use `reshapeExpr`, IPM instance search and the corresponding rules.
+  A single pure step can leave a premise. Repetition stops before an
+  unresolved premise, and unrolling a loop is explicit. Application
+  poses a lemma once per attempt and searches evaluation contexts
+  before the smart variant retries after pure steps.
+* Lines 1073–1175 use the state-independent safety consequence, both
+  safe-reach rules, and reflective substitution. `logRelSubstL` takes
+  the last occurrences of free names as in stdpp, introduces related
+  values, then reverts them around the closed simulation. The two
+  closure proofs are checked separately. The tests check the binder
+  order, unknown fragments, both program tables, allocation freshness,
+  size obligations and fractional loads. The sequence in
+  `simple_inv/examples/paper.v:35–38` also works with abstract
+  state-independent support and `genValRel`. The concrete invariant
+  and contextual theorem require the later modules.

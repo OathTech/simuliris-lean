@@ -11,3 +11,4 @@ public import Simuliris.SimuLang.Tactics
 public import Simuliris.SimuLang.ClassInstances
 public import Simuliris.SimuLang.LogicalHeap
 public import Simuliris.SimuLang.PrimitiveLaws
+public import Simuliris.SimuLang.Proofmode
