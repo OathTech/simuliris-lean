@@ -6,7 +6,7 @@ Port of simuliris/theories/simulang/locations.v at 669e5f6.
 module
 
 public import Simuliris.Std.Countable
-public import Simuliris.Std.Infinite
+public import Simuliris.Std.InfiniteInt
 public import Simuliris.Std.FiniteMap
 public import Simuliris.SimuLang.Base
 
@@ -74,6 +74,7 @@ instance blockInfinite : Infinite Block :=
 
 @[rocq_alias simuliris.simulang.locations.loc_infinite]
 instance locInfinite : Infinite Loc :=
+  letI : Infinite (Block × Int) := prodInfiniteR
   injInfinite (fun x : Block × Int => Loc.mk x.1 x.2) (fun l => some (l.block, l.idx))
     (fun _ => rfl)
 

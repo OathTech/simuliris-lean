@@ -5,7 +5,7 @@ Port of simuliris/theories/tree_borrows/locations.v at 669e5f6.
 -/
 module
 
-public import Simuliris.Std.Infinite
+public import Simuliris.Std.InfiniteInt
 public import Simuliris.Std.ProdOrder
 public import Iris.Std.RocqPorting
 
@@ -41,6 +41,8 @@ opaque locCountable : Pos.Countable Loc :=
 
 @[rocq_alias simuliris.tree_borrows.locations.loc_infinite]
 scoped instance locInfinite : Infinite Loc :=
+  letI : Inhabited Block := ⟨.xH⟩
+  letI : Infinite (Block × Int) := prodInfiniteR
   injInfinite (fun l : Block × Int => (l.1, l.2)) some (fun _ => rfl)
 
 @[rocq_alias simuliris.tree_borrows.locations.shift_loc]

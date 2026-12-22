@@ -498,6 +498,14 @@ program and value arguments are available directly to clients.
   partial inverse construction, maximum fold for positives and product
   embedding. `posBound_toNat` gives the maximum update law. `is_fresh`
   proves the finite set version used by allocation.
+  For `loc_infinite`, `Print` shows that all three languages use
+  `prod_infinite_r` from stdpp/infinite.v:136–137 (also
+  stacked_borrows/locations.v:24–26 and tree_borrows/locations.v:28–30).
+  The corresponding Lean instances select `prodInfiniteR` explicitly.
+  They use the default block and a fresh integer offset, folding
+  `max (i + 1)` from zero over **all** offsets. This differs from
+  choosing a fresh block for allocation. The location tests check
+  both a single offset and offsets from distinct blocks by reduction.
 * **Lean idiom (2), locations.v:70–71.** For an arbitrary integer `i`,
   Rocq closes `Loc b 0 +ₗ i = Loc b i` by reflexivity. Lean cannot
   reduce `0 + i` until it knows the constructor of `i`. The corresponding

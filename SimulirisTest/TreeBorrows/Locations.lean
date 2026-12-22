@@ -12,6 +12,11 @@ example (l : Loc) : l +ₗ (-2) +ₗ 2 = l := by
 example (l : Loc) (i j : Nat) (h : l +ₗ i = l +ₗ j) : i = j :=
   Int.ofNat_inj.mp (shiftLoc_inj l h)
 
+-- The product instance at the pin chooses a fresh offset in the default block.
+example : Stdpp.Infinite.fresh [(.xH, 0)] = ((.xH, 1) : Loc) := rfl
+example : Stdpp.Infinite.fresh [(.xO .xH, 7), (.xH, -1)] =
+    ((.xH, 8) : Loc) := rfl
+
 example : Std.TransOrd Loc := inferInstance
 example : Std.LawfulEqOrd Loc := inferInstance
 

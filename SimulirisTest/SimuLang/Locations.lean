@@ -34,6 +34,11 @@ example (used : GSet DynBlock) (l : Loc) (b : DynBlock) (i : Int)
   have he' := Block.dyn.inj ((congrArg Loc.block he).trans h)
   exact Stdpp.is_fresh used (he'.symm ▸ hb)
 
+-- The product instance at the pin chooses a fresh offset in the default block.
+example : Stdpp.Infinite.fresh [⟨.dyn .xH, 0⟩] = (⟨.dyn .xH, 1⟩ : Loc) := rfl
+example : Stdpp.Infinite.fresh [⟨.dyn (.xO .xH), 7⟩, ⟨.dyn .xH, -1⟩] =
+    (⟨.dyn .xH, 8⟩ : Loc) := rfl
+
 example (xs ys : List Loc) (h : xs.Perm ys) :
     Stdpp.Infinite.fresh xs = Stdpp.Infinite.fresh ys := Stdpp.Infinite.fresh_perm h
 

@@ -84,6 +84,11 @@ instance : Infinite Pos :=
 instance [Infinite A] [Inhabited B] : Infinite (A × B) :=
   injInfinite (fun a : A => (a, default)) (fun x => some x.1) (fun _ => rfl)
 
+/-- stdpp's `prod_infinite_r` at infinite.v:136–137. Select this explicitly
+when the product also admits freshness in its first component. -/
+@[instance_reducible] def prodInfiniteR [Inhabited A] [Infinite B] : Infinite (A × B) :=
+  injInfinite (fun b : B => (default, b)) (fun x => some x.2) (fun _ => rfl)
+
 def fresh {S : Type _} [LawfulFiniteSet S A] [Infinite A] (s : S) : A :=
   Infinite.fresh (FiniteSet.toList s)
 
