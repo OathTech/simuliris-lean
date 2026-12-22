@@ -53,7 +53,7 @@ syntax:max sl_name : sl_binder
 syntax:max "_" : sl_binder
 
 macro_rules
-  | `(sl_name($i:ident)) => `(Ident.ofString $(Syntax.mkStrLit i.getId.toString))
+  | `(sl_name($i:ident)) => `(Ident.ofString $(Syntax.mkStrLit (i.getId.eraseMacroScopes.toString false)))
   | `(sl_name($s:str)) => `(Ident.ofString $s)
   | `(sl_name(&$t)) => pure t
   | `(sl_binder(_)) => `(Binder.anon)
@@ -84,7 +84,7 @@ macro_rules
   | `(sv(f#$f)) => `(Val.lit (.fn $f))
   | `(sl(v($v))) => `(Expr.val sv($v))
   | `(sl(&$t)) => pure t
-  | `(sl($i:ident)) => `(Expr.var (Ident.ofString $(Syntax.mkStrLit i.getId.toString)))
+  | `(sl($i:ident)) => `(Expr.var (Ident.ofString $(Syntax.mkStrLit (i.getId.eraseMacroScopes.toString false))))
   | `(sl($s:str)) => `(Expr.var (Ident.ofString $s))
   | `(sl(($e))) => `(sl($e))
   | `(sl(#$l)) => `(Expr.val sv(#$l))

@@ -21,6 +21,12 @@ example (t : Ty) (e : Expr) : sb(&(*{~t} ~e)) = .ref (.deref (.copy e) t) := rfl
 example (a b : Expr) : sb(case: ~a of [~a, ~b]) = .case_ a [a, b] := rfl
 example : sb(if: x then &y else *{int} z) = sb(case: x of [*{int} z, &y]) := rfl
 example (es : List Expr) : sb(case: x of ~es) = .case_ sb(x) es := rfl
+-- Macro expansion scopes and escaped-identifier delimiters are Lean syntax.
+local macro "sbGeneratedLet" : term => `(sb(let: x := y in x))
+example : sbGeneratedLet = sb(let: "x" := "y" in "x") := rfl
+example : sb(«x+y») = sb("x+y") := rfl
+example : sb(x <- y <- z) = sb((x <- y) <- z) := rfl
+
 example : sb(while: x + y - z ≤ w do x <- y +ₗ z ;; Skip od) =
     .while_ (.binOp .le (.binOp .sub (.binOp .add sb(x) sb(y)) sb(z)) sb(w))
       (.let_ .anon (.write sb(x) (.binOp .offset sb(y) sb(z)))

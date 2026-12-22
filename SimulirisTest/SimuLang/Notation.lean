@@ -4,6 +4,11 @@ import Simuliris.SimuLang.Notation
 
 open Simuliris Simuliris.SimuLang Simuliris.SimuLang.SimpLang
 
+-- Macro expansion scopes and escaped-identifier delimiters are Lean syntax.
+local macro "slGeneratedLet" : term => `(sl(let: x := y in x))
+example : slGeneratedLet = sl(let: "x" := "y" in "x") := rfl
+example : sl(«x+y») = sl("x+y") := rfl
+
 example (n : Int) (b : Bool) (l : Loc) :
     sv((#n, #b, #l)) = .pair (.pair (.lit (.int n)) (.lit (.bool b))) (.lit (.loc l)) := rfl
 

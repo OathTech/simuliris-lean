@@ -36,7 +36,7 @@ syntax:max "_" : tb_binder
 syntax:max "~" term:max : tb_binder
 
 macro_rules
-  | `(tbBinder($i:ident)) => `(Binder.named (Ident.ofString $(Syntax.mkStrLit i.getId.toString)))
+  | `(tbBinder($i:ident)) => `(Binder.named (Ident.ofString $(Syntax.mkStrLit (i.getId.eraseMacroScopes.toString false))))
   | `(tbBinder($s:str)) => `(Binder.named (Ident.ofString $s))
   | `(tbBinder(_)) => `(Binder.anon)
   | `(tbBinder(~$t)) => pure t
@@ -51,7 +51,7 @@ syntax:max "#" term:max : tb_exp
 syntax:max "#" term:max : tb_result
 
 macro_rules
-  | `(tb($i:ident)) => `(Expr.var (Ident.ofString $(Syntax.mkStrLit i.getId.toString)))
+  | `(tb($i:ident)) => `(Expr.var (Ident.ofString $(Syntax.mkStrLit (i.getId.eraseMacroScopes.toString false))))
   | `(tb($s:str)) => `(Expr.var (Ident.ofString $s))
   | `(tb(($e))) => `(tb($e))
   | `(tb(~$t)) => pure t
@@ -76,7 +76,7 @@ macro_rules
   | `(tb(if: $e then $a else $b)) => `(Expr.case_ tb($e) [tb($b), tb($a)])
   | `(tb(while: $a do $b od)) => `(Expr.while_ tb($a) tb($b))
 
-syntax:25 tb_exp:26 " <- " tb_exp:26 : tb_exp
+syntax:25 tb_exp:25 " <- " tb_exp:26 : tb_exp
 syntax:65 tb_exp:65 " + " tb_exp:66 : tb_exp
 syntax:65 tb_exp:65 " - " tb_exp:66 : tb_exp
 syntax:50 tb_exp:51 " ≤ " tb_exp:51 : tb_exp

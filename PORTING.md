@@ -725,6 +725,9 @@ program and value arguments are available directly to clients.
   delimiters to distinguish tuple, integer, and program syntax.
   `sl(...)` and `sv(...)` use the quotation approach of Iris-Lean's
   `HeapLang/Notation.lean`. Bare names and strings are object names.
+  In all three languages, `x` denotes the bytes of `"x"` even in
+  generated syntax. Lean macro scopes and `«…»` delimiters are
+  removed from the name. Use a host splice to supply a fresh name.
   Use `&` for a host term and `v(...)` to put a quoted value in an
   expression. `quot` and `rem` are scoped words because Lean rejects
   backtick-delimited atoms. Shift, quotient and remainder bind more
@@ -1901,7 +1904,9 @@ program and value arguments are available directly to clients.
   and, for expression substitution at lines 14–45, `substList_eq_map`.
 * Notation lines 8–113 use Lean lists, coercions and quotations
   `sb(...)`, `sbt(...)` and `sbr(...)` with `~` splices (exception 2).
-  The result-scope sequencing forms produce expressions, and the
+  The chained stores accepted with a level-tolerance warning at
+  line 76 associate to the left. The result-scope sequencing
+  forms produce expressions, and the
   array-style value notation also produces an expression. The expansion
   of `Box<T>` really is a mutable **raw** pointer at line 54, while
   `PointerKind.boxPtr` remains a distinct constructor. The case branches
@@ -2549,7 +2554,8 @@ program and value arguments are available directly to clients.
   `Stdpp.FoldCode`, with codes 1 and 2 in that order.
 * Notation lines 4–94 use `tb(...)` and `tbr(...)` for the two Lean
   syntax categories (exception 2, as for Stacked Borrows). The size
-  in `*{n} x` is a Lean term. Reversed branches for `if:`, result
+  in `*{n} x` is a Lean term. Chained stores at line 59 follow
+  Stacked Borrows. Reversed branches for `if:`, result
   syntax denoting expressions, and both success and rejection by
   closure search have client checks.
 * ExprSemantics lines 10–400 preserve the additional retag argument
