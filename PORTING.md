@@ -154,9 +154,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/step_laws/steps_local.v | TreeBorrows.StepLaws.StepsLocal | sim_free_local |
 | tree_borrows/trees_equal/disabled_tag_rejects_read_precisely.v | TreeBorrows.TreesEqual.DisabledTagRejectsReadPrecisely | read_fails_disabled_tag_or_prot_act_child |
 | tree_borrows/step_laws/steps_unique.v | TreeBorrows.StepLaws.StepsUnique | sim_write_activate_protected |
+| tree_borrows/trees_equal/trees_equal_asymmetric_prot.v | TreeBorrows.TreesEqual.TreesEqualAsymmetricProt | tree_equal_asymmetric_write_protected |
+| tree_borrows/step_laws/steps_prot.v | TreeBorrows.StepLaws.StepsProt | source_write_protected_active |
+| tree_borrows/trees_equal/trees_equal_source_read.v | TreeBorrows.TreesEqual.TreesEqualSourceRead | tree_equal_asymmetric_read_source |
+| tree_borrows/step_laws/steps_source_only.v | TreeBorrows.StepLaws.StepsSourceOnly | source_copy_in_simulation |
 
-One hundred and forty-two files complete. The next gap is
-`tree_equal_asymmetric_read_protected` in `tree_borrows/trees_equal/trees_equal_asymmetric_prot.v`.
+One hundred and forty-six files complete. The next gap is the export
+list in `tree_borrows/steps_all.v`.
 
 ## logic/satisfiable.v
 
@@ -2851,3 +2855,67 @@ program and value arguments are available directly to clients.
   protected application from mutable_reorder_write_up_activated.v:93
   with unequal integers. Exception 2 at import 9 exposes
   LogicalState for the rule signatures.
+
+## tree_borrows/trees_equal/trees_equal_asymmetric_prot.v
+
+* Lines 33–181 and 189–305. Transfer membership and relative
+  positions, recover each affected item and inspect the range
+  update. In both proofs `asymmetric_sandwich` finds the immediate
+  child on the way down to a descendant. `asymmetric_disabled`
+  supplies witnesses before and after access. The read proof
+  handles lazy and initialized disabled permissions inline.
+  The write proof supplies `disabled_is_disabled` from lines
+  183–187. In the other read mode the frozen witness is chosen
+  on the side specified by the direction. Cousins use the
+  protected reader for pseudo-conflict or the active writer
+  for pseudo-disabling. Ancestors and the accessed item use
+  reflexivity. `bothDirections` checks the two read directions.
+  Exception 2 at import 11 exposes TreesEqualBase for the types.
+
+## tree_borrows/step_laws/steps_prot.v
+
+* Lines 27–181 use the corresponding protected accessors and
+  strict read specification, then enable nonempty reads from
+  ownership. Target steps require inversion. Source steps are
+  supplied. Both proofs lift the previous tree lemma, composing
+  on the right for a target step or using symmetry on the left
+  for a source step. Only the source step transforms the
+  disabled-tag evidence.
+* Lines 185–487 first recover the old slice, then show validity
+  of the smaller write and enable the write for an active unique
+  tag. Repeat the tree argument with the write precondition.
+  Update one ghost heaplet. The written range is private by
+  protection and, on the source, agreement of heaplet domains.
+  `ProtectedWrite.control` inverts the list update at a common
+  key and distinguishes overwritten cells from unchanged cells.
+  At another key use invalidation or preservation outside the
+  range. Apply domain equality to the remaining call and tag
+  obligations. The application at mutable_reorder_write_up_activated.v:106
+  uses one cell. `sourceMiddle` and `targetMiddle` check that
+  protection can cover just the accessed subrange. Exception 2
+  at import 9 exposes LogicalState for the public signatures.
+
+## tree_borrows/trees_equal/trees_equal_source_read.v
+
+* Lines 29–131 start from the same tree, without a protector
+  premise. Distinguish foreign and child positions. In both
+  foreign cases the active permission must be initialized.
+  Success excludes a protected active permission. Use the two
+  one-sided simulations for freezing and reservation conflict,
+  with the new source first in the permission comparison.
+  `newBeforeOld` checks the direction needed for transitivity.
+  Exception 2 at import 11 exposes TreesEqualBase.
+
+## tree_borrows/step_laws/steps_source_only.v
+
+* Lines 27–149 obtain the successful source access from pool
+  safety and exclude zero size. Use the after-access accessor,
+  recover the values, enable the read and compose the reversed
+  tree relation with the original one. Lines 190–216 specialize
+  the result to a previous value relation. The failed-copy branch,
+  `source_copy_poison` and the poison continuation are in comments.
+  `delayedSourceCopy` checks the two applications at
+  shared_delete_read_escaped.v:117–119. Exception 2 at import 9
+  exposes LogicalState. Unfold `willReadInSimulation` immediately
+  before introducing the persistent relation so Lean can find
+  the instance on `valueRel`.

@@ -140,3 +140,7 @@ import SimulirisTest.TreeBorrows.StepLaws.StepsOpt
 import SimulirisTest.TreeBorrows.StepLaws.StepsLocal
 import SimulirisTest.TreeBorrows.TreesEqual.DisabledTagRejectsReadPrecisely
 import SimulirisTest.TreeBorrows.StepLaws.StepsUnique
+import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualAsymmetricProt
+import SimulirisTest.TreeBorrows.StepLaws.StepsProt
+import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualSourceRead
+import SimulirisTest.TreeBorrows.StepLaws.StepsSourceOnly

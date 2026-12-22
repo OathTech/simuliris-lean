@@ -47,3 +47,7 @@ public import Simuliris.TreeBorrows.StepLaws.StepsOpt
 public import Simuliris.TreeBorrows.StepLaws.StepsLocal
 public import Simuliris.TreeBorrows.TreesEqual.DisabledTagRejectsReadPrecisely
 public import Simuliris.TreeBorrows.StepLaws.StepsUnique
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualAsymmetricProt
+public import Simuliris.TreeBorrows.StepLaws.StepsProt
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualSourceRead
+public import Simuliris.TreeBorrows.StepLaws.StepsSourceOnly
