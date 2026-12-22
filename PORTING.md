@@ -140,10 +140,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/trees_equal/trees_equal_more_access.v | TreeBorrows.TreesEqual.TreesEqualMoreAccess | trees_equal_allows_more_access |
 | tree_borrows/trees_equal/trees_equal_preserved_by_access_base.v | TreeBorrows.TreesEqual.TreesEqualPreservedByAccessBase | disabled_tag_tree_apply_access_irreversible |
 | tree_borrows/trees_equal/trees_equal_transitivity.v | TreeBorrows.TreesEqual.TreesEqualTransitivity | trees_equal_trans |
+| tree_borrows/trees_equal/trees_equal_preserved_by_access.v | TreeBorrows.TreesEqual.TreesEqualPreservedByAccess | trees_equal_preserved_by_access |
+| tree_borrows/trees_equal/trees_equal_dealloc.v | TreeBorrows.TreesEqual.TreesEqualDealloc | tree_equal_allows_more_deallocation |
+| tree_borrows/step_laws/steps_refl_delete.v | TreeBorrows.StepLaws.StepsReflDelete | sim_free_public |
 
-One hundred and twenty-eight files complete. The next gap is
-`access_preserves_pseudo_conflicted_activable` in
-`tree_borrows/trees_equal/trees_equal_preserved_by_access.v`.
+One hundred and thirty-one files complete. The next gap is
+`is_pseudo_conflicted_by_in'` in `tree_borrows/trees_equal/trees_equal_endcall_law.v`.
 
 ## logic/satisfiable.v
 
@@ -2589,3 +2591,40 @@ program and value arguments are available directly to clients.
   via `apply_within_trees_lift` as at steps_prot.v:62–70.
 * Exception 2 at line 11 in each file makes TreesEqualBase public
   because its types occur in public statements.
+
+## tree_borrows/trees_equal/trees_equal_{preserved_by_access,dealloc}.v and step_laws/steps_refl_delete.v
+
+* Preservation lines 18–176 lift the active cousin, frozen and
+  disabled witnesses. Initialization changes according to the
+  range and the relative position. Lines 177–587 pair the two
+  node specifications once and distinguish no change from two
+  successful permission applications. `reserved_access` factors
+  the repeated machine cases. The pseudo-disabled case excludes
+  a child access using the second tree. In `frozen_parent_effect`
+  the frozen witness transfers to a frozen or active counterpart,
+  or yields a disabled witness. A write disabling the former
+  must disable the latter. The backwards case exchanges trees.
+  The directional case checks both one-sided possibilities.
+* Lines 588–790 use metadata preservation, lift to all lookups,
+  specialize the access mode, remove the successful identity
+  scan from deallocation and finally use block lookup on the two
+  maps. The client combines success and preservation as at
+  steps_read_write_simple.v:121–125.
+* Dealloc lines 18–157. Compare protector end actions using
+  ancestor non-disabling or active-cousin exclusion. Transfer
+  write success, re-establish the needed invariants and use
+  equality after the write. A strong active target protector
+  with an end action would have failed the source scan.
+  The client lifts the deallocation argument to tree maps.
+* Public free lines 22–144. The proof uses
+  `tree_equal_allows_more_deallocation` then
+  `tree_equal_memory_deallocate`, inverts the target step and
+  matches the source. The call component in `free_call_interp`
+  rules out a surviving weakly protected unique location via
+  `protected_active_loc_does_not_survive_write_access`. It derives
+  the offset bounds from deallocation and location control.
+  Both tag updates use `loc_controlled_dealloc_update`. The client
+  binds public allocation to free, consuming the related places
+  as at refl.v:455.
+* Exception 2 at imports 9–12. TreesEqualBase and LogicalState
+  are visible where required by the public signatures.
