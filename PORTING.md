@@ -2,7 +2,9 @@
 
 Paths and line numbers refer to
 [theories at 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/theories).
-Each Lean file under `Simuliris/` follows its source file in order.
+The 171 Lean modules in the [coverage table](#coverage) follow their
+Rocq sources in order. The other files under `Simuliris/` provide
+support for Iris and std++ or group imports by topic.
 Search for the qualified `rocq_alias` to locate a declaration. The aliases
 include the package and file path to distinguish repeated local names.
 Review the stated assumptions, proof steps and consumer as well as the
@@ -142,7 +144,7 @@ and the [Stacked](#stacked_borrowstkmap_viewv) and
 | tree_borrows/notation.v | [TreeBorrows.Notation](Simuliris/TreeBorrows/Notation.lean) | solve_closed |
 | tree_borrows/expr_semantics.v | [TreeBorrows.ExprSemantics](Simuliris/TreeBorrows/ExprSemantics.lean) | mem_expr_step |
 | tree_borrows/tree_lemmas.v | [TreeBorrows.TreeLemmas](Simuliris/TreeBorrows/TreeLemmas.lean) | fold_immediate_children_at_count |
-| tree_borrows/bor_semantics.v | [TreeBorrows.BorSemantics](Simuliris/TreeBorrows/BorSemantics.lean) | bor_steps |
+| tree_borrows/bor_semantics.v | [TreeBorrows.BorSemantics](Simuliris/TreeBorrows/BorSemantics.lean) | with_three_children and relation checks |
 | tree_borrows/bor_lemmas.v | [TreeBorrows.BorLemmas](Simuliris/TreeBorrows/BorLemmas.lean) | create_child_same_rel_dec |
 | tree_borrows/parallel_subst.v | [TreeBorrows.ParallelSubst](Simuliris/TreeBorrows/ParallelSubst.lean) | free_vars_subst_map |
 | tree_borrows/lang.v | [TreeBorrows.Lang](Simuliris/TreeBorrows/Lang.lean) | bor_lang |
@@ -190,7 +192,7 @@ and the [Stacked](#stacked_borrowstkmap_viewv) and
 | tree_borrows/steps_all.v | [TreeBorrows.StepsAll](Simuliris/TreeBorrows/StepsAll.lean) | reexports |
 | tree_borrows/primitive_laws.v | [TreeBorrows.PrimitiveLaws](Simuliris/TreeBorrows/PrimitiveLaws.lean) | reexports |
 | tree_borrows/proofmode.v | [TreeBorrows.Proofmode](Simuliris/TreeBorrows/Proofmode.lean) | reexports |
-| tree_borrows/wf.v | [TreeBorrows.Wf](Simuliris/TreeBorrows/Wf.lean) | expr_genCtxWf_fill |
+| tree_borrows/wf.v | [TreeBorrows.Wf](Simuliris/TreeBorrows/Wf.lean) | expr_gen_ctx_wf_fill |
 | tree_borrows/log_rel_structural.v | [TreeBorrows.LogRelStructural](Simuliris/TreeBorrows/LogRelStructural.lean) | sim_refl |
 | tree_borrows/behavior.v | [TreeBorrows.Behavior](Simuliris/TreeBorrows/Behavior.lean) | ctx_ref |
 | tree_borrows/refl.v | [TreeBorrows.Refl](Simuliris/TreeBorrows/Refl.lean) | log_rel_closed_1 |
@@ -551,9 +553,12 @@ program and value arguments are available directly to clients.
 * Lines 592–828 preserve single substitution and the interpreter for
   primitive operations. Equality requires at least one unboxed operand.
   Quotient and remainder use truncation and reject zero divisors. Signed
-  bit operations use `Iris.Std.BitOp`. The array proof inducts over cells,
-  with singleton union on the left. Four interval lemmas precede the
-  lookup characterization for freeing memory.
+  bit operations use `Iris.Std.BitOp`. For mixed-sign AND and OR, Lean's
+  `decide` can stop at `FromMathlib.Nat.ldiff`. Its `testBit_ldiff` lemma
+  and `Nat.eq_of_testBit_eq` give `ldiff a b = a ^^^ (a &&& b)`, which
+  reduces on numerals. The array proof inducts over cells, with singleton
+  union on the left. Four interval lemmas precede the lookup
+  characterization for freeing memory.
 * Lines 830–1069 keep 24 base steps. `FreeN` requires the exact extent of
   a dynamic block even though the auxiliary `freeMem` operates on any
   range. Non-atomic accesses use both phases and retain the original
@@ -654,7 +659,7 @@ program and value arguments are available directly to clients.
   proof identifies the tables, inverts the target call and applies the
   pure-step law to the source. The source-step rule quantifies source
   first. The target-step rule groups both programs before both states.
-* Lines 870–1191 use **separate** least fixpoints. Source elimination
+* Lines 870–1190 use **separate** least fixpoints. Source elimination
   composes prefixes under pool safety. Source stuckness contradicts
   safety. Target reduction feeds the stuttering branch. The target
   bind proof inverts an arbitrary step of a filled reducible expression.
@@ -685,7 +690,7 @@ program and value arguments are available directly to clients.
   borrow versions at lines 106–109. Lean rewrites by equality under
   `sim` directly. The same applies to `true_sep` in the case, loop and
   fork proofs in both borrow versions of `refl.v`.
-* **Lean idiom (2), lines 265–275,898–902,1085–1089,1185–1191.**
+* **Lean idiom (2), lines 265–275,898–902,1085–1089,1185–1190.**
   Each opaque `Stdpp.Seal` stores a term and its equality. The three
   public projections require those equalities to unfold. Lean leaves
   `liftPost` out of simplification by default. Local instances become
@@ -759,8 +764,10 @@ program and value arguments are available directly to clients.
   At lines 104–108, `&&` and `||` inherit the levels of multiplication
   and addition. Both bind more tightly than equality and negation.
   `negateConjunction` checks both steps of `~ #true && #false` to
-  `#true`. Chained stores group to the left as accepted by the pin
-  with a level-tolerance warning. To check the levels, run
+  `#true`. Chained stores group to the left. So do chains of shifts,
+  quotients and remainders. Rocq 9.3 accepts these groupings with a
+  level-tolerance warning. Use parentheses to make the grouping explicit.
+  To check the levels, run
   `From simuliris.simulang Require Import notation. Print Grammar constr.`
   The printer uses canonical left-first match order. It takes the
   following operator into account when printing `if:` and `let:` so
@@ -2234,8 +2241,8 @@ program and value arguments are available directly to clients.
   deletion, union and big-operator laws transport the results to the
   unwrapped map. Strong allocation uses `PredInfinite.exists_ge`.
   The client `allocateLocalTag` uses empty allocation, local insertion
-  and lookup as in logical_state line 1342 and inv_accessors lines
-  186 and 246. Separate tests cover public duplication, local
+  and lookup as in `logical_state.v:1342` and `inv_accessors.v:186,246`.
+  Separate tests cover public duplication, local
   non-persistence under instance search and the absent aborted rule.
 
 ## stacked_borrows/logical_state.v
