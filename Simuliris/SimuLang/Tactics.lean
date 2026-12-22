@@ -126,10 +126,10 @@ end Inversion
 /-- The base-step hints first supply the three witnesses of reducibility,
 then use fresh allocation or the matching constructor. -/
 macro "solve_base_step" : tactic =>
-  `(tactic| (
+  `(tactic| focus
     try (apply Exists.intro; apply Exists.intro; apply Exists.intro)
     first | apply alloc_fresh | constructor
-    all_goals first | assumption | rfl | simp_all))
+    all_goals first | assumption | rfl | simp_all)
 
 namespace W
 
@@ -228,7 +228,6 @@ for a fragment whose syntax is unknown. -/
 @[rocq_alias simuliris.simulang.tactics.W.of_expr]
 meta partial def ofExpr (e : Q(SimpLang.Expr)) : MetaM Q(W.Expr) := do
   match e with
-  | ~q(SimpLang.substMap (listToMap $xs) $a) => return q(.substMap $xs $(← ofExpr a))
   | ~q(SimpLang.substMap $xs $a) => return q(.substMap (Std.ExtTreeMap.toList $xs) $(← ofExpr a))
   | ~q(.val $v) => return q(.val $v)
   | ~q(.var $x) => return q(.var $x)
@@ -251,10 +250,9 @@ meta partial def ofExpr (e : Q(SimpLang.Expr)) : MetaM Q(W.Expr) := do
   | ~q(.load $o $a) => return q(.load $o $(← ofExpr a))
   | ~q(.store $o $a $b) => return q(.store $o $(← ofExpr a) $(← ofExpr b))
   | _ =>
-    for h in ← getLCtx do
-      if h.isImplementationDetail then continue
-      if let some r ← reifyClosed e h h.type then return r
-    return q(.expr $e)
+    let bound ← (← getLCtx).findDeclRevM? fun h =>
+      if h.isImplementationDetail then pure none else reifyClosed e h h.type
+    return bound.getD q(.expr $e)
 
 end Reification
 
@@ -534,7 +532,7 @@ meta def simplSubst : TacticM Unit := withMainContext do
     let gs ← run g' do
       evalTactic (← `(tactic| simp (config := { decide := true }) only
         [W.toExpr, W.subst, W.combineSubstMap, W.addSubstMap.eq_1, W.addSubstMap.eq_2,
-          singleton_toList, listToMap_nil, W.toExpr_addSubstMap, SimpLang.substMap_empty,
+          singleton_toList, listToMap_cons, listToMap_nil, W.toExpr_addSubstMap, SimpLang.substMap_empty,
           listToMap_toList, List.append_nil, List.nil_append, List.cons_append, List.cons_ne_nil,
           Std.ExtTreeMap.map_fst_toList_eq_keys, Std.ExtTreeMap.mem_keys,
           Std.ExtTreeMap.mem_insert, Std.ExtTreeMap.not_mem_empty, ite_true, ite_false, ite_self,

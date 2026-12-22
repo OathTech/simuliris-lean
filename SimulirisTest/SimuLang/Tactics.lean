@@ -30,8 +30,10 @@ example (e : Expr) (v : Val) (h : SimpLang.toVal e = some v) : e = .val v := by
   inv_base_step
 
 example (P : SimpLang.Prog) (v w : Val) (σ : State) :
-    BaseReducible (Λ := simpLang) P (.pair (.val v) (.val w)) σ := by
+    BaseReducible (Λ := simpLang) P (.pair (.val v) (.val w)) σ ∧ True := by
+  constructor
   solve_base_step
+  trivial
 
 example (P : SimpLang.Prog) (v : Val) (n : Int) (σ : State) (hn : 0 < n) (hwf : HeapWf σ) :
     BaseReducible (Λ := simpLang) P (.allocN (.val (.lit (.int n))) (.val v)) σ := by
@@ -59,6 +61,26 @@ example (v : Val) : simpLang.freeVars (.val v) = ∅ := by
 example (e : Expr) (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
     SimpLang.freeVars (.fork e) = ∅ := by
   solve_is_closed
+
+-- Reification uses the most recent matching free-variable bound.
+example (e : Expr) (x : Ident)
+    (_ : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x])
+    (h' : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
+    SimpLang.freeVars e = ∅ := by
+  solve_is_closed
+
+-- A map built from two entries for x still contributes only one key.
+example (e : Expr) (v w : Val)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [Ident.ofString "x", Ident.ofString "x"]) :
+    SimpLang.freeVars (SimpLang.substMap
+      (GMap.listToMap [(Ident.ofString "x", v), (Ident.ofString "x", w)]) e) = ∅ := by
+  fail_if_success solve_is_closed
+  rw [SimpLang.freeVars_substMap, GMap.dom_listToMap]
+  apply Iris.Std.LawfulSet.ext
+  intro x
+  rw [Iris.Std.LawfulSet.mem_diff]
+  simp only [Iris.Std.LawfulSet.mem_empty, iff_false]
+  exact fun ⟨hx, hn⟩ => hn (h x hx)
 
 example (e : Expr) (h : SimpLang.freeVars e = ∅) : SimpLang.freeVars e = ∅ := by
   fail_if_success solve_is_closed

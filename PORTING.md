@@ -952,13 +952,17 @@ program and value arguments are available directly to clients.
   if both previous attempts failed. Compare the nested callbacks in
   `simulang/proofmode.v:711–712`. The head-step hints try `alloc_fresh`
   before ordinary constructors, as needed by `primitive_laws.v`.
+  `solve_base_step` limits that search to the focused goal.
 * Lines 71–303 give the second syntax, interpretation, reification,
   substitution and combination passes in `W`. Both correctness arguments
   use structural induction and supply the two motive lemmas used by
-  `simpl_subst`. A list already under `listToMap` can stay a list between
-  passes. Otherwise `listToMap_toList` justifies converting an opaque map.
-  The append and domain laws in `Std/ListToMap.lean` preserve inner-first
-  lookup and the keys of a substitution, including duplicate names.
+  `simpl_subst`. At lines 135–136 reification enumerates the map
+  even if it was built from a list. Repeated entries for one identifier
+  contribute a single key to the closure check. `listToMap_toList`
+  justifies the conversion. The append and domain laws in
+  `Std/ListToMap.lean` preserve inner-first lookup and the key set.
+  Matching free-variable bounds are tried newest first, as in
+  `lazymatch goal` at lines 179–183.
 * Lines 306–366 distinguish the heuristic `W.freeVars` from the Boolean
   certificate `W.isClosed`. The latter rejects unknown fragments without
   a bound. For a known bound it checks submultiset inclusion, then uses
