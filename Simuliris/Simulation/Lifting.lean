@@ -95,8 +95,8 @@ theorem pure_base_step_pure_step (e₁ e₂ : Λ.expr) (hp : PureBaseStep e₁ e
     exact hd _ _ _ _ _ (base_reducible_prim_step _ _ _ _ _ _ (hs P σ) h)
 
 @[ipm_class, rocq_alias simuliris.simulation.lifting.SafeImplies]
-class SafeImplies (φ : semiOutParamIPM .out Prop) (P : semiOutParamIPM .out (Prog Λ)) (e : Λ.expr)
-    (σ : semiOutParamIPM .out Λ.state) : Prop where
+class SafeImplies (φ : semiOutParamIPM .out Prop) (P : Iris.ProofMode.uncheckedInParam (Prog Λ))
+    (e : Λ.expr) (σ : Iris.ProofMode.uncheckedInParam Λ.state) : Prop where
   safeImplies : Safe P e σ → φ
 
 attribute [rocq_alias simuliris.simulation.lifting.safe_implies] SafeImplies.safeImplies

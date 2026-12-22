@@ -31,10 +31,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulation/fairness_adequacy.v | Simulation.FairnessAdequacy | sim_pool_preserves_fair_termination |
 | simulation/adequacy.v | Simulation.Adequacy | slsls_adequacy |
 | simulang/tactics.v | SimuLang.Tactics | solve_is_closed |
+| simulang/class_instances.v | SimuLang.ClassInstances | pure_match_inr |
 
-Nineteen files complete through SimuLang's tactics. The first remaining
-gap on the simple-invariant paper path is `language_to_val_eq` in
-`simulang/class_instances.v`. The language-specific resource proofs,
+Twenty files complete through SimuLang's safety and pure-execution
+instances. The next gap on the simple-invariant paper path is
+`lock_stateR` in `simulang/logical_heap.v`. The resource proofs,
 proof mode and examples are still open.
 
 ## logic/satisfiable.v
@@ -394,8 +395,8 @@ program and value arguments are available directly to clients.
   rule inverts each target step. The pure rule uses both determinism
   laws. The two primed rules retain the universal postcondition with
   two boxed premises. Compare `simulang/primitive_laws.v:611–622`
-  with `SimulirisTest/Lifting.lean`, which proves a one-step loop
-  unrolling directly from SimuLang and uses the same guarded invariant.
+  with `SimulirisTest/Lifting.lean`, which uses the ported `pure_while`
+  step and the same guarded invariant.
   This is a client check, separate from the later SimuLang library rules.
 * **Lean idiom (2), lines 17–47,69–74,128–132.** As in Iris-Lean's
   `ProgramLogic/Language.lean:400–447`, `Relation.Iterate` counts steps
@@ -403,9 +404,12 @@ program and value arguments are available directly to clients.
   `Relation.ReflTrans_iff_exists_iterate` and both head-induction
   principles. `Std/Relation.lean` uses those principles to supply the
   std++ congruence lemmas. The context coercion is scoped. `PureExec`
-  and `SafeImplies` use Iris proof mode class annotations and semi-output
-  parameters for the arguments left open by the hint modes. The known
-  expression guides instance search.
+  and `SafeImplies` use Iris proof mode class annotations. The known
+  expression guides instance search. The pure fact, step count and
+  result use semi-output parameters. The program and state are
+  `uncheckedInParam` since a caller can supply them or leave them
+  open. Treating them as Iris outputs rejects a supplied state and
+  requires an instance to invent the program.
 
 ## simulang/notation.v
 
@@ -663,3 +667,37 @@ program and value arguments are available directly to clients.
   variable function work. `SimulirisTest/SimuLang/Tactics.lean` checks
   cross-module invocation, context search, head steps, shadowing, nested
   substitution on open terms and rejection of false closure goals.
+
+## simulang/class_instances.v
+
+* Lines 6–58 prove the two value tests agree by case analysis on
+  `toVal` and `toClass`. For the safety instances, specialize to the
+  initial singleton pool and thread zero, exclude values, then apply
+  `prim_base_step`. The side proof inducts on the remaining context
+  with an arbitrary first item and uses `fillItem_val_none`.
+* Lines 60–201 split on the operator evaluation branches. Both quotient
+  and remainder require a nonzero second integer. The instance called
+  `safe_implies_ge` still concerns strict less-than, as at the pin.
+  The call case recovers a function name. Heap operations keep the
+  lock state, including the successor read count or write lock in
+  phase two. Freeing requires the entire dynamic block.
+* Lines 203–232 use the concrete instances under the order side
+  condition, then `safe_implies_weaken` to remove heap facts at lower
+  priority. **Lean idiom (2).** `Std/TCFastDone.lean` ports the small
+  std++ assumption, symmetry and reflexivity search as a proof mode
+  tactic instance. The ordinary Iris side-condition solver includes
+  simplification and is more permissive. `ipm_backtrack` lets lookup
+  continue when neither order hypothesis is present. The tests infer
+  the fact before comparing types. In particular, under
+  `∀ P σ, SafeImplies φ P e σ`, the same `φ` must work for all states.
+  Compare `simulang/primitive_laws.v:277–287` (a known state) with
+  `simulang/proofmode.v:1093–1106` (a quantified state).
+* Lines 236–298 lift a single pure base step using witnesses for
+  safety and inversion for determinism. Equality proves the evaluation
+  premise from comparison safety and has higher priority. The loop
+  unrolling remains a lemma, avoiding automatic unfolding.
+  **Lean idiom (2).** As in Iris-Lean `HeapLang/Instances.lean:222–241`,
+  only `pure_unop` and `pure_binop` use the declaration-local
+  `synthInstance.checkSynthOrder false`. Lean's static check requires
+  the result value to be fixed before the evaluation premise is solved.
+  That premise stays explicit. No proof obligations change.

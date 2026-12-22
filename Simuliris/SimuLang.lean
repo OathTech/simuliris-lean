@@ -8,3 +8,4 @@ public import Simuliris.SimuLang.Notation
 public import Simuliris.SimuLang.GenValRel
 public import Simuliris.SimuLang.Behavior
 public import Simuliris.SimuLang.Tactics
+public import Simuliris.SimuLang.ClassInstances

@@ -17,3 +17,4 @@ import SimulirisTest.ClosedSim
 import SimulirisTest.FairnessAdequacy
 import SimulirisTest.Adequacy
 import SimulirisTest.SimuLang.Tactics
+import SimulirisTest.SimuLang.ClassInstances
