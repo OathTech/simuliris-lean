@@ -22,10 +22,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/wf.v | SimuLang.Wf | expr_gen_ctx_wf_fill |
 | simulation/simulation.v | Simulation.Simulation | SimE |
 | simulation/slsls.v | Simulation.Slsls | target_red_wand and instance hints |
+| simulation/lifting.v | Simulation.Lifting | sim_lift_base_coind' |
 
-Ten files complete. The simulation construction, its derived rules and
-the two reduction judgments are available. The next file is
-`simulation/lifting.v`, beginning with `pure_step`. Adequacy remains open.
+Eleven files complete. Generic lifting is available through all five
+coinduction rules. The next file is `simulang/notation.v`, starting
+with literal coercions. Adequacy remains open.
 
 ## logic/satisfiable.v
 
@@ -360,3 +361,39 @@ program and value arguments are available directly to clients.
   `liftPost` out of simplification by default. Local instances become
   ordinary exported instances at the end of the file. Lean can find
   them without Rocq's `Hint Extern` workaround.
+
+## simulation/lifting.v
+
+* Lines 7–129 use separate `PureStep` and `PureBaseStep` records.
+  Pure execution permits zero steps. `pure_exec_ctx` remains an explicit
+  theorem. `SafeImplies` extracts a pure fact after passing from pool
+  safety through the filled expression to the hole. `safe_reach_pure`
+  inducts on the execution from its first step.
+* Lines 143–182 pass from a pure step under a context to the class law.
+  As in the Rocq type of `@state_interp_pure_step`, this takes no BI
+  update or affinity argument. The source and target induction proofs
+  then use their respective reduction step rules.
+* Lines 184–372 retain the order of program, state and fork binders.
+  The two-sided rule uses the matched branch with a reflexive prefix.
+  The one-sided rules go through `sim_step_target` and `sim_step_source`.
+  Source base reduction retains the extra update around the state
+  interpretation and continuation. `sim_lift_call` uses empty contexts
+  and the external relation on all possible results.
+* Lines 386–512 instantiate `simExpr_paco` with a postcondition wand,
+  thread equality and invariant. `simExpr_mono` sends the postcondition
+  to the right of the join and the invariant to the left. The base
+  rule inverts each target step. The pure rule uses both determinism
+  laws. The two primed rules retain the universal postcondition with
+  two boxed premises. Compare `simulang/primitive_laws.v:611–622`
+  with `SimulirisTest/Lifting.lean`, which proves a one-step loop
+  unrolling directly from SimuLang and uses the same guarded invariant.
+  This is a client check, separate from the later SimuLang library rules.
+* **Lean idiom (2), lines 17–47,69–74,128–132.** As in Iris-Lean's
+  `ProgramLogic/Language.lean:400–447`, `Relation.Iterate` counts steps
+  and `ReflTransGen` forgets the count. Iris provides the equivalence
+  `Relation.ReflTrans_iff_exists_iterate` and both head-induction
+  principles. `Std/Relation.lean` uses those principles to supply the
+  std++ congruence lemmas. The context coercion is scoped. `PureExec`
+  and `SafeImplies` use Iris proof mode class annotations and semi-output
+  parameters for the arguments left open by the hint modes. The known
+  expression guides instance search.
