@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from hashlib import md5
+import json
 import os
 from pathlib import Path
 import re
@@ -23,19 +24,27 @@ META = """package "dependencies" (
 """
 
 
-def read_graph(file):
-    graph = {}
+def read_report(file, expected):
+    graph, bodies = {}, {}
     for line in file.read_text().splitlines():
+        if line.startswith("@"):
+            key, tree = line[1:].split("\t", 1)
+            if key in bodies:
+                raise ValueError(f"Duplicate program {key} in {file}")
+            bodies[key] = json.loads(tree)
+            continue
         node, *dependencies = line.split()
         if node in graph:
             raise ValueError(f"Duplicate name {node} in {file}")
         graph[node] = set(dependencies)
     if not graph:
         raise ValueError(f"Empty report {file}")
-    return graph
+    if bodies.keys() != expected:
+        raise ValueError(f"Program inventory mismatch in {file}: {sorted(bodies.keys() ^ expected)}")
+    return graph, bodies
 
 
-def collect(source, modules, tmp):
+def collect(source, modules, tmp, programs):
     """Compile the query separately, leaving both input trees alone."""
     plugin = tmp / "simuliris_review"
     plugin.mkdir()
@@ -49,13 +58,14 @@ def collect(source, modules, tmp):
         requires + 'Declare ML Module "simuliris_review.dependencies".\nSimulirisDependencies.\n')
     env = os.environ.copy()
     env["OCAMLPATH"] = os.pathsep.join(filter(None, [str(tmp), env.get("OCAMLPATH")]))
+    env["SIMULIRIS_REVIEW_PROGRAMS"] = " ".join(sorted(programs))
     env["SIMULIRIS_ROCQ_REPORT"] = str(tmp / "rocq")
     env["SIMULIRIS_LEAN_REPORT"] = str(tmp / "lean")
     subprocess.run(["rocq", "compile", "-q", "-Q", str(source / "theories"),
                     "simuliris", "Compare.v"], cwd=tmp, env=env, check=True)
     subprocess.run(["lake", "env", "lean", str(HERE / "LeanDependencies.lean")],
                    cwd=ROOT, env=env, check=True)
-    return read_graph(tmp / "rocq"), read_graph(tmp / "lean")
+    return read_report(tmp / "rocq", programs), read_report(tmp / "lean", programs)
 
 
 def inventory(source):
@@ -131,7 +141,89 @@ def direct(graph, root, names, lemmas):
     return result
 
 
-def compare(rocq, lean, kinds, declared, args):
+def program_names(kinds):
+    """At the pin these are the example bodies and one scalar size constant."""
+    return {n for n, k in kinds.items() if k == "def" and (
+        (".examples." in n and not n.endswith(".val_rel")) or
+        n.startswith("simuliris.tree_borrows.read_read_reorder.read_reorder."))}
+
+
+def program(term, names):
+    """Translate library representations, keeping every Simuliris application."""
+    def child(t):
+        return program(t, names)
+
+    if type(term) is int:
+        return term
+    if type(term) is str:
+        if term in names:
+            return names[term]
+        if re.fullmatch(r"#[1-9][0-9]*", term):
+            return term
+        atoms = {
+            "Corelib.Init.Datatypes.true": "true", "Bool.true": "true",
+            "Corelib.Init.Datatypes.false": "false", "Bool.false": "false",
+            "Corelib.Numbers.BinNums.xH": 1, "Corelib.Init.Datatypes.O": 0,
+            "Corelib.Numbers.BinNums.Z0": 0, "Stdlib.Strings.String.EmptyString": b"",
+            "stdpp.binders.BAnon": "anonymous", "Simuliris.Binder.anon": "anonymous",
+        }
+        return atoms[term]
+    head, *args = term
+    if head in names or (head, len(args)) in (("let", 2), ("fun", 1)):
+        return (names.get(head, head), *map(child, args))
+    if head in ("stdpp.binders.BNamed", "Simuliris.Binder.named") and len(args) == 1:
+        return ("binder", child(args[0]))
+    if head == "Simuliris.Ident.ofString" and len(args) == 1 and args[0][0] == "string":
+        return args[0][1].encode("utf-8")
+    if head == "Stdlib.Strings.String.String" and len(args) == 2:
+        return child(args[0]) + child(args[1])
+    if head == "Stdlib.Strings.Ascii.Ascii" and len(args) == 8:
+        bits = [{"true": 1, "false": 0}[child(arg)] for arg in args]
+        return bytes([sum(bit << i for i, bit in enumerate(bits))])
+    if head == "OfNat.ofNat":
+        _, n, inst = args
+        if inst in (["instOfNat", n], ["instOfNatNat", n]):
+            return child(n)
+    if head in ("Stdlib.ZArith.BinInt.Z.of_nat", "Corelib.Numbers.BinNums.Zpos") and len(args) == 1:
+        return child(args[0])
+    if head == "Corelib.Init.Datatypes.S" and len(args) == 1:
+        return child(args[0]) + 1
+    if head in ("Corelib.Numbers.BinNums.xI", "Corelib.Numbers.BinNums.xO") and len(args) == 1:
+        return 2 * child(args[0]) + int(head.endswith("xI"))
+    if head in ("Corelib.Init.Datatypes.pair", "Prod.mk") and len(args) == 4:
+        return ("pair", *map(child, args[-2:]))
+    if head in ("Corelib.Init.Datatypes.nil", "List.nil") and len(args) == 1:
+        return ("nil",)
+    if head in ("Corelib.Init.Datatypes.cons", "List.cons") and len(args) == 3:
+        return ("cons", *map(child, args[-2:]))
+    if head == "EmptyCollection.emptyCollection" and len(args) == 2:
+        return ()
+    if head == "stdpp.base.singletonM" and len(args) == 6:
+        return ("insert", (), *map(child, args[-2:]))
+    if head == "stdpp.base.insert" and len(args) == 7:
+        return ("insert", child(args[-1]), *map(child, args[-3:-1]))
+    if head == "Std.ExtTreeMap.insert" and len(args) == 7:
+        return ("insert", *map(child, args[-3:]))
+    raise ValueError(f"Unhandled program application {head}")
+
+
+def compare_programs(rocq, lean, original, translated, show):
+    matches = 0
+    for n in sorted(rocq):
+        a, b = program(rocq[n], original), program(lean[n], translated)
+        if a == b:
+            matches += 1
+        else:
+            print("Different program body", n)
+        if n == show:
+            print("  Rocq", a)
+            print("  Lean", b)
+    print(f"Example definitions, {matches}/{len(rocq)} bodies matched")
+
+
+def compare(source, port, kinds, declared, args):
+    rocq, rocq_bodies = source
+    lean, lean_bodies = port
     aliases = {}
     for n, body in lean.items():
         if n.startswith("Rocq.simuliris."):
@@ -155,6 +247,8 @@ def compare(rocq, lean, kinds, declared, args):
         print("Unpaired declaration", n)
     if args.show and (args.show not in paired or kinds.get(args.show) not in {"prf", "def", "inst"}):
         raise ValueError(f"No paired proof, definition or instance for {args.show}")
+    if args.programs:
+        compare_programs(rocq_bodies, lean_bodies, original, translated, args.show)
     lemmas = {n for n, k in kinds.items() if k == "prf"}
     for label, categories in [("Proofs", {"prf"}), ("Definitions and instances", {"def", "inst"})]:
         counts = Counter()
@@ -182,11 +276,15 @@ def main():
     parser.add_argument("source", type=Path, help="built upstream root at 669e5f6")
     parser.add_argument("--show", help="show lemma references for a qualified Rocq name")
     parser.add_argument("--extra", action="store_true", help="list all additional references")
+    parser.add_argument("--programs", action="store_true", help="compare example program bodies")
     args = parser.parse_args()
     source = args.source.resolve()
     modules, kinds, declared = inventory(source)
+    programs = program_names(kinds) if args.programs else set()
+    if args.programs and not programs:
+        raise ValueError("No example definitions found")
     with tempfile.TemporaryDirectory(dir=ROOT / ".lake") as tmp:
-        rocq, lean = collect(source, modules, Path(tmp))
+        rocq, lean = collect(source, modules, Path(tmp), programs)
     compare(rocq, lean, kinds, declared, args)
 
 

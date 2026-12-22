@@ -1,4 +1,4 @@
-# Comparing the proofs
+# Comparing proofs and example programs
 
 This optional report helps reviewers navigate the [port](../PORTING.md).
 It reads both compiled libraries, including opaque proofs. Nothing in
@@ -22,6 +22,7 @@ src=/path/to/simuliris-rocq
 make -C "$src" -j4
 lake build
 python3 review/compare.py "$src" --show simuliris.simulation.adequacy.slsls_adequacy
+python3 review/compare.py "$src" --programs --show simuliris.simulang.simple_inv.examples.paper.ex_2_1_unopt
 ```
 
 Use `--show` with any paired proof, definition or instance name. Omit it
@@ -56,6 +57,28 @@ Lean aliases. Rebuild after edits so all proof bodies are current.
   in [the proof](../Simuliris/Simulation/Adequacy.lean) itself. The
   definition `sat_frame` and the class projection `sat_mono` fall outside
   the lemma counts.
+
+## Checking example programs
+
+`--programs` compares the compiled bodies of the expression, function and
+program definitions in the example files and the two sequential read
+orders. At this revision there are 69 such definitions in SimuLang,
+19 in Stacked Borrows and 28 in Tree Borrows. One more definition,
+`sizeof_scalar`, supplies a size used by Tree Borrows. This gives 117
+bodies. The selection excludes the logical predicates called `val_rel`.
+
+The query keeps the order of arguments, references to other declarations,
+lambda and let binding structure, and de Bruijn indices. It maps
+Simuliris names through the compiled aliases and compares object-language
+names byte for byte. It translates numeric literals, booleans, binders,
+pairs, lists and finite map insertions to common forms. With `--show`
+it prints both normalized trees for the selected name. A missing body or
+unsupported term stops the query. A difference names the affected program.
+
+The comparison ignores binder types, casts, universe parameters and the
+type and instance arguments of the translated data constructors. It
+compares references to other definitions by name without unfolding them.
+It cannot establish semantic equivalence of the two object languages.
 
 The report is a review aid. Shared references cannot establish equality
 of the statements or arguments, the order of the proof steps, the
