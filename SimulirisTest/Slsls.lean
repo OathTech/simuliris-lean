@@ -37,6 +37,7 @@ example (Ψ : Λ.expr → PROP) (e) : targetRed e Ψ = targetRedDef Ψ e := by
   rw [targetRed_eq]
 
 example : NonExpansive (simExpr (Λ := Λ) (PROP := PROP)) := inferInstance
+example : NonExpansive (sim (Λ := Λ) (PROP := PROP)) := inferInstance
 
 -- Congruence for pointwise equal value postconditions and all three indices.
 example {Φ Ψ : Λ.val → Λ.val → PROP} (h : ∀ t s, Φ t s = Ψ t s)

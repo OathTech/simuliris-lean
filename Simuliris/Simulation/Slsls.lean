@@ -508,6 +508,10 @@ theorem sim_ne (n : Nat) {Φ Ψ : Λ.val → Λ.val → PROP}
   refine exists_ne fun v => exists_ne fun w => ?_
   exact sep_ne.ne .rfl (sep_ne.ne .rfl (hΦ v w))
 
+instance simNonExpansive :
+    NonExpansive (sim (PROP := PROP) (Λ := Λ)) where
+  ne n _ _ h _ _ _ := sim_ne n h rfl rfl rfl
+
 @[rocq_alias simuliris.simulation.slsls.sim_proper]
 theorem sim_proper {Φ Ψ : Λ.val → Λ.val → PROP}
     (hΦ : ∀ t u, Φ t u = Ψ t u)
