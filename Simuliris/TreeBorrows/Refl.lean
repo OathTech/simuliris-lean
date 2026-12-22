@@ -593,7 +593,7 @@ theorem logRel_retag (t₁ s₁ t₂ s₂ : Expr) (pk : PointerKind) (im : Inter
   iexact H
 
 @[rocq_alias simuliris.tree_borrows.refl.sim_case]
-private theorem sim_case (π : ThreadId) (eₜ eₛ : Expr) (ts ss : List Expr)
+protected theorem sim_case (π : ThreadId) (eₜ eₛ : Expr) (ts ss : List Expr)
     (Ψ : Expr → Expr → IProp GF) :
     ⊢ simV rrel π eₜ eₛ -∗
       ([∗list] t; s ∈ ts; ss, simE Ψ π t s) -∗
@@ -620,7 +620,7 @@ theorem logRel_case (eₜ eₛ : Expr) (ts ss : List Expr) :
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
   dsimp only [Language.substMap, Language.freeVars, substMap]
   to_sim
-  iapply sim_case
+  iapply TreeBorrows.sim_case
   · simp only [true_sep.to_eq]
     iapply IH₁ $$ %π %xs [] []
     · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
@@ -650,7 +650,7 @@ theorem logRel_while (t₁ s₁ t₂ s₂ : Expr) :
   iapply sim_while_while iprop(emp) $$ []
   · itrivial
   iintro !> -
-  iapply sim_case
+  iapply TreeBorrows.sim_case
   · simp only [true_sep.to_eq]
     iapply IH₁ $$ %π %xs [] []
     · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs

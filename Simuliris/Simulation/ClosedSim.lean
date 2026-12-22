@@ -598,20 +598,22 @@ theorem csimExpr_bupd (Φ : ExprRel PROP Λ) (π eₜ eₛ) :
 /-! Bind. -/
 
 @[rocq_alias simuliris.simulation.closed_sim.bind_coind_pred]
-private def bindCoindPred : SimFunc PROP Λ :=
+def ClosedSim.bindCoindPred : SimFunc PROP Λ :=
   fun Φ π eₜ eₛ => iprop(∃ (t u : Λ.expr) (Kₜ Kₛ : Λ.ectx),
     ⌜eₜ = Λ.fill Kₜ t⌝ ∗ ⌜eₛ = Λ.fill Kₛ u⌝ ∗
       csimExpr (fun t' u' => csimExpr Φ π (Λ.fill Kₜ t') (Λ.fill Kₛ u')) π t u)
 
 @[rocq_alias simuliris.simulation.closed_sim.bind_coind_rec]
-private def bindCoindRec : SimFunc PROP Λ :=
+def ClosedSim.bindCoindRec : SimFunc PROP Λ :=
   fun Φ π eₜ eₛ => iprop((∃ (t u : Λ.expr) (Kₜ Kₛ : Λ.ectx),
     ⌜eₜ = Λ.fill Kₜ t⌝ ∗ ⌜eₛ = Λ.fill Kₛ u⌝ ∗
       csimExpr (fun t' u' => csimExpr Φ π (Λ.fill Kₜ t') (Λ.fill Kₛ u')) π t u) ∨
     csimExpr Φ π eₜ eₛ)
 
+open ClosedSim
+
 @[rocq_alias simuliris.simulation.closed_sim.bind_coind_pred_ne]
-private local instance bindCoindPred_ne :
+local instance ClosedSim.bindCoindPred_ne :
     NonExpansive (bindCoindPred (PROP := PROP) (Λ := Λ)) where
   ne n Φ Ψ h π t u := by
     unfold bindCoindPred
@@ -621,7 +623,7 @@ private local instance bindCoindPred_ne :
       (fun _ _ => csimExpr_ne.ne (n := n) h .rfl .rfl .rfl) .rfl .rfl .rfl
 
 @[rocq_alias simuliris.simulation.closed_sim.bind_coind_rec_ne]
-private local instance bindCoindRec_ne :
+local instance ClosedSim.bindCoindRec_ne :
     NonExpansive (bindCoindRec (PROP := PROP) (Λ := Λ)) where
   ne n _ _ h π t u := or_ne.ne (bindCoindPred_ne.ne h π t u) (csimExpr_ne.ne (n := n) h .rfl .rfl .rfl)
 

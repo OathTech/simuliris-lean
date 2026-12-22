@@ -1443,7 +1443,7 @@ def freeVars : Expr → GSet Ident
   | .ite e₀ e₁ e₂ => freeVars e₀ ∪ freeVars e₁ ∪ freeVars e₂
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.binder_delete_eq]
-private theorem binderDelete_eq (x : Ident) (y : Binder) (xs₁ xs₂ : GMap Ident Val)
+protected theorem binderDelete_eq (x : Ident) (y : Binder) (xs₁ xs₂ : GMap Ident Val)
     (h : match y with
       | .named s => s ≠ x → xs₁[x]? = xs₂[x]?
       | .anon => xs₁[x]? = xs₂[x]?) :
@@ -1466,7 +1466,7 @@ theorem substMap_freeVars (xs₁ xs₂ : GMap Ident Val) (e : Expr)
   all_goals congr 1 <;> apply_assumption <;> intro z hz
   all_goals
     first
-    | apply binderDelete_eq
+    | apply SimpLang.binderDelete_eq
       split <;> (try intro hne) <;> apply he <;>
         simp only [LawfulSet.mem_union, LawfulSet.mem_diff, binderToCtx,
           LawfulSet.mem_singleton, LawfulSet.mem_empty] <;> grind only

@@ -807,22 +807,24 @@ inductive BorSteps : Trees → CallIdSet → Nat → CallId →
 attribute [rocq_alias simuliris.tree_borrows.bor_semantics.BorStepsDone] BorSteps.done
 attribute [rocq_alias simuliris.tree_borrows.bor_semantics.BorStepsMore] BorSteps.more
 
+namespace BorSemantics
+
 @[rocq_alias simuliris.tree_borrows.bor_semantics.unpack_option]
-private def unpackOption {A : Type _} (o : Option A) {oo : A} (_heq : o = some oo) : A := oo
+def unpackOption {A : Type _} (o : Option A) {oo : A} (_heq : o = some oo) : A := oo
 
 local notation "unwrap " k:max => unpackOption k rfl
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.initial_tree]
-private def initialTree := initTree 1 0 4
+def initialTree := initTree 1 0 4
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.with_one_child]
-private def withOneChild := unwrap (createChild ∅ 1 2 .mutRef .tyFrz .default 0 initialTree)
+def withOneChild := unwrap (createChild ∅ 1 2 .mutRef .tyFrz .default 0 initialTree)
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.with_two_children]
-private def withTwoChildren := unwrap (createChild ∅ 1 3 .mutRef .tyFrz .default 0 withOneChild)
+def withTwoChildren := unwrap (createChild ∅ 1 3 .mutRef .tyFrz .default 0 withOneChild)
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.with_three_children]
-private def withThreeChildren := unwrap (createChild ∅ 2 4 .mutRef .tyFrz .default 0 withTwoChildren)
+def withThreeChildren := unwrap (createChild ∅ 2 4 .mutRef .tyFrz .default 0 withTwoChildren)
 
 example : relDec withThreeChildren 1 1 = .child .this := rfl
 example : relDec withThreeChildren 1 2 = .foreign (.parent .immediate) := rfl
@@ -841,4 +843,5 @@ example : relDec withThreeChildren 4 2 = .child (.strict .immediate) := rfl
 example : relDec withThreeChildren 4 3 = .foreign .cousin := rfl
 example : relDec withThreeChildren 4 4 = .child .this := rfl
 
+end BorSemantics
 end Simuliris.TreeBorrows

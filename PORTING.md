@@ -217,11 +217,13 @@ each group.
 
 ## Reading Rocq names
 
-A local Rocq proof used only inside the file generally becomes a private
-Lean theorem. Its qualified `Rocq.simuliris.…` alias still identifies it.
-Local definitions used by public signatures or transparent bodies need
-public Lean names. They use an extra namespace or `protected` to require
-qualification (exception 2). `Local Instance` has a different effect.
+Rocq `Local Definition` and `Local Lemma` keep qualified names after
+import. Lean uses an extra namespace or `protected` (exception 2).
+For instance, a client can unfold `Slsls.bindCoindPred`,
+`ClosedSim.bindCoindPred` and `TreeBorrows.BorSemantics.initialTree`,
+and apply `StackedBorrows.sim_case`. A section `Let` disappears
+when its section closes. At `simulang/gen_val_rel.v:141` this is
+local notation in Lean. `Local Instance` controls registration.
 For example, a Rocq client importing `simulation/slsls.v` can name
 `expr_rel_func_ne` directly. The instance registration stays local, as
 for `exprRelFunc_ne` in Lean. The final two global hints in that file
@@ -555,7 +557,7 @@ program and value arguments are available directly to clients.
   `GMap.inductionOn` to reuse Iris's finite-map induction. Binder deletion
   and insertion are in `Std/Binders.lean`. The qualified
   `freeVars.binderToCtx` is needed in the public definition of free
-  variables. `binderDelete_eq` remains private.
+  variables. `SimpLang.binderDelete_eq` requires qualification.
 * **Lean idiom (2), wf.v:52–101.** List `Forall` is expressed by
   universal quantification over members. The cons, append and singleton
   laws are Lean's `List.forall_mem_*` equivalences. The same head and
@@ -815,7 +817,7 @@ program and value arguments are available directly to clients.
 * Lines 217–399 seal the result separately. `csimExpr` is a function,
   outside both notation classes. Its two-branch unfolding, coinduction,
   least induction and strengthening precede the basic rules.
-* Lines 403–625 keep both private bind predicates and the recursive
+* Lines 403–625 keep both local bind predicates and the recursive
   postcondition in the least induction. Parameterized coinduction
   still uses `cjoinExpr`, strong coinduction, and an induction that
   turns an intermediate post into a lock step or a final post.
@@ -2338,7 +2340,7 @@ program and value arguments are available directly to clients.
   transfer and both inequality lemmas are direct dependencies.
   `comparePointers` instantiates this with two untagged pointers and
   no allocation premise. Projection uses the paired length and lookup.
-  Both case and while use the private `sim_case` with a lookup into the
+  Both case and while use the local `sim_case` with a lookup into the
   paired branches. While uses the empty invariant, exit through
   `liftPost` and the recursive alternative after the body.
 * Lines 461–549. `sb_logRelStructural` splits source and target,
@@ -3369,7 +3371,7 @@ program and value arguments are available directly to clients.
   heap domains and inequality by scalar inversion. Invert the
   target step separately from the safety witness. For retagging,
   retain size, mutability and retag kind in the compatibility
-  lemma. The private case rule uses paired branch lookup, also
+  lemma. The local case rule uses paired branch lookup, also
   in the recursive while proof. The pointer test supplies the
   public tag and assumes no allocation.
 * Lines 461–547 keep the upstream `sb` prefix even for Tree

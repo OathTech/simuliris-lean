@@ -209,7 +209,7 @@ theorem freeVarsList_eq_foldr (el : List Expr) :
   | cons _ _ ih => rw [freeVarsList, List.foldr_cons, ih]
 
 @[rocq_alias simuliris.tree_borrows.parallel_subst.binder_delete_eq]
-private theorem binderDelete_eq (x : Ident) (y : Binder) (xs₁ xs₂ : GMap Ident Result)
+protected theorem binderDelete_eq (x : Ident) (y : Binder) (xs₁ xs₂ : GMap Ident Result)
     (h : match y with
       | .named s => s ≠ x → xs₁[x]? = xs₂[x]?
       | .anon => xs₁[x]? = xs₂[x]?) :
@@ -276,7 +276,7 @@ theorem substMap_freeVars (xs₁ xs₂ : GMap Ident Result) (e : Expr)
   all_goals congr 1 <;> apply_assumption <;> intro z hz
   all_goals
     first
-    | apply binderDelete_eq
+    | apply TreeBorrows.binderDelete_eq
       split <;> (try intro hne) <;> apply he <;>
         simp only [LawfulSet.mem_union, LawfulSet.mem_diff, binderToCtx,
           LawfulSet.mem_singleton, LawfulSet.mem_empty] <;> grind only

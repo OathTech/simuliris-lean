@@ -161,7 +161,7 @@ protected def tkmapViewRelRaw (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd
 open Simuliris.TreeBorrows (tkmapViewRelRaw)
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_raw_mono]
-private theorem tkmapViewRelRaw_mono (n₁ n₂ : Nat) (m₁ m₂ : GMap K (TagKind × V))
+protected theorem tkmapViewRelRaw_mono (n₁ n₂ : Nat) (m₁ m₂ : GMap K (TagKind × V))
     (f₁ f₂ : GMap K (TagKindR × Agree V)) (hr : tkmapViewRelRaw K V n₁ m₁ f₁)
     (hm : m₁ ≡{n₂}≡ m₂) (hf : f₂ ≼{n₂} f₁) (hn : n₂ ≤ n₁) :
     tkmapViewRelRaw K V n₂ m₂ f₂ := by
@@ -198,7 +198,7 @@ private theorem tkmapViewRelRaw_mono (n₁ n₂ : Nat) (m₁ m₂ : GMap K (TagK
       exact toTgkR_valid _
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_raw_valid]
-private theorem tkmapViewRelRaw_valid (n : Nat) (m : GMap K (TagKind × V))
+protected theorem tkmapViewRelRaw_valid (n : Nat) (m : GMap K (TagKind × V))
     (f : GMap K (TagKindR × Agree V)) (hr : tkmapViewRelRaw K V n m f) : ✓{n} f := by
   intro k
   change ✓{n} f[k]?
@@ -211,18 +211,20 @@ private theorem tkmapViewRelRaw_valid (n : Nat) (m : GMap K (TagKind × V))
     rcases tk with _ | (⟨⟩ | ⟨⟩) | _ <;> trivial
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_raw_unit]
-private theorem tkmapViewRelRaw_unit (n : Nat) :
+protected theorem tkmapViewRelRaw_unit (n : Nat) :
     ∃ m, tkmapViewRelRaw K V n m UORA.unit := by
   refine ⟨∅, fun k dv hk => ?_⟩
   change (∅ : GMap K (TagKindR × Agree V))[k]? = some dv at hk
   simp at hk
+
+open Simuliris.TreeBorrows (tkmapViewRelRaw_mono tkmapViewRelRaw_valid tkmapViewRelRaw_unit)
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel]
 protected local instance tkmapViewRel : IsViewRel (tkmapViewRelRaw K V) :=
   IsViewRel.ofMonoInc (tkmapViewRelRaw_mono _ _ _ _ _ _) tkmapViewRelRaw_valid tkmapViewRelRaw_unit
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_exists]
-private theorem tkmapViewRel_exists (n : Nat) (f : GMap K (TagKindR × Agree V)) :
+protected theorem tkmapViewRel_exists (n : Nat) (f : GMap K (TagKindR × Agree V)) :
     (∃ m, tkmapViewRelRaw K V n m f) ↔ ✓{n} f := by
   refine ⟨fun ⟨m, h⟩ => tkmapViewRelRaw_valid n m f h, fun hf => ?_⟩
   suffices ∃ m, tkmapViewRelRaw K V n m f ∧ ∀ k : K, f[k]? = none → m[k]? = none by
@@ -265,21 +267,21 @@ private theorem tkmapViewRel_exists (n : Nat) (f : GMap K (TagKindR × Agree V))
         exact hdom j h
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_unit]
-private theorem tkmapViewRel_unit (n : Nat) (m : GMap K (TagKind × V)) :
+protected theorem tkmapViewRel_unit (n : Nat) (m : GMap K (TagKind × V)) :
     tkmapViewRelRaw K V n m UORA.unit := by
   intro k dv hk
   change (∅ : GMap K (TagKindR × Agree V))[k]? = some dv at hk
   simp at hk
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_discrete]
-private theorem tkmapViewRel_discrete [OFE.Discrete V] : IsViewRelDiscrete (tkmapViewRelRaw K V) where
+protected theorem tkmapViewRel_discrete [OFE.Discrete V] : IsViewRelDiscrete (tkmapViewRelRaw K V) where
   discrete _ _ _ hr k dv hk := by
     obtain ⟨v, tk, hag, ht, hm⟩ := hr k dv hk
     exact ⟨v, tk, (discrete hag).dist, (discrete ht).dist, hm⟩
 
 end Rel
 
-open Simuliris.TreeBorrows (tkmapViewRelRaw)
+open Simuliris.TreeBorrows (tkmapViewRelRaw tkmapViewRel_unit tkmapViewRel_exists tkmapViewRel_discrete)
 attribute [local instance] TreeBorrows.tkmapViewRel tkmapViewRel_discrete
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view]
@@ -344,7 +346,7 @@ theorem tkmapViewFrag_proper (k : K) (tk : TagKind) {v₁ v₂ : V} (h : v₁ = 
   OFE.eq_dist.mpr fun n => (tkmapViewFrag_ne k tk).ne (n := n) h.dist
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_lookup]
-private theorem tkmapViewRel_lookup (n : Nat) (m : GMap K (TagKind × V))
+protected theorem tkmapViewRel_lookup (n : Nat) (m : GMap K (TagKind × V))
     (k : K) (tk : TagKind) (v : V) :
     tkmapViewRelRaw K V n m (PartialMap.singleton k (toTgkR tk, toAgree v)) ↔
       m[k]? ≡{n}≡ some (tk, v) := by
@@ -365,6 +367,8 @@ private theorem tkmapViewRel_lookup (n : Nat) (m : GMap K (TagKind × V))
       exact ⟨v', tk', toAgree.ne.ne hd.2, (congrArg toTgkR (show tk = tk' from hd.1)).dist, hm⟩
     · rw [get?_singleton_ne he] at hj
       contradiction
+
+open Simuliris.TreeBorrows (tkmapViewRel_lookup)
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_auth_frac_op]
 theorem tkmapViewAuth_frac_op (p q : Qp) (m : GMap K (TagKind × V)) :
@@ -718,7 +722,7 @@ instance tkmapElem_timeless (k : K) (γ : GName) (tk : TagKind) (v : V) :
   infer_instance
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_elems_unseal]
-private theorem tkmapElems_unseal (γ : GName) (m : GMap K (TagKind × V)) :
+protected theorem tkmapElems_unseal (γ : GName) (m : GMap K (TagKind × V)) :
     ([∗map] k ↦ va ∈ m, k ↪[γ]{va.1} va.2) ==∗
       iOwn (GF := GF) (E := TkmapG.tkmapInG (K := K) (V := V)) γ
         ([^ op map] k ↦ va ∈ m, tkmapViewFrag k va.1 (DiscreteO.mk va.2)) := by

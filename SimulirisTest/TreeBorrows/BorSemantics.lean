@@ -7,6 +7,9 @@ meta import Simuliris.Std.FiniteMapFold
 
 namespace Simuliris.TreeBorrows.Test
 
+-- Rocq's Local Definitions are still transparent when qualified.
+example : relDec BorSemantics.withThreeChildren 4 1 = .child (.strict .furtherAway) := rfl
+
 private def firstActions : GMap Int AccessKind :=
   ((((∅ : GMap Int AccessKind).insert 1 .read).insert 0 .write).insert 3 .read).insert (-2) .write
 

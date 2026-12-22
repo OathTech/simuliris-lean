@@ -66,7 +66,7 @@ theorem valWf_sound (v : Val) (hw : ValWf v) : ⊢ vrel v v := by
     exact ih hw
 
 @[rocq_alias simuliris.simulang.gen_refl.call_not_val]
-private theorem call_not_val (v₁ v₂ : Expr) :
+protected theorem call_not_val (v₁ v₂ : Expr) :
     Simuliris.toVal (Λ := simpLang) (.call v₁ v₂) = none := by
   unfold Simuliris.toVal
   dsimp only [toClass]

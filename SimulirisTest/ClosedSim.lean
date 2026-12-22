@@ -10,6 +10,19 @@ variable {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP] [BIPersistent
     {Λ : Language} [SimulirisGS PROP Λ]
 local bi PROP
 
+-- The local bind predicates reduce under qualified names. Neither instance escapes.
+example (Φ : ExprRel PROP Λ) (π eₜ eₛ) :
+    ClosedSim.bindCoindRec Φ π eₜ eₛ =
+      iprop(ClosedSim.bindCoindPred Φ π eₜ eₛ ∨ csimExpr Φ π eₜ eₛ) := rfl
+
+example : NonExpansive (ClosedSim.bindCoindPred (PROP := PROP) (Λ := Λ)) := by
+  fail_if_success infer_instance
+  exact ClosedSim.bindCoindPred_ne
+
+example : NonExpansive (ClosedSim.bindCoindRec (PROP := PROP) (Λ := Λ)) := by
+  fail_if_success infer_instance
+  exact ClosedSim.bindCoindRec_ne
+
 example (Φ : ExprRel PROP Λ) (π t u) : csimExpr Φ π t u = closedGreatestDef Φ π t u := by
   fail_if_success rfl
   rw [csimExpr_eq]

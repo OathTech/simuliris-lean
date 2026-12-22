@@ -2045,7 +2045,7 @@ theorem tree_access_many_loc_controlled_helper_1 (σ : State) (trs' : Trees) (bl
     exact tree_access_many_loc_controlled_helper_2 (setStrs σ mid) _ _ _ _ _ _ _ _ _ hp.1 hm hl₀ h
 
 @[rocq_alias simuliris.tree_borrows.loc_controlled_laws.big_ext]
-private theorem big_ext (σ : State) (blk : Block) (X : Trees) (E : List (Tag × GMap Int AccessKind))
+protected theorem big_ext (σ : State) (blk : Block) (X : Trees) (E : List (Tag × GMap Int AccessKind))
     (hb : blk ∈ dom X) :
     E.foldr (fun (tg, L) (ts : Option Trees) => ts.bind fun ts₁ =>
       mapFold (fun z v (ts₂ : Option Trees) =>
@@ -2129,7 +2129,7 @@ theorem loc_controlled_trees_access_all_protected_initialized_1 (l : Loc) (c : C
       mapFold (fun z v (ts₂ : Option Trees) =>
         ts₂.bind (applyWithinTrees (memoryAccessNonchildrenOnly v σ₂.scs tg (z, 1)) blk))
         (some ts₁) L) (some σ₂.strs) = some (mid.insert blk tr') := by
-      erw [big_ext σ₂ blk _ _ hb]
+      erw [TreeBorrows.big_ext σ₂ blk _ _ hb]
       rw [← apply_within_trees_foldr (fun tgL : Tag × GMap Int AccessKind =>
         fun t => mapFold (fun z v (y : Option (Tree Item)) =>
           y.bind (memoryAccessNonchildrenOnly v σ₂.scs tgL.1 (z, 1))) (some t) tgL.2) _ _ _ hb]

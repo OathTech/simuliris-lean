@@ -33,7 +33,12 @@ example {V : Type _} [OFE V] : IsViewRel (TreeBorrows.tkmapViewRelRaw Nat V) := 
   fail_if_success exact tkmapViewRel
   exact TreeBorrows.tkmapViewRel
 
--- Only the final algebra discreteness instance is exported from tkmap_view.v.
+example {V : Type _} [OFE V] [OFE.Discrete V] :
+    IsViewRelDiscrete (TreeBorrows.tkmapViewRelRaw Nat V) := by
+  fail_if_success exact tkmapViewRel_discrete
+  exact TreeBorrows.tkmapViewRel_discrete
+
+-- Only the final algebra discreteness instance is registered globally in tkmap_view.v.
 example {V : Type _} [OFE V] [OFE.Discrete V] : ORA.Discrete (TkmapView Nat V) := by
   fail_if_success
     have h : IsViewRel (TreeBorrows.tkmapViewRelRaw Nat V) := by infer_instance

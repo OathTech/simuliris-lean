@@ -10,6 +10,19 @@ variable {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP]
     {Λ : Language} [SimulirisGS PROP Λ]
 local bi PROP
 
+-- The local bind predicates reduce under qualified names. Neither instance escapes.
+example (Φ : ExprRel PROP Λ) (π eₜ eₛ) :
+    Slsls.bindCoindRec Φ π eₜ eₛ =
+      iprop(Slsls.bindCoindPred Φ π eₜ eₛ ∨ simExpr Φ π eₜ eₛ) := rfl
+
+example : NonExpansive (Slsls.bindCoindPred (PROP := PROP) (Λ := Λ)) := by
+  fail_if_success infer_instance
+  exact Slsls.bindCoindPred_ne
+
+example : NonExpansive (Slsls.bindCoindRec (PROP := PROP) (Λ := Λ)) := by
+  fail_if_success infer_instance
+  exact Slsls.bindCoindRec_ne
+
 -- Only the public equalities expose the three fixpoints.
 example (Φ : ExprRel PROP Λ) (π t u) : simExpr Φ π t u = greatestDef Φ π t u := by
   fail_if_success rfl

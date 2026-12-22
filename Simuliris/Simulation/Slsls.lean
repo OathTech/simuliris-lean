@@ -729,20 +729,22 @@ theorem simExpr_bupd (Φ : ExprRel PROP Λ) (π eₜ eₛ) :
 /-! Bind. -/
 
 @[rocq_alias simuliris.simulation.slsls.bind_coind_pred]
-private def bindCoindPred : SimFunc PROP Λ :=
+def Slsls.bindCoindPred : SimFunc PROP Λ :=
   fun Φ π eₜ eₛ => iprop(∃ (t u : Λ.expr) (Kₜ Kₛ : Λ.ectx),
     ⌜eₜ = Λ.fill Kₜ t⌝ ∗ ⌜eₛ = Λ.fill Kₛ u⌝ ∗
       t ⪯{π} u [{ fun t' u' => (Λ.fill Kₜ t') ⪯{π} (Λ.fill Kₛ u') [{ Φ }] }])
 
 @[rocq_alias simuliris.simulation.slsls.bind_coind_rec]
-private def bindCoindRec : SimFunc PROP Λ :=
+def Slsls.bindCoindRec : SimFunc PROP Λ :=
   fun Φ π eₜ eₛ => iprop((∃ (t u : Λ.expr) (Kₜ Kₛ : Λ.ectx),
     ⌜eₜ = Λ.fill Kₜ t⌝ ∗ ⌜eₛ = Λ.fill Kₛ u⌝ ∗
       t ⪯{π} u [{ fun t' u' => (Λ.fill Kₜ t') ⪯{π} (Λ.fill Kₛ u') [{ Φ }] }]) ∨
     simExpr Φ π eₜ eₛ)
 
+open Slsls
+
 @[rocq_alias simuliris.simulation.slsls.bind_coind_pred_ne]
-private local instance bindCoindPred_ne :
+local instance Slsls.bindCoindPred_ne :
     NonExpansive (bindCoindPred (PROP := PROP) (Λ := Λ)) where
   ne n Φ Ψ h π t u := by
     unfold bindCoindPred
@@ -751,7 +753,7 @@ private local instance bindCoindPred_ne :
     exact simExpr_ne n (fun _ _ => simExpr_ne n h rfl rfl rfl) rfl rfl rfl
 
 @[rocq_alias simuliris.simulation.slsls.bind_coind_rec_ne]
-private local instance bindCoindRec_ne :
+local instance Slsls.bindCoindRec_ne :
     NonExpansive (bindCoindRec (PROP := PROP) (Λ := Λ)) where
   ne n _ _ h π t u := or_ne.ne (bindCoindPred_ne.ne h π t u) (simExpr_ne n h rfl rfl rfl)
 
