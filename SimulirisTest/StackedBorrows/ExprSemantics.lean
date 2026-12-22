@@ -26,6 +26,12 @@ example (P : Prog) (h : Mem) (a b : Expr) :
     PureExprStep P h (.while_ a b) (.case_ a [sb(#[☠]), .let_ .anon b (.while_ a b)]) [] :=
   .while_ a b
 
+-- AllocBS (expr_semantics.v:537) uses a local name for the location in all three indices.
+example (h : Mem) (tg : Tag) (t : Ty) :
+    let l : Loc := (freshBlock h, 0)
+    MemExprStep h (.alloc t) (.alloc l tg t) (initMem l (tsize t) h) (.place l tg t) [] :=
+  MemExprStep.alloc tg t
+
 theorem successfulAndFailedCopies (h : Mem) (l : Loc) (tg : Tag) (t : Ty) (v : Value)
     (hr : readMem l (tsize t) h = some v) :
     MemExprStep h (.copy (.place l tg t)) (.copy l tg t v) h (.val v) [] ∧

@@ -177,7 +177,9 @@ variable {F : Type} [DecidableEq F] [Pos.Countable F]
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_init_names]
 theorem genProg_init_names {C : Type} [pre : GenProgGpreS GF F C] (p : GMap F C) :
-    ⊢ |==> ∃ γp : GName, hasProg (hG := (⟨pre⟩ : GenProgGSNamed F C GF γp)) p := by
+    ⊢ |==> ∃ γp : GName,
+      let hG : GenProgGSNamed F C GF γp := ⟨pre⟩
+      hasProg (hG := hG) p := by
   imod iOwn_alloc (E := pre.genProgPreInG) (toAgree (GMap.fmap DiscreteO.mk p))
     Agree.toAgree_valid with ⟨%γ, #Hown⟩
   iexists γ

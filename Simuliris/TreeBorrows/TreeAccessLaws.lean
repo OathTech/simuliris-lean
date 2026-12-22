@@ -74,11 +74,12 @@ theorem apply_trees_access_lookup_inout (b : Bool) (cids : CallIdSet) (trs : Tre
     (hl : TreesLookup trs blk luTg itold) :
     ∃ itnew, TreesLookup trs' blk luTg itnew ∧ itold.initp = itnew.initp ∧
       itold.iprot = itnew.iprot ∧ ∀ offi : Int,
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
       (off1 ≤ offi ∧ offi < off1 + sz →
         maybeNonChildrenOnly b (applyAccessPerm kind) (treesRelDec trs blk accTg luTg)
-          (decide (ProtectorIsActive itnew.iprot cids)) (itemLookup itold offi) =
-            some (itemLookup itnew offi)) ∧
-      (¬ (off1 ≤ offi ∧ offi < off1 + sz) → itemLookup itold offi = itemLookup itnew offi) := by
+          (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew) ∧
+      (¬ (off1 ≤ offi ∧ offi < off1 + sz) → permold = permnew) := by
   obtain ⟨_, _⟩ := hw
   unfold applyWithinTrees at ha
   obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
@@ -117,11 +118,12 @@ theorem apply_trees_access_lookup_general (b : Bool) (offi : Int) (cids : CallId
     (ha : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz))
       blk trs = some trs') (hw : WfTrees trs)
     (hin : off1 ≤ offi ∧ offi < off1 + sz) (hl : TreesLookup trs blk luTg itold) :
-    ∃ itnew, TreesLookup trs' blk luTg itnew ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧
+    ∃ itnew, TreesLookup trs' blk luTg itnew ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧
       maybeNonChildrenOnly b (applyAccessPerm kind) (treesRelDec trs blk accTg luTg)
-        (decide (ProtectorIsActive itnew.iprot cids)) (itemLookup itold offi) =
-          some (itemLookup itnew offi) := by
+        (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew := by
   obtain ⟨_, _⟩ := hw
   unfold applyWithinTrees at ha
   obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
@@ -155,8 +157,10 @@ theorem apply_trees_access_lookup_outside (blki : Block) (offi : Int)
       blk trs = some trs') (hw : WfTrees trs)
     (hout : ¬ (blki = blk ∧ off1 ≤ offi ∧ offi < off1 + sz))
     (hl : TreesLookup trs blki luTg itold) :
-    ∃ itnew, TreesLookup trs' blki luTg itnew ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧ itemLookup itold offi = itemLookup itnew offi := by
+    ∃ itnew, TreesLookup trs' blki luTg itnew ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧ permold = permnew := by
   obtain ⟨_, _⟩ := hw
   unfold applyWithinTrees at ha
   obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
@@ -191,10 +195,11 @@ theorem apply_trees_access_lookup_same_tag (cids : CallIdSet) (trs : Trees) (kin
       blk trs = some trs') (hw : WfTrees trs)
     (hin : off1 ≤ offi ∧ offi < off1 + sz) (he : TreesContain tg trs blk) :
     ∃ itold itnew, TreesLookup trs blk tg itold ∧ TreesLookup trs' blk tg itnew ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
       itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧
       maybeNonChildrenOnly b (applyAccessPerm kind) (.child .this)
-        (decide (ProtectorIsActive itnew.iprot cids)) (itemLookup itold offi) =
-          some (itemLookup itnew offi) := by
+        (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew := by
   obtain ⟨itold, hl⟩ := trees_contain_trees_lookup_1 _ _ _ hw he
   obtain ⟨itnew, hs⟩ := apply_trees_access_lookup_general _ _ _ _ _ _ _ _ _ _ _ _ ha hw hin hl
   rw [trees_rel_dec_refl] at hs
@@ -207,11 +212,12 @@ theorem apply_trees_access_lookup_general_rev (offi : Int)
     (ha : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz))
       blk trs = some trs') (hw : WfTrees trs)
     (hin : off1 ≤ offi ∧ offi < off1 + sz) (hl : TreesLookup trs' blk luTg itnew) :
-    ∃ itold, TreesLookup trs blk luTg itold ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧
+    ∃ itold, TreesLookup trs blk luTg itold ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧
       maybeNonChildrenOnly b (applyAccessPerm kind) (treesRelDec trs blk accTg luTg)
-        (decide (ProtectorIsActive itnew.iprot cids)) (itemLookup itold offi) =
-          some (itemLookup itnew offi) := by
+        (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew := by
   have hw' := apply_within_trees_wf ha (memory_access_tag_count _ _ _ _ _) hw
   have ha' := ha
   unfold applyWithinTrees at ha
@@ -243,8 +249,10 @@ theorem apply_trees_access_lookup_outside_rev (blki : Block) (offi : Int)
       blk trs = some trs') (hw : WfTrees trs)
     (hout : ¬ (blki = blk ∧ off1 ≤ offi ∧ offi < off1 + sz))
     (hl : TreesLookup trs' blki luTg itnew) :
-    ∃ itold, TreesLookup trs blki luTg itold ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧ itemLookup itold offi = itemLookup itnew offi := by
+    ∃ itold, TreesLookup trs blki luTg itold ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧ permold = permnew := by
   have hw' := apply_within_trees_wf ha (memory_access_tag_count _ _ _ _ _) hw
   have ha' := ha
   unfold applyWithinTrees at ha
@@ -302,11 +310,12 @@ theorem tree_access_lookup_general (offi : Int) (cids : CallIdSet) (tr : Tree It
     (ha : memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz) tr = some tr')
     (hw : WfTree tr) (hin : off1 ≤ offi ∧ offi < off1 + sz)
     (hl : TreeLookup tr luTg itold) :
-    ∃ itnew, TreeLookup tr' luTg itnew ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧
+    ∃ itnew, TreeLookup tr' luTg itnew ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧
       maybeNonChildrenOnly b (applyAccessPerm kind) (relDec tr accTg luTg)
-        (decide (ProtectorIsActive itnew.iprot cids)) (itemLookup itold offi) =
-          some (itemLookup itnew offi) := by
+        (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew := by
   have hs : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz))
       .xH ((∅ : Trees).insert .xH tr) = some ((∅ : Trees).insert .xH tr') := by
     rw [applyWithinTrees, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, ha,
@@ -325,8 +334,10 @@ theorem tree_access_lookup_outside (offi : Int) (cids : CallIdSet) (tr : Tree It
     (ha : memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz) tr = some tr')
     (hw : WfTree tr) (hout : ¬ (off1 ≤ offi ∧ offi < off1 + sz))
     (hl : TreeLookup tr luTg itold) :
-    ∃ itnew, TreeLookup tr' luTg itnew ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧ itemLookup itold offi = itemLookup itnew offi := by
+    ∃ itnew, TreeLookup tr' luTg itnew ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧ permold = permnew := by
   have hs : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz))
       .xH ((∅ : Trees).insert .xH tr) = some ((∅ : Trees).insert .xH tr') := by
     rw [applyWithinTrees, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, ha,
@@ -344,11 +355,12 @@ theorem tree_access_lookup_general_rev (offi : Int) (cids : CallIdSet) (tr : Tre
     (ha : memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz) tr = some tr')
     (hw : WfTree tr) (hin : off1 ≤ offi ∧ offi < off1 + sz)
     (hl : TreeLookup tr' luTg itnew) :
-    ∃ itold, TreeLookup tr luTg itold ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧
+    ∃ itold, TreeLookup tr luTg itold ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧
       maybeNonChildrenOnly b (applyAccessPerm kind) (relDec tr accTg luTg)
-        (decide (ProtectorIsActive itnew.iprot cids)) (itemLookup itold offi) =
-          some (itemLookup itnew offi) := by
+        (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew := by
   have hs : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz))
       .xH ((∅ : Trees).insert .xH tr) = some ((∅ : Trees).insert .xH tr') := by
     rw [applyWithinTrees, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, ha,
@@ -367,8 +379,10 @@ theorem tree_access_lookup_outside_rev (offi : Int) (cids : CallIdSet) (tr : Tre
     (ha : memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz) tr = some tr')
     (hw : WfTree tr) (hout : ¬ (off1 ≤ offi ∧ offi < off1 + sz))
     (hl : TreeLookup tr' luTg itnew) :
-    ∃ itold, TreeLookup tr luTg itold ∧ itold.initp = itnew.initp ∧
-      itold.iprot = itnew.iprot ∧ itemLookup itold offi = itemLookup itnew offi := by
+    ∃ itold, TreeLookup tr luTg itold ∧
+      let permold := itemLookup itold offi
+      let permnew := itemLookup itnew offi
+      itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧ permold = permnew := by
   have hs : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz))
       .xH ((∅ : Trees).insert .xH tr) = some ((∅ : Trees).insert .xH tr') := by
     rw [applyWithinTrees, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, ha,

@@ -371,12 +371,13 @@ theorem tag_protected_preserved_by_access_tree (tgAcc tgPrs : Tag) (l : Loc)
 @[rocq_alias simuliris.tree_borrows.tag_protected_laws.tree_access_many_preserve_tag_protected_for_2]
 theorem tree_access_many_preserve_tag_protected_for_2 (C : CallIdSet) (tg : Tag)
     (L : GMap Int AccessKind) (tr tr' : Tree Item) (c : CallId) (l : Loc) (tgPrs : Tag) (ps : LogicalProtector)
-    (P : Tag → Loc → Prop) (hw : WfTree tr) (hact : CallIsActive c C)
-    (h : mapFold (fun l acc (t : Option (Tree Item)) =>
-      t.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some tr) L = some tr')
-    (hold : TagProtectedForTree P c tr l tgPrs ps) :
-    TagProtectedForTree P c tr' l tgPrs ps := by
-  revert h hold
+    (P : Tag → Loc → Prop) (hw : WfTree tr) (hact : CallIsActive c C) :
+    let fn := fun (L : GMap Int AccessKind) tr =>
+      mapFold (fun l acc (t : Option (Tree Item)) =>
+        t.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some tr) L
+    fn L tr = some tr' →
+    TagProtectedForTree P c tr l tgPrs ps → TagProtectedForTree P c tr' l tgPrs ps := by
+  dsimp only
   map_fold_weak_ind L as z acc L _ _ ih in tr'
   · intro h; cases h; exact id
   · intro h
@@ -389,21 +390,25 @@ theorem tree_access_many_preserve_tag_protected_for_2 (C : CallIdSet) (tg : Tag)
 @[rocq_alias simuliris.tree_borrows.tag_protected_laws.tree_access_many_preserve_tag_protected_for_1]
 theorem tree_access_many_preserve_tag_protected_for_1 (C : CallIdSet)
     (E : List (Tag × GMap Int AccessKind)) (tr tr' : Tree Item) (c : CallId) (l : Loc) (tgPrs : Tag) (ps : LogicalProtector)
-    (P : Tag → Loc → Prop) (hw : WfTree tr) (hact : CallIsActive c C)
-    (h : E.foldr (fun (tg, L) (t : Option (Tree Item)) => t.bind fun t₁ =>
-      mapFold (fun l acc (t₂ : Option (Tree Item)) =>
-        t₂.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some t₁) L) (some tr) = some tr')
-    (hold : TagProtectedForTree P c tr l tgPrs ps) :
-    TagProtectedForTree P c tr' l tgPrs ps := by
+    (P : Tag → Loc → Prop) (hw : WfTree tr) (hact : CallIsActive c C) :
+    let fn := fun (E : List (Tag × GMap Int AccessKind)) tr =>
+      E.foldr (fun (tg, L) (t : Option (Tree Item)) => t.bind fun t₁ =>
+        mapFold (fun l acc (t₂ : Option (Tree Item)) =>
+          t₂.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some t₁) L) (some tr)
+    fn E tr = some tr' →
+    TagProtectedForTree P c tr l tgPrs ps → TagProtectedForTree P c tr' l tgPrs ps := by
+  dsimp only
   induction E generalizing tr' with
-  | nil => cases h; exact hold
+  | nil => intro h; cases h; exact id
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
-    rw [List.foldr_cons] at h
+    rw [List.foldr_cons]
+    intro h
     obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih _ ht
     have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C E) hw ht
-    exact tree_access_many_preserve_tag_protected_for_2 C tg L _ _ _ _ _ _ _ hw' hact h hm
+    intro hp
+    exact tree_access_many_preserve_tag_protected_for_2 C tg L _ _ _ _ _ _ _ hw' hact h (hm hp)
 
 @[rocq_alias simuliris.tree_borrows.tag_protected_laws.tree_access_many_preserve_tag_protected_for]
 theorem tree_access_many_preserve_tag_protected_for (C : CallIdSet) (cid : CallId)

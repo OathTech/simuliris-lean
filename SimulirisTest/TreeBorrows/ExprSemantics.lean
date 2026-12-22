@@ -21,6 +21,13 @@ example (P : Prog) (h : Mem) (a b : Expr) :
     PureExprStep P h (.while_ a b) (.case_ a [tb(#[☠]), .let_ .anon b (.while_ a b)]) [] :=
   .while_ a b
 
+-- AllocBS (expr_semantics.v:504) uses a local name for the block in all three indices.
+example (h : Mem) (tg : Tag) (sz : Nat) :
+    let blk := freshBlock h
+    MemExprStep h (.alloc sz) (.alloc blk tg (0, sz))
+      (initMem (blk, 0) sz h) (.place (blk, 0) tg sz) [] :=
+  MemExprStep.alloc tg sz
+
 theorem noZeroFree (h h' : Mem) (l : Loc) (tg : Tag) (ev : Event) (e : Expr) (es : List Expr) :
     ¬ MemExprStep h (.free (.place l tg 0)) ev h' e es := by
   intro hs

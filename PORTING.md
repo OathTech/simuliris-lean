@@ -1032,7 +1032,8 @@ program and value arguments are available directly to clients.
   and distribute the persistent program across the map. The checked
   Rocq type of `has_fun_agree` omits the unused `Countable L` at line
   55. Lines 96–114 first allocate one named agreement and then invoke
-  that lemma twice. `SimulirisTest/BaseLogic/GenSimProg.lean` tests
+  that lemma twice. The local `hG` in the first lemma fixes the
+  class at the allocated name. `SimulirisTest/BaseLogic/GenSimProg.lean` tests
   heterogeneous tables, both lookup directions at the same type, and
   token distribution from a single signature as in
   `simulang/primitive_laws.v:231–236,560,573`.
@@ -1093,7 +1094,10 @@ program and value arguments are available directly to clients.
   reduction rules. Nonempty simulation binds produce value simulations
   with expression continuations. The switches keep the thread and the
   target/source order. The two forms of each base rule distinguish
-  an update already in the postcondition.
+  an update already in the postcondition. The local definitions
+  of the rewritten expressions at lines 13–30 remain in the equality
+  premises, as in Stacked Borrows lines 13–30 and Tree Borrows
+  EarlyProofmode lines 27–44.
 * Exception 2 at the environment arguments in these rules. Iris-Lean's
   `IrisGoal` stores a tree of named hypotheses with the interpretation
   `Δ` as a separating conjunction. Rocq's `envs_lookup`, deletion and
@@ -1105,9 +1109,10 @@ program and value arguments are available directly to clients.
   spatial entry is returned directly. The persistent case uses a saved
   copy. `replace_spatial` is the one-entry `envs_simple_replace_sound`
   used by stores. Free takes two splits and discards the freed size.
-  Freshness and hypothesis identities belong
-  to the tactic. The rule accepts any certified split, so direct Lean
-  clients need no syntactic environment or names.
+  At lines 185–254, the second split supplies the residual `Δ''`
+  that Rocq defines locally by deletion. Freshness and hypothesis
+  identities belong to the tactic. The rule accepts any certified
+  split, so direct Lean clients need no syntactic environment or names.
 * Lines 443–1071 cover the switches, evaluation, pure steps, binds,
   applications, calls and heap operations. Exception 2 for Ltac and
   tactic grammar throughout this file. All 54 notation forms use Lean
@@ -1799,7 +1804,9 @@ program and value arguments are available directly to clients.
   a function table separate from memory steps with an emitted event.
   The allocation constructor expands the local binding of the fresh pair
   inline because a Lean constructor must end in the inductive application
-  (exception 2). The expression layer permits a failed copy without an
+  (exception 2, lines 537–542). The test applies `MemExprStep.alloc`
+  directly to the result type with its local binding restored.
+  The expression layer permits a failed copy without an
   access premise. `bor_semantics.v` lines 408–415 supply the respective
   success and failure checks on the stack. See `successfulAndFailedCopies`
   and `danglingComparison` for both kinds of nondeterminism.
@@ -2363,6 +2370,9 @@ program and value arguments are available directly to clients.
   the current scalar, prove freshness also for the image of the domain,
   and separate pure steps from memory events. A copy needs a successful
   read. The failed-copy constructor at lines 491–495 is commented out.
+  The allocation step at lines 504–509 expands the local block name
+  in its indices, as in Stacked Borrows (exception 2). The test
+  applies the constructor to the type with the original binding.
   Free requires positive size and the exact signed range. Tests invert
   the step to establish both restrictions.
 
@@ -2742,8 +2752,11 @@ program and value arguments are available directly to clients.
 ## tree_borrows/tree_access_laws.v and tag_protected_laws.v
 
 * Tree access lines 18–431 derive both directions on maps, separating
-  in-range accesses from other offsets and blocks. Reverse lookup
-  uses preservation of tag counts, forward lookup and uniqueness.
+  in-range accesses from other offsets and blocks. In the combined
+  rule at lines 73–76, the two permission lookups are local to each
+  offset. The separate rules bind them under the lookup witness.
+  Reverse lookup uses preservation of tag counts, forward lookup
+  and uniqueness.
   The four single-tree proofs use singleton maps. Lines 432–509
   split the no-op and effect cases. `validated_access` factors the
   two option inversions and protected-result check.
@@ -2763,7 +2776,9 @@ program and value arguments are available directly to clients.
   or the supplied exclusion of weak protection. Creation preserves
   the old tag in both lookup directions.
 * Lines 246–411 lift via singleton maps, then induct over the map
-  of offsets and the list of tags. Call removal uses pointwise
+  of offsets and the list of tags. In each induction, the local
+  fold `fn` at lines 283 and 303 is reduced before the success
+  equation is introduced. Call removal uses pointwise
   preservation and retains the disjointness clause. The client
   instantiates the post-state at steps_refl_endcall.v:74,147.
   Both law modules publicly import `LogicalState` (exception 2

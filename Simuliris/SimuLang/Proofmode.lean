@@ -42,20 +42,22 @@ local notation "simV" => sim (Λ := simpLang)
 
 @[rocq_alias simuliris.simulang.proofmode.tac_sim_expr_eval]
 theorem tac_sim_expr_eval {π : ThreadId} {Δ : IProp GF} {Φ : Expr → Expr → IProp GF}
-    {eₜ eₜ' eₛ eₛ' : Expr} (ht : eₜ = eₜ') (hs : eₛ = eₛ') (h : Δ ⊢ simE Φ π eₜ' eₛ') :
+    {eₜ eₜ' eₛ eₛ' : Expr}
+    (ht : let eₜ'' := eₜ'; eₜ = eₜ'') (hs : let eₛ'' := eₛ'; eₛ = eₛ'')
+    (h : Δ ⊢ simE Φ π eₜ' eₛ') :
     Δ ⊢ simE Φ π eₜ eₛ := by
   subst eₜ eₛ
   exact h
 
 @[rocq_alias simuliris.simulang.proofmode.tac_target_red_expr_eval]
 theorem tac_target_red_expr_eval {Δ : IProp GF} {Ψ : Expr → IProp GF} {eₜ eₜ' : Expr}
-    (ht : eₜ = eₜ') (h : Δ ⊢ tred eₜ' Ψ) : Δ ⊢ tred eₜ Ψ := by
+    (ht : let eₜ'' := eₜ'; eₜ = eₜ'') (h : Δ ⊢ tred eₜ' Ψ) : Δ ⊢ tred eₜ Ψ := by
   subst eₜ
   exact h
 
 @[rocq_alias simuliris.simulang.proofmode.tac_source_red_expr_eval]
 theorem tac_source_red_expr_eval {π : ThreadId} {Δ : IProp GF} {Ψ : Expr → IProp GF} {eₛ eₛ' : Expr}
-    (hs : eₛ = eₛ') (h : Δ ⊢ sred eₛ' π Ψ) : Δ ⊢ sred eₛ π Ψ := by
+    (hs : let eₛ'' := eₛ'; eₛ = eₛ'') (h : Δ ⊢ sred eₛ' π Ψ) : Δ ⊢ sred eₛ π Ψ := by
   subst eₛ
   exact h
 
