@@ -4,3 +4,4 @@ public import Simuliris.Simulation.Language
 public import Simuliris.Simulation.Fairness
 public import Simuliris.Simulation.Behavior
 public import Simuliris.Simulation.Simulation
+public import Simuliris.Simulation.Slsls

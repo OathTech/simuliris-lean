@@ -21,10 +21,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/lang.v | SimuLang.Lang | simp_lang |
 | simulang/wf.v | SimuLang.Wf | expr_gen_ctx_wf_fill |
 | simulation/simulation.v | Simulation.Simulation | SimE |
+| simulation/slsls.v | Simulation.Slsls | target_red_wand and instance hints |
 
-Nine files complete. SimuLang contexts can select a repeated occurrence
-and reconstruct an expression. The next file is `simulation/slsls.v`,
-beginning with `simulirisGS`. The simulation construction and adequacy remain open.
+Ten files complete. The simulation construction, its derived rules and
+the two reduction judgments are available. The next file is
+`simulation/lifting.v`, beginning with `pure_step`. Adequacy remains open.
 
 ## logic/satisfiable.v
 
@@ -292,3 +293,70 @@ program and value arguments are available directly to clients.
 * **Iris-Lean feature (4), lines 9–15.** Both classes take a BI at
   arbitrary `SI` upstream. As with the paired-list lemmas the BI here
   fixes natural indices. The language remains independently polymorphic.
+
+## simulation/slsls.v
+
+* Lines 13–90 put program tables in the state interpretation and name
+  them using `progsAre`. The pure-step law requires the same source
+  step from every state. `simExprInner` takes the greatest and least
+  recursions in that order. Its first update encloses all three cases.
+  The second encloses both step alternatives, with a universal target
+  step and the empty fork list required for stuttering. The matched
+  alternative uses a no-fork source prefix, one source step, an updated
+  and extended pool, the main continuation and the paired list starting
+  at the **old** pool length. A call can stop under additional source
+  context. Arguments and all possible returns use `extRel` at the
+  original thread id.
+* Lines 92–261 prove the two monotonicity lemmas separately. The
+  least fixpoint recurs on target stuttering. The greatest takes that
+  least fixpoint as its body. Both use the left-nested product in
+  `SimArg`. `Std/Curry.lean` proves the round trips and distance laws.
+  `greatestDef_fixpoint` unfolds both levels and uses congruence.
+* Lines 265–482 expose the sealed expression instance and derive
+  value simulation through `liftPost`. Strong coinduction uses
+  disjunction. Strong least induction uses conjunction. The ordinary
+  forms, strong monotonicity, update monotonicity and base cases
+  follow in that order.
+* Lines 485–606 retain both local bind predicates. `simExpr_bind` uses
+  strong coinduction, generalizes the continuation, and uses
+  `leastDef_ind`. After a source prefix the continuation may stutter.
+  `no_forks_inv_r` separates a reflexive prefix from a final real step.
+  The proof also transports the paired fork list and composes both call
+  contexts. `simExpr_decompose` specializes bind to empty contexts.
+* Lines 607–676 define `joinExpr` and `lockStep` and prove
+  `simExpr_paco` by strong coinduction and least induction. Its client
+  `lifting.v:386–413` needs the postcondition before the thread id,
+  and uses the disjunction to resume the invariant or discharge the
+  postcondition.
+* Lines 677–869 lift the expression rules to values and derive inlining,
+  framing, wands, state interpretation updates and stepping. The inline
+  proof identifies the tables, inverts the target call and applies the
+  pure-step law to the source. The source-step rule quantifies source
+  first. The target-step rule groups both programs before both states.
+* Lines 870–1191 use **separate** least fixpoints. Source elimination
+  composes prefixes under pool safety. Source stuckness contradicts
+  safety. Target reduction feeds the stuttering branch. The target
+  bind proof inverts an arbitrary step of a filled reducible expression.
+  `SimulirisTest/Slsls.lean` checks all three seals, postcondition
+  non-expansiveness, the scope of the outer update, and composition
+  of the one-sided rules.
+
+### Encoding differences
+
+* **Lean idiom (2), lines 26–45,140–154,180–187,314–344 and the
+  reduction inductions.** This file already chooses finite indices.
+  Iris-Lean proves the pure universal law for every BI by classical
+  logic (`BI/Extensions.lean:37`), so there is no separate
+  `BiPureForall` argument. OFE equivalence is equality. The `Proper`
+  clauses are distance or equality theorems, with `NonExpansive`
+  instances for class search. `simExprInner_dist` factors the common
+  pointwise congruence proof. `Iris/Fixpoint.lean` supplies the outer
+  least-fixpoint distance lemma and keeps the body proof for
+  `least_fixpoint_ne'` required by Rocq even though Iris-Lean's
+  instance is unconditional (`BI/Lib/Fixpoint.lean:36–47`).
+* **Lean idiom (2), lines 265–275,898–902,1085–1089,1185–1191.**
+  Each opaque `Stdpp.Seal` stores a term and its equality. The three
+  public projections require those equalities to unfold. Lean leaves
+  `liftPost` out of simplification by default. Local instances become
+  ordinary exported instances at the end of the file. Lean can find
+  them without Rocq's `Hint Extern` workaround.
