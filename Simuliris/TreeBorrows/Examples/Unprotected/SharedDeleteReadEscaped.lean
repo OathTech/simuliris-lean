@@ -138,9 +138,12 @@ theorem unprotSharedDeleteReadEscaped : ⊢ logRel unprotSharedDeleteReadEscaped
   rw [← show ofResult (.val (vₜ ++ [.ptr i ti])) = Expr.val (vₜ ++ [.ptr i ti]) from rfl,
     ← show ofResult (.val (vₛ ++ [.ptr i ti])) = Expr.val (vₛ ++ [.ptr i ti]) from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val _) (.val _) as
-  · dsimp only [rrel]
-    iapply valueRel_app $$ Henv
-    iapply valueRel_ptr $$ Hti
+  · dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_app_wand $$ Henv
+    iapply BigSepL2.bigSepL2_singleton.mpr
+    dsimp only [scRel]
+    iframe Hti
+    isplit <;> exact pure_intro rfl
   iintro %rt' %rs' -
   sim_pures
 

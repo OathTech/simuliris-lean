@@ -21,6 +21,7 @@ https://gitlab.mpi-sws.org/FP/stacked-borrows -/
 
 namespace Simuliris.StackedBorrows.Examples
 open BorLang Iris Iris.BI
+open Iris.Std.LawfulSet (mem_union mem_singleton)
 open scoped SimProof
 
 local stepindex Nat
@@ -100,8 +101,9 @@ theorem sim_opt2 : ⊢ logRel ex2Opt ex2Unopt := by
   · intro j hj
     rw [tsize.eq_1] at hj
     obtain rfl : j = 0 := by omega
-    exact ⟨_, Std.ExtTreeMap.getElem?_insert_self, (seqLocSet_elem ..).mpr ⟨0,
-      by rw [tsize.eq_1]; decide, rfl⟩⟩
+    refine ⟨_, Std.ExtTreeMap.getElem?_insert_self, ?_⟩
+    rw [tsize.eq_1, seqLocSet, mem_union, mem_singleton]
+    exact .inl rfl
   sim_pures
 
   target_apply (.copy _) using target_copy_local _ _ _ _ _ hn $$ Htag Ht as Ht Htag
@@ -110,8 +112,8 @@ theorem sim_opt2 : ⊢ logRel ex2Opt ex2Unopt := by
   rw [← show ofResult (.val [.ptr i (.tagged ti)]) = Expr.val [.ptr i (.tagged ti)] from rfl]
   sim_apply (.call _ _) (.call _ _) using
     sim_call _ (.val [.ptr i (.tagged ti)]) (.val [.ptr i (.tagged ti)]) as
-  · dsimp only [rrel]
-    iapply (valueRel_singleton ..).mpr
+  · dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_singleton.mpr
     iexact Hsi
   iintro %rt %rs -
   sim_pures
@@ -132,7 +134,8 @@ theorem sim_opt2 : ⊢ logRel ex2Opt ex2Unopt := by
   · intro j hj
     rw [hvt, tsize.eq_1] at hj
     obtain rfl : j = 0 := by omega
-    exact (seqLocSet_elem ..).mpr ⟨0, by rw [tsize.eq_1]; decide, rfl⟩
+    rw [tsize.eq_1, seqLocSet, mem_union, mem_singleton]
+    exact .inl rfl
   · exact Std.ExtTreeMap.getElem?_insert_self
   iintro Hcall Hti Hit His
   iapply sim_remove_empty_calls ti _ _ c _ _ π _ ?_ ?_ $$ Hcall
@@ -238,8 +241,8 @@ theorem sim_opt2' : ⊢ logRel ex2Opt' ex2Unopt' := by
   rw [← show ofResult (.val [.ptr i (.tagged ti)]) = Expr.val [.ptr i (.tagged ti)] from rfl]
   sim_apply (.call _ _) (.call _ _) using
     sim_call _ (.val [.ptr i (.tagged ti)]) (.val [.ptr i (.tagged ti)]) as
-  · dsimp only [rrel]
-    iapply (valueRel_singleton ..).mpr
+  · dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_singleton.mpr
     iexact Hsi
   iintro %rt %rs -
   sim_pures

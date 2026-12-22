@@ -162,7 +162,7 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
   subst t0
   iapply sim_retag_fnentry 1 i i ot c .shrRef .tyFrz .pub ∅ π _ rfl $$ H0 Hcall
   iintro %ti %vₜ %vₛ %_ %hvt %hvs Hcall #Hvx #Hti Hit His
-  rw [seqLocMap, seqLocMap, shiftLoc_zero_nat,
+  rw [seqLocMap, seqLocMap,
     show pointerKindToAccessEnsuring .shrRef = .strongly from rfl]
   iapply simExpr_base (Λ := borLang)
   target_apply (.write _ _) using target_write_local _ _ 1 l l [.ptr i ti] t _
@@ -173,13 +173,14 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
   obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp hvt
   obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp hvs
 
-  let L : GMap Loc LogicalProtector := Std.ExtTreeMap.insert ∅ i (.ensuringAccess .strongly)
+  let L : GMap Loc LogicalProtector :=
+    Std.ExtTreeMap.insert ∅ (i +ₗ (0 : Nat)) (.ensuringAccess .strongly)
   let M : CallSet := Std.ExtTreeMap.insert ∅ ti L
   have hL : ∀ off, Range'Contains (i.2, 1) off →
       ∃ ae, L[(i.1, off)]? = some (.ensuringAccess ae) := by
     intro off h
     obtain rfl : off = i.2 := by dsimp [Range'Contains, Loc'] at h ⊢; omega
-    exact ⟨_, Std.ExtTreeMap.getElem?_insert_self⟩
+    simp [L, shiftLoc]
   have hM : M[ti]? = some L := Std.ExtTreeMap.getElem?_insert_self
 
   sim_apply (newPlace _ _) (newPlace _ _) using sim_new_place_local 1 [.int 0] [.int 0] π _ $$ %rfl
@@ -308,8 +309,12 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
     imodintro
     isplit
     · itrivial
-    dsimp only [rrel]
-    iapply valueRel_int
+    dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_cons.mpr
+    isplit
+    · exact pure_intro rfl
+    iapply BigSepL2.bigSepL2_nil.mpr
+    itrivial
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read_coinductive.unprot_shared_insert_read_coinductive_ctx]
 theorem unprotSharedInsertReadCoinductive_ctx : CtxRef unprotSharedInsertReadCoinductiveOpt unprotSharedInsertReadCoinductiveUnopt := by

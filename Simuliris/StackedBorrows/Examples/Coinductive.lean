@@ -248,8 +248,8 @@ theorem loop_opt1 : ⊢ logRel loopOpt loopUnopt := by
     imodintro
     isplit
     · itrivial
-    dsimp only [rrel]
-    iapply (valueRel_singleton ..).mpr
+    dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_singleton.mpr
     exact pure_intro rfl
   · source_case
     target_case

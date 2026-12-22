@@ -94,7 +94,7 @@ theorem protSharedReorderReadUpEscaped : ⊢ logRel protSharedReorderReadUpEscap
   iintro %ti %vₜ %vₛ %_ %hvt %hvs Hcall #Hvr #Hti Hit His
   obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp hvt
   obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp hvs
-  rw [seqLocMap, seqLocMap, shiftLoc_zero_nat,
+  rw [seqLocMap, seqLocMap,
     show pointerKindToAccessEnsuring .shrRef = .strongly from rfl]
   iapply simExpr_base (Λ := borLang)
   target_apply (.write _ _) using target_write_local _ _ 1 l l [.ptr i ti] t _
@@ -103,13 +103,14 @@ theorem protSharedReorderReadUpEscaped : ⊢ logRel protSharedReorderReadUpEscap
     (hwrite ..) rfl $$ Htag Hs as Hs Htag
   sim_pures
 
-  let L : GMap Loc LogicalProtector := Std.ExtTreeMap.insert ∅ i (.ensuringAccess .strongly)
+  let L : GMap Loc LogicalProtector :=
+    Std.ExtTreeMap.insert ∅ (i +ₗ (0 : Nat)) (.ensuringAccess .strongly)
   let M : CallSet := Std.ExtTreeMap.insert ∅ ti L
   have hL : ∀ off, Range'Contains (i.2, 1) off →
       ∃ ae, L[(i.1, off)]? = some (.ensuringAccess ae) := by
     intro off h
     obtain rfl : off = i.2 := by dsimp [Range'Contains, Loc'] at h ⊢; omega
-    exact ⟨_, Std.ExtTreeMap.getElem?_insert_self⟩
+    simp [L, shiftLoc]
   have hM : M[ti]? = some L := Std.ExtTreeMap.getElem?_insert_self
 
   target_apply (.copy (.place _ _ _)) using target_copy_local _ [.ptr i ti] 1 l l t _
@@ -129,9 +130,11 @@ theorem protSharedReorderReadUpEscaped : ⊢ logRel protSharedReorderReadUpEscap
   sim_pures
   rw [← show ofResult (.val [.ptr i ti]) = Expr.val [.ptr i ti] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val [.ptr i ti]) (.val [.ptr i ti]) as
-  · dsimp only [rrel]
-    iapply (valueRel_singleton ..).mpr
-    iapply scRel_ptr $$ Hti
+  · dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_singleton.mpr
+    dsimp only [scRel]
+    iframe Hti
+    isplit <;> exact pure_intro rfl
   iintro %rt' %rs' -
   sim_pures
 

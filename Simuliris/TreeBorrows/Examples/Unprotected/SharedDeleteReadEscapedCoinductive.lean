@@ -249,8 +249,12 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
     imodintro
     isplit
     · itrivial
-    dsimp only [rrel]
-    iapply valueRel_int
+    dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_cons.mpr
+    isplit
+    · exact pure_intro rfl
+    iapply BigSepL2.bigSepL2_nil.mpr
+    itrivial
 
   iapply sourceRed_base (Λ := borLang)
   imodintro
@@ -363,8 +367,12 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
     imodintro
     isplit
     · itrivial
-    dsimp only [rrel]
-    iapply valueRel_int
+    dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_cons.mpr
+    isplit
+    · exact pure_intro rfl
+    iapply BigSepL2.bigSepL2_nil.mpr
+    itrivial
   · source_case
     target_case
     sim_pures

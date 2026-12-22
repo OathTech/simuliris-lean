@@ -100,7 +100,9 @@ theorem sim_opt1 : ⊢ logRel ex1Opt ex1Unopt := by
   sim_pures
   sim_apply (.write _ _) (.write _ _) using sim_write_unique_unprotected π i ti sbt(int) vt vs
     _ _ _ hvt hvs $$ Hti Hit His as Hti Hit His
-  · iapply valueRel_int
+  · unfold valueRel
+    iapply BigSepL2.bigSepL2_singleton.mpr
+    exact pure_intro rfl
   sim_pures
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
@@ -126,9 +128,12 @@ theorem sim_opt1 : ⊢ logRel ex1Opt ex1Unopt := by
   · itrivial
   dsimp only [rrel]
   rcases hvs' with rfl|rfl
-  · iapply valueRel_int
+  · unfold valueRel
+    iapply BigSepL2.bigSepL2_singleton.mpr
+    exact pure_intro rfl
   · simp only [List.length_singleton, List.replicate_one]
-    iapply (valueRel_singleton ..).mpr
+    unfold valueRel
+    iapply BigSepL2.bigSepL2_singleton.mpr
     exact pure_intro trivial
 
 @[rocq_alias simuliris.stacked_borrows.examples.opt1.ex1_opt']
@@ -192,7 +197,9 @@ theorem sim_opt1' : ⊢ logRel ex1Opt' ex1Unopt := by
   sim_pures
   sim_apply (.write _ _) (.write _ _) using sim_write_unique_unprotected π i ti sbt(int) vt vs
     _ _ _ hvt hvs $$ Hti Hit His as Hti Hit His
-  · iapply valueRel_int
+  · unfold valueRel
+    iapply BigSepL2.bigSepL2_singleton.mpr
+    exact pure_intro rfl
   sim_pures
 
   have h42 : [Scalar.int 42].length = tsize sbt(int) := by rw [tsize.eq_1]; rfl
@@ -215,7 +222,9 @@ theorem sim_opt1' : ⊢ logRel ex1Opt' ex1Unopt := by
   source_pures
   source_bind (.copy _)
   iapply source_copy_resolve_deferred _ _ _ _ _ _ _ _ π h42 $$ Hti His Hdef
-  · iapply valueRel_int
+  · unfold valueRel
+    iapply BigSepL2.bigSepL2_singleton.mpr
+    exact pure_intro rfl
   iintro %vs' Hv' His Hti
   source_finish
   sim_pures

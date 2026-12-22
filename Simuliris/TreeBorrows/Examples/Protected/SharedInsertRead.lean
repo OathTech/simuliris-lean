@@ -95,7 +95,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
   iintro %ti %vₜ %vₛ %_ %hvt %hvs Hcall #Hvr #Hti Hit His
   obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp hvt
   obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp hvs
-  rw [seqLocMap, seqLocMap, shiftLoc_zero_nat,
+  rw [seqLocMap, seqLocMap,
     show pointerKindToAccessEnsuring .shrRef = .strongly from rfl]
   iapply simExpr_base (Λ := borLang)
   target_apply (.write _ _) using target_write_local _ _ 1 l l [.ptr i ti] t _
@@ -104,19 +104,21 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
     (hwrite ..) rfl $$ Htag Hs as Hs Htag
   sim_pures
 
-  let L : GMap Loc LogicalProtector := Std.ExtTreeMap.insert ∅ i (.ensuringAccess .strongly)
+  let L : GMap Loc LogicalProtector :=
+    Std.ExtTreeMap.insert ∅ (i +ₗ (0 : Nat)) (.ensuringAccess .strongly)
   let M : CallSet := Std.ExtTreeMap.insert ∅ ti L
   have hL : ∀ off, Range'Contains (i.2, 1) off →
       ∃ ae, L[(i.1, off)]? = some (.ensuringAccess ae) := by
     intro off h
     obtain rfl : off = i.2 := by dsimp [Range'Contains, Loc'] at h ⊢; omega
-    exact ⟨_, Std.ExtTreeMap.getElem?_insert_self⟩
+    simp [L, shiftLoc]
   have hM : M[ti]? = some L := Std.ExtTreeMap.getElem?_insert_self
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · dsimp only [rrel]
-    iapply valueRel_empty
+  · dsimp only [rrel, valueRel]
+    iapply BigSepL2.bigSepL2_nil.mpr
+    itrivial
   iintro %rt' %rs' #Hfres
   sim_pures
 
@@ -137,18 +139,18 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
   obtain ⟨z, z₂, rfl, he⟩ := h
   cases he
   rcases rt' with (_|⟨s, _|⟨d, ds⟩⟩)|⟨p, q, n⟩
-  · dsimp only [rrel]
-    ihave %hn := valueRel_length $$ Hfres
+  · dsimp only [rrel, valueRel]
+    ihave %hn := BigSepL2.bigSepL2_length $$ Hfres
     cases hn
   rotate_left
-  · dsimp only [rrel]
-    ihave %hn := valueRel_length $$ Hfres
+  · dsimp only [rrel, valueRel]
+    ihave %hn := BigSepL2.bigSepL2_length $$ Hfres
     cases hn
   · iexfalso
     dsimp only [rrel]
     iexact Hfres
-  dsimp only [rrel]
-  ihave Hf := (valueRel_singleton s (.int z)).mp $$ Hfres
+  dsimp only [rrel, valueRel]
+  icases BigSepL2.bigSepL2_cons.mp $$ Hfres with ⟨Hf, -⟩
   cases s <;> dsimp only [scRel] <;> try (iexfalso; iexact Hf)
   ihave %hz := Hf
   subst_vars
@@ -205,7 +207,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
     isplit
     · itrivial
     dsimp only [rrel]
-    iapply (valueRel_singleton ..).mpr
+    iapply BigSepL2.bigSepL2_singleton.mpr
     exact pure_intro rfl
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read.prot_shared_insert_read_ctx]
