@@ -122,9 +122,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/steps_foreach.v | TreeBorrows.StepsForeach | init_mem_lookup_fresh_inv |
 | tree_borrows/steps_preserve.v | TreeBorrows.StepsPreserve | memory_access_protected_initialized_preserves_nondis |
 | tree_borrows/steps_wf.v | TreeBorrows.StepsWf | zero_sized_memory_access_unchanged |
+| tree_borrows/steps_progress.v | TreeBorrows.StepsProgress | end_call_base_step |
+| tree_borrows/steps_inv.v | TreeBorrows.StepsInv | head_alloc_inv |
+| tree_borrows/class_instances.v | TreeBorrows.ClassInstances | safe_implies_retag_result_weak |
+| tree_borrows/tkmap_view.v | TreeBorrows.TkmapView | tkmap_insert_big |
 
-One hundred and ten files complete. The next gap is `alloc_base_step`
-in `tree_borrows/steps_progress.v`.
+One hundred and fourteen files complete. The next gap is `pseudo_disabled`
+in `tree_borrows/trees_equal/disabled_in_practice.v`.
 
 ## logic/satisfiable.v
 
@@ -2297,3 +2301,51 @@ program and value arguments are available directly to clients.
   seven event lemmas in `base_step_wf`. The remaining silent event
   cannot have a memory expression step. The final identity lemma
   handles a zero-sized access even on an arbitrary tree.
+
+## tree_borrows/steps_progress.v and steps_inv.v
+
+* Progress lines 7–180 pair the access success and failure tests with
+  join and range induction. Per-node compatibility supplies each
+  successful bind. Lines 181–325 keep the domain condition on positive
+  deallocation, tail-first heap reads, both directions of the value
+  characterization and the unchanged forest proof on zero-sized
+  copies and writes. Ending a call requires the protected read result.
+* The seven inversions use the matching expression and borrow rules.
+  In `head_copy_inv` the failed-copy alternative is commented out at the
+  pin. The client extracts the zero-size result and the new write
+  forest, and composes allocation progress with preservation.
+
+## tree_borrows/class_instances.v
+
+* As in Stacked Borrows, purity and safety are separate. The proof
+  tactic at lines 115–125 uses reflexive pool reachability, the
+  sub-redex argument and `prim_base_step` before inversion. Unifying
+  the nested equalities first lets the depth-20 search find the two
+  forests of an effective retag. The no-op case retains the test on
+  `retagPerm`. Call exit inverts the protected read as well as the ID.
+* Lines 187–283. The weak write and retag facts use
+  `safe_implies_weaken`, the result variant uses inversion. The test
+  synthesizes facts before comparing them to the expected type,
+  including the strong allocation, write and retag cases. It extracts
+  both stages of an effective retag under a source context.
+
+## tree_borrows/tkmap_view.v
+
+* Lines 12–93 add the third sum for the two exclusive activation
+  states. The inverse of validity and the inclusion proof descend
+  through that sum. The public branch is still the only duplicable
+  kind. As for the Stacked Borrows view, `tagKindO` is general.
+  **Exception 4** at lines 19–489 restricts the algebra to `Nat`
+  because Iris-Lean's Csum, Excl, Agree, Heap and View fix their step
+  index. The same Proper and Params translation (exception 2) applies
+  here, including the scoped synthesis-order setting on `IsOp`.
+* Lines 94–451 retain the raw view relation, inclusion and agreement
+  arguments, the singleton and bulk rules, and exclusion of conflicting
+  frames. The update requires a non-public old kind and accepts an
+  arbitrary new kind. The commented-out make-public lemma contributes
+  no declaration.
+* Lines 572–837 retain separate sealed authority and elements. Each
+  of the two updates unseals and applies the view update directly.
+  The client inserts a reservation, activates it and uses
+  `tkmap_update_strong` to publish it as at step_laws/steps_opt.v:50,
+  then splits the public element.

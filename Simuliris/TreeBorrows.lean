@@ -15,3 +15,7 @@ public import Simuliris.TreeBorrows.Defs
 public import Simuliris.TreeBorrows.StepsForeach
 public import Simuliris.TreeBorrows.StepsPreserve
 public import Simuliris.TreeBorrows.StepsWf
+public import Simuliris.TreeBorrows.StepsProgress
+public import Simuliris.TreeBorrows.StepsInv
+public import Simuliris.TreeBorrows.ClassInstances
+public import Simuliris.TreeBorrows.TkmapView

@@ -108,3 +108,7 @@ import SimulirisTest.TreeBorrows.Defs
 import SimulirisTest.TreeBorrows.StepsForeach
 import SimulirisTest.TreeBorrows.StepsPreserve
 import SimulirisTest.TreeBorrows.StepsWf
+import SimulirisTest.TreeBorrows.StepsProgress
+import SimulirisTest.TreeBorrows.StepsInv
+import SimulirisTest.TreeBorrows.ClassInstances
+import SimulirisTest.TreeBorrows.TkmapView
