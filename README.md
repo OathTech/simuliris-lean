@@ -195,7 +195,8 @@ SIMULIRIS_REVIEW_ALL_PROOFS=1 lake env lean review/Trust.lean
 For source review, the optional [comparison tool](review/README.md)
 pairs declarations, compares imports, declaration order and opacity, and lists
 lemma references in both compiled proofs. Its `--programs` option
-compares the syntax of the compiled example programs. To inspect
+compares the syntax of the compiled example programs. These comparisons
+do not prove equivalence of the Rocq and Lean developments. To inspect
 axioms and runtime annotations across all paired declarations, use
 [`--trust`](review/README.md#inspecting-lean-dependencies).
 
@@ -206,4 +207,5 @@ uses the [BSD 3-Clause license](LICENSE). The file headers identify
 adaptations from [Iris](LICENSE.iris) and [std++](LICENSE.stdpp).
 For code adapted from Iris-Lean, including notation, tactics and proof
 rules, see its [Apache 2.0 license](LICENSE.iris-lean) and
-[notice](NOTICE.iris-lean).
+[notice](NOTICE.iris-lean). The [`copyright-notices` tag](https://github.com/leanprover-community/iris-lean/tree/copyright-notices)
+mentioned in that notice belongs to the Iris-Lean repository.
