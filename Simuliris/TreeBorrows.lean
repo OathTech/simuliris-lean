@@ -7,3 +7,9 @@ public import Simuliris.TreeBorrows.Notation
 public import Simuliris.TreeBorrows.ExprSemantics
 public import Simuliris.TreeBorrows.TreeLemmas
 public import Simuliris.TreeBorrows.BorSemantics
+public import Simuliris.TreeBorrows.BorLemmas
+public import Simuliris.TreeBorrows.ParallelSubst
+public import Simuliris.TreeBorrows.Lang
+public import Simuliris.TreeBorrows.Tactics
+public import Simuliris.TreeBorrows.Defs
+public import Simuliris.TreeBorrows.StepsForeach

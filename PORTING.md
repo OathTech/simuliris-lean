@@ -114,9 +114,15 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/expr_semantics.v | TreeBorrows.ExprSemantics | mem_expr_step |
 | tree_borrows/tree_lemmas.v | TreeBorrows.TreeLemmas | fold_immediate_children_at_count |
 | tree_borrows/bor_semantics.v | TreeBorrows.BorSemantics | bor_steps |
+| tree_borrows/bor_lemmas.v | TreeBorrows.BorLemmas | create_child_same_rel_dec |
+| tree_borrows/parallel_subst.v | TreeBorrows.ParallelSubst | free_vars_subst_map |
+| tree_borrows/lang.v | TreeBorrows.Lang | bor_lang |
+| tree_borrows/tactics.v | TreeBorrows.Tactics | base_step |
+| tree_borrows/defs.v | TreeBorrows.Defs | state_upd_calls |
+| tree_borrows/steps_foreach.v | TreeBorrows.StepsForeach | init_mem_lookup_fresh_inv |
 
-One hundred and two files complete. The next gap is `most_init_comm` in
-`tree_borrows/bor_lemmas.v`.
+One hundred and eight files complete. The next gap is `preserve_item_metadata`
+in `tree_borrows/steps_preserve.v`.
 
 ## logic/satisfiable.v
 
@@ -2165,3 +2171,77 @@ program and value arguments are available directly to clients.
   another state (exception 2). All sixteen local position examples
   on the three insertions close by reflexivity. The external client
   sequences both zero-length events on an empty map.
+
+## tree_borrows/bor_lemmas.v
+
+* Lines 11–312 relate counting and existence by separate tree
+  inductions. `unique_lookup` uses `absent_determined` away from
+  the match. The reverse immediate-parent insertion argument
+  includes the inner induction on the sibling chain. Lines 313–855
+  project a successful join with `destruct_joined`, distinguishing
+  node and sibling preservation. Transitivity finds the middle
+  tag in the child tree then recurses again. The inserted count
+  adds the count of matching parents. The two candidate creation
+  properties at lines 730–741 are commented out.
+* Lines 856–1529. `unique_only_one_subtree` compares all nine pairs
+  of positions. The local positive count proof uses
+  `contains_of_tagged_subtree`, which packages the repeated
+  `exists_subtree_increasing` and `exists_node_iff_exists_root`
+  argument. Both strict and immediate focus equivalences feed the
+  cousin tests. The ancestor proof excludes both directions of
+  ancestry before the three-way search. A shared strict descendant
+  would give two positive counts at the separating branch.
+* Lines 1530–1965 keep the distinct sibling and non-sibling counts,
+  the proof of nontransitivity by decomposition, and the immediate
+  witness in `immediate_sandwich`. The two directions of
+  `every_child_ParentChildIn` use separate inductions, splitting
+  the parent count and then locating each child. As in TreeLemmas,
+  named branch reductions are definitional equations for rewriting.
+* Lines 1966–2161 search the root then sibling and child for the
+  highest witness. Cross-branch cases use uniqueness. The two
+  implicit names of `unique_implies_lookup` are reversed at the
+  pin, so `tr` is the tag and `tg` the tree. The last proof rewrites
+  all four ancestry tests via `if_same_guard_equal`. Tests extract
+  an immediate child with unique lookup, rule out cousins with a
+  common child and specialize a child property at two lookups.
+
+## tree_borrows/parallel_subst.v, lang.v and tactics.v
+
+* ParallelSubst lines 9–273 repeat the Stacked Borrows proof
+  structure with the six-argument retag. The induction motive
+  includes all branch expressions. The tests cover shadowing in
+  case branches and both operands of a retag.
+* Lang lines 13–297. The state has an allocation-tree map and a
+  natural next tag. Retag kinds use the two Boolean cases.
+  Expression equality compares the interior-mutability flag as
+  well as size. `EncExprLeaf` has ten constructors. The left
+  inverse uses the same nested sums, and retag code 15 carries
+  four leaves before its two subtrees. Lines 298–556 retain the
+  OFE index, the context and classification inversions, and the
+  shared event in `BaseStep.headImpure`. An external caller
+  constructs both a zero-length copy and a one-location copy.
+* Tactics lines 8–73. Qq search and inversion use the Stacked
+  Borrows tactic translation (exception 2). Retag search passes
+  the extra flag through both contexts. A place permits a left
+  context only when the two sizes unify. Tests require the left
+  context for equal sizes and reject it for different sizes,
+  where the right context remains available.
+
+## tree_borrows/defs.v and steps_foreach.v
+
+* Defs lines 7–132. Rocq `Print item_wf` confirms that a present
+  protector excludes ReservedIM, opposite to the comment at line
+  22. `Print wf_scalar` gives a signed bound because of the open
+  integer scope. The tests check this at a negative bound.
+  `Print active_or_prot_init` puts the initialization requirement
+  on the second disjunct only. `StateWf` keeps all nine fields,
+  including equality with the block projection of the heap domain.
+  Tag kinds distinguish reserved and activated unique tags.
+* StepsForeach lines 3–185. Both memory folds use natural sequences
+  from the starting offset. `apply_within_trees_lookup` recovers
+  both trees, the function result and unchanged lookups elsewhere.
+  The Stacked Borrows `for_each_lookup` is in a comment at lines
+  60–68. The free-domain inversion goes through the two lookup
+  cases. Lines 187–238 classify allocation at a fresh block by
+  block equality and the two signed bounds. Tests recover the
+  bounds and poison value from a successful fresh lookup.

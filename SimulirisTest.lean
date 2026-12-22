@@ -100,3 +100,9 @@ import SimulirisTest.TreeBorrows.Notation
 import SimulirisTest.TreeBorrows.ExprSemantics
 import SimulirisTest.TreeBorrows.TreeLemmas
 import SimulirisTest.TreeBorrows.BorSemantics
+import SimulirisTest.TreeBorrows.BorLemmas
+import SimulirisTest.TreeBorrows.ParallelSubst
+import SimulirisTest.TreeBorrows.Lang
+import SimulirisTest.TreeBorrows.Tactics
+import SimulirisTest.TreeBorrows.Defs
+import SimulirisTest.TreeBorrows.StepsForeach
