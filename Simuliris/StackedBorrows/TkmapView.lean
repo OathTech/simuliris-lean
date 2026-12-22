@@ -122,11 +122,13 @@ variable {K : Type _} [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd 
   {V : Type _} [OFE V]
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_rel_raw]
-def tkmapViewRelRaw (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+protected def tkmapViewRelRaw (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
     (V : Type _) [OFE V]
     (n : Nat) (m : GMap K (TagKind × V)) (f : GMap K (TagKindR × Agree V)) : Prop :=
   GMap.Forall (fun k dv => ∃ v tk, dv.2 ≡{n}≡ toAgree v ∧ dv.1 ≡{n}≡ toTgkR tk ∧
     m[k]? = some (tk, v)) f
+
+open Simuliris.StackedBorrows (tkmapViewRelRaw)
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_rel_raw_mono]
 private theorem tkmapViewRelRaw_mono (n₁ n₂ : Nat) (m₁ m₂ : GMap K (TagKind × V))
@@ -186,7 +188,7 @@ private theorem tkmapViewRelRaw_unit (n : Nat) :
   simp at hk
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_rel]
-instance tkmapViewRel : IsViewRel (tkmapViewRelRaw K V) :=
+protected local instance tkmapViewRel : IsViewRel (tkmapViewRelRaw K V) :=
   IsViewRel.ofMonoInc (tkmapViewRelRaw_mono _ _ _ _ _ _) tkmapViewRelRaw_valid tkmapViewRelRaw_unit
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_rel_exists]
@@ -240,12 +242,15 @@ private theorem tkmapViewRel_unit (n : Nat) (m : GMap K (TagKind × V)) :
   simp at hk
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_rel_discrete]
-instance tkmapViewRel_discrete [OFE.Discrete V] : IsViewRelDiscrete (tkmapViewRelRaw K V) where
+private theorem tkmapViewRel_discrete [OFE.Discrete V] : IsViewRelDiscrete (tkmapViewRelRaw K V) where
   discrete _ _ _ hr k dv hk := by
     obtain ⟨v, tk, hag, ht, hm⟩ := hr k dv hk
     exact ⟨v, tk, (discrete hag).dist, (discrete ht).dist, hm⟩
 
 end Rel
+
+open Simuliris.StackedBorrows (tkmapViewRelRaw)
+attribute [local instance] StackedBorrows.tkmapViewRel tkmapViewRel_discrete
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view]
 abbrev TkmapView (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
@@ -271,6 +276,8 @@ abbrev tkmapViewR (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.Law
 abbrev tkmapViewUR (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
     (V : Type _) [OFE V] :
     UORA (TkmapView K V) := inferInstance
+
+attribute [instance] tkmapViewR tkmapViewUR
 
 open View One PartialMap LawfulPartialMap
 

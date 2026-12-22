@@ -7,6 +7,11 @@ namespace Simuliris.Test
 open Iris Iris.BI SimuLang.SimpLang
 local stepindex Nat
 
+-- gen_progR is local in the source but occurs in the public signature.
+example : Simuliris.GenProgR Ident Func = Agree (GMap Ident (DiscreteO Func)) := by
+  fail_if_success have := GenProgR Ident Func
+  rfl
+
 example : @hasFun = @hasFunDef := by
   fail_if_success rfl
   funext F _ _ _ _ _ name C GF hG

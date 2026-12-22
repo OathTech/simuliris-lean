@@ -24,12 +24,13 @@ local stepindex Nat
 local bi (IProp GF)
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.gen_progR]
-abbrev GenProgR (F C : Type) [DecidableEq F] [Pos.Countable F] [Ord F] := Agree (GMap F (DiscreteO C))
+protected abbrev GenProgR (F C : Type) [DecidableEq F] [Pos.Countable F] [Ord F] :=
+  Agree (GMap F (DiscreteO C))
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.gen_progGpreS]
 class GenProgGpreS (GF : BundledGFunctors) (F C : Type) [DecidableEq F] [Pos.Countable F]
     [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F] where
-  genProgPreInG : ElemG GF (constOF (GenProgR F C))
+  genProgPreInG : ElemG GF (constOF (Simuliris.GenProgR F C))
 
 attribute [rocq_alias simuliris.base_logic.gen_sim_prog.Build_gen_progGpreS] GenProgGpreS.mk
 attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_pre_inG] GenProgGpreS.genProgPreInG
@@ -38,7 +39,7 @@ attribute [reducible, instance] GenProgGpreS.genProgPreInG
 @[rocq_alias simuliris.base_logic.gen_sim_prog.«gen_progΣ»]
 def genProgSig (F C : Type) [DecidableEq F] [Pos.Countable F]
     [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F] : List GFunctor.{0,0,0} :=
-  [⟨constOF (GenProgR F C)⟩]
+  [⟨constOF (Simuliris.GenProgR F C)⟩]
 
 @[instance, rocq_alias simuliris.base_logic.gen_sim_prog.«subG_gen_progΣ»]
 opaque subG_genProgSig (GF : BundledGFunctors) (F C : Type) [DecidableEq F] [Pos.Countable F]

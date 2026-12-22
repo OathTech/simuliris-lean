@@ -35,6 +35,22 @@ private theorem allocateEncodedKey {K : Type _} [DecidableEq K] (code : K → Po
 
 #print axioms allocateEncodedKey
 
+-- A client can explicitly refer to the local canonical structure by its qualified name.
+example {V : Type _} [OFE V] : IsViewRel (StackedBorrows.tkmapViewRelRaw Nat V) := by
+  fail_if_success have := tkmapViewRelRaw Nat V
+  fail_if_success exact tkmapViewRel
+  exact StackedBorrows.tkmapViewRel
+
+-- Only the final algebra discreteness instance is exported from tkmap_view.v.
+example {V : Type _} [OFE V] [OFE.Discrete V] : ORA.Discrete (TkmapView Nat V) := by
+  fail_if_success
+    have h : IsViewRel (StackedBorrows.tkmapViewRelRaw Nat V) := by infer_instance
+  fail_if_success
+    have h : IsViewRelDiscrete (StackedBorrows.tkmapViewRelRaw Nat V) := by infer_instance
+  infer_instance
+
+example {V : Type _} [OFE V] : UCMRA (TkmapView Nat V) := inferInstance
+
 example (t t' : TagKind) (n : Nat) (v w : Unit)
     (hv : ✓{n} (tkmapViewFrag (4 : Nat) t v • tkmapViewFrag (4 : Nat) t' w)) :
     t = .pub ∧ t' = .pub :=
@@ -79,8 +95,8 @@ run_meta do
 
 #print axioms toTgkR_inj
 #print axioms tagKindR_incl_eq
-#print axioms tkmapViewRel
-#print axioms tkmapViewRel_discrete
+#print axioms StackedBorrows.tkmapViewRel
+#print axioms tkmapView_cmra_discrete
 #print axioms tkmapViewAuth_frac_op_validN
 #print axioms tkmapViewFrag_op_valid
 #print axioms tkmapView_both_valid

@@ -213,6 +213,16 @@ record the coverage, evidence and differences for each group.
 
 ## Reading Rocq names
 
+A local Rocq proof used only inside the file generally becomes a private
+Lean theorem. Its qualified `Rocq.simuliris.…` alias still identifies it.
+Local definitions used by public signatures or transparent bodies need
+public Lean names. They use an extra namespace or `protected` to require
+qualification (exception 2). `Local Instance` has a different effect.
+For example, a Rocq client importing `simulation/slsls.v` can name
+`expr_rel_func_ne` directly. The instance registration stays local, as
+for `exprRelFunc_ne` in Lean. The final two global hints in that file
+make `sim_stutter` and `sim_expr_stutter` available to search.
+
 A `rocq_alias` on a record's `mk` names its Rocq constructor, including
 the default `Build_…` names. Projection aliases follow the fields in record
 order. Some Rocq names denote syntax. Lean abbreviations with declarations
@@ -1022,10 +1032,14 @@ program and value arguments are available directly to clients.
   section both types precede the name, as in `Check @has_prog_agree.`
   The test applies this rule with all arguments exposed and uses
   `hasFun_eq` for each named membership.
-* Exception 2 at lines 10 and 39–44. Iris-Lean's discrete OFE wraps each
-  function body in `DiscreteO`. `GMap.lookup_fmap` proves the pointwise
-  lookup law and `GMap.fmap_injective` reflects equality using the
-  constructor's injectivity. The map keeps the supplied lawful ordering
+* Exception 2 at lines 10 and 39–44. The pre-class and signature refer
+  to the local resource, so `Simuliris.GenProgR` is protected. In a
+  client importing `gen_sim_prog`, `Check @gen_sim_prog.gen_progR.`
+  works and `Check @gen_progR.` fails. The Lean client tests both
+  forms. Iris-Lean's discrete OFE wraps each function body in
+  `DiscreteO`. `GMap.lookup_fmap` proves the pointwise lookup law and
+  `GMap.fmap_injective` reflects equality using the constructor's
+  injectivity. The map keeps the supplied lawful ordering
   as elsewhere in the port. `Pos.Countable.ord` supplies one for any
   countable key type. No equality or countability of the bodies is needed.
 * Lines 55–94 use combined ownership validity before lookup injectivity,
@@ -1999,9 +2013,16 @@ program and value arguments are available directly to clients.
   agreement and `tagKindR_incl_eq`. `IsViewRel.ofMonoInc` converts
   Iris-Lean's order premise to inclusion and supplies its extra
   left-projection law. The converse of `tkmapViewRel_exists` inducts
-  on the fragment with the absent-key invariant. Lean infers the
-  fragment UORA and the OFE, ORA and UORA of `TkmapView` directly.
-  The named structure abbreviations expose the same instances.
+  on the fragment with the absent-key invariant.
+* Lines 90, 148, 181–205 and 477 (exception 2). The local canonical
+  structure becomes a relation and an `IsViewRel` proof. Public
+  abbreviations refer to both, so they use protected names. As with
+  `Local Existing Instance` in Rocq, the relation discreteness proof
+  becomes an instance only after the relation section and only inside
+  this file. Lean infers the fragment UORA and the view OFE directly.
+  The public `tkmapViewR` and `tkmapViewUR` instances supply the view
+  ORA and UORA. The client tests that it can infer the finished
+  algebra's discreteness and cannot infer either relation instance.
 * Lines 221–359 use Lean's non-expansiveness classes and congruence
   in place of Rocq's Params and Proper machinery (exception 2). All
   OFE equivalences are equality in Iris-Lean, including for the
@@ -2657,6 +2678,9 @@ program and value arguments are available directly to clients.
   [the Stacked Borrows view](#stacked_borrowstkmap_viewv) (exception 2).
   `SimulirisTest/TreeBorrows/TkmapView.lean` checks the allocation rule
   with the key evidence and value OFE supplied in source order.
+  Lines 104, 162, 194–218 and 485 use the same local relation and
+  public algebra instances as Stacked Borrows. The client also checks
+  which instances it can synthesize.
 * Lines 96–451 retain the raw view relation, inclusion and agreement
   arguments, the singleton and bulk rules, and exclusion of conflicting
   frames. The update requires a non-public old kind and accepts an
