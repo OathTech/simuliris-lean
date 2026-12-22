@@ -40,11 +40,12 @@ def genProgSig (F C : Type) [DecidableEq F] [Pos.Countable F]
     [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F] : List GFunctor.{0,0,0} :=
   [⟨constOF (GenProgR F C)⟩]
 
-@[rocq_alias simuliris.base_logic.gen_sim_prog.«subG_gen_progΣ»]
-instance subG_genProgSig (GF : BundledGFunctors) (F C : Type) [DecidableEq F] [Pos.Countable F]
+@[instance, rocq_alias simuliris.base_logic.gen_sim_prog.«subG_gen_progΣ»]
+opaque subG_genProgSig (GF : BundledGFunctors) (F C : Type) [DecidableEq F] [Pos.Countable F]
     [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F]
-    [SubG (genProgSig F C) GF] : GenProgGpreS GF F C where
+    [SubG (genProgSig F C) GF] : GenProgGpreS GF F C := {
   genProgPreInG := SubG.elem (fs := genProgSig F C) 0 (Nat.zero_lt_succ 0)
+}
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.gen_progGS_named]
 class GenProgGSNamed (F C : Type) (GF : BundledGFunctors) (genProgName : GName)

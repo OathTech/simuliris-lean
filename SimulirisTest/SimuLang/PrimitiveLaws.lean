@@ -1,6 +1,7 @@
 module
 
 import Simuliris.SimuLang.PrimitiveLaws
+meta import Simuliris.SimuLang.PrimitiveLaws
 
 namespace Simuliris.SimuLang.Test
 open SimpLang GMap Iris Iris.BI
@@ -38,7 +39,9 @@ end
 
 section
 private abbrev gf := GFunctors.bundle sheapSig
-example : (SHeapGpreS.sbijPreProgG (GF := gf)).genProgPreInG.τ = 3 := rfl
+example : gf (SHeapGpreS.sbijPreProgG (GF := gf)).genProgPreInG.τ = gf 3 :=
+  (SHeapGpreS.sbijPreProgG (GF := gf)).genProgPreInG.transp
+#guard (SHeapGpreS.sbijPreProgG (GF := gf)).genProgPreInG.τ == 3
 example [gs : SHeapGS gf] : (inferInstance : HeapG gf) = gs.sheapG_heapG := rfl
 
 end

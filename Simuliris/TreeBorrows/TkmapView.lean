@@ -633,8 +633,8 @@ def tkmapSig (K V : Type) [DecidableEq K] [Pos.Countable K] [Ord K] [Std.TransOr
     List GFunctor.{0,0,0} :=
   [⟨constOF (TkmapView K (DiscreteO V))⟩]
 
-@[rocq_alias simuliris.tree_borrows.tkmap_view.«subG_tkmapΣ»]
-instance subG_tkmapSig (GF : BundledGFunctors) (K V : Type)
+@[instance, rocq_alias simuliris.tree_borrows.tkmap_view.«subG_tkmapΣ»]
+opaque subG_tkmapSig (GF : BundledGFunctors) (K V : Type)
     [DecidableEq K] [Pos.Countable K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
     [SubG (tkmapSig K V) GF] : TkmapG GF K V :=
   ⟨SubG.elem (fs := tkmapSig K V) 0 (Nat.zero_lt_succ _) rfl⟩

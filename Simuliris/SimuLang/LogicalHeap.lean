@@ -60,11 +60,12 @@ def heapSig : List GFunctor.{0,0,0} :=
    ⟨constOF (HeapView Loc (Agree (DiscreteO (Option Nat))) (GMap Loc))⟩,
    ⟨constOF (Agree (DiscreteO (GSet Ident)))⟩]
 
-@[rocq_alias simuliris.simulang.logical_heap.«subG_heapΣ»]
-instance subG_heapSig (GF : BundledGFunctors) [SubG heapSig GF] : HeapG GF where
+@[instance, rocq_alias simuliris.simulang.logical_heap.«subG_heapΣ»]
+opaque subG_heapSig (GF : BundledGFunctors) [SubG heapSig GF] : HeapG GF := {
   heapInG := SubG.elem (fs := heapSig) 0
   heapBlockSizeInG := ⟨SubG.elem (fs := heapSig) 1⟩
   heapGlobalsInG := SubG.elem (fs := heapSig) 2
+}
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_names]
 structure HeapNames where

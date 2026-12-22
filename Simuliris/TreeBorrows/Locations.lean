@@ -29,14 +29,14 @@ abbrev Range' := Loc' × Nat
 @[rocq_alias simuliris.tree_borrows.locations.range]
 abbrev Range := Block × Range'
 
-@[rocq_alias simuliris.tree_borrows.locations.loc_eq_decision]
-scoped instance locEqDecision : DecidableEq Loc := inferInstanceAs (DecidableEq (Block × Int))
+@[scoped instance, rocq_alias simuliris.tree_borrows.locations.loc_eq_decision]
+opaque locEqDecision : DecidableEq Loc := inferInstanceAs (DecidableEq (Block × Int))
 
 @[rocq_alias simuliris.tree_borrows.locations.loc_inhabited]
 scoped instance locInhabited : Inhabited Loc := ⟨(.xH, 0)⟩
 
-@[rocq_alias simuliris.tree_borrows.locations.loc_countable]
-scoped instance locCountable : Pos.Countable Loc :=
+@[scoped instance, rocq_alias simuliris.tree_borrows.locations.loc_countable]
+opaque locCountable : Pos.Countable Loc :=
   .ofLeftInverse (B := Block × Int) id (fun l => (l.1, l.2)) (fun _ => rfl)
 
 @[rocq_alias simuliris.tree_borrows.locations.loc_infinite]

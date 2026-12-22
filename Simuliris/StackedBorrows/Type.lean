@@ -233,16 +233,16 @@ instance type_inhabited : Inhabited Ty := ⟨fixedSize 0⟩
 deriving instance DecidableEq for Mutability
 attribute [rocq_alias simuliris.stacked_borrows.type.mutability_eq_dec] instDecidableEqMutability
 
-@[rocq_alias simuliris.stacked_borrows.type.mutability_countable]
-instance mutability_countable : Pos.Countable Mutability :=
+@[instance, rocq_alias simuliris.stacked_borrows.type.mutability_countable]
+opaque mutability_countable : Pos.Countable Mutability :=
   .ofLeftInverse (B := Nat) (fun | .mutable => 0 | .immutable => 1)
     (fun | 0 => .mutable | _ => .immutable) (fun m => by cases m <;> rfl)
 
 deriving instance DecidableEq for PointerKind
 attribute [rocq_alias simuliris.stacked_borrows.type.pointer_kind_eq_dec] instDecidableEqPointerKind
 
-@[rocq_alias simuliris.stacked_borrows.type.pointer_kind_countable]
-instance pointer_kind_countable : Pos.Countable PointerKind :=
+@[instance, rocq_alias simuliris.stacked_borrows.type.pointer_kind_countable]
+opaque pointer_kind_countable : Pos.Countable PointerKind :=
   .ofPartialInverse (B := (Mutability ⊕ Mutability) ⊕ Unit)
     (fun
       | .refPtr m => .inl (.inl m)
@@ -326,8 +326,8 @@ theorem typeListOfTree_toTree (ts : List Ty) :
 
 end
 
-@[rocq_alias simuliris.stacked_borrows.type.type_countable]
-instance type_countable : Pos.Countable Ty :=
+@[instance, rocq_alias simuliris.stacked_borrows.type.type_countable]
+opaque type_countable : Pos.Countable Ty :=
   .ofLeftInverse typeToTree typeOfTree typeOfTree_toTree
 
 def subSumTypes' (t : Ty) (cur : Nat) : List (Nat × Ty) :=

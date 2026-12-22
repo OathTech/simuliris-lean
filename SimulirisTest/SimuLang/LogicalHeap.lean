@@ -1,6 +1,7 @@
 module
 
 import Simuliris.SimuLang.LogicalHeap
+meta import Simuliris.SimuLang.LogicalHeap
 
 namespace Simuliris.SimuLang.Test
 open Iris Iris.BI SimpLang GMap
@@ -10,10 +11,19 @@ section
 private abbrev heapGF := GFunctors.bundle heapSig
 local bi (IProp heapGF)
 
--- The three entries are selected by the inclusion proof in the stated order.
-example : (HeapG.heapInG (GF := heapGF)).τ = 0 := rfl
-example : (HeapG.heapBlockSizeInG (GF := heapGF)).elem.τ = 1 := rfl
-example : (HeapG.heapGlobalsInG (GF := heapGF)).τ = 2 := rfl
+-- Clients use the transport proof. The opaque inclusion witness computes
+-- the concrete slot numbers at runtime.
+example : heapGF (HeapG.heapInG (GF := heapGF)).τ = heapGF 0 := by
+  fail_if_success rfl
+  exact (HeapG.heapInG (GF := heapGF)).transp
+example : heapGF (HeapG.heapBlockSizeInG (GF := heapGF)).elem.τ = heapGF 1 :=
+  (HeapG.heapBlockSizeInG (GF := heapGF)).elem.transp
+example : heapGF (HeapG.heapGlobalsInG (GF := heapGF)).τ = heapGF 2 :=
+  (HeapG.heapGlobalsInG (GF := heapGF)).transp
+
+#guard (HeapG.heapInG (GF := heapGF)).τ == 0
+#guard (HeapG.heapBlockSizeInG (GF := heapGF)).elem.τ == 1
+#guard (HeapG.heapGlobalsInG (GF := heapGF)).τ == 2
 
 -- The two allocations in primitive_laws.v:229–230 use one signature.
 private theorem initialHeaps (gsₜ gsₛ : GMap Ident Val) :

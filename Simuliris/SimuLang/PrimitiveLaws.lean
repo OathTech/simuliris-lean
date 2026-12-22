@@ -61,10 +61,11 @@ instance (priority := 1100) SHeapGS.progPreTarget {GF : BundledGFunctors} [gs : 
 @[rocq_alias simuliris.simulang.primitive_laws.«sheapΣ»]
 def sheapSig := heapSig ++ genProgSig Ident Func
 
-@[rocq_alias simuliris.simulang.primitive_laws.«subG_sheapΣ»]
-instance subG_sheapSig (GF : BundledGFunctors) [h : SubG sheapSig GF] : SHeapGpreS GF where
+@[instance, rocq_alias simuliris.simulang.primitive_laws.«subG_sheapΣ»]
+opaque subG_sheapSig (GF : BundledGFunctors) [h : SubG sheapSig GF] : SHeapGpreS GF := {
   sbijPreHeapG := @subG_heapSig _ h.left
   sbijPreProgG := @subG_genProgSig GF Ident Func _ _ _ _ _ h.right
+}
 
 @[rocq_alias simuliris.simulang.primitive_laws.sheapInv]
 class SHeapInv (GF : BundledGFunctors) where

@@ -1,6 +1,7 @@
 module
 
 import Simuliris.TreeBorrows.Notation
+meta import Simuliris.TreeBorrows.Notation
 
 namespace Simuliris.TreeBorrows.Test
 
@@ -17,7 +18,10 @@ theorem closesRetag (n : Nat) :
 
 example : ¬ Closed [] tb(let: x := #[☠] in y) := by
   fail_if_success have : Closed [] tb(let: x := #[☠] in y) := by solve_closed
-  decide
+  fail_if_success decide
+  exact fun h => Bool.false_ne_true h.closed
+
+#guard ¬ Closed [] tb(let: x := #[☠] in y)
 
 #print axioms closesRetag
 

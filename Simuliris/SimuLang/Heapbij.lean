@@ -53,9 +53,10 @@ attribute [reducible, instance] HeapBijGpreS.sbijPreProgG
 def heapbijSig : List GFunctor.{0,0,0} :=
   [⟨constOF (SetBij (GSet (Block × Block)))⟩]
 
-@[rocq_alias simuliris.simulang.heapbij.«subG_heapbijΣ»]
-instance subG_heapbijSig (GF : BundledGFunctors) [SubG heapbijSig GF] : HeapBijGpreS GF where
+@[instance, rocq_alias simuliris.simulang.heapbij.«subG_heapbijΣ»]
+opaque subG_heapbijSig (GF : BundledGFunctors) [SubG heapbijSig GF] : HeapBijGpreS GF := {
   sbijPreProgG := ⟨SubG.elem (fs := heapbijSig) 0 (Nat.zero_lt_succ 0)⟩
+}
 
 section Definitions
 variable {GF : BundledGFunctors} [hb : HeapBijGS GF]

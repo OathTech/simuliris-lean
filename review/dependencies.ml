@@ -51,7 +51,11 @@ let inspect ~opaque_access =
             collect Nameset.empty t
           | None -> failwith ("No body for " ^ name)
         in
-        Printf.fprintf out "%s\n" (String.concat " " (name :: Nameset.elements used))
+        let mark = match body.Declarations.const_body with
+          | Declarations.OpaqueDef _ -> "!"
+          | _ -> ""
+        in
+        Printf.fprintf out "%s%s\n" mark (String.concat " " (name :: Nameset.elements used))
       end) env ();
     Environ.fold_inductives (fun c body () ->
       let name = MutInd.to_string c in

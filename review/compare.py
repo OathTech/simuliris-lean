@@ -25,7 +25,7 @@ META = """package "dependencies" (
 
 
 def read_report(file, expected):
-    graph, bodies = {}, {}
+    graph, bodies, opaque = {}, {}, set()
     for line in file.read_text().splitlines():
         if line.startswith("@"):
             key, tree = line[1:].split("\t", 1)
@@ -33,7 +33,9 @@ def read_report(file, expected):
                 raise ValueError(f"Duplicate program {key} in {file}")
             bodies[key] = json.loads(tree)
             continue
-        node, *dependencies = line.split()
+        node, *dependencies = line.removeprefix("!").split()
+        if line.startswith("!"):
+            opaque.add(node)
         if node in graph:
             raise ValueError(f"Duplicate name {node} in {file}")
         graph[node] = set(dependencies)
@@ -41,7 +43,7 @@ def read_report(file, expected):
         raise ValueError(f"Empty report {file}")
     if bodies.keys() != expected:
         raise ValueError(f"Program inventory mismatch in {file}: {sorted(bodies.keys() ^ expected)}")
-    return graph, bodies
+    return graph, bodies, opaque
 
 
 def collect(source, modules, tmp, programs):
@@ -222,8 +224,8 @@ def compare_programs(rocq, lean, original, translated, show):
 
 
 def compare(source, port, kinds, declared, args):
-    rocq, rocq_bodies = source
-    lean, lean_bodies = port
+    rocq, rocq_bodies, rocq_opaque = source
+    lean, lean_bodies, lean_opaque = port
     aliases = {}
     for n, body in lean.items():
         if n.startswith("Rocq.simuliris."):
@@ -241,6 +243,11 @@ def compare(source, port, kinds, declared, args):
     if not paired or len(paired) != len(translated):
         raise ValueError("Missing or ambiguous alias mapping")
     print(f"{len(paired)} paired constants, {len(aliases)} aliases including syntax and tactics")
+    opaque = paired & rocq_opaque
+    exposed = {n for n in opaque if aliases[n] not in lean_opaque}
+    print(f"Opaque Rocq bodies, {len(opaque - exposed)}/{len(opaque)} remain opaque in Lean")
+    for n in sorted(exposed):
+        print("Exposed body", n, "=>", aliases[n])
     for n in sorted(kinds.keys() - rocq.keys()):
         print("No retained Rocq constant", n)
     for n in sorted((rocq.keys() & kinds.keys()) - paired):

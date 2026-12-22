@@ -50,8 +50,8 @@ instance obsVal_refl : Std.Refl ObsVal where
     | pair _ _ ha hb => exact ⟨ha, hb⟩
     | injL _ h | injR _ h => exact h
 
-@[rocq_alias simuliris.simulang.behavior.obs_val_trans]
-instance obsVal_trans : Trans ObsVal ObsVal ObsVal where
+@[instance, rocq_alias simuliris.simulang.behavior.obs_val_trans]
+opaque obsVal_trans : Trans ObsVal ObsVal ObsVal := {
   trans {v₁ v₂ v₃} h₁ h₂ := by
     induction v₃ generalizing v₁ v₂ with
     | lit l =>
@@ -84,6 +84,7 @@ instance obsVal_trans : Trans ObsVal ObsVal ObsVal where
         | injR _ => exact ih h₁ h₂
         | _ => cases h₁
       | _ => cases h₂
+}
 
 @[rocq_alias simuliris.simulang.behavior.prog_ref_refl]
 theorem prog_ref_refl : ∀ p, ProgRef p p := by

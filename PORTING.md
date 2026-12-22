@@ -236,6 +236,40 @@ exports a theorem. The sixteen `Succeed Example foo` checks in
 `tree_borrows/bor_semantics.v:1033–1048` likewise leave no constant.
 The corresponding anonymous Lean examples check the same equalities.
 
+### Reduction
+
+A Rocq proof ending in `Qed` can return data. Its opacity matters to
+conversion even for an instance. In Lean such instances use `opaque`
+with the `instance` attribute and a checked body. For example,
+`simulang/locations.v:13–29` gives equality and countability for blocks
+and locations. The port supplies the same operations and laws without
+allowing a client to unfold the instances by reflexivity. In
+`simulang/na_inv/na_locs.v:519–524,544–548,604–607` the three filter
+steps consequently use equality of constructors, just as the source
+uses `filter_cons_True` and `filter_cons_False`. In the tests,
+`ElemG.transp` identifies the functors selected by
+`subG_heapSig` and `subG_sheapSig` (`simulang/logical_heap.v:26`,
+`simulang/primitive_laws.v:32`). Separate `#guard` checks evaluate
+the concrete slot numbers. Such checks never supply a proof.
+
+In the other direction, Lean treats proofs of the same proposition
+as definitionally equal (exception 2). Proof fields have theorem
+projections. The following transparent source bodies also give
+theorems or proof instances in Lean.
+
+* The unsealing equalities at `base_logic/gen_sim_heap.v:61,67,74`,
+  `base_logic/gen_sim_prog.v:46`, `simulang/logical_heap.v:54,67,77,83`
+  and the two `tkmap_view.v` files (Stacked 590,596 and Tree 598,604)
+  retain their equality statements. Each still projects the seal's proof.
+* For the view records in the same files (Stacked 148, Tree 162),
+  the predicate stays transparent as `tkmapViewRelRaw`. The
+  `tkmapViewRel` instance contains just the `IsViewRel` proof.
+* `stacked_borrows/helpers.v:108` supplies the partial order law,
+  `stacked_borrows/type.v:159` eliminates into `Prop` and
+  `tree_borrows/bor_semantics.v:413` proves the protector equivalence.
+  The decision transformer `decisionEquiv` at line 427 still computes
+  on the witness decision without inspecting the equivalence proof.
+
 ## logic/satisfiable.v
 
 * Lines 5–18 define the four fields of `Satisfiable`. The class needs
@@ -2774,8 +2808,11 @@ program and value arguments are available directly to clients.
   of propositions, hence Lean theorems.
 * Transitivity lines 16–285. Useful protection transfers using
   non-disabling of ancestors and the active-cousin exclusion.
-  The two transparent decisions traverse the tree. The test
-  reduces them with and without an active sibling and for Cell.
+  The decision at 112 is transparent. It searches for a witness using
+  the opaque relative-position equality at `lang_base.v:240`. The
+  wrapper at 149 ends in `Qed` and stays opaque. The test proves
+  the cases with and without an active sibling and for Cell, then
+  checks evaluation separately.
   At 161 `Set Printing All` shows Rocq `sum` applied to two
   propositions. Exception 2 uses Lean `PSum`, since `Sum`
   expects types. The opaque result retains two distinguishable

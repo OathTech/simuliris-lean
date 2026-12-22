@@ -22,7 +22,7 @@ abbrev DynBlock := Pos
 inductive Block where
   | dyn (b : DynBlock)
   | global (name : Ident)
-  deriving DecidableEq, Repr
+  deriving Repr
 
 attribute [rocq_alias simuliris.simulang.locations.DynBlock] Block.dyn
 attribute [rocq_alias simuliris.simulang.locations.GlobalBlock] Block.global
@@ -31,13 +31,24 @@ attribute [rocq_alias simuliris.simulang.locations.GlobalBlock] Block.global
 structure Loc where
   block : Block
   idx : Int
-  deriving DecidableEq, Repr
+  deriving Repr
 
 attribute [rocq_alias simuliris.simulang.locations.Loc] Loc.mk
 attribute [rocq_alias simuliris.simulang.locations.loc_block] Loc.block
 attribute [rocq_alias simuliris.simulang.locations.loc_idx] Loc.idx
-attribute [rocq_alias simuliris.simulang.locations.block_eq_decision] instDecidableEqBlock
-attribute [rocq_alias simuliris.simulang.locations.loc_eq_decision] instDecidableEqLoc
+
+@[instance, rocq_alias simuliris.simulang.locations.block_eq_decision]
+opaque instDecidableEqBlock : DecidableEq Block := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
+
+@[instance, rocq_alias simuliris.simulang.locations.loc_eq_decision]
+opaque instDecidableEqLoc : DecidableEq Loc := by
+  intro x y
+  cases x
+  cases y
+  simp
+  infer_instance
 
 @[rocq_alias simuliris.simulang.locations.block_inhabited]
 instance blockInhabited : Inhabited Block := ⟨.dyn .xH⟩
@@ -45,15 +56,15 @@ instance blockInhabited : Inhabited Block := ⟨.dyn .xH⟩
 @[rocq_alias simuliris.simulang.locations.loc_inhabited]
 instance locInhabited : Inhabited Loc := ⟨⟨default, 0⟩⟩
 
-@[rocq_alias simuliris.simulang.locations.block_countable]
-instance blockCountable : Pos.Countable Block :=
+@[instance, rocq_alias simuliris.simulang.locations.block_countable]
+opaque blockCountable : Pos.Countable Block :=
   .ofLeftInverse (B := DynBlock ⊕ Ident)
     (fun b => match b with | .dyn i => .inl i | .global n => .inr n)
     (Sum.elim Block.dyn Block.global)
     (fun b => by cases b <;> rfl)
 
-@[rocq_alias simuliris.simulang.locations.loc_countable]
-instance locCountable : Pos.Countable Loc :=
+@[instance, rocq_alias simuliris.simulang.locations.loc_countable]
+opaque locCountable : Pos.Countable Loc :=
   .ofLeftInverse (fun l => (l.block, l.idx)) (fun x => ⟨x.1, x.2⟩) (fun _ => rfl)
 
 @[rocq_alias simuliris.simulang.locations.block_infinite]

@@ -39,8 +39,8 @@ attribute [rocq_alias simuliris.tree_borrows.lang_base.TyFrz] InteriorMut.tyFrz
 deriving instance DecidableEq for InteriorMut
 attribute [rocq_alias simuliris.tree_borrows.lang_base.interior_mut_eq_dec] instDecidableEqInteriorMut
 
-@[rocq_alias simuliris.tree_borrows.lang_base.interior_mut_countable]
-instance interiorMutCountable : Pos.Countable InteriorMut :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.interior_mut_countable]
+opaque interiorMutCountable : Pos.Countable InteriorMut :=
   .ofPartialInverse (B := Bool) (fun | .interiorMut => true | .tyFrz => false)
     (fun v => some (if v then .interiorMut else .tyFrz)) (fun x => by cases x <;> rfl)
 
@@ -55,8 +55,8 @@ attribute [rocq_alias simuliris.tree_borrows.lang_base.ResActivable] ResConflict
 deriving instance DecidableEq for ResConflicted
 attribute [rocq_alias simuliris.tree_borrows.lang_base.res_conflicted_eq_dec] instDecidableEqResConflicted
 
-@[rocq_alias simuliris.tree_borrows.lang_base.res_conflicted_countable]
-instance resConflictedCountable : Pos.Countable ResConflicted :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.res_conflicted_countable]
+opaque resConflictedCountable : Pos.Countable ResConflicted :=
   .ofPartialInverse (B := Bool) (fun | .conflicted => true | .activable => false)
     (fun v => some (if v then .conflicted else .activable)) (fun x => by cases x <;> rfl)
 
@@ -79,8 +79,8 @@ attribute [rocq_alias simuliris.tree_borrows.lang_base.Disabled] Permission.disa
 deriving instance DecidableEq for Permission
 attribute [rocq_alias simuliris.tree_borrows.lang_base.permission_eq_dec] instDecidableEqPermission
 
-@[rocq_alias simuliris.tree_borrows.lang_base.permission_countable]
-instance permissionCountable : Pos.Countable Permission :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.permission_countable]
+opaque permissionCountable : Pos.Countable Permission :=
   .ofPartialInverse (B := Nat ⊕ ResConflicted)
     (fun
       | .cell => .inl 4
@@ -109,8 +109,8 @@ attribute [rocq_alias simuliris.tree_borrows.lang_base.ProtWeak] ProtStrong.weak
 deriving instance DecidableEq for ProtStrong
 attribute [rocq_alias simuliris.tree_borrows.lang_base.prot_strong_eq_dec] instDecidableEqProtStrong
 
-@[rocq_alias simuliris.tree_borrows.lang_base.prot_strong_countable]
-instance protStrongCountable : Pos.Countable ProtStrong :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.prot_strong_countable]
+opaque protStrongCountable : Pos.Countable ProtStrong :=
   .ofLeftInverse (B := Bool) (fun | .strong => true | .weak => false)
     (fun v => if v then .strong else .weak) (fun x => by cases x <;> rfl)
 
@@ -126,8 +126,8 @@ attribute [rocq_alias simuliris.tree_borrows.lang_base.call] Protector.call
 deriving instance DecidableEq for Protector
 attribute [rocq_alias simuliris.tree_borrows.lang_base.protector_eq_dec] instDecidableEqProtector
 
-@[rocq_alias simuliris.tree_borrows.lang_base.protector_countable]
-instance protectorCountable : Pos.Countable Protector :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.protector_countable]
+opaque protectorCountable : Pos.Countable Protector :=
   .ofLeftInverse (B := ProtStrong × CallId) (fun p => (p.strong, p.call))
     (fun p => ⟨p.1, p.2⟩) (fun _ => rfl)
 
@@ -277,26 +277,38 @@ inductive RelPos where
 attribute [rocq_alias simuliris.tree_borrows.lang_base.Foreign] RelPos.foreign
 attribute [rocq_alias simuliris.tree_borrows.lang_base.Child] RelPos.child
 
-deriving instance DecidableEq for AccessKind
-attribute [rocq_alias simuliris.tree_borrows.lang_base.access_kind_eq_dec] instDecidableEqAccessKind
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.access_kind_eq_dec]
+opaque instDecidableEqAccessKind : DecidableEq AccessKind := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
 
-deriving instance DecidableEq for AccessVisibility
-attribute [rocq_alias simuliris.tree_borrows.lang_base.access_visibility_eq_dec] instDecidableEqAccessVisibility
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.access_visibility_eq_dec]
+opaque instDecidableEqAccessVisibility : DecidableEq AccessVisibility := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
 
-deriving instance DecidableEq for Immediacy
-attribute [rocq_alias simuliris.tree_borrows.lang_base.immediaity_eq_dec] instDecidableEqImmediacy
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.immediaity_eq_dec]
+opaque instDecidableEqImmediacy : DecidableEq Immediacy := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
 
-deriving instance DecidableEq for ForeignRelPos
-attribute [rocq_alias simuliris.tree_borrows.lang_base.foreign_rel_pos_eq_dec] instDecidableEqForeignRelPos
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.foreign_rel_pos_eq_dec]
+opaque instDecidableEqForeignRelPos : DecidableEq ForeignRelPos := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
 
-deriving instance DecidableEq for ChildRelPos
-attribute [rocq_alias simuliris.tree_borrows.lang_base.child_rel_pos_eq_dec] instDecidableEqChildRelPos
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.child_rel_pos_eq_dec]
+opaque instDecidableEqChildRelPos : DecidableEq ChildRelPos := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
 
-deriving instance DecidableEq for RelPos
-attribute [rocq_alias simuliris.tree_borrows.lang_base.rel_pos_eq_dec] instDecidableEqRelPos
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.rel_pos_eq_dec]
+opaque instDecidableEqRelPos : DecidableEq RelPos := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
 
-@[rocq_alias simuliris.tree_borrows.lang_base.access_kind_countable]
-instance accessKindCountable : Pos.Countable AccessKind :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.access_kind_countable]
+opaque accessKindCountable : Pos.Countable AccessKind :=
   .ofPartialInverse (B := Bool) (fun | .read => true | .write => false)
     (fun v => some (if v then .read else .write)) (fun x => by cases x <;> rfl)
 
@@ -313,8 +325,8 @@ attribute [rocq_alias simuliris.tree_borrows.lang_base.ShrRef] PointerKind.shrRe
 deriving instance DecidableEq for PointerKind
 attribute [rocq_alias simuliris.tree_borrows.lang_base.pointer_kind_eq_dec] instDecidableEqPointerKind
 
-@[rocq_alias simuliris.tree_borrows.lang_base.pointer_kind_countable]
-instance pointerKindCountable : Pos.Countable PointerKind :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.pointer_kind_countable]
+opaque pointerKindCountable : Pos.Countable PointerKind :=
   .ofPartialInverse (B := Unit ⊕ Unit ⊕ Unit)
     (fun | .box => .inl () | .mutRef => .inr (.inl ()) | .shrRef => .inr (.inr ()))
     (fun
@@ -402,8 +414,8 @@ attribute [rocq_alias simuliris.tree_borrows.lang_base.closed] Closed.closed
 instance closed_proof_irrel (xs : List Ident) (e : Expr) : Subsingleton (Closed xs e) :=
   ⟨fun _ _ => rfl⟩
 
-@[rocq_alias simuliris.tree_borrows.lang_base.closed_decision]
-instance closed_decision (xs : List Ident) (e : Expr) : Decidable (Closed xs e) :=
+@[instance, rocq_alias simuliris.tree_borrows.lang_base.closed_decision]
+opaque closed_decision (xs : List Ident) (e : Expr) : Decidable (Closed xs e) :=
   decidable_of_iff (isClosed xs e = true) ⟨Closed.mk, fun h => h.closed⟩
 
 @[rocq_alias simuliris.tree_borrows.lang_base.result]

@@ -39,8 +39,8 @@ attribute [rocq_alias simuliris.stacked_borrows.lang_base.Untagged] Tag.untagged
 deriving instance DecidableEq for Tag
 attribute [rocq_alias simuliris.stacked_borrows.lang_base.tag_eq_dec] instDecidableEqTag
 
-@[rocq_alias simuliris.stacked_borrows.lang_base.tag_countable]
-instance tagCountable : Pos.Countable Tag :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang_base.tag_countable]
+opaque tagCountable : Pos.Countable Tag :=
   .ofPartialInverse (B := PtrId ⊕ Unit)
     (fun | .tagged t => .inl t | .untagged => .inr ())
     (fun | .inl t => some (.tagged t) | .inr _ => some .untagged)
@@ -61,8 +61,8 @@ attribute [rocq_alias simuliris.stacked_borrows.lang_base.Disabled] Permission.d
 deriving instance DecidableEq for Permission
 attribute [rocq_alias simuliris.stacked_borrows.lang_base.permission_eq_dec] instDecidableEqPermission
 
-@[rocq_alias simuliris.stacked_borrows.lang_base.permission_countable]
-instance permissionCountable : Pos.Countable Permission :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang_base.permission_countable]
+opaque permissionCountable : Pos.Countable Permission :=
   .ofPartialInverse (B := Nat)
     (fun | .unique => 0 | .sharedReadWrite => 1 | .sharedReadOnly => 2 | .disabled => 3)
     (fun
@@ -224,8 +224,8 @@ attribute [rocq_alias simuliris.stacked_borrows.lang_base.closed] Closed.closed
 instance closed_proof_irrel (xs : List Ident) (e : Expr) : Subsingleton (Closed xs e) :=
   ⟨fun _ _ => rfl⟩
 
-@[rocq_alias simuliris.stacked_borrows.lang_base.closed_decision]
-instance closed_decision (xs : List Ident) (e : Expr) : Decidable (Closed xs e) :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang_base.closed_decision]
+opaque closed_decision (xs : List Ident) (e : Expr) : Decidable (Closed xs e) :=
   decidable_of_iff (isClosed xs e = true) ⟨Closed.mk, fun h => h.closed⟩
 
 @[rocq_alias simuliris.stacked_borrows.lang_base.result]

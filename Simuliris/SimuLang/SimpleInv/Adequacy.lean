@@ -42,10 +42,11 @@ attribute [reducible, instance] SimpleGpreS.sbijPreHeapG SimpleGpreS.sbijPreBijG
 @[rocq_alias simuliris.simulang.simple_inv.adequacy.«simpleΣ»]
 def simpleSig := sheapSig ++ heapbijSig
 
-@[rocq_alias simuliris.simulang.simple_inv.adequacy.«subG_sbijΣ»]
-instance subG_sbijSig (GF : BundledGFunctors) [h : SubG simpleSig GF] : SimpleGpreS GF where
+@[instance, rocq_alias simuliris.simulang.simple_inv.adequacy.«subG_sbijΣ»]
+opaque subG_sbijSig (GF : BundledGFunctors) [h : SubG simpleSig GF] : SimpleGpreS GF := {
   sbijPreHeapG := @subG_sheapSig GF h.left
   sbijPreBijG := @subG_heapbijSig GF h.right
+}
 
 @[rocq_alias simuliris.simulang.simple_inv.adequacy.prog_rel_adequacy]
 theorem progRel_adequacy (GF : BundledGFunctors) [SimpleGpreS GF] (pₜ pₛ : SimpLang.Prog)

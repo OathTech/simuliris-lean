@@ -46,11 +46,12 @@ attribute [reducible, instance] NaGpreS.naPreHeapG NaGpreS.naPreBijG NaGpreS.naP
 @[rocq_alias simuliris.simulang.na_inv.adequacy.«naΣ»]
 def naSig := sheapSig ++ heapbijSig ++ [⟨constOF (HeapView Nat (Agree (DiscreteO Col)) (GMap Nat))⟩]
 
-@[rocq_alias simuliris.simulang.na_inv.adequacy.«subG_naΣ»]
-instance subG_naSig (GF : BundledGFunctors) [h : SubG naSig GF] : NaGpreS GF where
+@[instance, rocq_alias simuliris.simulang.na_inv.adequacy.«subG_naΣ»]
+opaque subG_naSig (GF : BundledGFunctors) [h : SubG naSig GF] : NaGpreS GF := {
   naPreHeapG := @subG_sheapSig GF h.left.left
   naPreBijG := @subG_heapbijSig GF h.left.right
   naPreColMapG := ⟨SubG.elem (fs := naSig) 5⟩
+}
 
 @[rocq_alias simuliris.simulang.na_inv.adequacy.prog_rel_adequacy]
 theorem progRel_adequacy (GF : BundledGFunctors) [NaGpreS GF] (pₜ pₛ : SimpLang.Prog)

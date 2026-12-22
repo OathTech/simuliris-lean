@@ -94,13 +94,14 @@ def borStateSig : List GFunctor.{0,0,0} :=
    ⟨constOF (HeapView (PtrId × Loc) (Agree (DiscreteO Unit)) (GMap (PtrId × Loc)))⟩] ++
     tkmapSig PtrId Unit
 
-@[rocq_alias simuliris.stacked_borrows.logical_state.«subG_bor_stateΣ»]
-instance subG_borStateSig (GF : BundledGFunctors) [h : SubG borStateSig GF] : BorStateGpreS GF where
+@[instance, rocq_alias simuliris.stacked_borrows.logical_state.«subG_bor_stateΣ»]
+opaque subG_borStateSig (GF : BundledGFunctors) [h : SubG borStateSig GF] : BorStateGpreS GF := {
   callPreInG := ⟨SubG.elem (fs := borStateSig) 0⟩
   tagPreInG := @subG_tkmapSig GF PtrId Unit _ _ _ _ _ h.right
   heapViewPreInG := ⟨SubG.elem (fs := borStateSig) 1⟩
   pubCallPreInG := ⟨SubG.elem (fs := borStateSig) 2⟩
   taintedTagPreCollection := ⟨SubG.elem (fs := borStateSig) 3⟩
+}
 
 variable {GF : BundledGFunctors}
 
@@ -1650,10 +1651,11 @@ attribute [rocq_alias simuliris.stacked_borrows.logical_state.sbor_pre_stateG] S
 attribute [rocq_alias simuliris.stacked_borrows.logical_state.sbor_pre_progG] SBorGpreS.sborPreProgG
 attribute [reducible, instance 1000] SBorGpreS.sborPreStateG SBorGpreS.sborPreProgG
 
-@[rocq_alias simuliris.stacked_borrows.logical_state.«subG_sborΣ»]
-instance subG_sborSig (GF : BundledGFunctors) [h : SubG sborSig GF] : SBorGpreS GF where
+@[instance, rocq_alias simuliris.stacked_borrows.logical_state.«subG_sborΣ»]
+opaque subG_sborSig (GF : BundledGFunctors) [h : SubG sborSig GF] : SBorGpreS GF := {
   sborPreStateG := @subG_borStateSig _ h.left
   sborPreProgG := @subG_genProgSig GF Ident Func _ _ _ _ _ h.right
+}
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.sborGS_simulirisGS]
 instance sborGS_simulirisGS [gs : SBorGS GF] : SimulirisGS (IProp GF) borLang where

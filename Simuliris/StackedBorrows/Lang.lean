@@ -114,8 +114,8 @@ theorem ofResult_list_expr (vl : List Value) :
 deriving instance DecidableEq for BinOp
 attribute [rocq_alias simuliris.stacked_borrows.lang.bor_lang.bin_op_eq_dec] instDecidableEqBinOp
 
-@[rocq_alias simuliris.stacked_borrows.lang.bor_lang.bin_op_countable]
-instance binOpCountable : Pos.Countable BinOp :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang.bor_lang.bin_op_countable]
+opaque binOpCountable : Pos.Countable BinOp :=
   .ofLeftInverse (B := Nat)
     (fun | .add => 0 | .sub => 1 | .le => 2 | .lt => 3 | .eq => 4 | .offset => 5)
     (fun | 0 => .add | 1 => .sub | 2 => .le | 3 => .lt | 4 => .eq | _ => .offset)
@@ -124,8 +124,8 @@ instance binOpCountable : Pos.Countable BinOp :=
 deriving instance DecidableEq for Scalar
 attribute [rocq_alias simuliris.stacked_borrows.lang.bor_lang.scalar_eq_dec] instDecidableEqScalar
 
-@[rocq_alias simuliris.stacked_borrows.lang.bor_lang.scalar_countable]
-instance scalarCountable : Pos.Countable Scalar :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang.bor_lang.scalar_countable]
+opaque scalarCountable : Pos.Countable Scalar :=
   .ofPartialInverse (B := ((Unit ⊕ (Loc × Tag)) ⊕ (Int ⊕ FName)) ⊕ CallId)
     (fun
       | .poison => .inl (.inl (.inl ()))
@@ -144,8 +144,8 @@ instance scalarCountable : Pos.Countable Scalar :=
 deriving instance DecidableEq for RetagKind
 attribute [rocq_alias simuliris.stacked_borrows.lang.bor_lang.retag_kind_eq_dec] instDecidableEqRetagKind
 
-@[rocq_alias simuliris.stacked_borrows.lang.bor_lang.retag_kind_countable]
-instance retagKindCountable : Pos.Countable RetagKind :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang.bor_lang.retag_kind_countable]
+opaque retagKindCountable : Pos.Countable RetagKind :=
   .ofPartialInverse (B := (Unit ⊕ Unit) ⊕ (Unit ⊕ Unit))
     (fun
       | .fnEntry => .inl (.inl ())
@@ -285,16 +285,16 @@ theorem exprListOfTree_toTree (el : List Expr) :
 
 end
 
-@[rocq_alias simuliris.stacked_borrows.lang.bor_lang.expr_countable]
-instance exprCountable : Pos.Countable Expr :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang.bor_lang.expr_countable]
+opaque exprCountable : Pos.Countable Expr :=
   .ofLeftInverse exprToTree exprOfTree exprOfTree_toTree
 
 @[rocq_alias simuliris.stacked_borrows.lang.bor_lang.result_dec_eq]
 instance resultDecEq : DecidableEq Result :=
   fun a b => decidable_of_iff (ofResult a = ofResult b) ⟨fun h => ofResult_inj h, congrArg ofResult⟩
 
-@[rocq_alias simuliris.stacked_borrows.lang.bor_lang.result_countable]
-instance resultCountable : Pos.Countable Result :=
+@[instance, rocq_alias simuliris.stacked_borrows.lang.bor_lang.result_countable]
+opaque resultCountable : Pos.Countable Result :=
   .ofPartialInverse (B := Value ⊕ ((Loc × Tag) × Ty))
     (fun
       | .val v => .inl v
@@ -313,8 +313,8 @@ instance exprInhabited : Inhabited Expr := ⟨sb(#[☠])⟩
 @[rocq_alias simuliris.stacked_borrows.lang.bor_lang.result_inhabited]
 instance resultInhabited : Inhabited Result := ⟨.val [.poison]⟩
 
-@[rocq_alias simuliris.stacked_borrows.lang.bor_lang.state_Inhabited]
-instance stateInhabited : Inhabited State := ⟨⟨∅, ∅, ∅, 0, 0⟩⟩
+@[instance, rocq_alias simuliris.stacked_borrows.lang.bor_lang.state_Inhabited]
+opaque stateInhabited : Inhabited State := ⟨⟨∅, ∅, ∅, 0, 0⟩⟩
 
 section
 open Iris

@@ -287,15 +287,15 @@ attribute [rocq_alias simuliris.simulang.lang.simp_lang.val_eq_dec] instDecidabl
 deriving instance DecidableEq for Expr
 attribute [rocq_alias simuliris.simulang.lang.simp_lang.expr_eq_dec] instDecidableEqExpr
 
-@[rocq_alias simuliris.simulang.lang.simp_lang.lock_state_countable]
-instance lockStateCountable : Pos.Countable LockState :=
+@[instance, rocq_alias simuliris.simulang.lang.simp_lang.lock_state_countable]
+opaque lockStateCountable : Pos.Countable LockState :=
   .ofLeftInverse (B := Unit ⊕ Nat)
     (fun st => match st with | .read n => .inr n | .write => .inl ())
     (Sum.elim (fun _ => .write) LockState.read)
     (fun st => by cases st <;> rfl)
 
-@[rocq_alias simuliris.simulang.lang.simp_lang.base_lit_countable]
-instance baseLitCountable : Pos.Countable BaseLit :=
+@[instance, rocq_alias simuliris.simulang.lang.simp_lang.base_lit_countable]
+opaque baseLitCountable : Pos.Countable BaseLit :=
   .ofLeftInverse (B := (Int ⊕ Bool) ⊕ (Bool ⊕ (FName ⊕ Loc)))
     (fun l => match l with
       | .int n => .inl (.inl n)
@@ -313,8 +313,8 @@ instance baseLitCountable : Pos.Countable BaseLit :=
       | .inr (.inr (.inl fn)) => .fn fn)
     (fun l => by cases l <;> rfl)
 
-@[rocq_alias simuliris.simulang.lang.simp_lang.un_op_countable]
-instance unOpCountable : Pos.Countable UnOp :=
+@[instance, rocq_alias simuliris.simulang.lang.simp_lang.un_op_countable]
+opaque unOpCountable : Pos.Countable UnOp :=
   .ofLeftInverse (B := Nat)
     (fun op => match op with
       | .neg => 0
@@ -324,8 +324,8 @@ instance unOpCountable : Pos.Countable UnOp :=
       | _ => .minus)
     (fun op => by cases op <;> rfl)
 
-@[rocq_alias simuliris.simulang.lang.simp_lang.bin_op_countable]
-instance binOpCountable : Pos.Countable BinOp :=
+@[instance, rocq_alias simuliris.simulang.lang.simp_lang.bin_op_countable]
+opaque binOpCountable : Pos.Countable BinOp :=
   .ofLeftInverse (B := Nat)
     (fun op => match op with
       | .plus => 0
@@ -359,8 +359,8 @@ instance binOpCountable : Pos.Countable BinOp :=
       | _ => .offset)
     (fun op => by cases op <;> rfl)
 
-@[rocq_alias simuliris.simulang.lang.simp_lang.order_countable]
-instance orderCountable : Pos.Countable Order :=
+@[instance, rocq_alias simuliris.simulang.lang.simp_lang.order_countable]
+opaque orderCountable : Pos.Countable Order :=
   .ofLeftInverse (B := Nat)
     (fun op => match op with
       | .sc => 0
@@ -387,8 +387,8 @@ def Val.decodeTree : GenTree BaseLit → Val
   | .node 3 [v] => .injR (Val.decodeTree v)
   | _ => .lit .unit
 
-@[rocq_alias simuliris.simulang.lang.simp_lang.val_countable]
-instance valCountable : Pos.Countable Val :=
+@[instance, rocq_alias simuliris.simulang.lang.simp_lang.val_countable]
+opaque valCountable : Pos.Countable Val :=
   .ofLeftInverse Val.encodeTree Val.decodeTree fun v => by
     induction v <;> simp_all [Val.encodeTree, Val.decodeTree]
 

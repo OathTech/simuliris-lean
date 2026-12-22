@@ -1,6 +1,7 @@
 module
 
 import Simuliris.StackedBorrows.Notation
+meta import Simuliris.StackedBorrows.Notation
 
 namespace Simuliris.StackedBorrows.Test
 
@@ -40,7 +41,10 @@ theorem closesKnown (xs : List Ident) (x : Ident) (h : x ∈ xs) :
 example : ¬ Closed [] sb(let: x := #[☠] in y) := by
   fail_if_success have : Closed [] sb(let: x := #[☠] in y) := by solve_closed
   fail_if_success have : Closed [] sb(let: x := #[☠] in y) := inferInstance
-  decide
+  fail_if_success decide
+  exact fun h => Bool.false_ne_true h.closed
+
+#guard ¬ Closed [] sb(let: x := #[☠] in y)
 
 #print axioms closesCase
 #print axioms closesOuter

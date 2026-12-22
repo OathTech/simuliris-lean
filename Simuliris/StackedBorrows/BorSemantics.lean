@@ -56,8 +56,8 @@ def isActiveProtector (cids : CallIdSet) (it : Item) : Prop :=
   | some c => isActive cids c ∧ it.perm ≠ .disabled
   | none => False
 
-@[rocq_alias simuliris.stacked_borrows.bor_semantics.is_active_protector_dec]
-instance isActiveProtectorDec (cids : CallIdSet) (it : Item) :
+@[instance, rocq_alias simuliris.stacked_borrows.bor_semantics.is_active_protector_dec]
+opaque isActiveProtectorDec (cids : CallIdSet) (it : Item) :
     Decidable (isActiveProtector cids it) := by
   unfold isActiveProtector
   split <;> infer_instance
@@ -303,12 +303,12 @@ def tagValuesIncluded (v : Value) (nxtp : PtrId) :=
 
 scoped infix:55 " <<t " => tagValuesIncluded
 
-@[rocq_alias simuliris.stacked_borrows.bor_semantics.tag_included_dec]
-instance tagIncludedDec (tg : Tag) (nxtp : PtrId) : Decidable (tg <t nxtp) := by
+@[instance, rocq_alias simuliris.stacked_borrows.bor_semantics.tag_included_dec]
+opaque tagIncludedDec (tg : Tag) (nxtp : PtrId) : Decidable (tg <t nxtp) := by
   cases tg <;> unfold tagIncluded <;> infer_instance
 
-@[rocq_alias simuliris.stacked_borrows.bor_semantics.tag_values_included_dec]
-instance tagValuesIncludedDec (v : Value) (nxtp : PtrId) : Decidable (v <<t nxtp) := by
+@[instance, rocq_alias simuliris.stacked_borrows.bor_semantics.tag_values_included_dec]
+opaque tagValuesIncludedDec (v : Value) (nxtp : PtrId) : Decidable (v <<t nxtp) := by
   cases v with
   | nil => exact isTrue fun _ _ h => (List.not_mem_nil h).elim
   | cons sc v =>

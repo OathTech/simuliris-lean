@@ -174,8 +174,8 @@ instance pseudoDisabledDec (tr : Tree Item) (tg : Tag) (off : Int) (pp : Permiss
         ⟨ic, tree_lookup_to_exists_node _ _ _ hl, hcs, hl.2, hp, hi, ?_⟩
       cases pp <;> trivial
 
-@[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_transitivity.is_disabled_dec]
-instance isDisabledDec (tr : Tree Item) (tg : Tag) (off : Int) (lp : LazyPermission)
+@[instance, rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_transitivity.is_disabled_dec]
+opaque isDisabledDec (tr : Tree Item) (tg : Tag) (off : Int) (lp : LazyPermission)
     (prot : Option Protector) : Decidable (IsDisabled C tr tg off lp prot) := by
   by_cases hd : lp = ⟨.init, .disabled⟩
   · subst lp

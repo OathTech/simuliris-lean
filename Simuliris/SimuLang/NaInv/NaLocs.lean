@@ -58,7 +58,6 @@ theorem safe_reach_load (Pₛ : SimpLang.Prog) (l : Loc) (v : Val) (σ : State)
 inductive NaLocsState where
   | naExcl
   | naRead (q : Qp)
-  deriving DecidableEq
 
 attribute [rocq_alias simuliris.simulang.na_inv.na_locs.NaExcl] NaLocsState.naExcl
 attribute [rocq_alias simuliris.simulang.na_inv.na_locs.NaRead] NaLocsState.naRead
@@ -69,10 +68,13 @@ def IsNotNaexcl : Option (Loc × NaLocsState) → Prop
   | some (_, .naExcl) => False
   | _ => True
 
-attribute [rocq_alias simuliris.simulang.na_inv.na_locs.na_locs_state_eq_dec] instDecidableEqNaLocsState
+@[instance, rocq_alias simuliris.simulang.na_inv.na_locs.na_locs_state_eq_dec]
+opaque instDecidableEqNaLocsState : DecidableEq NaLocsState := by
+  intro x y
+  cases x <;> cases y <;> simp <;> infer_instance
 
-@[rocq_alias simuliris.simulang.na_inv.na_locs.is_not_naexcl_dec]
-instance isNotNaexclDec (ns : Option (Loc × NaLocsState)) : Decidable (IsNotNaexcl ns) := by
+@[instance, rocq_alias simuliris.simulang.na_inv.na_locs.is_not_naexcl_dec]
+opaque isNotNaexclDec (ns : Option (Loc × NaLocsState)) : Decidable (IsNotNaexcl ns) := by
   rcases ns with _ | ⟨_, _ | _⟩ <;> unfold IsNotNaexcl <;> infer_instance
 
 @[rocq_alias simuliris.simulang.na_inv.na_locs.combine_na_locs]
@@ -662,8 +664,7 @@ theorem naLocsWf_insert_store (cols : Cols) (P : SimpLang.Prog) (σ : State) (T 
         exact .head _
       · exact .tail _ (hin p t ns hl)
     intro p ns hp
-    simp only [List.filter_cons, show ((naExcl) == naExcl) = true from rfl,
-      ite_true, List.map_cons, Iris.Std.LawfulSet.ofList_cons]
+    simp only [List.filter_cons, beq_self_eq_true, ite_true, List.map_cons, Iris.Std.LawfulSet.ofList_cons]
     rcases List.mem_cons.mp hp with he | hm
     · cases he
       refine naAltExec_intro _ σ P σ T π K _ _ e hwf (fun _ h => h) rfl (fun _ _ => rfl) hs hr
@@ -696,8 +697,7 @@ theorem naLocsWf_insert_load (cols : Cols) (P : SimpLang.Prog) (σ : State) (T :
         exact .head _
       · exact .tail _ (hin p t ns hl)
     intro p ns hp
-    simp only [List.filter_cons, show ((naRead q) == naExcl) = false from rfl,
-      Bool.false_eq_true, ite_false]
+    simp only [List.filter_cons, beq_iff_eq, reduceCtorEq, ite_false]
     rcases List.mem_cons.mp hp with he | hm
     · cases he
       refine naAltExec_intro _ σ P σ T π K _ _ e hwf (fun _ h => h) rfl (fun _ _ => rfl) hs ?_
@@ -767,8 +767,7 @@ theorem naLocsWf_store (σ : State) (l : Loc) (v v' : Val)
     rcases hex with rfl | ⟨rfl, hcol⟩
     · refine ⟨(l, naExcl) :: ls, fun p t ns hp => .tail _ (hin p t ns hp), ?_⟩
       intro p ns hp
-      simp only [List.filter_cons, show (naExcl == naExcl) = true from rfl,
-        ite_true, List.map_cons, ofList_cons]
+      simp only [List.filter_cons, beq_self_eq_true, ite_true, List.map_cons, ofList_cons]
       rcases List.mem_cons.mp hp with he | hm
       · cases he
         refine naAltExec_intro .naExcl σ P _ _ π K _ _ (.store .na1 sl(#l) (.val v'))

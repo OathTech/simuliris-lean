@@ -464,8 +464,8 @@ attribute [rocq_alias simuliris.tree_borrows.expr_semantics.BinOpEqTrue] BinOpEv
 attribute [rocq_alias simuliris.tree_borrows.expr_semantics.BinOpEqFalse] BinOpEval.eqFalse
 attribute [rocq_alias simuliris.tree_borrows.expr_semantics.BinOpOffset] BinOpEval.offset
 
-@[rocq_alias simuliris.tree_borrows.expr_semantics.scalar_eq_dec]
-instance scalarEqDec (h : Mem) (a b : Scalar) : Decidable (ScalarEq h a b) := by
+@[instance, rocq_alias simuliris.tree_borrows.expr_semantics.scalar_eq_dec]
+opaque scalarEqDec (h : Mem) (a b : Scalar) : Decidable (ScalarEq h a b) := by
   cases a <;> cases b <;> try (apply isFalse; intro hc; cases hc; done)
   · rename_i n₁ n₂
     by_cases he : n₁ = n₂
@@ -489,8 +489,8 @@ instance scalarEqDec (h : Mem) (a b : Scalar) : Decidable (ScalarEq h a b) := by
         | locUnallocL _ _ _ _ hu => rw [hu] at h₁; contradiction
         | locUnallocR _ _ _ _ hu => rw [hu] at h₂; contradiction
 
-@[rocq_alias simuliris.tree_borrows.expr_semantics.scalar_neq_dec]
-instance scalarNeqDec (a b : Scalar) : Decidable (ScalarNeq a b) := by
+@[instance, rocq_alias simuliris.tree_borrows.expr_semantics.scalar_neq_dec]
+opaque scalarNeqDec (a b : Scalar) : Decidable (ScalarNeq a b) := by
   cases a <;> cases b <;> try (apply isFalse; intro hc; cases hc; done)
   · rename_i n₁ n₂
     by_cases he : n₁ = n₂

@@ -7,6 +7,7 @@ import Simuliris
 
 /-! Non-module import so private definitions and opaque proof terms are visible too.
 Each line names a constant followed by the local constants used in its body.
+An initial ! marks a theorem or an opaque declaration.
 Lines beginning with @ give program syntax on request, before normalization. -/
 
 open Lean
@@ -52,4 +53,7 @@ run_meta do
             match encode e with
             | .error msg => throw <| IO.userError s!"{target}: {msg}"
             | .ok tree => h.putStrLn s!"@{key}\t{tree.compress}"
-        h.putStrLn (String.intercalate " " ((n :: body).map (·.toString false)))
+        let mark := match ci with
+          | .opaqueInfo _ | .thmInfo _ => "!"
+          | _ => ""
+        h.putStrLn (mark ++ String.intercalate " " ((n :: body).map (·.toString false)))

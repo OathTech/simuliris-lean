@@ -44,6 +44,11 @@ Lean aliases. Rebuild after edits so all proof bodies are current.
   constant. Two proofs, `target_store_sc` in the derived examples and
   `tkmap_view_make_public` in Stacked Borrows, end in `Abort`. The local
   `foo` checks in Tree Borrows use `Succeed Example`.
+* The opacity check asks whether each paired Rocq `OpaqueDef` is a
+  theorem or an `opaque` declaration in Lean. It covers proof terms and
+  data such as decisions. It does not compare reduction strategies,
+  instance priorities or local transparency hints. See the
+  [reduction notes](../PORTING.md#reduction).
 * For each proof (`prf`), definition (`def`) and instance (`inst`) the
   report traverses the body, including implicit arguments. It follows
   unpaired local helpers and stops at the next paired declaration. It
