@@ -130,7 +130,7 @@ theorem protMutableReorderWriteUpActivated : ⊢ logRel protMutableReorderWriteU
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt1 %rs1 #Hsame1
   sim_pures

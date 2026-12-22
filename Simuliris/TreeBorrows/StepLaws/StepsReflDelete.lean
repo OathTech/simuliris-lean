@@ -95,7 +95,7 @@ theorem sim_free_public (sz sz' : Nat) (lₜ lₛ : Loc) (borₜ borₛ : Tag)
     ⊢ rrel (.place lₜ borₜ sz') (.place lₛ borₛ sz) -∗
       simE Φ π (.val [.poison]) (.val [.poison]) -∗
       simE Φ π (.free (.place lₜ borₜ sz')) (.free (.place lₛ borₛ sz)) := by
-  rw [(rrel_scRel ..).to_eq]
+  dsimp only [rrel]
   iintro #Hr Hsim
   ihave Hsc := and_elim_l $$ Hr
   ihave %he := and_elim_r $$ Hr

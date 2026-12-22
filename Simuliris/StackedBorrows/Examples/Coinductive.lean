@@ -203,7 +203,7 @@ theorem loop_opt1 : ⊢ logRel loopOpt loopUnopt := by
   rw [← show ofResult (.val ([t1] ++ vx')) = Expr.val ([t1] ++ vx') from rfl,
       ← show ofResult (.val ([s1] ++ vy')) = Expr.val ([s1] ++ vy') from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call fn (.val _) (.val _) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     simp only [List.singleton_append, valueRel, BigSepL2.bigSepL2_cons.to_eq]
     iframe H1 Hv'
   iintro %rt %rs #Hres
@@ -248,7 +248,7 @@ theorem loop_opt1 : ⊢ logRel loopOpt loopUnopt := by
     imodintro
     isplit
     · itrivial
-    iapply (rrel_valueRel ..).mpr
+    dsimp only [rrel]
     iapply (valueRel_singleton ..).mpr
     exact pure_intro rfl
   · source_case
@@ -266,7 +266,7 @@ theorem loop_opt1 : ⊢ logRel loopOpt loopUnopt := by
     rw [← show ofResult (.val [t3]) = Expr.val [t3] from rfl,
         ← show ofResult (.val [s3]) = Expr.val [s3] from rfl]
     sim_apply (.call _ _) (.call _ _) using sim_call fnG (.val _) (.val _) as
-    · iapply (rrel_valueRel ..).mpr
+    · dsimp only [rrel]
       unfold valueRel
       iapply BigSepL2.bigSepL2_cons.mpr
       isplitr

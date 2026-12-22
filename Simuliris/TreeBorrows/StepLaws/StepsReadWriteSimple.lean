@@ -160,7 +160,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     ⊢ rrel (.place lₜ tₜ szₜ) (.place lₛ tₛ sz) -∗
       (∀ vₜ vₛ, valueRel vₜ vₛ -∗ simE Φ π (.val vₜ) (.val vₛ)) -∗
       simE Φ π (.copy (.place lₜ tₜ szₜ)) (.copy (.place lₛ tₛ sz)) := by
-  rw [(rrel_scRel ..).to_eq]
+  dsimp only [rrel]
   iintro #Hr Hsim
   ihave Hsc := and_elim_l $$ Hr
   ihave %he := and_elim_r $$ Hr
@@ -334,7 +334,7 @@ theorem sim_write_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     ⊢ rrel (.place lₜ tₜ szₜ) (.place lₛ tₛ sz) -∗ valueRel vₜ vₛ -∗
       simE Φ π (.val [.poison]) (.val [.poison]) -∗
       simE Φ π (.write (.place lₜ tₜ szₜ) (.val vₜ)) (.write (.place lₛ tₛ sz) (.val vₛ)) := by
-  rw [(rrel_scRel ..).to_eq]
+  dsimp only [rrel]
   iintro #Hr #Hv Hsim
   ihave Hsc := and_elim_l $$ Hr
   ihave %he := and_elim_r $$ Hr

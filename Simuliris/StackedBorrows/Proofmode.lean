@@ -764,7 +764,7 @@ def logRelSubstL (xs : List Lean.Expr) (cont : TacticM Unit) : TacticM Unit := d
       evalTactic (← `(tactic| iapply genLogRel_subst (Λ := borLang)
         $vr _ $name _ _ (StackedBorrows.Result.val [.poison]) $$ []))
       focus do
-        evalTactic (← `(tactic| (imodintro; rw [(rrel_valueRel ..).to_eq]; iapply valueRel_poison)))
+        evalTactic (← `(tactic| (imodintro; dsimp only [rrel]; iapply valueRel_poison)))
         done
       let vt := mkIdent (← mkFreshUserName `vₜ)
       let vs := mkIdent (← mkFreshUserName `vₛ)

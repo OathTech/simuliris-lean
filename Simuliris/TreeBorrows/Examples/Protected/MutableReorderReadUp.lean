@@ -121,7 +121,7 @@ theorem protMutableReorderReadUp : ⊢ logRel protMutableReorderReadUpOpt protMu
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt' %rs' -
   sim_pures
@@ -154,7 +154,7 @@ theorem protMutableReorderReadUp : ⊢ logRel protMutableReorderReadUpOpt protMu
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   iexact Hvr
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.mutable_reorder_read_up.prot_mutable_reorder_read_up_ctx]

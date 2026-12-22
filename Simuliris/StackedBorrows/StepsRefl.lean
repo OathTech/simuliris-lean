@@ -113,7 +113,7 @@ theorem sim_alloc_public (T : Ty) (Φ : Expr → Expr → IProp GF) (π : Thread
   rotate_left
   · isplitl [Hsim]
     · iapply Hsim $$ %nt %l Htag
-      rw [(rrel_scRel ..).to_eq, scRel]
+      dsimp only [rrel, scRel]
       isplit
       · isplit
         · exact pure_intro rfl
@@ -207,7 +207,7 @@ theorem sim_free_public (Tₜ Tₛ : Ty) (lₜ lₛ : Loc) (borₜ borₛ : Tag)
     ⊢ rrel (.place lₜ borₜ Tₜ) (.place lₛ borₛ Tₛ) -∗
       simE Φ π (.val [.poison]) (.val [.poison]) -∗
       simE Φ π (.free (.place lₜ borₜ Tₜ)) (.free (.place lₛ borₛ Tₛ)) := by
-  rw [(rrel_scRel ..).to_eq]
+  dsimp only [rrel]
   iintro #Hr Hsim
   ihave Hsc := and_elim_l $$ Hr
   ihave %he := and_elim_r $$ Hr
@@ -407,7 +407,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
   dsimp only [stateInterp, sborGS_simulirisGS]
   iintro %Pₜ %Pₛ %σₜ %σₛ %pool %K ⟨⟨HPt, HPs, Hbor⟩, %hsafe⟩
   imodintro
-  rw [(rrel_scRel ..).to_eq, scRel]
+  dsimp only [rrel, scRel]
   ihave %he := and_elim_r $$ Hplace
   subst Tₛ
   icases and_elim_l $$ Hplace with ⟨%hl, Hptr⟩
@@ -605,7 +605,7 @@ theorem sim_write_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     ⊢ rrel (.place lₜ borₜ Tₜ) (.place lₛ borₛ Tₛ) -∗ valueRel vₜ' vₛ' -∗
       simE Φ π (.val [.poison]) (.val [.poison]) -∗
       simE Φ π (.write (.place lₜ borₜ Tₜ) (.val vₜ')) (.write (.place lₛ borₛ Tₛ) (.val vₛ')) := by
-  rw [(rrel_scRel ..).to_eq]
+  dsimp only [rrel]
   iintro #Hr #Hv Hsim
   ihave Hsc := and_elim_l $$ Hr
   ihave %he := and_elim_r $$ Hr

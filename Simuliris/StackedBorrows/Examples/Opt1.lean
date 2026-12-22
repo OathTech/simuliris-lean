@@ -90,7 +90,7 @@ theorem sim_opt1 : ⊢ logRel ex1Opt ex1Unopt := by
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt %rs -
   sim_pures
@@ -104,7 +104,7 @@ theorem sim_opt1 : ⊢ logRel ex1Opt ex1Unopt := by
   sim_pures
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt' %rs' -
   sim_pures
@@ -124,7 +124,7 @@ theorem sim_opt1 : ⊢ logRel ex1Opt ex1Unopt := by
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   rcases hvs' with rfl|rfl
   · iapply valueRel_int
   · simp only [List.length_singleton, List.replicate_one]
@@ -182,7 +182,7 @@ theorem sim_opt1' : ⊢ logRel ex1Opt' ex1Unopt := by
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt %rs -
   sim_pures
@@ -206,7 +206,7 @@ theorem sim_opt1' : ⊢ logRel ex1Opt' ex1Unopt := by
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt' %rs' -
   sim_pures
@@ -226,7 +226,7 @@ theorem sim_opt1' : ⊢ logRel ex1Opt' ex1Unopt := by
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   iexact Hv'
 
 @[rocq_alias simuliris.stacked_borrows.examples.opt1.sim_opt1'_ctx]

@@ -519,7 +519,8 @@ theorem logRel_copy (eₜ eₛ : Expr) :
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr $$ H
+  dsimp only [rrel]
+  iexact H
 
 @[rocq_alias simuliris.stacked_borrows.refl.log_rel_write]
 theorem logRel_write (t₁ s₁ t₂ s₂ : Expr) :
@@ -580,7 +581,8 @@ theorem logRel_retag (t₁ s₁ t₂ s₂ : Expr) (pk : PointerKind) (T : Ty) (k
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr $$ H
+  dsimp only [rrel]
+  iexact H
 
 @[rocq_alias simuliris.stacked_borrows.refl.sim_case]
 private theorem sim_case (π : ThreadId) (eₜ eₛ : Expr) (ts ss : List Expr)
@@ -615,8 +617,8 @@ theorem logRel_case (eₜ eₛ : Expr) (ts ss : List Expr) :
     iapply IH₁ $$ %π %xs [] []
     · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
       intro k hk
-      simp only [mem_union] at hk ⊢
-      exact hk.imp (freeVars_case_1 eₜ ts k) (freeVars_case_1 eₛ ss k)
+      simp only [freeVars, mem_union] at hk ⊢
+      exact hk.imp Or.inl Or.inl
     · itrivial
   simp only [substMapList_eq_map, (bigSepL2_map _ _).to_eq]
   iapply bigSepL2_impl $$ IH₂

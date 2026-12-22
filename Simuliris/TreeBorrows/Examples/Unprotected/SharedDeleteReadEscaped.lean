@@ -131,14 +131,14 @@ theorem unprotSharedDeleteReadEscaped : ⊢ logRel unprotSharedDeleteReadEscaped
     dsimp only [rrel]
     iexact Henv
   rename_i vₜ
-  rw [(rrel_valueRel vₜ vₛ).to_eq]
+  dsimp only [rrel]
   source_pures
   to_sim
   sim_pures
   rw [← show ofResult (.val (vₜ ++ [.ptr i ti])) = Expr.val (vₜ ++ [.ptr i ti]) from rfl,
     ← show ofResult (.val (vₛ ++ [.ptr i ti])) = Expr.val (vₛ ++ [.ptr i ti]) from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val _) (.val _) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_app $$ Henv
     iapply valueRel_ptr $$ Hti
   iintro %rt' %rs' -
@@ -161,7 +161,7 @@ theorem unprotSharedDeleteReadEscaped : ⊢ logRel unprotSharedDeleteReadEscaped
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   iexact Hres
 
 @[rocq_alias simuliris.tree_borrows.examples.unprotected.shared_delete_read_escaped.unprot_shared_delete_read_escaped_ctx]

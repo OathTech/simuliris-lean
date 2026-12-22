@@ -85,7 +85,7 @@ theorem progRel_adequacy (GF : BundledGFunctors) [SBorGpreS GF] (pₜ pₛ : Pro
   iframe Hrel Hprogs Hstate
   dsimp only [extRel, sborGS_simulirisGS]
   isplitl
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_poison
   iintro %vₛ %vₜ Hext
   iapply rrel_obs $$ Hext

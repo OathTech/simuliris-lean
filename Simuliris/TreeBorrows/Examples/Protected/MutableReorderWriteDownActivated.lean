@@ -134,7 +134,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt1 %rs1 #Hsame1
   sim_pures
@@ -153,7 +153,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt2 %rs2 #Hsame2
   sim_pures
@@ -172,7 +172,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
     dsimp only [rrel]
     iexact Hsame2
   rename_i v₁
-  rw [(rrel_valueRel v₁ v₂).to_eq]
+  dsimp only [rrel]
   ihave %hlen₁ := valueRel_length $$ Hsame2
   obtain ⟨zₛ, rfl⟩ := List.length_eq_one_iff.mp hlen₂
   obtain ⟨zₜ, rfl⟩ := List.length_eq_one_iff.mp hlen₁

@@ -258,7 +258,7 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
     rw [← show ofResult (.val ([t3] ++ [a])) = Expr.val ([t3] ++ [a]) from rfl,
       ← show ofResult (.val ([s3] ++ [b])) = Expr.val ([s3] ++ [b]) from rfl]
     sim_apply (.call _ _) (.call _ _) using sim_call fn (.val _) (.val _) as
-    · iapply (rrel_valueRel ..).mpr
+    · dsimp only [rrel]
       simp only [List.singleton_append, valueRel, BigSepL2.bigSepL2_cons.to_eq]
       iframe H3 Hvx
     iintro %rt' %rs' -
@@ -308,7 +308,7 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
     imodintro
     isplit
     · itrivial
-    iapply (rrel_valueRel ..).mpr
+    dsimp only [rrel]
     iapply valueRel_int
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read_coinductive.unprot_shared_insert_read_coinductive_ctx]

@@ -103,7 +103,7 @@ theorem sim_opt1_down : ⊢ logRel ex1DownOpt ex1DownUnopt := by
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt' %rs' -
   sim_pures
@@ -146,7 +146,7 @@ theorem sim_opt1_down : ⊢ logRel ex1DownOpt ex1DownUnopt := by
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   rcases hvs' with rfl|rfl
   · iexact Hvr
   unfold valueRel

@@ -304,6 +304,7 @@ theorem subst_freeVars (x : Ident) (r : Result) (e : Expr) (h : x ∉ freeVars e
 theorem freeVars_subst (x : Ident) (r : Result) (e : Expr) :
     freeVars (subst x r e) = freeVars e \ {x} := by
   induction e using expr_ind <;> simp only [subst, freeVars, *]
+  case' var => cases r <;> dsimp only [ofResult]
   case case_ e el _ hall =>
     have hd (s t : GSet Ident) : (s ∪ t) \ {x} = (s \ {x}) ∪ (t \ {x}) := by
       apply LawfulSet.ext
@@ -326,7 +327,7 @@ theorem freeVars_subst (x : Ident) (r : Result) (e : Expr) :
       subst_vars
       apply LawfulSet.ext
       intro y
-      simp only [freeVars, freeVars_result, LawfulSet.mem_union, LawfulSet.mem_diff,
+      simp only [freeVars, LawfulSet.mem_union, LawfulSet.mem_diff,
         LawfulSet.mem_singleton, LawfulSet.mem_empty, binderToCtx, *]
       grind only
 

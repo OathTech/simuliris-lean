@@ -115,7 +115,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt' %rs' #Hfres
   sim_pures
@@ -147,7 +147,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
   · iexfalso
     dsimp only [rrel]
     iexact Hfres
-  rw [(rrel_valueRel [s] [.int z]).to_eq]
+  dsimp only [rrel]
   ihave Hf := (valueRel_singleton s (.int z)).mp $$ Hfres
   cases s <;> dsimp only [scRel] <;> try (iexfalso; iexact Hf)
   ihave %hz := Hf
@@ -184,7 +184,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
     imodintro
     isplit
     · itrivial
-    iapply (rrel_valueRel ..).mpr
+    dsimp only [rrel]
     iexact Hvr
   case false =>
     dsimp only [scOfBool]
@@ -204,7 +204,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
     imodintro
     isplit
     · itrivial
-    iapply (rrel_valueRel ..).mpr
+    dsimp only [rrel]
     iapply (valueRel_singleton ..).mpr
     exact pure_intro rfl
 

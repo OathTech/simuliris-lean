@@ -168,7 +168,7 @@ theorem protMutableReorderWriteUpActivatedPaper : ⊢ logRel protMutableReorderW
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   iapply valueRel_empty
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.mutable_reorder_write_up_activated_paper.prot_mutable_reorder_write_up_activated_paper_ctx]

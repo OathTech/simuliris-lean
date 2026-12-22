@@ -207,7 +207,7 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
   rw [← show ofResult (.val ([t1] ++ vrₜ)) = Expr.val ([t1] ++ vrₜ) from rfl,
     ← show ofResult (.val ([s1] ++ vrₛ)) = Expr.val ([s1] ++ vrₛ) from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call fn (.val _) (.val _) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     simp only [List.singleton_append, valueRel, BigSepL2.bigSepL2_cons.to_eq]
     iframe H1 Hnow
   iintro %rt %rs #Hres
@@ -249,7 +249,7 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
     imodintro
     isplit
     · itrivial
-    iapply (rrel_valueRel ..).mpr
+    dsimp only [rrel]
     iapply valueRel_int
 
   iapply sourceRed_base (Λ := borLang)
@@ -280,7 +280,7 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
   rw [← show ofResult (.val ([t3] ++ vrₜ)) = Expr.val ([t3] ++ vrₜ) from rfl,
     ← show ofResult (.val ([s3] ++ vrₛ₀)) = Expr.val ([s3] ++ vrₛ₀) from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call fnG (.val _) (.val _) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     simp only [List.singleton_append, valueRel, BigSepL2.bigSepL2_cons.to_eq]
     iframe H3 Hread₀
   iintro %rt %rs #Hbody
@@ -318,7 +318,7 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
   rw [← show ofResult (.val ([t1] ++ vrₜ)) = Expr.val ([t1] ++ vrₜ) from rfl,
     ← show ofResult (.val ([s1] ++ vrₛ₁)) = Expr.val ([s1] ++ vrₛ₁) from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call fn (.val _) (.val _) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     simp only [List.singleton_append, valueRel, BigSepL2.bigSepL2_cons.to_eq]
     iframe H1 Hread₁
   iintro %rt %rs #Hres
@@ -363,7 +363,7 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
     imodintro
     isplit
     · itrivial
-    iapply (rrel_valueRel ..).mpr
+    dsimp only [rrel]
     iapply valueRel_int
   · source_case
     target_case
@@ -389,7 +389,7 @@ theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDelete
     rw [← show ofResult (.val ([t3] ++ vrₜ)) = Expr.val ([t3] ++ vrₜ) from rfl,
       ← show ofResult (.val ([s3] ++ vrₛ₂)) = Expr.val ([s3] ++ vrₛ₂) from rfl]
     sim_apply (.call _ _) (.call _ _) using sim_call fnG (.val _) (.val _) as
-    · iapply (rrel_valueRel ..).mpr
+    · dsimp only [rrel]
       simp only [List.singleton_append, valueRel, BigSepL2.bigSepL2_cons.to_eq]
       iframe H3 Hread₂
     iintro %rt %rs #Hbody'

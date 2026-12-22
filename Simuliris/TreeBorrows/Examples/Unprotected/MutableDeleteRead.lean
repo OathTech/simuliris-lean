@@ -100,7 +100,7 @@ theorem unprotMutableDeleteRead : ⊢ logRel unprotMutableDeleteReadOpt unprotMu
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt' %rs' -
   sim_pures
@@ -120,7 +120,7 @@ theorem unprotMutableDeleteRead : ⊢ logRel unprotMutableDeleteReadOpt unprotMu
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply valueRel_empty
   iintro %rt₂ %rs₂ -
   sim_pures
@@ -143,7 +143,7 @@ theorem unprotMutableDeleteRead : ⊢ logRel unprotMutableDeleteReadOpt unprotMu
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   iexact Hres
 
 @[rocq_alias simuliris.tree_borrows.examples.unprotected.mutable_delete_read.unprot_mutable_delete_read_ctx]

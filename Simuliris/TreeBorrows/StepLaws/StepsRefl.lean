@@ -183,7 +183,7 @@ theorem sim_alloc_public (T : Nat) (Φ : Expr → Expr → IProp GF) (π : Threa
   rotate_left
   · isplitl [Hsim]
     · iapply Hsim $$ %nt %l Htag
-      rw [(rrel_scRel ..).to_eq, scRel]
+      dsimp only [rrel, scRel]
       isplit
       · dsimp only [tagToken]
         iframe Htag

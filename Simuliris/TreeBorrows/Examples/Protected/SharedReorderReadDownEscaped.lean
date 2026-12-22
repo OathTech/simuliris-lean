@@ -129,7 +129,7 @@ theorem protSharedReorderReadDownEscaped : ⊢ logRel protSharedReorderReadDownE
   sim_pures
   rw [← show ofResult (.val [.ptr i ti]) = Expr.val [.ptr i ti] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val [.ptr i ti]) (.val [.ptr i ti]) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     iapply (valueRel_singleton ..).mpr
     iapply scRel_ptr $$ Hti
   iintro %rt' %rs' -
@@ -158,7 +158,7 @@ theorem protSharedReorderReadDownEscaped : ⊢ logRel protSharedReorderReadDownE
   imodintro
   isplit
   · itrivial
-  iapply (rrel_valueRel ..).mpr
+  dsimp only [rrel]
   iexact Hvr
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_reorder_read_down_escaped.prot_shared_reorder_read_down_escaped_ctx]

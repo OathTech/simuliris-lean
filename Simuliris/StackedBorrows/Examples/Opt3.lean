@@ -120,7 +120,7 @@ theorem sim_opt3 : ⊢ logRel ex3Opt ex3Unopt := by
 
   rw [← show ofResult (.val []) = Expr.val [] from rfl]
   sim_apply (.call _ _) (.call _ _) using sim_call _ (.val []) (.val []) as
-  · iapply (rrel_valueRel ..).mpr
+  · dsimp only [rrel]
     unfold valueRel
     iapply BigSepL2.bigSepL2_nil.mpr
     itrivial
