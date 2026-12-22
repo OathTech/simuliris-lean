@@ -8,6 +8,12 @@ variable {GF : BundledGFunctors} [SimpleGS GF]
 local stepindex Nat
 local bi (IProp GF)
 
+-- The target frame rule still accepts the thread ID before its postcondition.
+example (P R : IProp GF) (e : Expr) (π : ThreadId) (Ψ : Expr → IProp GF)
+    (h : ⊢ [{{ P }}] e [{{ Ψ }}]t) :
+    ⊢ [{{ P ∗ R }}] e [{{ fun u => iprop(Ψ u ∗ R) }}]t :=
+  Derived.target_frame P R e π Ψ h
+
 -- The order parameter is still present even though this triple fixes SC.
 example (l : Loc) (v w : Val) (π : ThreadId) :
     ⊢ [{{ l ↦t w }}] (.store .sc sl(#l) (.val v))
@@ -22,6 +28,7 @@ example (t s : Loc) (o : Order) (π : ThreadId) (R : IProp GF) :
 #print axioms Derived.safe_div_int_nonzero
 #print axioms Derived.sim_bind'
 #print axioms Derived.sim_bind
+#print axioms Derived.target_frame
 #print axioms Derived.sim_frame'
 #print axioms Derived.sim_frame
 #print axioms Derived.sim_paco

@@ -280,7 +280,7 @@ theorem target_focus (P : IProp GF) (eₜ eₛ : Expr) (Kₜ : Ectx) (π : Threa
   iapply hs u $$ H
 
 @[rocq_alias simuliris.simulang.simple_inv.examples.derived.target_frame]
-theorem target_frame (P R : IProp GF) (eₜ : Expr) (Ψ : Expr → IProp GF)
+theorem target_frame (P R : IProp GF) (eₜ : Expr) (_π : ThreadId) (Ψ : Expr → IProp GF)
     (hs : ⊢ [{{ P }}] eₜ [{{ Ψ }}]t) :
     ⊢ [{{ P ∗ R }}] eₜ [{{ fun u => iprop(Ψ u ∗ R) }}]t := by
   unfold hoareTgt at *

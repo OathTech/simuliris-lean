@@ -9,6 +9,12 @@ variable {GF : BundledGFunctors} [NaGS GF]
 local stepindex Nat
 local bi (IProp GF)
 
+-- The target frame rule still accepts the thread ID before its postcondition.
+example (P R : IProp GF) (e : Expr) (π : ThreadId) (Ψ : Expr → IProp GF)
+    (h : ⊢ [{{ P }}] e [{{ Ψ }}]t) :
+    ⊢ [{{ P ∗ R }}] e [{{ fun u => iprop(Ψ u ∗ R) }}]t :=
+  Derived.target_frame P R e π Ψ h
+
 -- Frame a nonempty resource through a load outside the borrowed collection.
 example (t s : Loc) (π : ThreadId) (C : GMap Loc (Loc × NaLocsState))
     (h : C[s]? = none) (R : IProp GF) :
@@ -30,6 +36,7 @@ run_meta do
     throwError "unexpected target_store_sc rule for the non-atomic invariant"
 
 #print axioms Derived.sim_bind
+#print axioms Derived.target_frame
 #print axioms Derived.sim_paco
 #print axioms Derived.source_focus
 #print axioms Derived.target_focus

@@ -1498,7 +1498,7 @@ program and value arguments are available directly to clients.
 * Lines 23–188 preserve the six simulation rules followed by six
   rules per side. Binding, focus, framing, source safety and pure-step
   coinduction use the corresponding underlying rules. Rocq `Check`
-  confirms the unused thread argument of target bind and pure, the
+  confirms the unused thread argument of target bind, frame and pure, the
   unused proposition parameters on some heap rules and the unused
   postconditions on the simpler loop, fork and call. These stay explicit.
 * Lines 189–288 give the private heap and call triples. Source SC store
@@ -1557,6 +1557,9 @@ program and value arguments are available directly to clients.
   versions of binding and framing, coinduction and both families of
   one-sided rules. The value rules use `sim_bind` and `sim_wand` from
   the simulation library, the primed rules use their expression analogues.
+  As in the non-atomic file, the target bind, frame and pure rules
+  take the unused thread ID. The client passes it to `target_frame`
+  between the target and the postcondition.
 * Lines 226–310 preserve the explicit arguments, including the order
   premise and thread ID in `target_store`, whose conclusion always
   uses SC. A client applies it with the NA1 parameter and checks SC.
