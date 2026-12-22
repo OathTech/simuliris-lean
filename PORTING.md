@@ -738,8 +738,11 @@ program and value arguments are available directly to clients.
   `#true`. Chained stores group to the left as accepted by the pin
   with a level-tolerance warning. To check the levels, run
   `From simuliris.simulang Require Import notation. Print Grammar constr.`
-  The printing macros use canonical left-first match order. A function prints as
-  the underlying pair because `Func` is a product abbreviation. The
+  The printer uses canonical left-first match order. It takes the
+  following operator into account when printing `if:` and `let:` so
+  that the operator stays outside the final branch or body.
+  A function prints as the underlying pair because `Func` is a
+  product abbreviation. The
   formatting and escape syntax differ, the constructors are the same.
 
 ## simulang/gen_val_rel.v

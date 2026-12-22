@@ -210,7 +210,8 @@ open Lean.PrettyPrinter
 open Lean.PrettyPrinter.Parenthesizer in
 @[category_parenthesizer sl_exp]
 def parenthesizeExpr : CategoryParenthesizer := fun prec => do
-  maybeParenthesize `sl_exp false (fun s => Unhygienic.run `(sl_exp|($(⟨s⟩)))) prec
+  -- An unrestricted final branch or body can absorb a following operator.
+  maybeParenthesize `sl_exp true (fun s => Unhygienic.run `(sl_exp|($(⟨s⟩)))) prec
     (parenthesizeCategoryCore `sl_exp prec)
 
 def asExpr : Term → UnexpandM (TSyntax `sl_exp)

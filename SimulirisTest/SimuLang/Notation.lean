@@ -37,6 +37,15 @@ example (e : Expr) : SeqEctx(e) = EctxItem.let_ .anon e := rfl
 example (e : Expr) : sl(ref &e) = Alloc(e) := rfl
 example (e : Expr) : Free(e) = Expr.freeN sl(#1) e := rfl
 
+-- The operator following the quotation's subterm must stay outside its final branch.
+/-- info: sl((if: #true then #1 else #2) + #3) : Expr -/
+#guard_msgs in
+#check sl((if: #true then #1 else #2) + #3)
+
+/-- info: sl((let: "x" := #0 in "x") ;; "w") : Expr -/
+#guard_msgs in
+#check sl((let: x := #0 in x) ;; w)
+
 example : sl(a + b * c quot d) = sl(a + (b * (c quot d))) := rfl
 example : sl(a * b rem c +ₗ d ≪ e) = sl((a * (b rem c)) +ₗ (d ≪ e)) := rfl
 example : sl(a - b - c ≫ d) = sl((a - b) - (c ≫ d)) := rfl
