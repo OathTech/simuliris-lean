@@ -98,3 +98,5 @@ import SimulirisTest.TreeBorrows.Tree
 import SimulirisTest.TreeBorrows.LangBase
 import SimulirisTest.TreeBorrows.Notation
 import SimulirisTest.TreeBorrows.ExprSemantics
+import SimulirisTest.TreeBorrows.TreeLemmas
+import SimulirisTest.TreeBorrows.BorSemantics

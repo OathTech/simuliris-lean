@@ -112,9 +112,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/lang_base.v | TreeBorrows.LangBase | event |
 | tree_borrows/notation.v | TreeBorrows.Notation | solve_closed |
 | tree_borrows/expr_semantics.v | TreeBorrows.ExprSemantics | mem_expr_step |
+| tree_borrows/tree_lemmas.v | TreeBorrows.TreeLemmas | fold_immediate_children_at_count |
+| tree_borrows/bor_semantics.v | TreeBorrows.BorSemantics | bor_steps |
 
-One hundred files complete. The next gap is `option_map_compose` in
-`tree_borrows/tree_lemmas.v`.
+One hundred and two files complete. The next gap is `most_init_comm` in
+`tree_borrows/bor_lemmas.v`.
 
 ## logic/satisfiable.v
 
@@ -2095,3 +2097,71 @@ program and value arguments are available directly to clients.
   read. The failed-copy constructor at lines 491–495 is commented out.
   Free requires positive size and the exact signed range. Tests invert
   the step to establish both restrictions.
+
+## tree_borrows/tree_lemmas.v
+
+* Lines 7–117. The four forms of `option step in h as x : C` accept
+  an equality in either direction or a successful option. They name
+  the input equation and leave the residual computation in `h`.
+  The tests recover both intermediate values of a nested bind.
+  Joining after mapping uses the two composition laws, the delay
+  equation and the join/map interchange.
+* Lines 118–413. Separate inductions characterize success and failure,
+  subtree and node quantifiers, insertion and transitivity. The
+  branch equations in Lean expose definitional reductions to `rw`
+  (exception 2). `insert_never_unchanged` retains the unused predicate
+  printed by Rocq. The strict-child lemma at lines 400–406 is commented
+  out. Lines 414–544 split successful joins in label, sibling and child
+  order. The preservation lemmas use `destruct_joined`. The final
+  count is the length of the list of per-match child folds.
+
+## tree_borrows/bor_semantics.v
+
+* Lines 28–222. Range application updates the head before the tail.
+  Its specification inducts on size and separates the current address
+  from all others. `Option.get` on the success proof implements
+  `is_Some_proj` (exception 2). The total specification goes through
+  `is_Some_proj_extract` and the partial one. The client checks
+  exclusion of the upper endpoint.
+* Lines 223–577. `StrictParentChildIn` is universal even with missing
+  tags. `rel_dec_flip` gives all four symmetry rules. The protector
+  decision comes from the witness equivalence. `applyAccessPermInner`
+  handles the permission transition before `applyAccessPerm` updates
+  initialization and validates the protector. `nonchildrenOnly` tests
+  for a foreign parent from the access tag's perspective. Deallocation
+  checks for an active strong protector with a pending end action
+  after the write.
+* Lines 578–738. The table `Reach` and inductive `WitnessReach` remain
+  separate. `reach_complete` uses the three inversion tactics on all
+  permission pairs. `reach_sound` constructs paths via conflicted
+  reservation, active, frozen and disabled in that order. Transitivity
+  transports to the inductive relation. Idempotence retains the nested
+  witness and protector condition and splits on access, position,
+  protector, initialization and permission before the second protector.
+* Lines 740–888. Rocq `Check @trees_unique` and `Check @create_child`
+  confirm the unused item and call set. At call exit, the protected
+  tag and location map pairs are collected first, then the map and
+  set folds sequence fallible accesses, hiding the access from children.
+  The outer block fold still ranges over the original domain.
+* Exception 2 at lines 72–76 and 853–888. Iris-Lean uses ordered maps
+  instead of stdpp positive tries. `Std/FiniteMapFold.lean` proves
+  the two induction rules via duplicate-free lists. For the order of
+  effects, `Std/FoldOrder.lean` implements the codes from stdpp
+  `countable.v`, `fin_maps.v:map_countable` and `list_misc.v` using
+  Iris-Lean's matching `Pos.flatten`. `Traversal` records the order of
+  consing entries in `gmap.v:261–277`, also used by `mapset.v:35–36`.
+  `enumerate_eq_of_traversal` proves that any permutation of these
+  entries gives that exact list after sorting by the codes. Thus the
+  right folds require no commutation premise. The test's two `#guard`
+  checks compare evaluation with Rocq `Eval vm_compute` on
+  `map_to_list` and `elements` for the indicated inputs. To compute
+  through the opaque `access_kind_countable`, repeat that instance
+  locally under a fresh name ending its proof with `Defined`. The
+  tests exercise evaluation only. The ordering proof is independent.
+* Lines 890–1049. The ten single-event constructors include separate
+  zero copies and writes, insert-then-read retagging and the identity
+  retag premise. Failed copy is commented out. Lean indexes the
+  initial state of `BorSteps` because the recursive tail starts in
+  another state (exception 2). All sixteen local position examples
+  on the three insertions close by reflexivity. The external client
+  sequences both zero-length events on an empty map.
