@@ -156,7 +156,7 @@ theorem writeMem_dom (l : Loc) (vl : Value) (h : Mem)
     rw [writeMem, ih]
     · rw [← partialMap_insert]
       exact dom_map_insert_isSome (D := GSet Loc) h l v
-        (mem_dom.mp (by simpa using defined 0 (by simp)))
+        (mem_dom.mp (by rw [← shiftLoc_zero_nat l]; exact defined 0 (by simp)))
     · intro i hi
       rw [dom_insert]
       apply LawfulSet.mem_union.mpr
@@ -722,7 +722,7 @@ theorem unsafeAction_stacks_unchanged (f : Stacks → Loc → Nat → Bool → O
   refine ⟨by omega, ?_⟩
   intro p out
   rw [hf _ _ _ _ _ h₂ p ?_, hf _ _ _ _ _ h₁ p ?_] <;>
-    intro i hi <;> rw [shiftLoc_assoc_nat] <;> exact out _ (by omega)
+    intro i hi <;> rw [shiftLoc_assoc, ← Int.natCast_add] <;> exact out _ (by omega)
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.visit_freeze_sensitive'_stacks_unchanged]
 theorem visitFreezeSensitive'_stacks_unchanged (l : Loc) (f : Stacks → Loc → Nat → Bool → Option Stacks)
@@ -800,7 +800,7 @@ theorem visitFreezeSensitive_stacks_unchanged (l : Loc) (f : Stacks → Loc → 
   rw [hf _ _ _ _ _ h p ?_, out p ?_]
   · exact fun i hi => hp i (by omega)
   · intro i hi
-    rw [shiftLoc_assoc_nat]
+    rw [shiftLoc_assoc, ← Int.natCast_add]
     exact hp _ (by omega)
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.visit_freeze_sensitive'_wf_stack]
@@ -888,12 +888,12 @@ theorem visitFreezeSensitive'_wf_stack (l : Loc) (f : Stacks → Loc → Nat →
     obtain ⟨hd, hw'⟩ := wf₁ hf₀ hf hleft hw
     rw [hd]
     apply wf₂ hf₀ hf _ hw'
-    rw [shiftLoc_assoc_nat, show i + (p-i) = p by omega] at hright
+    rw [shiftLoc_assoc, ← Int.natCast_add, show i + (p-i) = p by omega] at hright
     apply hright
     intro r _
     apply unc
     intro s hs
-    rw [shiftLoc_assoc_nat]
+    rw [shiftLoc_assoc, ← Int.natCast_add]
     exact fun eq => by have := shiftLoc_inj l eq; omega
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.visit_freeze_sensitive_wf_stack]
@@ -929,7 +929,7 @@ theorem visitFreezeSensitive_wf_stack (l : Loc) (T : Ty) (f : Stacks → Loc →
   intro i _
   apply (visitFreezeSensitive'_stacks_unchanged _ _ _ _ _ _ _ _ _ hf₀ he).2
   intro j hj
-  rw [shiftLoc_assoc_nat]
+  rw [shiftLoc_assoc, ← Int.natCast_add]
   exact fun e => by have := shiftLoc_inj l e; omega
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.tag_fresh_split]
@@ -944,7 +944,7 @@ theorem tagFresh_split (α : Stacks) (l : Loc) (sz₁ sz₂ : Nat) (new : Tag)
     constructor
     · exact fun i s hi => fresh i s (by omega)
     · intro α' unc i s hi he
-      rw [unc i hi, shiftLoc_assoc_nat] at he
+      rw [unc i hi, shiftLoc_assoc, ← Int.natCast_add] at he
       exact fresh _ _ (by omega) he
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.reborrow_wf_stack]

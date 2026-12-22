@@ -33,7 +33,7 @@ theorem initMem_foldr' (l : Loc) (n : Nat) (h : Mem) (m : Nat) :
 theorem initMem_foldr (l : Loc) (n : Nat) (h : Mem) :
     initMem l n h =
       (List.range' 0 n).foldr (fun i hi => hi.insert (l +ₗ i) .poison) h := by
-  rw [← initMem_foldr', shiftLoc_zero_nat]
+  rw [← initMem_foldr', Int.natCast_zero, shiftLoc_zero]
 
 @[rocq_alias simuliris.stacked_borrows.steps_foreach.free_mem_foldr']
 theorem freeMem_foldr' (l : Loc) (n : Nat) (h : Mem) (m : Nat) :
@@ -49,7 +49,7 @@ theorem freeMem_foldr' (l : Loc) (n : Nat) (h : Mem) (m : Nat) :
 theorem freeMem_foldr (l : Loc) (n : Nat) (h : Mem) :
     freeMem l n h =
       (List.range' 0 n).foldr (fun i hi => hi.erase (l +ₗ i)) h := by
-  rw [← freeMem_foldr', shiftLoc_zero_nat]
+  rw [← freeMem_foldr', Int.natCast_zero, shiftLoc_zero]
 
 @[rocq_alias simuliris.stacked_borrows.steps_foreach.init_stacks_foldr']
 theorem initStacks_foldr' (α : Stacks) (l : Loc) (n : Nat) (tg : Tag) (m : Nat) :
@@ -65,7 +65,7 @@ theorem initStacks_foldr' (α : Stacks) (l : Loc) (n : Nat) (tg : Tag) (m : Nat)
 theorem initStacks_foldr (α : Stacks) (l : Loc) (n : Nat) (tg : Tag) :
     initStacks α l n tg =
       (List.range' 0 n).foldr (fun i hi => hi.insert (l +ₗ i) (initStack tg)) α := by
-  rw [← initStacks_foldr', shiftLoc_zero_nat]
+  rw [← initStacks_foldr', Int.natCast_zero, shiftLoc_zero]
 
 @[rocq_alias simuliris.stacked_borrows.steps_foreach.init_mem_dom']
 theorem initMem_dom' (l : Loc) (n : Nat) (h : Mem) (m : Nat) :

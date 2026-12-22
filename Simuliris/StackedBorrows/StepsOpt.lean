@@ -202,8 +202,12 @@ theorem borInterp_retag_default (σₜ σₛ : State) (c : CallId) (l : Loc) (ot
     refine ⟨t', tk', ?_, ?_, htk⟩
     · rw [lookup_insert_ne hne]
       exact he
-    · rw [lookup_union, arrayTagMap_lookup_None _ _ _ _ (Ne.symm hne)]
-      exact hm
+    · rw [lookup_union]
+      cases ha : (arrayTagMap l nt vₜ)[(t', l')]? with
+      | none => exact hm
+      | some sc =>
+        have ht := arrayTagMap_lookup1 l nt vₜ t' l' (Option.isSome_iff_exists.mpr ⟨sc, ha⟩)
+        exact (hne ht.1).elim
   isplit
   · ipureintro
     intro c' M' hc'
@@ -552,8 +556,12 @@ theorem borInterp_retag_fnentry (σₜ σₛ : State) (l : Loc) (ot : Tag) (c : 
     refine ⟨t', tk', ?_, ?_, ?_⟩
     · rw [lookup_insert_ne hne]
       exact he
-    · rw [lookup_union, arrayTagMap_lookup_None _ _ _ _ (Ne.symm hne)]
-      exact hm
+    · rw [lookup_union]
+      cases ha : (arrayTagMap l nt vₜ)[(t', l')]? with
+      | none => exact hm
+      | some sc =>
+        have ht := arrayTagMap_lookup1 l nt vₜ t' l' (Option.isSome_iff_exists.mpr ⟨sc, ha⟩)
+        exact (hne ht.1).elim
     · rcases htk with heq | ⟨heq, c', M'', hmc', hin'⟩
       · exact .inl heq
       refine .inr ⟨heq, c', ?_⟩

@@ -775,7 +775,7 @@ theorem visitFreezeSensitive_is_freeze {A : Type _} (l : Loc)
     (f : A → Loc → Nat → Bool → Option A) (a : A) (T : Ty) (fr : isFreeze T) :
     visitFreezeSensitive l T f a = f a l (tsize T) true := by
   rw [visitFreezeSensitive, visitFreezeSensitive'_is_freeze _ _ _ _ _ _ fr]
-  simp
+  simp only [shiftLoc_zero_nat, Nat.zero_add]
 
 @[rocq_alias simuliris.stacked_borrows.steps_progress.reborrow_is_freeze_is_Some]
 theorem reborrow_is_freeze_is_Some (α : Stacks) (cids : CallIdSet) (l : Loc) (old : Tag)

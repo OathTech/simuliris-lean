@@ -75,6 +75,9 @@ theorem protSharedReorderReadUpEscaped : ⊢ logRel protSharedReorderReadUpEscap
   have hread (z : Int) (s : Scalar) : readRange z 1 (listToHeaplet [s] z) = some [s] := by
     rw [read_range_heaplet_to_list z z 1 _ (Int.le_refl _), Int.sub_self]
     rfl
+  have hwrite (z : Int) (s v : Scalar) : writeRange z z [s] [v] = some [s] := by
+    rw [writeRange, ite_eq_left ⟨Int.le_refl _, Int.le_refl _⟩, Int.sub_self]
+    rfl
   target_apply (.copy _) using target_copy_local [vt] [vt] 1 l l t _ (hread ..) rfl $$ Htag Ht
     as Ht Htag
   source_apply (.copy _) using source_copy_local [vs] [vs] 1 l l t π _ (hread ..) rfl $$ Htag Hs
@@ -95,9 +98,9 @@ theorem protSharedReorderReadUpEscaped : ⊢ logRel protSharedReorderReadUpEscap
     show pointerKindToAccessEnsuring .shrRef = .strongly from rfl]
   iapply simExpr_base (Λ := borLang)
   target_apply (.write _ _) using target_write_local _ _ 1 l l [.ptr i ti] t _
-    (write_entire_range _ 1 _ _ rfl rfl) rfl rfl $$ Htag Ht as Ht Htag
+    (hwrite ..) rfl rfl $$ Htag Ht as Ht Htag
   source_apply (.write _ _) using source_write_local _ _ 1 l l [.ptr i ti] t π _
-    (write_entire_range _ 1 _ _ rfl rfl) rfl $$ Htag Hs as Hs Htag
+    (hwrite ..) rfl $$ Htag Hs as Hs Htag
   sim_pures
 
   let L : GMap Loc LogicalProtector := Std.ExtTreeMap.insert ∅ i (.ensuringAccess .strongly)

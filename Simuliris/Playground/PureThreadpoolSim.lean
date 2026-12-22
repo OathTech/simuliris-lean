@@ -228,8 +228,9 @@ theorem localAll_add_values (P : Pool Λ) (O O' : GSet Nat) (D : Delays)
     · exact .inl (mem_diff.mpr ⟨ho, hn⟩)
     have hs' := pool_steps_value_preservation s P.src j I P'.src hs hv
       (by simp [Pool.src, hlook])
-    have ht' := pool_step_value_preservation t P.tgt j i P'.tgt
-      ((fair_pool_step_iff ..).mp hfair).1 ht (by simp [Pool.tgt, hlook])
+    obtain ⟨_, _, _, _, _, hstep', _⟩ := hfair
+    have ht' := pool_step_value_preservation t P.tgt j i P'.tgt hstep' ht
+      (by simp [Pool.tgt, hlook])
     exact .inr ⟨t, s, projected_lookup ht' hs', ht, hv⟩
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.local_all_weaken]

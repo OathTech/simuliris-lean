@@ -195,7 +195,9 @@ private theorem tkmapViewRelRaw_valid (n : Nat) (m : GMap K (TagKind × V))
   | none => trivial
   | some dv =>
     obtain ⟨v, tk, hag, htk, _⟩ := hr k dv hk
-    exact ⟨validN_ne htk.symm (toTgkR_validN _ _), validN_ne hag.symm Agree.toAgree_validN⟩
+    refine ⟨validN_ne htk.symm ?_, validN_ne hag.symm Agree.toAgree_validN⟩
+    rw [← valid_iff_validN']
+    rcases tk with _ | (⟨⟩ | ⟨⟩) | _ <;> trivial
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_view_rel_raw_unit]
 private theorem tkmapViewRelRaw_unit (n : Nat) :
@@ -553,7 +555,10 @@ theorem tkmapView_delete (m : GMap K (TagKind × V)) (k : K) (v : V) (tk : TagKi
       rw [singletonFrame_lookup, hj]; rfl)
     haveI := toTgkR_not_pub_excl tk ht
     change toTgkR tk • dv.1 ≡{n}≡ toTgkR tk' at he
-    exact False.elim (not_valid_exclN_op_left (validN_ne he.symm (toTgkR_validN tk' n)))
+    exfalso
+    apply not_valid_exclN_op_left (n := n) (x := toTgkR tk) (y := dv.1)
+    rw [← valid_iff_validN', discrete he]
+    exact toTgkR_valid tk'
   · obtain ⟨v', tk', ha, he, hm⟩ := hr j dv ((singletonFrame_lookup_ne _ _ h).trans hj)
     exact ⟨v', tk', ha, he, (lookup_erase_ne h).trans hm⟩
 

@@ -1934,7 +1934,7 @@ theorem writeMem_dom (l : Loc) (vl : Value) (h h' : Mem)
   | cons v vs ih =>
     rw [← success, writeMem, ih _ _ _ _ rfl]
     · have ho := defined 0 (by simp)
-      rw [shiftLoc_zero_nat] at ho
+      rw [Int.natCast_zero, shiftLoc_zero] at ho
       rw [dom_insert]
       apply LawfulSet.ext
       intro x
@@ -1943,7 +1943,7 @@ theorem writeMem_dom (l : Loc) (vl : Value) (h h' : Mem)
     · intro i hi
       rw [dom_insert, mem_union]
       right
-      rw [show l +ₗ 1 +ₗ i = l +ₗ (1+i : Nat) from shiftLoc_assoc_nat l 1 i]
+      rw [shiftLoc_assoc, show 1 + (i : Int) = ((1 + i : Nat) : Int) by omega]
       exact defined _ (by simp; omega)
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.write_mem_dom_sane]

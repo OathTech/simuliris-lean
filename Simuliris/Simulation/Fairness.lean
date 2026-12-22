@@ -119,7 +119,7 @@ theorem divExec_steps (f : DivExec p T σ) (n : Nat) :
     PoolSteps p T σ (divExecTrace f n) (f n).pool (f n).state := by
   induction n generalizing T σ with
   | zero =>
-    rw [divExecTrace_zero, f.exec_diverges.1, f.exec_diverges.2.1]
+    rw [f.exec_diverges.1, f.exec_diverges.2.1]
     exact .refl _ _
   | succ n ih =>
     rw [divExecTrace_succ]

@@ -716,7 +716,7 @@ theorem tagOnTop_write (σ : State) (l : Loc) (tg : PtrId) (stks : Stacks)
   obtain ⟨s, hs, he⟩ := Option.bind_eq_some_iff.mp hp
   obtain ⟨xs, rfl⟩ := List.head?_eq_some_iff.mp he
   obtain ⟨k, ha⟩ := tag_unique_head_access σ.scs _ (.tagged tg) p .write ⟨xs, rfl⟩
-  rw [memoryWritten, forEach, shiftLoc_zero_nat, hs] at hw
+  rw [memoryWritten, forEach, Int.natCast_zero, shiftLoc_zero, hs] at hw
   simp only [Option.bind_eq_bind, Option.bind_some, ha, Option.pure_def] at hw
   cases hw
   refine ⟨p, ?_⟩
@@ -908,23 +908,24 @@ theorem unsafeAction_stacks_changed (f : Stacks → Loc → Nat → Bool → Opt
   obtain ⟨out₂, eq₂⟩ := hf _ _ _ _ _ h₂
   refine ⟨by omega, ?_, ?_⟩
   · intro p ho
-    rw [out₂ _ ?_, out₁ _ ?_] <;> intro i hi <;> rw [shiftLoc_assoc_nat] <;> exact ho _ (by omega)
+    rw [out₂ _ ?_, out₁ _ ?_] <;> intro i hi <;>
+      rw [shiftLoc_assoc, ← Int.natCast_add] <;> exact ho _ (by omega)
   · intro i hi
     by_cases lt : i < last + fsz
     · specialize eq₁ (i - last) (by omega)
-      rw [shiftLoc_assoc_nat, show last + (i-last) = i by omega] at eq₁
+      rw [shiftLoc_assoc, ← Int.natCast_add, show last + (i-last) = i by omega] at eq₁
       rw [out₂ _ ?_]
       · exact ⟨true, eq₁⟩
       intro j _ he
-      rw [shiftLoc_assoc_nat] at he
+      rw [shiftLoc_assoc, ← Int.natCast_add] at he
       have := shiftLoc_inj l he
       omega
     · specialize eq₂ (i - (last+fsz)) (by omega)
-      rw [shiftLoc_assoc_nat, show last + fsz + (i-(last+fsz)) = i by omega] at eq₂
+      rw [shiftLoc_assoc, ← Int.natCast_add, show last + fsz + (i-(last+fsz)) = i by omega] at eq₂
       rw [← out₁ _ ?_]
       · exact ⟨false, eq₂⟩
       intro j hj he
-      rw [shiftLoc_assoc_nat] at he
+      rw [shiftLoc_assoc, ← Int.natCast_add] at he
       have := shiftLoc_inj l he
       omega
 
@@ -1021,7 +1022,7 @@ theorem StepsRetag.visitFreezeSensitive_stacks_unchanged (l : Loc) (f : Stacks �
     rw [out₂ p ?_, out₁ p ?_]
     · exact fun i hi => hp i (by omega)
     · intro i hi
-      rw [shiftLoc_assoc_nat]
+      rw [shiftLoc_assoc, ← Int.natCast_add]
       exact hp _ (by omega)
   · intro i hi
     by_cases lt : i < l₁

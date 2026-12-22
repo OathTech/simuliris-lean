@@ -611,7 +611,8 @@ theorem priv_loc_access_must_use_same_tag (Mcall : CallMap) (Mₜ Mₛ : TaggedH
     have heq₁ := Option.some.inj (htr.symm.trans htr₁)
     subst tr₁
     cases c with
-    | this => exact (rel_this_antisym hitacc.1 hit.1 hr).symm
+    | this =>
+      exact (rel_this_antisym (lookup_implies_contains hitacc) (lookup_implies_contains hit) hr).symm
     | strict d =>
       unfold relDec at hr
       split at hr
@@ -622,9 +623,10 @@ theorem priv_loc_access_must_use_same_tag (Mcall : CallMap) (Mₜ Mₛ : TaggedH
       rcases hpc with heq|hpc
       · exact heq
       have hw := hwt.treeUnq.1 _ _ htr
-      obtain ⟨tsw, hs1, hs2⟩ := immediate_sandwich _ _ _ hw (hw _ hit.1) hpc
+      have hcont := lookup_implies_contains hit
+      obtain ⟨tsw, hs1, hs2⟩ := immediate_sandwich _ _ _ hw (hw _ hcont) hpc
       have hs := Immediate_is_StrictParentChild _ _ _ hs1
-      have hsw := contains_child (.inr hs) hit.1
+      have hsw := contains_child (.inr hs) hcont
       obtain ⟨isw, hd⟩ := wf_tree_tree_item_determined hw _ hsw
       have hlu : TreeLookup tr tsw isw := ⟨hsw, hd⟩
       obtain ⟨_, _, _, _, hasw⟩ := apply_trees_access_lookup_general false _ _ _ _ _ _ _ _ _ _ _

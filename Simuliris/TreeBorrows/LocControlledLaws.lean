@@ -394,9 +394,15 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
         rename_i hpc
         split at hh
         · cases hh
-        have hsp : StrictParentChildIn tgLu tgAcc tr := hpc.resolve_left hne.symm
-        obtain ⟨tsw, h1, h2⟩ := immediate_sandwich _ _ _ hwtr (hwtr _ hlo.1) hsp
-        have he := contains_child (.inr (Immediate_is_StrictParentChild _ _ _ h1)) hlo.1
+        have hcont := lookup_implies_contains hlo
+        have hsp : StrictParentChildIn tgLu tgAcc tr := by
+          rcases hpc with he | hsp
+          · subst tgLu
+            rw [rel_dec_refl] at hr
+            contradiction
+          exact hsp
+        obtain ⟨tsw, h1, h2⟩ := immediate_sandwich _ _ _ hwtr (hwtr _ hcont) hsp
+        have he := contains_child (.inr (Immediate_is_StrictParentChild _ _ _ h1)) hcont
         obtain ⟨isw, hsw⟩ := unique_implies_lookup (hwtr _ he)
         obtain ⟨_, ⟨tr₁, ht₁, _⟩, _, _, hperm'⟩ :=
           apply_trees_access_lookup_general false _ _ _ _ _ _ _ _ _ _ _ ha hw.treeUnq hin ⟨tr, htr, hsw⟩
@@ -407,7 +413,7 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
         dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hperm'
         rw [relDec, ite_eq_left h2] at hperm'
         have hp' : ParentChildIn tgLu tsw tr := .inr (Immediate_is_StrictParentChild _ _ _ h1)
-        have hn := immediate_parent_not_child _ _ _ (hwtr _ hlo.1) (hwtr _ he) h1
+        have hn := immediate_parent_not_child _ _ _ (hwtr _ hcont) (hwtr _ he) h1
         rw [relDec, ite_eq_left hp', ite_eq_right hn, ite_eq_left h1] at hothers
         change (itemLookup isw l.2).perm = .disabled at hothers
         obtain ⟨hx, _, _⟩ := loc_access_parts hperm'
@@ -757,7 +763,7 @@ theorem loc_controlled_create_child_preserved (l : Loc) (sc : Scalar) (σ σ' : 
     intro other t hl
     generalize hr : relDec tr' t tg = rr
     rcases create_child_rel_dec_new _ _ _ _ _ _ _ _ _ _ _ _ (hw.treeUnq.1 _ _ htr)
-        (hw'.treeUnq.1 _ _ htr') hc hn hit.1 hac hr hne with
+        (hw'.treeUnq.1 _ _ htr') hc hn (lookup_implies_contains hit) hac hr hne with
       ⟨hne', hrr⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, _, rfl, _⟩ | ⟨rfl, _, rfl, _⟩
     · rw [← hrr]
       exact hothers _ _ ((create_child_tree_lookup _ _ _ _ _ _ _ _ _ _ _ hne' hac).mpr hl)
@@ -788,7 +794,7 @@ theorem loc_controlled_create_child_preserved (l : Loc) (sc : Scalar) (σ σ' : 
     intro other t hl
     generalize hr : relDec tr' t tg = rr
     rcases create_child_rel_dec_new _ _ _ _ _ _ _ _ _ _ _ _ (hw.treeUnq.1 _ _ htr)
-        (hw'.treeUnq.1 _ _ htr') hc hn hit.1 hac hr hne with
+        (hw'.treeUnq.1 _ _ htr') hc hn (lookup_implies_contains hit) hac hr hne with
       ⟨hne', hrr⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, _, rfl, _⟩ | ⟨rfl, _, rfl, _⟩
     · rw [← hrr, ← hs]
       exact hothers _ _ ((create_child_tree_lookup _ _ _ _ _ _ _ _ _ _ _ hne' hac).mpr hl)
@@ -1098,8 +1104,9 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
     dsimp only at hperm hfpar
     rw [TreesContain, TreesAtBlock, htr] at hc
     have hwtr := hw.treeUnq.1 _ _ htr
-    have _htrans := rel_dec_concat_foreign _ tgAcc t tgLu hwtr (hwtr _ hc) (hwtr _ hlo.1)
-      (hwtr _ hitold.1)
+    have hu := wf_tree_tree_unique hwtr _ (lookup_implies_contains hlo)
+    have huold := wf_tree_tree_unique hwtr _ (lookup_implies_contains hitold)
+    have _htrans := rel_dec_concat_foreign _ tgAcc t tgLu hwtr (hwtr _ hc) hu huold
     rcases hr : relDec tr t tgLu with (d|_)|((_|_)|_)
     all_goals rw [hr] at hothers
     · exact read_nondisabled hwo hperm hothers
@@ -1109,8 +1116,8 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
         exact unq_cousin_foreign_read hperm hothers hP
       | child ch =>
         right
-        have hcou := child_of_this_is_foreign_for_cousin (hwtr _ hlo.1)
-          (hwtr _ hitold.1) (hwtr _ hc) hr (by rw [hra]; trivial)
+        have hcou := child_of_this_is_foreign_for_cousin hu huold (hwtr _ hc) hr
+          (by rw [hra]; trivial)
         rw [hcou] at hfpar
         obtain ⟨hx, _, _⟩ := loc_access_parts hperm
         rw [hra] at hx
@@ -1226,7 +1233,7 @@ private theorem nonchildren_parent_other {tr tr' : Tree Item} {tgAcc tgLu t : Ta
   rcases hr' : relDec tr tgAcc t with (i|_)|(i|_)
   · exact (hn _ hr').elim
   · have hco := rel_dec_concat_cousin tr t tgAcc tgLu hw (hw _ hlo.1) (hw _ hitacc.1)
-      (hw _ hitold.1) d (rel_dec_flip _ _ _ _ hr') hr
+      (hw _ hitold.1) d (by rw [rel_dec_flip2, hr']; rfl) hr
     rw [hr'] at ha
     exact .inl ⟨hco, write_foreign_results ha⟩
   · have ht : relDec tr t tgAcc = .foreign (.parent i) := rel_dec_flip _ _ _ _ hr'
@@ -1540,8 +1547,9 @@ private theorem protected_unique_exclusion {σ σ' : State} {Mtag : TagMap} {Mca
         cases hr
       exact hsp
     have hwtr := hw.treeUnq.1 _ _ htr
-    obtain ⟨tsw, h1, h2⟩ := immediate_sandwich _ _ _ hwtr (hwtr _ hit.1) hsp
-    have he := contains_child (.inr (Immediate_is_StrictParentChild _ _ _ h1)) hit.1
+    have hcont := lookup_implies_contains hit
+    obtain ⟨tsw, h1, h2⟩ := immediate_sandwich _ _ _ hwtr (hwtr _ hcont) hsp
+    have he := contains_child (.inr (Immediate_is_StrictParentChild _ _ _ h1)) hcont
     obtain ⟨isw, hsw⟩ := unique_implies_lookup (hwtr _ he)
     obtain ⟨_, _, _, _, hperm⟩ := apply_trees_access_lookup_general false _ _ _ _ _ _ _ _ _ _ _
       ha hw.treeUnq hin ⟨tr, htr, hsw⟩
@@ -1550,13 +1558,13 @@ private theorem protected_unique_exclusion {σ σ' : State} {Mtag : TagMap} {Mca
     dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hperm
     rw [relDec, ite_eq_left h2] at hperm
     have hpc : ParentChildIn tgLu tsw tr := .inr (Immediate_is_StrictParentChild _ _ _ h1)
-    have hn := immediate_parent_not_child _ _ _ (hwtr _ hit.1) (hwtr _ he) h1
+    have hn := immediate_parent_not_child _ _ _ (hwtr _ hcont) (hwtr _ he) h1
     rw [relDec, ite_eq_left hpc, ite_eq_right hn, ite_eq_left h1] at hothers
     change (itemLookup isw l.2).perm = .disabled at hothers
     obtain ⟨hx, _, _⟩ := loc_access_parts hperm
     rw [hothers] at hx
     cases acc <;> cases hx
-  · have ht := rel_this_antisym hitacc.1 hit.1 hr
+  · have ht := rel_this_antisym (lookup_implies_contains hitacc) (lookup_implies_contains hit) hr
     subst tgLu
     rw [hpub] at htk
     cases htk
@@ -1774,11 +1782,27 @@ theorem memory_access_nonchildren_only_on_protected_preserve (σ σ' : State) (a
     intro hact
     exact (hw.treeNoActiveCousins _ _ htr _ _ _ _ _ hacc hlu hr
       (.inr ⟨.inl ⟨hpacc, hnc⟩, hiacc⟩) hact).elim
-  · obtain ⟨hx, hi', _⟩ := loc_access_parts (rel := .child ch) (acc := acc) hout
-    refine ⟨by rw [hi', RandomLemmas.most_init_comm]; rfl, ?_, access_cell_back hx⟩
-    intro hact
-    rw [hact] at hx
-    cases acc <;> exact Option.some.inj hx.symm
+  · change applyAccessPerm acc (.child ch) _ _ = some _ at hout
+    dsimp only [applyAccessPerm] at hout
+    rw [RandomLemmas.most_init_comm] at hout
+    option step in hout as x : hx
+    option step in hout as y : hy
+    rw [← Option.some.inj hout]
+    refine ⟨rfl, ?_, ?_⟩
+    · intro hact
+      rw [hact] at hx
+      have he : x = .active := by cases acc <;> exact Option.some.inj hx.symm
+      subst x
+      simp only [requiresInit, mostInit, if_both_sides_same] at hy
+      exact (Option.some.inj hy).symm
+    · intro hcell
+      change y = .cell at hcell
+      subst y
+      have he : x = .cell := by
+        generalize decide (ProtectorIsActive it.iprot σ.scs) = b at hy
+        cases x <;> cases b <;> first | rfl | cases hy
+      subst x
+      exact access_cell_back (q := ⟨.init, .cell⟩) hx rfl
 
 @[rocq_alias simuliris.tree_borrows.loc_controlled_laws.apply_within_trees_foldr]
 theorem apply_within_trees_foldr {X : Type _} (fn : X → Tree Item → Option (Tree Item))

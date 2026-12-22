@@ -222,11 +222,11 @@ theorem readMem_is_Some' (l : Loc) (n : Nat) (h : Mem) :
       have hm : (readMem (l +ₗ 1) n h).isSome := by
         apply ih.mp
         intro m hlt
-        rw [show l +ₗ 1 +ₗ m = l +ₗ (1 + m : Nat) from shiftLoc_assoc_nat l 1 m]
+        rw [shiftLoc_assoc, show 1 + (m : Int) = ((1 + m : Nat) : Int) by omega]
         exact hd _ (by omega)
       obtain ⟨rr, hrr⟩ := Option.isSome_iff_exists.mp hm
       have h₀ := hd 0 (by omega)
-      rw [shiftLoc_zero_nat, mem_dom] at h₀
+      rw [Int.natCast_zero, shiftLoc_zero, mem_dom] at h₀
       obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp h₀
       simp only [readMem, hrr, Option.bind_eq_bind, Option.bind_some, hv]
       rfl
@@ -238,7 +238,7 @@ theorem readMem_is_Some' (l : Loc) (n : Nat) (h : Mem) :
       obtain ⟨v, hv, _⟩ := option_bind_inv _ _ _ he
       intro m hm
       cases m with
-      | zero => rw [shiftLoc_zero_nat, mem_dom, hv]; rfl
+      | zero => rw [Int.natCast_zero, shiftLoc_zero, mem_dom, hv]; rfl
       | succ m =>
         rw [show l +ₗ m.succ = l +ₗ 1 +ₗ m by rw [shiftLoc_assoc]; congr 1; omega]
         exact ih.mpr (Option.isSome_iff_exists.mpr ⟨rr, hrr⟩) m (by omega)
@@ -263,7 +263,7 @@ theorem readMem_values (l : Loc) (n : Nat) (h : Mem) (v : Value)
     refine ⟨by simp [hn], ?_⟩
     intro i hi
     cases i with
-    | zero => rw [shiftLoc_zero_nat]; exact hx
+    | zero => rw [Int.natCast_zero, shiftLoc_zero]; exact hx
     | succ m =>
       rw [List.getElem?_cons_succ, ← hrest _ (by omega), shiftLoc_assoc,
         show (m.succ : Int) = 1 + (m : Int) by omega]

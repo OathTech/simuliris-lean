@@ -145,6 +145,9 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
   have hread (z : Int) (s : Scalar) : readRange z 1 (listToHeaplet [s] z) = some [s] := by
     rw [read_range_heaplet_to_list z z 1 _ (Int.le_refl _), Int.sub_self]
     rfl
+  have hwrite (z : Int) (s v : Scalar) : writeRange z z [s] [v] = some [s] := by
+    rw [write_range_to_to_list z z [s] [v] ⟨Int.le_refl _, Int.le_refl _⟩, Int.sub_self]
+    rfl
   target_apply (.copy _) using target_copy_local [t0] [t0] 1 l l t _ (hread ..) rfl $$ Htag Ht
     as Ht Htag
   source_apply (.copy _) using source_copy_local [s0] [s0] 1 l l t π _ (hread ..) rfl $$ Htag Hs
@@ -163,9 +166,9 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
     show pointerKindToAccessEnsuring .shrRef = .strongly from rfl]
   iapply simExpr_base (Λ := borLang)
   target_apply (.write _ _) using target_write_local _ _ 1 l l [.ptr i ti] t _
-    (write_entire_range _ 1 _ _ rfl rfl) rfl rfl $$ Htag Ht as Ht Htag
+    (hwrite ..) rfl rfl $$ Htag Ht as Ht Htag
   source_apply (.write _ _) using source_write_local _ _ 1 l l [.ptr i ti] t π _
-    (write_entire_range _ 1 _ _ rfl rfl) rfl $$ Htag Hs as Hs Htag
+    (hwrite ..) rfl $$ Htag Hs as Hs Htag
   sim_pures
   obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp hvt
   obtain ⟨b, rfl⟩ := List.length_eq_one_iff.mp hvs
@@ -265,13 +268,13 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
       (hread ..) rfl $$ Hctr Htc as Htc Hctr
     target_pures
     target_apply (.write (.place _ _ _) _) using target_write_local _ _ 1 lc lc [.int (ctr + 1)] tc _
-      (write_entire_range _ 1 _ _ rfl rfl) rfl rfl $$ Hctr Htc as Htc Hctr
+      (hwrite ..) rfl rfl $$ Hctr Htc as Htc Hctr
     target_finish
     source_apply (.copy (.place _ _ _)) using source_copy_local _ [.int ctr] 1 lc lc tc π _
       (hread ..) rfl $$ Hctr Hsc as Hsc Hctr
     source_pures
     source_apply (.write (.place _ _ _) _) using source_write_local _ _ 1 lc lc [.int (ctr + 1)] tc π _
-      (write_entire_range _ 1 _ _ rfl rfl) rfl $$ Hctr Hsc as Hsc Hctr
+      (hwrite ..) rfl $$ Hctr Hsc as Hsc Hctr
     source_finish
     sim_pures
     iapply simExpr_base (Λ := borLang)

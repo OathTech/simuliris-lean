@@ -301,7 +301,7 @@ theorem memoryDeallocated_delete' (α : Stacks) (cids : CallIdSet) (l : Loc) (bo
 theorem memoryDeallocated_delete (α : Stacks) (cids : CallIdSet) (l : Loc) (bor : Tag) (n : Nat)
     (α' : Stacks) (h : memoryDeallocated α cids l bor n = some α') :
     α' = (List.range' 0 n).foldr (fun i s => s.erase (l +ₗ i)) α :=
-  memoryDeallocated_delete' _ cids _ bor _ _ _ (by rw [shiftLoc_zero_nat]; exact h)
+  memoryDeallocated_delete' _ cids _ bor _ _ _ (by rw [Int.natCast_zero, shiftLoc_zero]; exact h)
 
 @[rocq_alias simuliris.stacked_borrows.steps_access.dealloc1_Some]
 theorem dealloc1_Some (stk : Stack) (t : Tag) (cids : CallIdSet) (h : (dealloc1 stk t cids).isSome) :

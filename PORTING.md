@@ -2583,6 +2583,9 @@ program and value arguments are available directly to clients.
   `protected_unique_exclusion` shares the two exclusion proofs
   with the disjunction of activation and a write.
 * Lines 1441–1870 use the split lookup for the protected access.
+  In the child case both binds are inverted. An active permission
+  survives the validation check by `if_both_sides_same`. In the other
+  direction a validated Cell must already have been Cell.
   The two chains of helper lemmas lift well-formedness and control
   over offsets, tag lists and blocks. The proof before call
   removal uses both chains, `big_ext` and
@@ -3070,7 +3073,11 @@ program and value arguments are available directly to clients.
   mutable_reorder_read_down.v). The proof still obtains size
   information from the source, allocates the local, reads the
   pointer on each side, uses retag safety to identify it, and
-  writes the reborrowed pointer back on each side.
+  writes the reborrowed pointer back on each side. For the singleton
+  stores, `hwrite` expands `writeRange` and checks its bounds. In the
+  two coinductive examples it applies `write_range_to_to_list`
+  instead, as at shared_insert_read_coinductive.v:158–160,244,251
+  and unprotected/shared_delete_read_escaped_coinductive.v:154–156.
 * mutable_reorder_read_down.v and mutable_reorder_read_up.v,
   lines 8–124. Use the entry retag of a mutable reference,
   move the two protected reads to opposite sides of the empty
@@ -3105,7 +3112,9 @@ program and value arguments are available directly to clients.
   common call, use `safe_implies_write_place_result` on the source
   binding and `valueRel_length` to get singleton results. Keep
   `source_write_protected_active` and `target_write_protected_active`
-  separate. Free the local, publish the active tag using the result
+  separate. The protected stores in all three examples use
+  `write_range_to_to_list`, reducing the offset difference to zero.
+  Free the local, publish the active tag using the result
   relation and end the call. Return the related first results.
 * protected/mutable_reorder_write_up_activated.v:8–132. Activate
   with 13 on target and 42 on source before the call. The later

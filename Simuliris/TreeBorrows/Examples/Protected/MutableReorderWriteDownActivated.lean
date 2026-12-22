@@ -80,6 +80,9 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
   have hread (z : Int) (s : Scalar) : readRange z 1 (listToHeaplet [s] z) = some [s] := by
     rw [read_range_heaplet_to_list z z 1 _ (Int.le_refl _), Int.sub_self]
     rfl
+  have hwrite (z : Int) (s v : Scalar) : writeRange z z [s] [v] = some [s] := by
+    rw [writeRange, ite_eq_left ⟨Int.le_refl _, Int.le_refl _⟩, Int.sub_self]
+    rfl
   target_apply (.copy _) using target_copy_local [vt] [vt] 1 l l t _ (hread ..) rfl $$ Htag Ht
     as Ht Htag
   source_apply (.copy _) using source_copy_local [vs] [vs] 1 l l t π _ (hread ..) rfl $$ Htag Hs
@@ -100,9 +103,9 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
     show pointerKindToAccessEnsuring .mutRef = .strongly from rfl]
   iapply simExpr_base (Λ := borLang)
   target_apply (.write _ _) using target_write_local _ _ 1 l l [.ptr i ti] t _
-    (write_entire_range _ 1 _ _ rfl rfl) rfl rfl $$ Htag Ht as Ht Htag
+    (hwrite ..) rfl rfl $$ Htag Ht as Ht Htag
   source_apply (.write _ _) using source_write_local _ _ 1 l l [.ptr i ti] t π _
-    (write_entire_range _ 1 _ _ rfl rfl) rfl $$ Htag Hs as Hs Htag
+    (hwrite ..) rfl $$ Htag Hs as Hs Htag
   sim_pures
 
   let L : GMap Loc LogicalProtector := Std.ExtTreeMap.insert ∅ i (.ensuringAccess .strongly)
@@ -139,8 +142,11 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
   source_apply (.copy (.place _ _ _)) using source_copy_local _ [.ptr i ti] 1 l l t π _
     (hread ..) rfl $$ Htag Hs as Hs Htag
   source_pures
+  have hwriteProt (z : Int) (s v : Scalar) : writeRange z z [s] [v] = some [s] := by
+    rw [write_range_to_to_list z z [s] [v] ⟨Int.le_refl _, Int.le_refl _⟩, Int.sub_self]
+    rfl
   source_apply (.write (.place _ _ _) _) using source_write_protected_active _ [.int 42] 1 i i
-    [.int 42] ti π _ c M L (by decide) (write_entire_range _ 1 _ _ rfl rfl) rfl rfl hL hM
+    [.int 42] ti π _ c M L (by decide) (hwriteProt ..) rfl rfl hL hM
     $$ Hcall Hti His as His Hti Hcall
   source_pures
   source_finish
@@ -172,7 +178,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
   obtain ⟨zₜ, rfl⟩ := List.length_eq_one_iff.mp hlen₁
   simp only [ofResult.eq_1]
   source_apply (.write (.place _ _ _) _) using source_write_protected_active _ [zₛ] 1 i i
-    [zₛ] ti π _ c M L (by decide) (write_entire_range _ 1 _ _ rfl rfl) rfl rfl hL hM
+    [zₛ] ti π _ c M L (by decide) (hwriteProt ..) rfl rfl hL hM
     $$ Hcall Hti His as His Hti Hcall
   source_pures
   source_finish
@@ -180,7 +186,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
     (hread ..) rfl $$ Htag Ht as Ht Htag
   target_pures
   target_apply (.write (.place _ _ _) _) using target_write_protected_active _ [zₜ] 1 i i
-    [zₜ] ti _ c M L (by decide) (write_entire_range _ 1 _ _ rfl rfl) rfl rfl hL hM
+    [zₜ] ti _ c M L (by decide) (hwriteProt ..) rfl rfl hL hM
     $$ Hcall Hti Hit as Hit Hti Hcall
   target_pures
   target_finish
