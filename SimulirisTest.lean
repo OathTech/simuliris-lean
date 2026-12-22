@@ -132,3 +132,5 @@ import SimulirisTest.TreeBorrows.StepLaws.StepsReflDelete
 import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualEndcallLaw
 import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualEndcallLaw2
 import SimulirisTest.TreeBorrows.StepLaws.StepsReflEndcall
+import SimulirisTest.TreeBorrows.EarlyProofmode
+import SimulirisTest.TreeBorrows.StepLaws.StepsReadWriteSimple

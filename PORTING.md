@@ -146,9 +146,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/trees_equal/trees_equal_endcall_law.v | TreeBorrows.TreesEqual.TreesEqualEndcallLaw | disabled_tag_remove_call |
 | tree_borrows/trees_equal/trees_equal_endcall_law_2.v | TreeBorrows.TreesEqual.TreesEqualEndcallLaw2 | disabled_tag_access_all_protected_initialized |
 | tree_borrows/step_laws/steps_refl_endcall.v | TreeBorrows.StepLaws.StepsReflEndcall | sim_endcall |
+| tree_borrows/early_proofmode.v | TreeBorrows.EarlyProofmode | log_rel |
+| tree_borrows/step_laws/steps_read_write_simple.v | TreeBorrows.StepLaws.StepsReadWriteSimple | sim_write_public |
 
-One hundred and thirty-four files complete. The next gap is
-`sim_value_result` in `tree_borrows/early_proofmode.v`.
+One hundred and thirty-six files complete. The next gap is
+`create_child_irreversible` in `tree_borrows/trees_equal/trees_equal_create_child.v`.
 
 ## logic/satisfiable.v
 
@@ -2675,3 +2677,38 @@ program and value arguments are available directly to clients.
   the public rule uses `pubCidInterp_preserve_sub` with identity
   subset proofs to change only the tree fields. Iris-Lean proof
   mode does not match these two applications directly.
+
+## tree_borrows/early_proofmode.v and step_laws/steps_read_write_simple.v
+
+* EarlyProofmode lines 15–26 place the three result rules before
+  the tactics. The first two construct the witnesses for the
+  lifted postcondition, the third uses `liftPost_val`.
+  After line 26 the Rocq file matches stacked_borrows/proofmode.v
+  apart from a comment. The 25 remaining rules, 24 named Ltac
+  helpers and tactic forms use the same translation, with natural
+  sizes in place expressions. The same exception 2 applies to
+  environment interpretation, tactic syntax and free-variable
+  enumeration. Imports of the language tactics and instances are
+  public to support the exported scoped commands. Tests include
+  `log_rel`, a failing projection side condition, places, arbitrary
+  results and `sim_apply` on an owned EndCall.
+* Simple steps lines 22–85 bypass tree access at zero size.
+  Invert target steps and construct source steps directly.
+  Source write uses `safe_implies_write_weak` for the empty
+  list. These four rules are exercised by the two-sided rules
+  via `target_apply` and `source_apply`.
+* Lines 86–210. Match a successful read using more-access,
+  preservation and the domain equality. An accessed private
+  location would contradict `protected_priv_loc_does_not_survive_access`.
+  Use public lookup and the two read specifications pointwise.
+  The failed-copy case in the source is commented out.
+* Lines 211–333. Compare the two writes at and outside the
+  addresses written. Use public invalidation at the writing
+  tag, invalidation of other tags elsewhere in the range,
+  and the outside-access lemma beyond it. The two copies of this
+  proof share `public_write_controlled`. In both rules,
+  `access_call_interp` uses `tag_protected_preserved_by_access`
+  and the two well-formedness proofs retain the base steps.
+  The clients apply `rrel_place` and discharge the two value
+  continuations from refl.v:322–351. Exception 2 at import 9
+  exposes LogicalState for the rule signatures.

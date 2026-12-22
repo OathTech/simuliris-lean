@@ -39,3 +39,5 @@ public import Simuliris.TreeBorrows.StepLaws.StepsReflDelete
 public import Simuliris.TreeBorrows.TreesEqual.TreesEqualEndcallLaw
 public import Simuliris.TreeBorrows.TreesEqual.TreesEqualEndcallLaw2
 public import Simuliris.TreeBorrows.StepLaws.StepsReflEndcall
+public import Simuliris.TreeBorrows.EarlyProofmode
+public import Simuliris.TreeBorrows.StepLaws.StepsReadWriteSimple

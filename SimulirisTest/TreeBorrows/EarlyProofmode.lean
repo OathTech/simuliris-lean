@@ -1,0 +1,98 @@
+module
+
+import Simuliris.TreeBorrows.EarlyProofmode
+import Simuliris.TreeBorrows.StepLaws.StepsReflEndcall
+
+namespace Simuliris.TreeBorrows.Test
+open BorLang Iris Iris.BI
+local stepindex Nat
+local bi (IProp GF)
+variable {GF : BundledGFunctors} [SBorGS GF]
+
+local notation "simE" => simExpr (Λ := borLang)
+local notation "simV" => sim (Λ := borLang)
+open scoped SimProof
+
+theorem selectIndex (π : ThreadId) : ⊢ simV rrel π
+    (.proj (.val [.int 0, .int 1]) (.val [.int 1]))
+    tb(if: #[.int 1] then #[.int 1] else #[.int 2]) := by
+  sim_pures
+  sim_val
+  imodintro
+  rw [(rrel_valueRel ..).to_eq]
+  iapply valueRel_int
+
+theorem placeGoal (l : Loc) (t : Tag) (T : Nat) (π : ThreadId)
+    (Φ : Result → Result → IProp GF) :
+    ⊢ Φ (.place l t T) (.place l t T) -∗
+      simV (fun r s => iprop(|==> Φ r s)) π (.place l t T) (.place l t T) := by
+  iintro H
+  sim_val
+  imodintro
+  iexact H
+
+theorem resultGoal (r s : Result) (π : ThreadId) :
+    ⊢ rrel r s -∗ simV rrel π (ofResult r) (ofResult s) := by
+  iintro H
+  sim_val
+  imodintro
+  iexact H
+
+theorem underEndCall (c : CallId) (π : ThreadId) (Φ : Expr → Expr → IProp GF) :
+    ⊢ c @@ ∅ -∗ Φ tb(#[☠]) tb(#[☠]) -∗
+      simE Φ π (.endCall (.val [.callId c])) (.endCall (.val [.callId c])) := by
+  iintro Hc H
+  sim_apply (.endCall _) (.endCall _) using sim_endcall_own c π _ $$ Hc as
+  iexact H
+
+theorem underLet (π : ThreadId) :
+    ⊢ simV rrel π tb(let: x := #[.int 1] in x) tb(let: x := #[.int 1] in x) := by
+  sim_bind_val (.val _) (.val _)
+  sim_val
+  sim_pures
+  sim_val
+  imodintro
+  rw [(rrel_valueRel ..).to_eq]
+  iapply valueRel_int
+
+theorem variableGoal : ⊢ logRel (GF := GF) tb(let: x := y in x) tb(y) := by
+  log_rel
+  iintro %r %s #H !> %π -
+  sim_pures
+  sim_val
+  imodintro
+  iframe H
+
+theorem impossibleFree (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp GF) :
+    ⊢ simE Φ π e (.free (ofResult (.val []))) := by
+  discr_source
+  contradiction
+
+-- Repetition may not step a projection with an unsolved bound.
+theorem invalidIndex (v : Value) (π : ThreadId) (Φ : Expr → Expr → IProp GF) :
+    ⊢ simE Φ π (.proj (.val v) (.val [.int (-1)])) tb(#[☠]) -∗
+      simE Φ π (.proj (.val v) (.val [.int (-1)])) tb(#[☠]) := by
+  iintro H
+  fail_if_success target_while
+  sim_pures
+  iexact H
+
+#print axioms invalidIndex
+#print axioms tac_sim_bind
+#print axioms tac_sim_bind_val
+#print axioms tac_sim_place
+#print axioms tac_sim_result
+#print axioms tac_target_red_pure
+#print axioms tac_source_red_pure
+#print axioms selectIndex
+#print axioms variableGoal
+#print axioms underLet
+#print axioms underEndCall
+#print axioms sim_value_result
+#print axioms sim_place_result
+#print axioms sim_result
+#print axioms placeGoal
+#print axioms resultGoal
+#print axioms impossibleFree
+
+end Simuliris.TreeBorrows.Test
