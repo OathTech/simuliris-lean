@@ -257,18 +257,14 @@ theorem of_to_call (e : Expr) (f : FName) (v : Val) (h : toCall e = some (f, v))
     ofCall f v = e := by
   cases e <;> simp only [toCall, reduceCtorEq] at h
   rename_i e₁ e₂
-  unfold toFName at h
-  split at h
-  · rename_i g hg
-    obtain ⟨v', hv, he⟩ := Option.map_eq_some_iff.mp h
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-    split at hg
-    · rename_i fn hfn
-      obtain rfl := Option.some.inj hg
-      rw [← of_to_val e₁ _ hfn, ← of_to_val e₂ _ hv]
-      rfl
-    · contradiction
-  · contradiction
+  cases e₁ <;> simp only [toFName, toVal, reduceCtorEq] at h
+  rename_i w
+  cases w <;> try contradiction
+  rename_i l
+  cases l <;> simp only [reduceCtorEq] at h
+  cases e₂ <;> simp only [Option.map_none, Option.map_some, reduceCtorEq] at h
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h)
+  rfl
 
 deriving instance DecidableEq for LockState
 attribute [rocq_alias simuliris.simulang.lang.simp_lang.lock_state_eq_dec] instDecidableEqLockState
@@ -911,7 +907,7 @@ theorem stateInitHeap_empty (l : Loc) (v : Val) (σ : State) : stateInitHeap l 0
 theorem stateInitHeap_singleton (l : Loc) (v : Val) (σ : State) :
     stateInitHeap l 1 v σ = stateUpdHeap (·.insert l (.read 0, v)) σ := by
   cases σ
-  simp [stateInitHeap, stateUpdHeap, heapArray_singleton, singleton_union]
+  simp [stateInitHeap, stateUpdHeap, heapArray, singleton_union]
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.free_mem]
 def freeMem (l : Loc) (n : Nat) (σ : Heap) : Heap :=

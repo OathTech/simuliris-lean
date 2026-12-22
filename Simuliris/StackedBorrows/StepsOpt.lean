@@ -1821,7 +1821,7 @@ theorem sim_alloc_local (T : Ty) (Φ : Expr → Expr → IProp GF) (π : ThreadI
   ihave %hw := borInterp_get_stateWf $$ Hbor
   imodintro
   isplitr
-  · exact pure_intro ⟨_, _, _, alloc_base_step Pₜ σₜ T⟩
+  · exact pure_intro ⟨_, _, _, BaseStep.headImpure σₜ _ _ _ _ _ _ _ _ _ (.alloc _ _) (.alloc _ _)⟩
   iintro %eₜ' %efsₜ %σₜ' %ht
   obtain ⟨rfl, rfl, rfl⟩ := head_alloc_inv _ _ _ _ _ _ ht
   let lₛ : Loc := (freshBlock σₛ.shp, 0)
@@ -1830,7 +1830,7 @@ theorem sim_alloc_local (T : Ty) (Φ : Expr → Expr → IProp GF) (π : ThreadI
   have hs : BaseStep Pₛ (.alloc T) σₛ (.place lₛ (.tagged σₜ.snp) T) σₛ' [] := by
     dsimp only [σₛ']
     rw [← hp.2.1]
-    exact alloc_base_step Pₛ σₛ T
+    exact .headImpure σₛ _ _ _ _ _ _ _ _ _ (.alloc _ _) (.alloc _ _)
   imod borInterp_alloc_local _ _ T (base_step_wf _ _ _ _ _ _ ht hw.1)
     (base_step_wf _ _ _ _ _ _ hs hw.2) $$ Hbor with ⟨Hbor, Htag, Ht, Hs⟩
   imodintro

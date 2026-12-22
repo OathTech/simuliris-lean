@@ -202,7 +202,8 @@ theorem logRel_initcall : ⊢ logRel .initCall .initCall := by
   iapply sim_cid_make_public $$ Hc
   iintro #Hsc
   solve_rrel_refl
-  icases scRel_cid_source $$ Hsc with ⟨-, H⟩
+  rw [scRel]
+  icases Hsc with ⟨-, H⟩
   iexact H
 
 @[rocq_alias simuliris.stacked_borrows.refl.log_rel_endcall]

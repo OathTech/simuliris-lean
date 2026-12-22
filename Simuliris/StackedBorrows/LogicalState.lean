@@ -242,8 +242,8 @@ theorem stateRel_upd_priv_target (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : Ca
   simp only [stateUpdMem]
   isplitr
   · ipureintro
-    rw [← partialMap_insert, hd]
-    exact (dom_map_insert_isSome (D := GSet Loc) σₜ.shp l sc hsome).symm
+    rw [dom_insert_lookup _ _ _ hsome]
+    exact hd
   iframe %hs %hp %hn %hc
   iintro %l' %h
   by_cases he : l' = l
@@ -271,8 +271,8 @@ theorem stateRel_upd_priv_source (Mtag : TagMap) (Mₜ : TaggedHeap) (Mcall : Ca
   isplitr
   · ipureintro
     have hsrc : σₛ.shp[l]?.isSome := by rw [← mem_dom, hd, mem_dom]; exact hsome
-    rw [← partialMap_insert, ← hd]
-    exact dom_map_insert_isSome (D := GSet Loc) σₛ.shp l sc hsrc
+    rw [dom_insert_lookup _ _ _ hsrc]
+    exact hd
   iframe %hs %hp %hn %hc
   iintro %l' %h
   by_cases he : l' = l

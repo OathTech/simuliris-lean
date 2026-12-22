@@ -247,7 +247,7 @@ theorem initMem_lookup (l : Loc) (n : Nat) (h : Mem) :
           have := shiftLoc_inj l (he.trans (shiftLoc_zero_nat l).symm)
           omega
     · intro l' ho
-      rw [lookup_insert_ne (by simpa using ho 0 (by omega))]
+      rw [lookup_insert_ne (by simpa only [shiftLoc_zero_nat] using ho 0 (by omega))]
       apply ih₂
       intro j hj
       rw [← shift]
@@ -295,7 +295,7 @@ theorem initStacks_lookup (α : Stacks) (l : Loc) (n : Nat) (t : Tag) :
           have := shiftLoc_inj l (he.trans (shiftLoc_zero_nat l).symm)
           omega
     · intro l' ho
-      rw [lookup_insert_ne (by simpa using ho 0 (by omega))]
+      rw [lookup_insert_ne (by simpa only [shiftLoc_zero_nat] using ho 0 (by omega))]
       apply ih₂
       intro j hj
       rw [← shift]

@@ -138,7 +138,10 @@ theorem subst_val_twice_exchange (e : Expr) (x₁ x₂ : Ident) (v₁ v₂ : Val
     subst x₁ (.val v₁) (subst' (.named x₂) (.val v₂) e) =
       subst x₂ (.val v₂) (subst' (.named x₁) (.val v₁) e) := by
   dsimp only [subst']
-  induction e using expr_ind <;> simp only [subst, *] <;> try rfl
+  induction e using Expr.rec (motive_2 := fun el =>
+    substList x₁ (.val v₁) (substList x₂ (.val v₂) el) =
+      substList x₂ (.val v₂) (substList x₁ (.val v₁) el)) <;>
+    simp only [subst, substList, *] <;> try rfl
   case var y =>
     by_cases h : y = x₁
     · subst y
@@ -149,13 +152,6 @@ theorem subst_val_twice_exchange (e : Expr) (x₁ x₂ : Ident) (v₁ v₂ : Val
     simp [h, h', subst]
   case let_ b a e _ ih =>
     split <;> split <;> first | rfl | rw [ih]
-  case case_ e el _ hall =>
-    congr 1
-    induction el with
-    | nil => rfl
-    | cons a el ih =>
-      rw [substList, substList, substList, substList, hall _ List.mem_cons_self,
-        ih (fun y hy => hall _ (List.mem_cons_of_mem _ hy))]
 
 -- The same four constructors finish each of the four size cases in the source.
 private theorem swapped_steps (x₁ x₂ : Ident) (l₁ : Loc) (tg₁ : Tag) (sz₁ : Nat)

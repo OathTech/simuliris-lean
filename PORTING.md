@@ -430,6 +430,13 @@ program and value arguments are available directly to clients.
   partial inverse construction, maximum fold for positives and product
   embedding. `posBound_toNat` gives the maximum update law. `is_fresh`
   proves the finite set version used by allocation.
+* **Lean idiom (2), locations.v:70–71.** For an arbitrary integer `i`,
+  Rocq closes `Loc b 0 +ₗ i = Loc b i` by reflexivity. Lean cannot
+  reduce `0 + i` until it knows the constructor of `i`. The corresponding
+  `mk_locAdd` uses integer addition's left identity. It also supplies
+  the conversion in `heapbij.v` (`alloc_rel_free`, `heapbij_insertN`)
+  and `logical_heap.v` (`heap_block_size_rel_init_mem`,
+  `heap_block_size_inj`, `heap_block_size_lookup`, `heap_free`).
 
 ## simulang/lang.v and simulang/wf.v
 
@@ -1780,6 +1787,12 @@ program and value arguments are available directly to clients.
   equations (exception 2).
 * Language lines 16–293 keep the two records, closedness lemmas, both
   result cases and the explicit Boolean decision with list recursion.
+  In `isClosed_subst` (lines 41–49), the second motive of `Expr.rec`
+  proves the statement for a list of branches. It corresponds to
+  the list induction inside Rocq's local fixpoint. Lean generates
+  this nested recursor from the syntax (exception 2). Tree Borrows
+  uses the same pattern at lang.v:38–46 and in the substitution
+  exchange at read_read_reorder/read_reorder.v:91–107.
   The twenty tree codes include 23 for fork and 24 for while. The five
   discrete OFEs work for arbitrary step indices as in `Check @stateO`.
   Lines 297–465 use separate inversions of the pure and memory steps.

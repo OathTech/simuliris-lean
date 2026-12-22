@@ -1972,11 +1972,12 @@ theorem writeMem_lookup (l : Loc) (vl : Value) (h : Mem) :
           have := shiftLoc_inj l ((shiftLoc_zero l).trans e)
           omega
       | succ i =>
-        rw [List.getElem?_cons_succ, ← ih₁ _ (by omega), show l +ₗ 1 +ₗ i = l +ₗ (1+i : Nat) from shiftLoc_assoc_nat l 1 i, Nat.add_comm 1]
+        rw [List.getElem?_cons_succ, ← ih₁ _ (by omega), shiftLoc_assoc,
+          ← Int.natCast_one, ← Int.natCast_add, Nat.add_comm 1]
     · intro l' out
       rw [ih₂ _ ?_, lookup_insert_ne (by simpa using out 0 (by omega))]
       intro i hi
-      rw [show l +ₗ 1 +ₗ i = l +ₗ (1+i : Nat) from shiftLoc_assoc_nat l 1 i]
+      rw [shiftLoc_assoc, ← Int.natCast_one, ← Int.natCast_add]
       exact out _ (by omega)
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.write_mem_lookup_outside]

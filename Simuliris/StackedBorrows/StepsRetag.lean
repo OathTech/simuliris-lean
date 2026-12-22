@@ -531,10 +531,13 @@ theorem activeSRO_elem_of (t : PtrId) (stk : Stack) (h : t ∈ activeSRO stk) :
   induction stk with
   | nil => simp [activeSRO] at h
   | cons x xs ih =>
-    obtain ⟨hx, he⟩ := (activeSRO_cons_elem_of _ _ _).mp h
-    rcases he with ht | hin
-    · exact ⟨0, x, rfl, ht, hx, fun _ _ hj => by omega⟩
-    · obtain ⟨i, it, hi, ht, hp, earlier⟩ := ih hin
+    cases hx : x.perm <;> simp [activeSRO, hx] at h
+    cases ht : x.tg <;> simp [ht] at h
+    case' tagged =>
+      rcases h with rfl | h
+      · exact ⟨0, x, rfl, ht, hx, fun _ _ hj => by omega⟩
+    all_goals
+      obtain ⟨i, it, hi, ht, hp, earlier⟩ := ih h
       refine ⟨i.succ, it, hi, ht, hp, ?_⟩
       intro j jt lt eq
       cases j with
@@ -563,7 +566,7 @@ theorem findGranting_incompatible_activeSRO (stk : Stack) (t : Tag) (ti : PtrId)
   induction stk generalizing idx with
   | nil => simp [activeSRO] at hd
   | cons it stk ih =>
-    obtain ⟨hp, hx⟩ := (activeSRO_cons_elem_of _ _ _).mp hd
+    cases hp : it.perm <;> simp [activeSRO, hp] at hd
     have no : ¬ matchedGrant .write t it := by simp [matchedGrant, hp, grants]
     rw [findGranting, listFind, ite_eq_right no] at h
     cases he : listFind (matchedGrant .write t) stk with
@@ -571,11 +574,9 @@ theorem findGranting_incompatible_activeSRO (stk : Stack) (t : Tag) (ti : PtrId)
     | some kv =>
       rw [he] at h
       cases h
-      apply (activeSRO_cons_elem_of _ _ _).mpr
-      refine ⟨hp, ?_⟩
-      rcases hx with eq | hin
-      · exact .inl eq
-      · exact .inr (ih kv.1 hin (by rw [findGranting, he]; rfl))
+      cases ht : it.tg <;> simp [activeSRO, hp, ht] at hd ⊢
+      · exact hd.imp_right fun hin => ih kv.1 hin (by rw [findGranting, he]; rfl)
+      · exact ih kv.1 hd (by rw [findGranting, he]; rfl)
 
 @[rocq_alias simuliris.stacked_borrows.steps_retag.find_first_write_incompatible_active_SRO]
 theorem findFirstWriteIncompatible_activeSRO (stk : Stack) (pm : Permission) (idx : Nat)
@@ -793,7 +794,7 @@ theorem tagOnTop_shr_activeSRO (α : Stacks) (l : Loc) (t : PtrId)
   obtain ⟨pro, he⟩ := ht
   obtain ⟨stk, hs, h⟩ := Option.bind_eq_some_iff.mp he
   obtain ⟨_, rfl⟩ := List.head?_eq_some_iff.mp h
-  exact ⟨_, hs, (activeSRO_cons_elem_of _ _ _).mpr ⟨rfl, .inl rfl⟩⟩
+  exact ⟨_, hs, by simp [activeSRO]⟩
 
 @[rocq_alias simuliris.stacked_borrows.steps_retag.retag_nxtp_change]
 theorem retag_nxtp_change (α : Stacks) (cids : CallIdSet) (c : CallId) (nxtp : PtrId)

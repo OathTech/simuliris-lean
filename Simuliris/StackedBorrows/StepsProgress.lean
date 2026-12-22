@@ -144,7 +144,7 @@ theorem readMem_is_Some' (l : Loc) (n : Nat) (h : Mem) :
       constructor
       · intro blk
         obtain ⟨v, he⟩ := Option.isSome_iff_exists.mp (mem_dom.mp
-          (show x ∈ dom h by simpa using blk 0 (by omega)))
+          (show x ∈ dom h by simpa only [shiftLoc_zero_nat] using blk 0 (by omega)))
         rw [he, Option.bind_some]
         apply (ih acc v rfl).mp
         intro i hi

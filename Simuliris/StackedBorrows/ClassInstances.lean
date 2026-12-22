@@ -156,7 +156,7 @@ theorem of_result_place (r : Result) (l : Loc) (tg : Tag) (T : Ty)
 @[rocq_alias simuliris.stacked_borrows.class_instances.to_val_of_result]
 theorem to_val_of_result (r : Result) :
     Simuliris.toVal (Λ := borLang) (ofResult r) = some r := by
-  rw [language_to_val_eq, to_of_result]
+  simp only [Simuliris.toVal, borLang, toClass, to_of_result]
 
 @[rocq_alias simuliris.stacked_borrows.class_instances.solve_sub_redexes_are_values]
 meta def solveSubRedexesAreValues : Lean.Elab.Tactic.TacticM Unit := do

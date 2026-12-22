@@ -51,8 +51,13 @@ attribute [rocq_alias simuliris.tree_borrows.lang.bor_lang.cst] Config.cst
 @[rocq_alias simuliris.tree_borrows.lang.bor_lang.is_closed_subst]
 theorem isClosed_subst (xs : List Ident) (e : Expr) (x : Ident) (es : Expr)
     (he : isClosed xs e) (hx : x ∉ xs) : subst x es e = e := by
-  induction e using expr_ind generalizing xs <;>
-    simp only [isClosed, Bool.and_eq_true, decide_eq_true_eq, subst] at he ⊢ <;> try rfl
+  induction e using Expr.rec (motive_2 := fun el =>
+      ∀ ys, isClosedList ys el → x ∉ ys → substList x es el = el) generalizing xs
+  case nil => rfl
+  case cons u el ih ih' ys h hn =>
+    rw [isClosedList, Bool.and_eq_true] at h
+    rw [substList, ih ys h.1 hn, ih' ys h.2 hn]
+  all_goals simp only [isClosed, Bool.and_eq_true, decide_eq_true_eq, subst] at he ⊢ <;> try rfl
   case var y =>
     rw [ite_eq_right (fun h : y = x => hx (h ▸ he))]
   case let_ b a e ih₁ ih₂ =>
@@ -62,17 +67,6 @@ theorem isClosed_subst (xs : List Ident) (e : Expr) (x : Ident) (es : Expr)
       rw [ih₂ _ he.2]
       cases b <;> simp_all [binderList]
     · rfl
-  case case_ a el ih hall =>
-    rw [ih xs he.1 hx]
-    congr 1
-    have h := he.2
-    clear he
-    induction el with
-    | nil => rfl
-    | cons u el ih' =>
-      rw [isClosedList, Bool.and_eq_true] at h
-      rw [substList, hall u List.mem_cons_self xs h.1 hx,
-        ih' (fun v hv => hall v (List.mem_cons_of_mem _ hv)) h.2]
   all_goals
     congr 1 <;> apply_assumption <;> first | assumption | exact he.1 | exact he.2
 
