@@ -2,7 +2,8 @@
 
 This is an independent Lean port of [Simuliris at 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9).
 All 171 files in the [source inventory](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/_RocqProject)
-have Lean counterparts. The [correspondence guide](PORTING.md) maps
+have Lean counterparts. The [paper index](PAPERS.md) links the Simuliris
+and Tree Borrows results to their Lean proofs. The [correspondence guide](PORTING.md) maps
 source files to modules, follows the proof arguments and records the
 differences. In particular, Iris-Lean's BI uses natural step indices.
 The affected simulation interfaces specialize to that case.
@@ -104,7 +105,7 @@ The correctness checks are a successful build, inspection of
 `propext`, `Classical.choice` and `Quot.sound` are standard) and isolated
 kernel replay with `lake check`. Replay with the sandbox disabled is
 a diagnostic only. For source review, the optional [comparison tool](review/README.md)
-pairs declarations, compares imports and declaration order, and lists
+pairs declarations, compares imports, declaration order and opacity, and lists
 lemma references in both compiled proofs. Its `--programs` option
 compares the syntax of the compiled example programs.
 

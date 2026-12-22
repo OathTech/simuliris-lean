@@ -15,11 +15,9 @@ definitions. Lean uses implicit arguments for terms recovered by
 unification where the source proof uses `eapply` or `iApply`. The
 application with `@` exposes those arguments (exception 2).
 
-For a first review, start at the [inventory](#coverage), the
-[notation index](#reading-rocq-names) or the [adequacy argument](#simulationadequacyv).
-The pinned [Simuliris paper index](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/README.md)
-and [Tree Borrows index](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/theories/tree_borrows/README.md)
-give the Rocq names for the examples.
+For a first review, start at the [paper results](PAPERS.md), the
+[inventory](#coverage), the [notation index](#reading-rocq-names)
+or the [adequacy argument](#simulationadequacyv).
 
 The exception numbers distinguish upstream corrections (1), changes of
 encoding required by Lean (2), client requirements (3) and specializations
@@ -223,9 +221,9 @@ carry aliases too. For syntax that expands directly, use this index
 | simulang/logical_heap.v:195 | `block_size` | Local `block_size` fixes the heap names. |
 | simulang/notation.v:13–16,110–113 | `Seq`, `SeqEctx`, `Alloc`, `Free`, `NONE`, `NONEV`, `SOME`, `SOMEV` | The first four take parenthesized operands. Use `sl` for option expressions and `sv` for option values. |
 | simulang/gen_refl.v:17–18, pure_refl.v:13–14, globalbij.v:15–16, log_rel_structural.v:10–11, heapbij.v:40 | `val_rel`, `log_rel` | Local `vrel` and `lrel`. Heapbij needs only `vrel`. |
-| simulang/simple_inv/inv.v:17–18 and na_inv/inv.v:67–68 | `val_rel`, `log_rel` | The same names scoped to the corresponding invariant. |
+| simulang/simple_inv/inv.v:17–18 and na_inv/inv.v:67–68 | `val_rel`, `log_rel` | Open the corresponding namespace for the scoped notations `val_rel` and `log_rel`. |
 | stacked_borrows/notation.v:45,96 and tree_borrows/notation.v:79 | `int`, `Skip` | `sbt(int)`, `sb(Skip)` and `tb(Skip)`. |
-| stacked_borrows/logical_state.v:111 and tree_borrows/logical_state.v:182 | `state_rel` | The local notation fixes the scalar relation in `BijectionLemmas`. Its earlier definition carries the alias. |
+| stacked_borrows/logical_state.v:111 and tree_borrows/logical_state.v:182 | `state_rel` | The local notation supplies the scalar relation parameter `R` in `BijectionLemmas`. Its earlier definition carries the alias. |
 | stacked_borrows/inv_accessors.v:16 and tree_borrows/inv_accessors.v:17–18 | `bor_interp`, `bor_interp_inner` | Local notation supplies `scRel`. Only Tree Borrows has the inner interpretation. |
 | tree_borrows/bor_semantics.v:1011 | `unwrap` | Local `unwrap` supplies the equality proof to `unpackOption`. |
 
