@@ -85,6 +85,12 @@ theorem impossibleFree (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp 
   discr_source
   contradiction
 
+theorem impossibleFreeSource (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp GF) :
+    ⊢ simE Φ π e (.free (ofResult (.val []))) := by
+  to_source
+  discr_source
+  contradiction
+
 -- Repetition may not step a projection with an unsolved bound.
 theorem invalidIndex (v : Value) (π : ThreadId) (Φ : Expr → Expr → IProp GF) :
     ⊢ simE Φ π (.proj (.val v) (.val [.int (-1)])) tb(#[☠]) -∗
@@ -112,5 +118,6 @@ theorem invalidIndex (v : Value) (π : ThreadId) (Φ : Expr → Expr → IProp G
 #print axioms placeGoal
 #print axioms resultGoal
 #print axioms impossibleFree
+#print axioms impossibleFreeSource
 
 end Simuliris.TreeBorrows.Test

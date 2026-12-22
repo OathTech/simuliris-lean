@@ -26,8 +26,10 @@ or the [adequacy argument](#simulationadequacyv).
 
 The exception numbers distinguish upstream corrections (1), changes of
 encoding required by Lean (2), client requirements (3) and specializations
-due to gaps in Iris-Lean (4). The [SimuLang application tactic](#simulangproofmodev)
-has one upstream correction. The other exceptions are 2 and 4. The
+due to gaps in Iris-Lean (4). The upstream corrections affect
+[SimuLang application](#simulangproofmodev) and
+[`discr_source` in both borrow models](#stacked_borrowsproofmodev).
+The other exceptions are 2 and 4. The
 step-index restrictions are localized in [Sim and SimE](#simulationsimulationv),
 [SimuLang's paired-list laws](#simulangbasev-and-simulanglocationsv)
 and the [Stacked](#stacked_borrowstkmap_viewv) and
@@ -2329,6 +2331,33 @@ program and value arguments are available directly to clients.
   introduction patterns. Only the final subgoal gets those patterns.
   Tests cover projection, case, result binding, two local copies,
   and stopping at a negative projection index.
+* **Upstream correction (1), line 563.** The `source_red` pattern
+  has two arguments. It needs three (simulation/slsls.v:900–901).
+  This also affects tree_borrows/early_proofmode.v:576. Replacing
+  `source_red _ _` with `source_red _ _ _` lets the tactic apply
+  `source_red_safe_implies` after `to_source`. Lean matches the
+  judgment directly. `impossibleFreeSource` checks this in each
+  language. To reproduce the failure at the pin, run the following
+  with either proof-mode import.
+
+  ```coq
+  From simuliris.simulation Require Import lifting.
+  From simuliris.stacked_borrows Require Import proofmode.
+  Section Probe.
+  Context `{!sborGS Σ}.
+  Lemma impossibleFree π e (Φ : expr → expr → iProp Σ) :
+    ⊢ e ⪯{π} (Free (of_result (ValR []))) [{ Φ }].
+  Proof.
+    to_source. Fail discr_source.
+    iApply source_red_safe_implies. iIntros "%H".
+    destruct H as (? & ? & ? & ?). discriminate.
+  Qed.
+  End Probe.
+  ```
+
+  For Tree Borrows replace `stacked_borrows Require Import proofmode`
+  with `tree_borrows Require Import early_proofmode`.
+
 * Lines 554–628 (exception 2). `discr_source` synthesizes a consequence
   independent of state and program and splits the resulting facts.
   The two reach tactics use the selected evaluation context.
@@ -3166,7 +3195,9 @@ program and value arguments are available directly to clients.
   After line 26 the Rocq file matches stacked_borrows/proofmode.v
   apart from a comment. The 25 remaining rules, 24 named Ltac
   helpers and tactic forms use the same translation, with natural
-  sizes in place expressions. The same exception 2 applies to
+  sizes in place expressions. Line 576 shares the
+  [`discr_source` correction (1)](#stacked_borrowsproofmodev).
+  The same exception 2 applies to
   environment interpretation and tactic syntax. Line 636 uses
   the same string enumeration as Stacked Borrows line 623. Both
   tactics reduce transparent helpers inside expressions and case

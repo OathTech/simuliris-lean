@@ -86,6 +86,12 @@ theorem impossibleFree (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp 
   discr_source
   contradiction
 
+theorem impossibleFreeSource (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp GF) :
+    ⊢ simE Φ π e (.free (ofResult (.val []))) := by
+  to_source
+  discr_source
+  contradiction
+
 theorem bothCopies (l : Loc) (t : PtrId) (T : Ty) (v w : Value) (π : ThreadId)
     (hv : v.length = tsize T) (hw : w.length = tsize T) :
     ⊢ t $$ᵏ .local_ -∗ l ↦t∗[.local_]{t} v -∗ l ↦s∗[.local_]{t} w -∗ valueRel v w -∗
@@ -123,5 +129,6 @@ theorem invalidIndex (v : Value) (π : ThreadId) (Φ : Expr → Expr → IProp G
 #print axioms placeGoal
 #print axioms resultGoal
 #print axioms impossibleFree
+#print axioms impossibleFreeSource
 
 end Simuliris.StackedBorrows.Test
