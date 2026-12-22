@@ -798,8 +798,9 @@ theorem pubCid_endCall (σₛ σₜ : State) (c : CallId)
     ⊢ pubCid c -∗ pubCidInterp σₜ σₛ -∗ c @@ ∅ ∗
       pubCidInterp ⟨σₜ.shp, σₜ.strs, σₜ.scs \ {c}, σₜ.snp, σₜ.snc⟩
         ⟨σₛ.shp, σₛ.strs, σₛ.scs \ {c}, σₛ.snp, σₛ.snc⟩ := by
-  unfold pubCidInterp pubCid
+  unfold pubCidInterp
   iintro #Hpublic ⟨%M, Hauth, Hpub⟩
+  unfold pubCid
   ihave %hl := ghost_map_lookup $$ Hauth Hpublic
   icases (bigSepM_delete hl).mp $$ Hpub with ⟨⟨Hc, -⟩, Hrest⟩
   unfold callIdIsPublic
@@ -830,7 +831,7 @@ theorem pubCid_endCall (σₛ σₜ : State) (c : CallId)
 @[rocq_alias simuliris.tree_borrows.logical_state.call_id_make_public]
 theorem callId_make_public (σₛ σₜ : State) (c : CallId) :
     ⊢ pubCidInterp σₜ σₛ -∗ c @@ ∅ ==∗ pubCid c ∗ pubCidInterp σₜ σₛ := by
-  unfold pubCidInterp pubCid
+  unfold pubCidInterp
   iintro ⟨%M, Hauth, Hpub⟩ Hcall
   cases hl : get? M c with
   | some u =>
@@ -846,6 +847,7 @@ theorem callId_make_public (σₛ σₜ : State) (c : CallId) :
     imod ghost_map_insert c () hl $$ Hauth with ⟨Hauth, Hel⟩
     imod ghost_map_elem_persist $$ Hel with #Hpublic
     imodintro
+    unfold pubCid
     iframe Hpublic
     iexists Iris.Std.insert M c ()
     iframe Hauth

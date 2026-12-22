@@ -208,8 +208,12 @@ and the [Stacked](#stacked_borrowstkmap_viewv) and
 | tree_borrows/read_read_reorder/equivalence_def.v | [TreeBorrows.ReadReadReorder.EquivalenceDef](Simuliris/TreeBorrows/ReadReadReorder/EquivalenceDef.lean) | eventually_equal |
 | tree_borrows/read_read_reorder/read_reorder.v | [TreeBorrows.ReadReadReorder.ReadReorder](Simuliris/TreeBorrows/ReadReadReorder/ReadReorder.lean) | read_reorder |
 
-All 171 files in `_RocqProject` have counterparts. The sections below
-record the coverage, evidence and differences for each group.
+All 171 files in `_RocqProject` have counterparts. A recursive count of
+`theories/` at the pin finds 172 Rocq files. The extra
+`tree_borrows/helpers.v` lies outside the inventory and no active
+module imports it. The listed `stacked_borrows/helpers.v` is included.
+The sections below record the coverage, evidence and differences for
+each group.
 
 ## Reading Rocq names
 
@@ -264,6 +268,20 @@ uses `filter_cons_True` and `filter_cons_False`. In the tests,
 `subG_heapSig` and `subG_sheapSig` (`simulang/logical_heap.v:26`,
 `simulang/primitive_laws.v:32`). Separate `#guard` checks evaluate
 the concrete slot numbers. Such checks never supply a proof.
+
+Equality decisions and countability remain separate instances
+(exception 2). The class in stdpp/countable.v:11–15 takes an
+`EqDecision` dictionary. Iris-Lean's `Pos.Countable` in
+Iris/Std/Positives.lean:407–410 requires only the encoding, decoding
+and inverse law. Thus countability need not invoke the separately
+ported equality decisions for `LockState` (simulang/lang.v:217,232),
+`Result` (stacked_borrows/lang.v:265,269 and tree_borrows/lang.v:273,277),
+`EncExprLeaf` (tree_borrows/lang.v:182–211) or `AccessKind`
+(tree_borrows/lang_base.v:230–243). In particular,
+`Std/FiniteMapFold.lean` uses countability of the map values without
+asking for their equality decision at tree_borrows/bor_semantics.v:854–866.
+The language tests check by reflexivity that inference selects each
+of the five named decisions.
 
 In the other direction, Lean treats proofs of the same proposition
 as definitionally equal (exception 2). Proof fields have theorem
@@ -623,6 +641,8 @@ program and value arguments are available directly to clients.
   `least_fixpoint_ne'` required by Rocq even though Iris-Lean's
   instance is unconditional (`BI/Lib/Fixpoint.lean:36–47`).
   At line 341, `sim_proper` gives congruence in all four arguments.
+  `SimulirisTest/Slsls.lean` applies it with pointwise equality of
+  value postconditions and equalities for the thread and expressions.
   Rocq's `setoid_rewrite` selects it when rewriting the projections
   of the zipped map in `simulang/log_rel_structural.v:95–98` and both
   borrow versions at lines 106–109. Lean rewrites by equality under
@@ -1241,8 +1261,10 @@ program and value arguments are available directly to clients.
   to change the predicate on other blocks. Insertion first excludes
   both collisions via the respective full size tokens. It then extends
   the authoritative set and pairs the value relation with the combined
-  vectors. Global insertion is finite-map induction with singleton
-  vectors. The last result uses access and size exclusion.
+  vectors. The type of `extend` keeps `heapbijAuth` and `blockRel` intact,
+  so introducing the new persistent element uses `blockRel_persistent`.
+  Global insertion is finite-map induction with singleton vectors.
+  The last result uses access and size exclusion.
 
 ## simulang/globalbij.v
 
@@ -1268,7 +1290,11 @@ program and value arguments are available directly to clients.
   global conjunct. The external relation ignores the thread ID.
 * Lines 38–192. Each order has its own proof from
   `sim_lift_base_step_both`, `pool_safe_implies`, `heapbij_access`
-  and a full `allocRel_read`. The SC load leaves the heaps unchanged.
+  and a full `allocRel_read`. As at lines 43, 64, 86, 115, 135, 155
+  and 184, introduce the whole location relation as persistent before
+  splitting it. Iris-Lean needs an explicit `rw [locRel]` between
+  these two operations to expose the separating conjunction
+  (exception 2). The SC load leaves the heaps unchanged.
   Non-atomic loads change the reader count in both heaps. Stores
   either write immediately or keep the old related values while
   taking the writer lock. The first non-atomic steps invoke their
@@ -1282,8 +1308,10 @@ program and value arguments are available directly to clients.
   lemmas take checked BI context splits. The Lean tactic supplies the
   name and freshness check for a new persistent entry. Load and store
   use `lookup_split_boxed` to reconstruct the environment before
-  eliminating the persistence flag. Free uses its remainder
-  even when the entry was persistent, matching `envs_delete true`.
+  eliminating the persistence flag. Free uses `maybe_persistent` on
+  the flagged relation, applies the continuation to the remaining
+  environment and only then eliminates the flag. It removes even
+  a persistent entry, matching `envs_delete true`.
   The tactic syntax is scoped to `SimpleInv`. Tests cover name clashes,
   unequal orders, a store followed by a read through the same persistent
   bijection, continuation resources and the insertion followed by
@@ -1441,6 +1469,9 @@ program and value arguments are available directly to clients.
   block pair. To close it, new entries must be covered and all other
   blocks must preserve `AllocRelPred`. The store support instance is
   specific to the first non-atomic phase.
+* Lines 123, 163, 214, 272, 367 and 416 introduce the persistent
+  location relation before exposing its block and offset components,
+  as in [the simple invariant](#simulangsimple_invinvv) (exception 2).
 * Lines 116–238. The two exploit rules use pool safety, ghost lookup,
   the corresponding combined-state lemma and `allocRel_remove_frac`.
   A read splits the remaining share. `read_complement` proves the
@@ -1742,7 +1773,9 @@ program and value arguments are available directly to clients.
   membership and `bigSepS_delete` to open and restore a single pair.
   Insertion proves absence on each side from `pointsto_valid_2` and
   `DFrac.valid_op_own` before extending the authority and inserting
-  in the separating conjunction.
+  in the separating conjunction. At lines 108–110, the local type of
+  `extend` keeps both assertions in the Simuliris vocabulary, so
+  `#Helem` uses `genHeapBijElem_persistent` from line 47.
 * Lines 115–134 allocate the empty authority by name before packing
   the instance. No other module at the pin imports this file. The
   client uses byte-string and natural keys, Boolean and natural
@@ -2014,15 +2047,18 @@ program and value arguments are available directly to clients.
   Iris-Lean's order premise to inclusion and supplies its extra
   left-projection law. The converse of `tkmapViewRel_exists` inducts
   on the fragment with the absent-key invariant.
-* Lines 90, 148, 181–205 and 477 (exception 2). The local canonical
-  structure becomes a relation and an `IsViewRel` proof. Public
-  abbreviations refer to both, so they use protected names. As with
+* Lines 82, 90, 148, 181–205 and 477 (exception 2). The local canonical
+  structure becomes a relation and an `IsViewRel` proof. The local
+  `tkmapViewFragUR` instance supplies the fragment algebra to the
+  relation and its views. These names occur in public definitions, so
+  Lean uses `protected` to require qualification. As with
   `Local Existing Instance` in Rocq, the relation discreteness proof
   becomes an instance only after the relation section and only inside
-  this file. Lean infers the fragment UORA and the view OFE directly.
-  The public `tkmapViewR` and `tkmapViewUR` instances supply the view
-  ORA and UORA. The client tests that it can infer the finished
-  algebra's discreteness and cannot infer either relation instance.
+  this file. Lean infers the view OFE directly. The public
+  `tkmapViewR` and `tkmapViewUR` instances supply the view ORA and
+  UORA. The client recovers the same fragment algebra by inference
+  and infers the finished algebra's discreteness. Neither relation
+  instance is available to client inference.
 * Lines 221–359 use Lean's non-expansiveness classes and congruence
   in place of Rocq's Params and Proper machinery (exception 2). All
   OFE equivalences are equality in Iris-Lean, including for the
@@ -2071,6 +2107,10 @@ program and value arguments are available directly to clients.
 * Lines 560–868 keep separate public-call and tainted-tag maps.
   `pubCid_endCall` isolates the call with the big-separation deletion
   law, recovering its empty call-set token before rebuilding the map.
+  At lines 651–693, `pubCid_persistent` justifies introducing the
+  public-call token. Unfold `pubCid` only at ghost-map lookup or when
+  framing the newly persisted element. The same steps apply to Tree
+  Borrows at logical_state.v:695–737.
   Retagging uses preservation via membership and the change in the
   next tag. `Print is_fresh_tag.` exposes an integer comparison at
   line 754. `IsFreshTag` keeps the casts and the retag proof applies
@@ -2270,8 +2310,9 @@ program and value arguments are available directly to clients.
   both projections, then weakens the substitution relation.
 * Behavior lines 8–57 use the fixed initial state on both sides.
   Scalar observations ignore pointer details and allow any target
-  for source poison. Distinct call IDs remain observable. Places
-  match any place, values use `List.Forall₂`, and the entry argument
+  for source poison. Distinct call IDs remain observable. `ObsResult`
+  takes two `borLang.val` arguments as at line 23. Places match any
+  place, values use `List.Forall₂`, and the entry argument
   is a singleton poison value. The test instantiates `CtxRef` with
   an empty context and empty program, and checks poison asymmetry.
 
@@ -2678,9 +2719,10 @@ program and value arguments are available directly to clients.
   [the Stacked Borrows view](#stacked_borrowstkmap_viewv) (exception 2).
   `SimulirisTest/TreeBorrows/TkmapView.lean` checks the allocation rule
   with the key evidence and value OFE supplied in source order.
-  Lines 104, 162, 194–218 and 485 use the same local relation and
-  public algebra instances as Stacked Borrows. The client also checks
-  which instances it can synthesize.
+  Lines 96, 104, 162, 194–218 and 485 use the same local fragment
+  algebra and relation instances and the same public view instances
+  as Stacked Borrows. The client checks which instances it can
+  synthesize.
 * Lines 96–451 retain the raw view relation, inclusion and agreement
   arguments, the singleton and bulk rules, and exclusion of conflicting
   frames. The update requires a non-public old kind and accepts an
@@ -3306,8 +3348,9 @@ program and value arguments are available directly to clients.
   results live under `LogRelStructural` to leave room for the
   concrete corollaries (exception 2). The import of the proof
   mode here and in Refl and Adequacy goes to EarlyProofmode.
-* Behavior lines 8–58. Both states must be initial. The result
-  observation relates any two places, compares values pointwise
+* Behavior lines 8–58. Both states must be initial. As at line 24,
+  `ObsResult` takes two `borLang.val` arguments. The observation
+  relates any two places, compares values pointwise
   and permits any scalar for source poison. The default predicate
   excludes literal places. `contextAtMain` chooses a caller and
   checks the free variable condition on the two filled terms.

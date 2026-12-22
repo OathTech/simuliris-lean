@@ -647,7 +647,7 @@ theorem heapbij_insertN (L : GSet (Block × Block)) (lₜ lₛ : Loc) (vₜ vₛ
       ([∗list] _i ↦ t;s ∈ vₜ;vₛ, vrel t s) -∗
       targetBlockSize lₜ (some n) -∗ sourceBlockSize lₛ (some n) ==∗
       heapbijInterp ({(lₜ.block, lₛ.block)} ∪ L) P ∗ lₜ ↔h lₛ := by
-  unfold heapbijInterp heapbijAuth
+  unfold heapbijInterp
   iintro ⟨Hauth, Hheap⟩ Ht Hs Hrel Haₜ Haₛ
   ihave %hₜ := heapBlockSize_idx gs.sheapG_heapTarget $$ Haₜ
   ihave %hₛ := heapBlockSize_idx gs.sheapG_heapSource $$ Haₛ
@@ -667,7 +667,10 @@ theorem heapbij_insertN (L : GSet (Block × Block)) (lₜ lₛ : Loc) (vₜ vₛ
     iapply heapBlockSize_excl gs.sheapG_heapSource lₛ ⟨s, 0⟩ _ n' he $$ Haₛ Haₛ'
   have hft : ∀ s, (lₜ.block, s) ∉ L := fun s h => hextₜ ⟨_, h, rfl⟩
   have hfs : ∀ t, (t, lₛ.block) ∉ L := fun t h => hextₛ ⟨_, h, rfl⟩
-  imod set_bij_own_extend lₜ.block lₛ.block hft hfs $$ Hauth with ⟨Hauth, #Helem⟩
+  have extend : ⊢ heapbijAuth L ==∗
+      heapbijAuth ({(lₜ.block, lₛ.block)} ∪ L) ∗ blockRel lₜ.block lₛ.block :=
+    set_bij_own_extend lₜ.block lₛ.block hft hfs
+  imod extend $$ Hauth with ⟨Hauth, #Helem⟩
   imodintro
   isplitr []
   · iframe Hauth
@@ -703,7 +706,7 @@ theorem heapbij_insertN (L : GSet (Block × Block)) (lₜ lₛ : Loc) (vₜ vₛ
     iframe Hv Ht Hs
     ipureintro
     simpa only [mk_locAdd] using hp i hft hfs
-  · unfold locRel blockRel
+  · unfold locRel
     iframe Helem
     ipureintro
     exact hₜ.trans hₛ.symm

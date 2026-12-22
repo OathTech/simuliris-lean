@@ -29,6 +29,8 @@ example (p : SimpLang.Prog) (f : Ident) (fn : Func) (v : Val) (σ : State)
     simpLang.baseStep p (Simuliris.ofCall (Λ := simpLang) f v) σ (applyFunc fn v) σ [] :=
   (Simuliris.call_base_step (Λ := simpLang) p f v _ _ _ _).mpr ⟨fn, h, rfl, rfl, rfl⟩
 
+example : (inferInstance : DecidableEq LockState) = instDecidableEqLockState := rfl
+
 example (v : Val) : Pos.Countable.decode (Pos.Countable.encode v) = some v :=
   Pos.Countable.decode_encode v
 

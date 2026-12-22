@@ -33,7 +33,8 @@ def ObsScalar : Scalar → Scalar → Prop
 def ObsValue (vₜ vₛ : Value) : Prop := List.Forall₂ ObsScalar vₜ vₛ
 
 @[rocq_alias simuliris.stacked_borrows.behavior.obs_result]
-def ObsResult : Result → Result → Prop
+def ObsResult (rₜ rₛ : borLang.val) : Prop :=
+  match rₜ, rₛ with
   | .place .., .place .. => True
   | .val vₜ, .val vₛ => ObsValue vₜ vₛ
   | _, _ => False

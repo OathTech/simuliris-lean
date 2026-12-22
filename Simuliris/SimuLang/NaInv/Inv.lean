@@ -218,8 +218,9 @@ theorem sim_bij_exploit_store (π : ThreadId) (lₜ lₛ : Loc) (Φ : Expr → E
       (∀ vₜ vₛ, lₜ ↦t vₜ -∗ lₛ ↦s vₛ -∗ val_rel vₜ vₛ -∗
         naLocs π (col.insert lₛ (lₜ, naExcl)) -∗ simE Φ π eₜ eₛ) -∗
       simE Φ π eₜ eₛ := by
+  iintro #Hbij Hcol HWp
   rw [locRel]
-  iintro ⟨#Hbij, %hidx⟩ Hcol HWp
+  icases Hbij with ⟨Hbij, %hidx⟩
   obtain ⟨bₛ, o⟩ := lₛ
   obtain ⟨bₜ, o'⟩ := lₜ
   change o' = o at hidx
@@ -288,8 +289,9 @@ theorem sim_bij_exploit_load (π : ThreadId) (lₜ lₛ : Loc) (Φ : Expr → Ex
       (∀ q vₜ vₛ, lₜ ↦t{q} vₜ -∗ lₛ ↦s{q} vₛ -∗ val_rel vₜ vₛ -∗
         naLocs π (col.insert lₛ (lₜ, naRead q)) -∗ simE Φ π eₜ eₛ) -∗
       simE Φ π eₜ eₛ := by
+  iintro #Hbij Hcol HWp
   rw [locRel]
-  iintro ⟨#Hbij, %hidx⟩ Hcol HWp
+  icases Hbij with ⟨Hbij, %hidx⟩
   obtain ⟨bₛ, o⟩ := lₛ
   obtain ⟨bₜ, o'⟩ := lₜ
   change o' = o at hidx
@@ -386,8 +388,9 @@ theorem sim_bij_release (ns : NaLocsState) (π : ThreadId) (Φ : Expr → Expr �
     ⊢ lₜ ↔h lₛ -∗ naLocs π col -∗ lₜ ↦t{q} vₜ -∗ lₛ ↦s{q} vₛ -∗ val_rel vₜ vₛ -∗
       (naLocs π (col.erase lₛ) -∗ simE Φ π eₜ eₛ) -∗ simE Φ π eₜ eₛ := by
   intro q hl
+  iintro #Hbij Hcol Hlₜ Hlₛ Hv HWp
   rw [locRel]
-  iintro ⟨#Hbij, %hidx⟩ Hcol Hlₜ Hlₛ Hv HWp
+  icases Hbij with ⟨Hbij, %hidx⟩
   obtain ⟨bₛ, o⟩ := lₛ
   obtain ⟨bₜ, o'⟩ := lₜ
   change o' = o at hidx
@@ -481,8 +484,9 @@ theorem sim_bij_store_sc (Kₜ Kₛ : Ectx) (π : ThreadId) (lₜ lₛ : Loc) (v
     ⊢ lₜ ↔h lₛ -∗ naLocs π col -∗ val_rel vₜ vₛ -∗
       (naLocs π col -∗ simE Φ π (fill Kₜ sl(#())) (fill Kₛ sl(#()))) -∗
       simE Φ π (fill Kₜ (.store .sc sl(#lₜ) (.val vₜ))) (fill Kₛ (.store .sc sl(#lₛ) (.val vₛ))) := by
+  iintro #Hbij Hcol Hval Hsim
   rw [locRel]
-  iintro ⟨#Hbij, %hidx⟩ Hcol Hval Hsim
+  icases Hbij with ⟨Hbij, %hidx⟩
   obtain ⟨bₛ, o⟩ := lₛ
   obtain ⟨bₜ, o'⟩ := lₜ
   change o' = o at hidx
@@ -639,8 +643,9 @@ theorem sim_bij_load_sc (π : ThreadId) (lₜ lₛ : Loc) (Φ : Expr → Expr �
     ⊢ lₜ ↔h lₛ -∗ naLocs π col -∗
       (∀ vₜ vₛ, val_rel vₜ vₛ -∗ naLocs π col -∗ simE Φ π (.val vₜ) (.val vₛ)) -∗
       simE Φ π (.load .sc sl(#lₜ)) (.load .sc sl(#lₛ)) := by
+  iintro #Hbij Hcol Hsim
   rw [locRel]
-  iintro ⟨#Hbij, %hidx⟩ Hcol Hsim
+  icases Hbij with ⟨Hbij, %hidx⟩
   obtain ⟨bₛ, o⟩ := lₛ
   obtain ⟨bₜ, o'⟩ := lₜ
   change o' = o at hidx
@@ -715,8 +720,9 @@ theorem sim_bij_free (π : ThreadId) (lₜ lₛ : Loc) (Φ : Expr → Expr → I
     (col : Col) (hl : ∀ i, 0 ≤ i ∧ i < n → col[lₛ +ₗ i]? = none) :
     ⊢ lₜ ↔h lₛ -∗ naLocs π col -∗ (naLocs π col -∗ simE Φ π sl(#()) sl(#())) -∗
       simE Φ π (.freeN sl(#n) sl(#lₜ)) (.freeN sl(#n) sl(#lₛ)) := by
+  iintro #Hbij Hcol Hsim
   rw [locRel]
-  iintro ⟨#Hbij, %hidx⟩ Hcol Hsim
+  icases Hbij with ⟨Hbij, %hidx⟩
   obtain ⟨bₛ, o⟩ := lₛ
   obtain ⟨bₜ, o'⟩ := lₜ
   change o' = o at hidx

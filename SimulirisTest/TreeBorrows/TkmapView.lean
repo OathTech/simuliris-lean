@@ -22,6 +22,11 @@ private theorem allocateCountableKey {V : Type _} [OFE V]
 #print axioms allocateCountableKey
 end
 
+example {V : Type _} [OFE V] :
+    TreeBorrows.tkmapViewFragUR Nat V = inferInstanceAs (UORA (GMap Nat (TagKindR × Agree V))) := by
+  fail_if_success have := tkmapViewFragUR Nat V
+  rfl
+
 -- A client can explicitly refer to the local canonical structure by its qualified name.
 example {V : Type _} [OFE V] : IsViewRel (TreeBorrows.tkmapViewRelRaw Nat V) := by
   fail_if_success have := tkmapViewRelRaw Nat V

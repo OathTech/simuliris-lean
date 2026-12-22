@@ -112,9 +112,11 @@ theorem tagKindR_incl_eq (k₁ k₂ : TagKindR) (hv : ✓ k₂) (incl : k₁ ≼
 end TagKind
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_fragUR]
-private abbrev tkmapViewFragUR (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+protected abbrev tkmapViewFragUR (K : Type _) [DecidableEq K] [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
     (V : Type _) [OFE V] : UORA (GMap K (TagKindR × Agree V)) :=
   inferInstance
+
+attribute [local instance] StackedBorrows.tkmapViewFragUR
 
 section Rel
 

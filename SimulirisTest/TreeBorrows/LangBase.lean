@@ -4,6 +4,8 @@ import Simuliris.TreeBorrows.LangBase
 
 namespace Simuliris.TreeBorrows.Test
 
+example : (inferInstance : DecidableEq AccessKind) = instDecidableEqAccessKind := rfl
+
 example (i : Int) (p : Permission) :
     itemLookup ⟨0, none, p, ∅⟩ i = ⟨.lazy, p⟩ := by
   simp [itemLookup]

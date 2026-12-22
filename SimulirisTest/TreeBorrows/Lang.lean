@@ -5,6 +5,9 @@ import Simuliris.TreeBorrows.Lang
 namespace Simuliris.TreeBorrows.Test
 open BorLang
 
+example : (inferInstance : DecidableEq EncExprLeaf) = instDecidableEqEncExprLeaf := rfl
+example : (inferInstance : DecidableEq Result) = resultDecEq := rfl
+
 theorem callPlace (P : Prog) (k : Ectx) (f : Ident) (l : Loc) (tg : Tag) (t : Nat)
     (e' : Expr) (σ σ' : State) (efs : List Expr)
     (h : PrimStep (Λ := borLang) P (fill k (ofCall f (.place l tg t))) σ e' σ' efs) :

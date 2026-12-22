@@ -35,6 +35,11 @@ private theorem allocateEncodedKey {K : Type _} [DecidableEq K] (code : K → Po
 
 #print axioms allocateEncodedKey
 
+example {V : Type _} [OFE V] :
+    StackedBorrows.tkmapViewFragUR Nat V = inferInstanceAs (UORA (GMap Nat (TagKindR × Agree V))) := by
+  fail_if_success have := tkmapViewFragUR Nat V
+  rfl
+
 -- A client can explicitly refer to the local canonical structure by its qualified name.
 example {V : Type _} [OFE V] : IsViewRel (StackedBorrows.tkmapViewRelRaw Nat V) := by
   fail_if_success have := tkmapViewRelRaw Nat V

@@ -25,6 +25,13 @@ example (Ψ : Λ.expr → PROP) (e) : targetRed e Ψ = targetRedDef Ψ e := by
 
 example : NonExpansive (simExpr (Λ := Λ) (PROP := PROP)) := inferInstance
 
+-- Congruence for pointwise equal value postconditions and all three indices.
+example {Φ Ψ : Λ.val → Λ.val → PROP} (h : ∀ t s, Φ t s = Ψ t s)
+    {π π' : ThreadId} (hi : π = π') {t t' s s' : Λ.expr} (ht : t = t') (hs : s = s') :
+    sim Φ π t s = sim Ψ π' t' s' := sim_proper h hi ht hs
+
+#print axioms sim_proper
+
 -- Both one-sided reductions feed the same simulation instance and thread.
 example (Φ : ExprRel PROP Λ) (π : ThreadId) (t u : Λ.expr) :
     targetRed t (fun t' => sourceRed u π (fun u' => iprop(t' ⪯{π} u' [{ Φ }]))) ⊢

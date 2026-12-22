@@ -133,7 +133,7 @@ theorem genHeapBij_access (valRel : Vₜ → Vₛ → IProp GF) (lₜ : Lₜ) (l
 theorem genHeapBij_insert (valRel : Vₜ → Vₛ → IProp GF) (lₜ : Lₜ) (lₛ : Lₛ) (t : Vₜ) (s : Vₛ) :
     ⊢ genHeapBijInv (hb := hb) valRel -∗ lₜ ↦t t -∗ lₛ ↦s s -∗ valRel t s ==∗
       genHeapBijInv (hb := hb) valRel ∗ lₜ ↔h lₛ := by
-  unfold genHeapBijInv genHeapBijAuth genHeapBijElem
+  unfold genHeapBijInv
   iintro ⟨%L, Hauth, Hheap⟩ Ht Hs Hrel
   ihave %hextₜ : ⌜¬ ∃ p ∈ L, lₜ = p.1⌝ $$ [Hheap Ht]
   · iintro %h
@@ -153,7 +153,10 @@ theorem genHeapBij_insert (valRel : Vₜ → Vₛ → IProp GF) (lₜ : Lₜ) (l
     exact False.elim ((by decide : ¬ (1 : Qp).val < 1) (DFrac.valid_op_own hv.1))
   have hft : ∀ s, (lₜ, s) ∉ L := fun s h => hextₜ ⟨_, h, rfl⟩
   have hfs : ∀ t, (t, lₛ) ∉ L := fun t h => hextₛ ⟨_, h, rfl⟩
-  imod set_bij_own_extend lₜ lₛ hft hfs $$ Hauth with ⟨Hauth, #Helem⟩
+  have extend : ⊢ genHeapBijAuth (hb := hb) L ==∗
+      genHeapBijAuth (hb := hb) ({(lₜ, lₛ)} ∪ L) ∗ lₜ ↔h lₛ :=
+    set_bij_own_extend lₜ lₛ hft hfs
+  imod extend $$ Hauth with ⟨Hauth, #Helem⟩
   imodintro
   isplitr []
   · iexists ({(lₜ, lₛ)} ∪ L)
