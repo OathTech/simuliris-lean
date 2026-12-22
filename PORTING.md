@@ -60,9 +60,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/examples/sum.v | SimuLang.Examples.Sum | client_sim |
 | simulang/na_inv/examples/data_races.v | SimuLang.NaInv.Examples.DataRaces | hoist_load_unknown_ctx |
 | simulang/na_inv/examples/remove_alloc.v | SimuLang.NaInv.Examples.RemoveAlloc | remove_alloc_sim |
+| simulang/na_inv/examples/program_transformations_in_weak_memory_models.v | SimuLang.NaInv.Examples.ProgramTransformationsInWeakMemoryModels | R_RW_sim |
+| simulang/na_inv/examples/derived.v | SimuLang.NaInv.Examples.Derived | sim_exploit_release |
 
-Forty-eight files complete. The next declaration is `E_RaR_s` in
-`simulang/na_inv/examples/program_transformations_in_weak_memory_models.v`.
+Fifty files complete. Next is the `fix_bi` invariant in
+`simulang/simple_inv/examples/heap_test.v`.
 
 ## logic/satisfiable.v
 
@@ -1352,3 +1354,44 @@ program and value arguments are available directly to clients.
   singleton map argument. The middle step retains the value relation
   across the third expression and the final source load and free.
   The client writes through `n` in the last expression.
+
+## simulang/na_inv/examples/program_transformations_in_weak_memory_models.v
+
+* Lines 12–140 give all twenty elimination terms and the five proved
+  rules. The numbered variants are examples without additional
+  theorems. `E_WaR_sim` reaches the write through the load and let step
+  before acquiring exclusive ownership. `E_IR_sim` pairs a target value
+  with a source load.
+* Lines 141–379 keep the eight global-variable terms and four proofs.
+  In both cases of `R_RR_sim`, use `sim_bij_load_pointstolist` for the
+  other read, retaining the possibility of overlap. The other rules
+  use distinct names. The SC-first branches of `R_WW_sim` and
+  `R_WR_sim` use `safe_reach_store`, the continuation context of
+  `sim_bij_store_sc` and the reachable operation after that store.
+  `R_RW_sim` instead passes a load to reach the second (NA) operation.
+  Clients instantiate both read orders with the same name and the
+  SC/NA write-read reordering with different names.
+
+## simulang/na_inv/examples/derived.v
+
+* Lines 23–188 preserve the six simulation rules followed by six
+  rules per side. Binding, focus, framing, source safety and pure-step
+  coinduction use the corresponding underlying rules. Rocq `Check`
+  confirms the unused thread argument of target bind and pure, the
+  unused proposition parameters on some heap rules and the unused
+  postconditions on the simpler loop, fork and call. These stay explicit.
+* Lines 189–288 give the private heap and call triples. Source SC store
+  uses `sim_bij_store_sc_source` with empty thread ownership.
+  `target_store_sc` ends in `Abort` in this file and has no exported
+  theorem. The client checks absence by name. Both sides retain the
+  full allocation sizes, including the natural-to-integer conversion.
+* Lines 289–416 use `sim_paco` for `sim_while`, then `sim_wand` twice
+  and source safety for `sim_while_simple`. Global variable, bijection
+  insertion, fork, call and public operations retain their original
+  resources. Both public stores and both public frees repeat the
+  target unit equality. This limits what their statements say about
+  the source result. The port deliberately preserves that wording.
+* Lines 417–450 lift the three exploitation rules, including the
+  original-state lookup in each reachability premise and the fraction
+  selected by the collection entry on release. The client frames a
+  load for an arbitrary collection and spends a size-two freeable token.

@@ -32,3 +32,5 @@ public import Simuliris.SimuLang.NaInv.Examples.Paper
 public import Simuliris.SimuLang.Examples.Sum
 public import Simuliris.SimuLang.NaInv.Examples.DataRaces
 public import Simuliris.SimuLang.NaInv.Examples.RemoveAlloc
+public import Simuliris.SimuLang.NaInv.Examples.ProgramTransformationsInWeakMemoryModels
+public import Simuliris.SimuLang.NaInv.Examples.Derived

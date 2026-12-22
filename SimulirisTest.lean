@@ -46,3 +46,5 @@ import SimulirisTest.Playground.PureThreadpoolSim
 import SimulirisTest.SimuLang.Examples.Sum
 import SimulirisTest.SimuLang.NaInv.Examples.DataRaces
 import SimulirisTest.SimuLang.NaInv.Examples.RemoveAlloc
+import SimulirisTest.SimuLang.NaInv.Examples.ProgramTransformationsInWeakMemoryModels
+import SimulirisTest.SimuLang.NaInv.Examples.Derived
