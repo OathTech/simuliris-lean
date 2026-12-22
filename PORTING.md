@@ -802,7 +802,10 @@ program and value arguments are available directly to clients.
 
 * Lines 146–243 retain the four scalar and vector forms per side,
   program, size, freeable and global assertions. Scoped notation uses
-  braces for fractions. Abbreviations tie the names to the bundle of
+  braces for fractions. Exception 2 at lines 182–185 uses `@ₜ` and
+  `@ₛ` since ASCII `@t` and `@s` steal the prefix of explicit Lean
+  applications such as `@targetRed_global` and `@sourceRed_call`.
+  Abbreviations tie the names to the bundle of
   the result. `sheap_init` allocates both heaps and then the two tables
   before choosing a witness. The invariant remains universal inside
   that existential. It distributes tokens by `hasProg_all_funs` and

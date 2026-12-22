@@ -261,10 +261,10 @@ scoped notation:50 l:51 " ↦s∗{" q "} " v:51 =>
 scoped notation:50 l:51 " ↦s∗ " v:51 =>
   sourcePointstoVec l 1 v
 
-scoped notation:65 f:66 " @t " fn:66 =>
+scoped notation:65 f:66 " @ₜ " fn:66 =>
   hasFun (hG := sheapG_genProgG.genProgInGTarget) f fn
 
-scoped notation:65 f:66 " @s " fn:66 =>
+scoped notation:65 f:66 " @ₛ " fn:66 =>
   hasFun (hG := sheapG_genProgG.genProgInGSource) f fn
 
 abbrev targetBlockSize (l : Loc) := heapBlockSize (GF := GF) gs.sheapG_heapTarget l 1
@@ -300,9 +300,9 @@ theorem sheap_init {GF : BundledGFunctors} [pre : SHeapGpreS GF]
     ⊢ |==> ∃ _gs : SHeapGS GF, ∀ _i : SHeapInv GF,
       (sheapInv Pₛ (stateInit gsₛ) Tₛ -∗
         stateInterp (Λ := simpLang) Pₜ (stateInit gsₜ) Pₛ (stateInit gsₛ) Tₛ) ∗
-      ([∗map] f ↦ fn ∈ Pₜ, f @t fn) ∗
+      ([∗map] f ↦ fn ∈ Pₜ, f @ₜ fn) ∗
       ([∗map] n ↦ v ∈ gsₜ, globalLoc n ↦t v ∗ targetBlockSize (globalLoc n) (some 1)) ∗
-      ([∗map] f ↦ fn ∈ Pₛ, f @s fn) ∗
+      ([∗map] f ↦ fn ∈ Pₛ, f @ₛ fn) ∗
       ([∗map] n ↦ v ∈ gsₛ, globalLoc n ↦s v ∗ sourceBlockSize (globalLoc n) (some 1)) ∗
       sourceGlobals (dom gsₛ) ∗ targetGlobals (dom gsₜ) ∗ progsAre (Λ := simpLang) Pₜ Pₛ := by
   imod heap_init gsₜ with ⟨%γₜ, Hht, #Hgt, Hpt⟩
@@ -334,12 +334,12 @@ variable {GF : BundledGFunctors} [gs : SHeapGS GF]
 
 @[rocq_alias simuliris.simulang.primitive_laws.has_fun_target_agree]
 theorem hasFun_target_agree (f : FName) (fn₁ fn₂ : Func) :
-    ⊢ f @t fn₁ -∗ f @t fn₂ -∗ ⌜fn₁ = fn₂⌝ :=
+    ⊢ f @ₜ fn₁ -∗ f @ₜ fn₂ -∗ ⌜fn₁ = fn₂⌝ :=
   hasFun_agree (hG := gs.sheapG_genProgG.genProgInGTarget) f fn₁ fn₂
 
 @[rocq_alias simuliris.simulang.primitive_laws.has_fun_source_agree]
 theorem hasFun_source_agree (f : FName) (fn₁ fn₂ : Func) :
-    ⊢ f @s fn₁ -∗ f @s fn₂ -∗ ⌜fn₁ = fn₂⌝ :=
+    ⊢ f @ₛ fn₁ -∗ f @ₛ fn₂ -∗ ⌜fn₁ = fn₂⌝ :=
   hasFun_agree (hG := gs.sheapG_genProgG.genProgInGSource) f fn₁ fn₂
 
 variable [s : SHeapInv GF]
@@ -759,7 +759,7 @@ theorem sourceRed_store_na (π : ThreadId) (l : Loc) (v v' : Val) (Ψ : Expr →
 
 @[rocq_alias simuliris.simulang.primitive_laws.target_red_call]
 theorem targetRed_call (f : FName) (fn : Func) (v : Val) (Ψ : Expr → IProp GF) :
-    ⊢ f @t fn -∗ tred (applyFunc fn v) Ψ -∗ tred (.call sl(f#f) (.val v)) Ψ := by
+    ⊢ f @ₜ fn -∗ tred (applyFunc fn v) Ψ -∗ tred (.call sl(f#f) (.val v)) Ψ := by
   iintro Hf Hred
   iapply targetRed_lift_base_step (Λ := simpLang)
   dsimp only [stateInterp, sheapGS_simulirisGS]
@@ -776,7 +776,7 @@ theorem targetRed_call (f : FName) (fn : Func) (v : Val) (Ψ : Expr → IProp GF
 
 @[rocq_alias simuliris.simulang.primitive_laws.source_red_call]
 theorem sourceRed_call (π : ThreadId) (f : FName) (fn : Func) (v : Val) (Ψ : Expr → IProp GF) :
-    ⊢ f @s fn -∗ sred (applyFunc fn v) π Ψ -∗ sred (.call sl(f#f) (.val v)) π Ψ := by
+    ⊢ f @ₛ fn -∗ sred (applyFunc fn v) π Ψ -∗ sred (.call sl(f#f) (.val v)) π Ψ := by
   iintro Hf Hred
   iapply sourceRed_lift_base_step (Λ := simpLang)
   dsimp only [stateInterp, sheapGS_simulirisGS]
@@ -849,7 +849,7 @@ theorem sim_while_while {π : ThreadId} {bₜ bₛ cₜ cₛ : Expr} (inv : IPro
 @[rocq_alias simuliris.simulang.primitive_laws.sim_while_rec]
 theorem sim_while_rec {bₜ cₜ : Expr} {vₛ : Val}
     (inv : Val → IProp GF) (fnₛ : Func) (Ψ : Expr → Expr → IProp GF) (name : FName) (π : ThreadId) :
-    ⊢ inv vₛ -∗ name @s fnₛ -∗
+    ⊢ inv vₛ -∗ name @ₛ fnₛ -∗
       □ (∀ wₛ, inv wₛ -∗ simExpr (Λ := simpLang)
         (fun t u => iprop(Ψ t u ∨ (∃ y : Val, ⌜t = .while_ cₜ bₜ⌝ ∗
           ⌜u = .call sl(f#name) (.val y)⌝ ∗ inv y))) π
@@ -893,7 +893,7 @@ theorem sim_while_rec {bₜ cₜ : Expr} {vₛ : Val}
 @[rocq_alias simuliris.simulang.primitive_laws.sim_rec_while]
 theorem sim_rec_while {bₛ cₛ : Expr} {vₜ : Val}
     (inv : Val → IProp GF) (fnₜ : Func) (Ψ : Expr → Expr → IProp GF) (name : FName) (π : ThreadId) :
-    ⊢ inv vₜ -∗ name @t fnₜ -∗
+    ⊢ inv vₜ -∗ name @ₜ fnₜ -∗
       □ (∀ wₜ, inv wₜ -∗ simExpr (Λ := simpLang)
         (fun t u => iprop(Ψ t u ∨ (∃ x : Val, ⌜t = .call sl(f#name) (.val x)⌝ ∗
           ⌜u = .while_ cₛ bₛ⌝ ∗ inv x))) π
@@ -938,7 +938,7 @@ theorem sim_rec_while {bₛ cₛ : Expr} {vₜ : Val}
 @[rocq_alias simuliris.simulang.primitive_laws.sim_rec_rec]
 theorem sim_rec_rec {vₜ vₛ : Val}
     (inv : Val → Val → IProp GF) (fnₜ fnₛ : Func) (Ψ : Expr → Expr → IProp GF) (recₜ recₛ : FName) (π : ThreadId) :
-    ⊢ inv vₜ vₛ -∗ recₜ @t fnₜ -∗ recₛ @s fnₛ -∗
+    ⊢ inv vₜ vₛ -∗ recₜ @ₜ fnₜ -∗ recₛ @ₛ fnₛ -∗
       □ (∀ wₜ wₛ, inv wₜ wₛ -∗ simExpr (Λ := simpLang)
         (fun t u => iprop(Ψ t u ∨ (∃ x y : Val, ⌜t = .call sl(f#recₜ) (.val x)⌝ ∗
           ⌜u = .call sl(f#recₛ) (.val y)⌝ ∗ inv x y))) π

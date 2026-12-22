@@ -47,6 +47,21 @@ section
 variable {GF : BundledGFunctors} [SHeapGS GF] [SHeapInv GF] [SHeapInvStateIndependent (GF := GF)]
 local bi (IProp GF)
 
+-- Opening the scope must leave Lean's ordinary explicit applications intact.
+example (f : FName) (fn₁ fn₂ : Func) :
+    ⊢ f @ₜ fn₁ -∗ f @ₜ fn₂ -∗ ⌜fn₁ = fn₂⌝ :=
+  @hasFun_target_agree GF _ f fn₁ fn₂
+
+example (f : FName) (fn : Func) (v : Val) (π : ThreadId) (Ψ : Expr → IProp GF) :
+    ⊢ f @ₛ fn -∗ sourceRed (Λ := simpLang) (applyFunc fn v) π Ψ -∗
+      sourceRed (Λ := simpLang) (.call sl(f#f) (.val v)) π Ψ :=
+  @sourceRed_call GF _ _ π f fn v Ψ
+
+example (n : Ident) (Ψ : Expr → IProp GF) :
+    ⊢ targetGlobal n -∗ targetRed (Λ := simpLang) sl(#(globalLoc n)) Ψ -∗
+      targetRed (Λ := simpLang) (.globalVar n) Ψ :=
+  @targetRed_global GF _ _ n Ψ
+
 -- One state-independent instance provides all five support obligations.
 example (o : Order) : SHeapInvSupportsLoad (GF := GF) o := inferInstance
 example (o : Order) : SHeapInvSupportsStore (GF := GF) o := inferInstance
