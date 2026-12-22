@@ -298,6 +298,14 @@ example (threadOwn : ThreadId → IProp GF) :
   guard_target = Val.pair tx (.pair ty tx) = Val.pair sx (.pair sy sx)
   rw [hx, hy]
 
+-- The two contexts differ. The pattern at simulang/proofmode.v:814
+-- tries to decompose the thread index and the target instead.
+example (π : ThreadId) (t u : Expr) (Φ : Expr → Expr → IProp GF) :
+    ⊢ simV (fun a b => simE Φ π (.fst (.val a)) (.snd (.val b))) π t u -∗
+      simE Φ π (.fst t) (.snd u) := by
+  iintro H
+  sim_apply H
+
 example (π : ThreadId) (t u : Expr) (Φ : Expr → Expr → IProp GF) :
     ⊢ simV (fun a b => simE Φ π (.fst (.val a)) (.snd (.val b))) π t u -∗
       simE Φ π (.fst (.ite sl(#true) t sl(#()))) (.snd u) := by

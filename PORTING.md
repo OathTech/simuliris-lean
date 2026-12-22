@@ -26,8 +26,9 @@ or the [adequacy argument](#simulationadequacyv).
 
 The exception numbers distinguish upstream corrections (1), changes of
 encoding required by Lean (2), client requirements (3) and specializations
-due to gaps in Iris-Lean (4). This port uses 2 and 4. The step-index
-restrictions are localized in [Sim and SimE](#simulationsimulationv),
+due to gaps in Iris-Lean (4). The [SimuLang application tactic](#simulangproofmodev)
+has one upstream correction. The other exceptions are 2 and 4. The
+step-index restrictions are localized in [Sim and SimE](#simulationsimulationv),
 [SimuLang's paired-list laws](#simulangbasev-and-simulanglocationsv)
 and the [Stacked](#stacked_borrowstkmap_viewv) and
 [Tree](#tree_borrowstkmap_viewv) Borrows tag-map algebras.
@@ -1164,6 +1165,32 @@ program and value arguments are available directly to clients.
   unresolved premise, and unrolling a loop is explicit. Application
   poses a lemma once per attempt and searches evaluation contexts
   before the smart variant retries after pure steps.
+* **Upstream correction (1), lines 808–829.** In `sim_apply_core`
+  the pattern `sim_expr _ ?e_t ?e_s ?Q` at line 814 selects the
+  thread index and the target for context search. With different
+  contexts on the two sides, application fails even when explicit
+  binding works. Run this example at the pin.
+
+  ```coq
+  From simuliris.simulation Require Import language.
+  From simuliris.simulang Require Import proofmode.
+  Section sim.
+  Context `{!sheapGS Σ} `{sheapInv Σ}.
+  Lemma repro (π : thread_id) (t u : expr) (Φ : expr → expr → iProp Σ) :
+    ⊢ (t ⪯{π} u {{ λ a b, Fst (Val a) ⪯{π} Snd (Val b) [{ Φ }] }}) -∗
+         (Fst t ⪯{π} Snd u [{ Φ }]).
+  Proof.
+    iIntros "H". Fail sim_apply "H". sim_bind t u. iExact "H".
+  Qed.
+  End sim.
+  ```
+
+  Replacing that pattern by `sim_expr ?Q _ ?e_t ?e_s`, as in
+  `sim_bind` at line 710, lets `sim_apply "H"` close the goal
+  directly. Lean's `SimProof.applyOnce` selects the target and
+  source expressions in both `sim_apply` and `sim_smart_apply`.
+  [The client](SimulirisTest/SimuLang/Proofmode.lean) checks these
+  two contexts with and without an intervening pure step.
 * Lines 430–440 and 517–525 (exception 2). `to_sim` and `sim_finish`
   also make conversions explicit where `iApply` in Rocq can match
   across the two interfaces. For example, omitting `sim_finish` in
