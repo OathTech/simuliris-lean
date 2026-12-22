@@ -33,12 +33,14 @@ variable (C : CallIdSet)
 -- Unwrap the new permission map and specialize its specification at l.
 private theorem access_at_offset {it it' : Item} {f rel r} (l : Int)
     (ha : itemApplyAccess f C rel r it = some it') :
+    it.iprot = it'.iprot ∧
     if Range'Contains r l then
       f rel (decide (ProtectorIsActive it.iprot C)) (itemLookup it l) = some (itemLookup it' l)
     else itemLookup it' l = itemLookup it l := by
   dsimp only [itemApplyAccess, permissionsApplyRange'] at ha
   obtain ⟨ps, hps, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
+  refine ⟨rfl, ?_⟩
   have h := mem_apply_range'_spec _ _ l _ _ hps
   dsimp only [itemLookup]
   split at h
@@ -55,8 +57,7 @@ theorem access_preserves_pseudo_conflicted_activable (b : Bool) {tr tg l k acc r
   cases h with
   | cousinInit tc ic hr hl hp hd hi hc =>
     obtain ⟨ic', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
-    have hp' := (item_apply_access_preserves_metadata _ _ hs.symm).2.1
-    have he := access_at_offset C l hs.symm
+    obtain ⟨hp', he⟩ := access_at_offset C l hs.symm
     have hnew : (itemLookup ic' l).perm ≠ .disabled ∧ (itemLookup ic' l).initialized = .init ∧
         (itemLookup ic' l).perm ≠ .cell := by
       split at he
@@ -73,7 +74,6 @@ theorem access_preserves_pseudo_conflicted_activable (b : Bool) {tr tg l k acc r
       obtain ⟨p, hinner, he⟩ := Option.bind_eq_some_iff.mp he
       obtain ⟨p', hcheck, he⟩ := Option.bind_eq_some_iff.mp he
       rw [← Option.some.inj he]
-      rw [RandomLemmas.most_init_comm, most_init_absorb] at hcheck ⊢
       have hpp : p = p' ∧ p' ≠ .disabled := by
         cases p <;> first | contradiction | (cases hcheck; exact ⟨rfl, by intro h; cases h⟩)
       refine ⟨hpp.2, rfl, ?_⟩
@@ -132,7 +132,7 @@ theorem item_apply_access_effect_on_initialized {it it' l b k rel r}
     (itemLookup it' l).initialized =
       if Range'Contains r l then mostInit (itemLookup it l).initialized (requiresInit rel)
       else (itemLookup it l).initialized := by
-  have he := access_at_offset C l ha
+  have he := (access_at_offset C l ha).2
   split at he
   case isFalse hn => rw [ite_eq_right hn, he]
   case isTrue hin =>
@@ -208,7 +208,7 @@ private theorem pseudo_disabled_not_child {tr tr' tg acc k r l b it p ip q}
     cases k <;> contradiction
   | cousinActive tc ic _ _ hcs hlc hp hi _ _ =>
     obtain ⟨ic', hs', _⟩ := apply_access_spec_per_node hlc.1 hlc.2 ha
-    have he := access_at_offset C l hs'.symm
+    have he := (access_at_offset C l hs'.symm).2
     rw [tree_lookup_correct_tag hl] at hpc
     have hn₁ := cousins_have_disjoint_children _ _ (hu _ hc) (hu _ hl.1) (hu _ hlc.1) hcs hpc
     have hn₂ : ¬ParentChildIn acc tc tr := by
@@ -289,7 +289,9 @@ theorem perm_eq_up_to_C_preserved_by_access (b : Bool)
     (hs₂ : itemApplyAccess (maybeNonChildrenOnly b (applyAccessPerm k)) C
       (relDec tr₂ acc it₂.itag) r it₂ = some it₂') :
     PermEqUpToC C tr₁' tr₂' tg l it₁'.iprot d (itemLookup it₁' l) (itemLookup it₂' l) := by
-  rw [← (item_apply_access_preserves_metadata _ _ hs₁).2.1]
+  obtain ⟨hp₁, h₁⟩ := access_at_offset C l hs₁
+  have h₂ := (access_at_offset C l hs₂).2
+  rw [← hp₁]
   -- Both offset specifications use the same relative position and protector.
   have hpair : (itemLookup it₁' l = itemLookup it₁ l ∧ itemLookup it₂' l = itemLookup it₂ l) ∨
       (Range'Contains r l ∧
@@ -297,8 +299,6 @@ theorem perm_eq_up_to_C_preserved_by_access (b : Bool)
          (itemLookup it₁ l) = some (itemLookup it₁' l) ∧
        applyAccessPerm k (relDec tr₂ acc it₂.itag) (decide (ProtectorIsActive it₁.iprot C))
          (itemLookup it₂ l) = some (itemLookup it₂' l)) := by
-    have h₁ := access_at_offset C l hs₁
-    have h₂ := access_at_offset C l hs₂
     split at h₁
     case isFalse hn =>
       rw [ite_eq_right hn] at h₂

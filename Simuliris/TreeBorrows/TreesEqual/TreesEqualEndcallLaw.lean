@@ -91,9 +91,8 @@ theorem tree_access_many_pseudo_confl_helper_2_pers (C : CallIdSet) (tg : Tag)
       by rw [hs]; exact hv⟩
 
 private theorem lazy_after_write (b : Bool) (before : LazyPermission) (p : Permission)
-    (h : maybeNonChildrenOnly true (applyAccessPerm .write) (.foreign .cousin) b before =
+    (h : applyAccessPerm .write (.foreign .cousin) b before =
       some ⟨.lazy, p⟩) (him : p ≠ .reservedIM) (hcell : p ≠ .cell) : p = .disabled := by
-  rw [maybe_non_children_only_no_effect _ _ _ _ _ (by intro i he; cases he)] at h
   rcases before with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> cases b <;>
     simp [applyAccessPerm, applyAccessPermInner, mostInit, requiresInit] at h <;> subst p <;> first | rfl | contradiction
 
@@ -196,7 +195,7 @@ theorem tree_access_many_pseudo_dis_helper_2_pers (C : CallIdSet) (tg : Tag)
         unfold relDec at hr
         rw [ite_eq_left h'] at hr
         cases hr
-      rw [hr'] at hs
+      rw [hr', maybe_non_children_only_no_effect _ _ _ _ _ (by intro i he; cases he)] at hs
       exact lazy_after_write _ _ _ hs him hcell
     · cases he : itemLookup it' off with
       | mk ini q =>
@@ -1394,7 +1393,6 @@ theorem tree_equal_remove_call (C : CallIdSet)
     _ _ hcompat₁ ha₁
   have _hcompat₂' := tree_access_all_protected_initialized_compat_nexts C cid nxtp nxtc
     _ _ hcompat₂ ha₂
-  have hsub : C \ {cid} ⊆ C := fun _ h => (mem_diff.mp h).1
   intro l
   obtain ⟨hp, hv⟩ := heq l
   refine ⟨hp, ?_⟩
@@ -1412,7 +1410,9 @@ theorem tree_equal_remove_call (C : CallIdSet)
         (remove_conflict_witness hw₁' (hf₁ _ _) hl₁ hp' (by rw [hx]) hf)
         (remove_conflict_witness hw₂' (hf₂ _ _) hl₂ (hp ▸ hp') (by rw [hy]) hg)
   | pseudoPostProt ini r s h =>
-    exact .pseudoPostProt ini r s (protector_is_inactive_cids_mono hsub h)
+    refine .pseudoPostProt ini r s ?_
+    rintro ⟨c, hc, ha⟩
+    exact h ⟨c, hc, (mem_diff.mp ha).1⟩
   | pseudoDisabled p q hf hg =>
     exact .pseudoDisabled p q (remove_disabled_witness hw₁' (hd₁ _ _) hl₁ hx hf)
       (remove_disabled_witness hw₂' (hd₂ _ _) hl₂ hy hg)
@@ -1423,7 +1423,10 @@ theorem tree_equal_remove_call (C : CallIdSet)
   | directional p q ini h =>
     change OneSidedSim _ p q at h
     cases h with
-    | active h => exact .directional _ _ ini (.active _ (protector_is_inactive_cids_mono hsub h))
+    | active h =>
+      refine .directional _ _ ini (.active _ ?_)
+      rintro ⟨c, hc, ha⟩
+      exact h ⟨c, hc, (mem_diff.mp ha).1⟩
     | resConfl h =>
       obtain ⟨c, hcall, ha⟩ := h
       by_cases h : c = cid

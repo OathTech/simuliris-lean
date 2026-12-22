@@ -28,8 +28,8 @@ namespace Simuliris.TreeBorrows
 
 variable (C : CallIdSet)
 
--- The projection from a successful node update to an offset is repeated
--- in the protected-cousin and the two ancestor arguments.
+-- Project a successful node update to one offset. The protected-cousin
+-- cases discard the wrapper, the ancestor cases unpack the bind.
 private theorem item_access_at {f tr acc r it l}
     (h : (itemApplyAccess f C (relDec tr acc (Item.itag it)) r it).isSome)
     (hin : Range'Contains r l) :
@@ -37,6 +37,18 @@ private theorem item_access_at {f tr acc r it l}
   dsimp only [itemApplyAccess, permissionsApplyRange'] at h
   rw [is_Some_ignore_bind] at h
   exact (mem_apply_range'_success_condition _ _ _).mpr h l hin
+
+private theorem item_access_at_bind {f tr acc r it l}
+    (h : (itemApplyAccess f C (relDec tr acc (Item.itag it)) r it).isSome)
+    (hin : Range'Contains r l) :
+    (f (relDec tr acc it.itag) (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)).isSome := by
+  obtain ⟨_, h⟩ := Option.isSome_iff_exists.mp h
+  dsimp only [itemApplyAccess] at h
+  obtain ⟨ps, hps, he⟩ := Option.bind_eq_some_iff.mp h
+  cases he
+  unfold permissionsApplyRange' at hps
+  exact (mem_apply_range'_success_condition _ _ _).mpr
+    (Option.isSome_iff_exists.mpr ⟨ps, hps⟩) l hin
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_more_access.cousin_write_for_initialized_protected_nondisabled_is_ub]
 theorem cousin_write_for_initialized_protected_nondisabled_is_ub {it l acc tr r tg b}
@@ -142,7 +154,7 @@ theorem frozen_in_practice_rejects_child_write {tr tg w l b acc r}
     ((apply_access_success_condition ..).mpr ha) _ _ hl
   obtain ⟨_, hr⟩ := hr
   obtain ⟨x, hx⟩ := rel_dec_child_transitive hr hr'
-  have hs := item_access_at C hnode hin
+  have hs := item_access_at_bind C hnode hin
   rw [tree_determined_specifies_tag _ _ _ hl.1 hl.2, hx, maybeNonChildrenOnly,
     if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args] at hs
   dsimp only [nonchildrenOnly] at hs
@@ -160,15 +172,25 @@ private theorem disabled_parent_rejects_child {tr tg w l b k acc r ch}
   obtain ⟨iw, _, hrw, hlw, hdw⟩ := hd
   have hev := (every_node_iff_every_lookup (fun t ht => unique_lookup _ _ (hw t ht))).mp
     ((apply_access_success_condition ..).mpr hg)
-  obtain ⟨_, hrel⟩ := rel_dec_child_transitive hr hrw
+  have hparent : ParentChildIn w acc tr := by
+    unfold relDec at hr hrw
+    apply ParentChild_transitive _ tg _ _
+    · split at hrw <;> first | assumption | contradiction
+    · split at hr <;> first | assumption | contradiction
+  have hchild : ∃ i, relDec tr acc w = .child i := by
+    rw [relDec, ite_eq_left hparent]
+    exact ⟨_, rfl⟩
+  obtain ⟨_, hrel⟩ := hchild
   by_cases hd : (itemLookup iw l).perm = .disabled
-  · have hs := item_access_at C (hev _ _ hlw) hin
+  · have hs := item_access_at_bind C (hev _ _ hlw) hin
     rw [tree_determined_specifies_tag _ _ _ hlw.1 hlw.2, hrel, maybeNonChildrenOnly,
       if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args] at hs
     dsimp only [nonchildrenOnly] at hs
     rw [ite_self] at hs
+    obtain ⟨_, hs⟩ := Option.isSome_iff_exists.mp hs
     unfold applyAccessPerm at hs
-    rw [hd] at hs
+    obtain ⟨_, hinner, _⟩ := Option.bind_eq_some_iff.mp hs
+    rw [hd] at hinner
     cases k <;> contradiction
   generalize itemLookup iw l = pw at hd hdw
   cases hdw with

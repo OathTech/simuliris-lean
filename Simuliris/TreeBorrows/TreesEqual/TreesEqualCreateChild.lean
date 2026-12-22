@@ -354,8 +354,12 @@ theorem tree_equal_create_child (d : Direction) (tr₁ tr₂ tr₁' : Tree Item)
         item_eq_up_to_C_reflexive _⟩
     have hold := remove_false_preserves_exists x (IsTag old) (IsTag tg) hne _ hcont
     obtain ⟨a, b, ha, hb, heq⟩ := h₃ tg hold
-    refine ⟨a, b, create_child_irreversible C ha hne (hcreate _),
-      create_child_irreversible C hb hne (hcreate _), ?_⟩
+    have keep {tr : Tree Item} {i : Item} (hl : TreeLookup tr tg i) :
+        TreeLookup (insertChildAt tr x (IsTag old)) tg i :=
+      ⟨insert_preserves_exists _ _ _ _ hl.1,
+       (insert_true_preserves_every _ _ _ (fun y => IsTag tg y → y = i)
+         (fun h => (hne h).elim)).mp hl.2⟩
+    refine ⟨a, b, keep ha, keep hb, ?_⟩
     intro l
     obtain ⟨hp, hv⟩ := heq l
     refine ⟨hp, ?_⟩

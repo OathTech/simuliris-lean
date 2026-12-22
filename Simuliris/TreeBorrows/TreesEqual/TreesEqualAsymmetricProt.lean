@@ -116,7 +116,7 @@ private theorem asymmetric_frozen {tr tr' : Tree Item} {acc tg : Tag} {r : Range
   rw [tree_lookup_correct_tag hl, rel_dec_refl] at he
   dsimp only [applyAccessPerm] at he
   rw [RandomLemmas.most_init_comm] at he
-  have hpos : relDec tr tg acc = .child (.strict i) := rel_dec_flip _ _ _ _ hr
+  have hpos : relDec tr tg acc = .child (.strict i) := by rw [rel_dec_flip2, hr]; rfl
   cases d
   · exact ⟨_, _, hpos, hl, hf, hini⟩
   · refine ⟨_, _, (access_same_rel_dec ha tg acc).symm.trans hpos, hl', ?_, ?_⟩
@@ -211,7 +211,7 @@ theorem tree_equal_asymmetric_read_protected {d : Direction} {tr tr' : Tree Item
       all_goals try exact .refl _
       all_goals
         exact .pseudo _ _ _ (of_decide_eq_true hpro)
-          (.cousinInit _ _ (rel_dec_flip _ _ _ _ hr) hl hp hnd hini hnc) .conflicted
+          (.cousinInit _ _ (by rw [rel_dec_flip2, hr]; rfl) hl hp hnd hini hnc) .conflicted
     · obtain ⟨hinit, _⟩ := ho.1
       rcases hpp : itemLookup i z with ⟨ini, perm⟩
       rw [hpp] at hinner hcheck hinit

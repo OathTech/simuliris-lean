@@ -77,18 +77,17 @@ theorem disabled_tree_apply_access_irreversible {tr tr' tg acc k r l b it}
   refine ⟨it', hl', ?_⟩
   have he := (item_effect C l hs).2
   split at he
-  · rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm k) (relDec tr acc it.itag)
-      with hf|hf
-    · rw [hf] at he
-      unfold applyAccessPerm at he
-      rw [hd] at he
-      generalize relDec tr acc it.itag = rel at he
+  · generalize relDec tr acc it.itag = rel at he
+    cases b <;> rcases rel with (i|_)|ch
+    case true.foreign.parent =>
+      rw [← Option.some.inj he, hd]
+    all_goals
+      simp only [maybeNonChildrenOnly, Bool.false_eq_true, ↓reduceIte, nonchildrenOnly,
+        applyAccessPerm, hd] at he
       generalize (itemLookup it l).initialized = ini at he
       generalize decide (ProtectorIsActive it.iprot C) = ip at he
-      cases k <;> cases rel <;> cases ini <;> cases ip <;>
+      cases k <;> cases ini <;> cases ip <;>
         first | contradiction | rw [← Option.some.inj he]
-    · rw [hf] at he
-      rw [← Option.some.inj he, hd]
   · rw [he, hd]
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_preserved_by_access_base.is_disabled_tree_apply_access_child]
@@ -219,15 +218,13 @@ theorem cell_item_apply_access_irreversible {rd k r b it it'}
   intro l
   have he := (item_effect C l hs.symm).2
   split at he
-  · rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm k) rd with hf|hf
-    case inr =>
-      rw [hf] at he
-      rw [Option.some.inj he]
-    rw [hf] at he
-    generalize itemLookup it l = p at he ⊢
+  · generalize itemLookup it l = p at he ⊢
     generalize decide (ProtectorIsActive it.iprot C) = ip at he
-    rcases p with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> cases k <;> cases rd <;> cases ip <;>
-      first | contradiction | (rw [← Option.some.inj he] <;> simp)
+    cases b <;> rcases rd with (i|_)|ch
+    case true.foreign.parent => rw [Option.some.inj he]
+    all_goals
+      rcases p with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> cases k <;> cases ip <;>
+        first | contradiction | (rw [← Option.some.inj he] <;> simp)
   · rw [he]
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_preserved_by_access_base.cell_tree_apply_access_irreversible]
@@ -260,36 +257,27 @@ theorem frozen_tree_apply_access_irreversible {tr tr' tg acc k r l b it}
     exact ⟨hi, .inl ⟨hf, trivial⟩⟩
   case isTrue hin =>
     rw [ite_eq_left hin, ite_eq_left hin]
-    rcases maybe_non_children_only_effect_or_nop_strong b (applyAccessPerm k)
-        (relDec tr acc it.itag) with ha'|hn
-    case inr =>
-      obtain ⟨he', hb, i, hr⟩ := hn (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)
-      rw [he'] at he
+    generalize relDec tr acc it.itag = rel at he ⊢
+    cases b <;> rcases rel with (i|_)|ch
+    case true.foreign.parent =>
       rw [← Option.some.inj he]
-      exact ⟨hi, .inl ⟨hf, .inr ⟨i, hb, hr⟩⟩⟩
-    obtain ⟨he', hb⟩ := ha' (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)
-    rw [he'] at he
-    unfold applyAccessPerm at he
-    rw [hf, hi] at he
-    generalize relDec tr acc it.itag = rel at he hb ⊢
-    cases k with
-    | read =>
-      cases rel <;> cases hact : decide (ProtectorIsActive it.iprot C) <;>
-        rw [hact] at he <;> rw [← Option.some.inj he] <;> exact ⟨rfl, .inl ⟨rfl, .inl rfl⟩⟩
-    | write =>
-      cases rel with
-      | child => contradiction
-      | foreign f =>
-        by_cases hact : ProtectorIsActive it.iprot C
-        · rw [decide_eq_true hact] at he
-          contradiction
-        rw [decide_eq_false hact] at he
-        rw [← Option.some.inj he]
-        refine ⟨rfl, .inr ⟨rfl, ⟨rfl, f, rfl, ?_⟩, hact⟩⟩
-        rintro i rfl
-        rcases hb with hb|hb
-        · exact Bool.eq_false_iff.mpr hb
-        · exact (hb i rfl).elim
+      exact ⟨hi, .inl ⟨hf, .inr ⟨i, rfl, rfl⟩⟩⟩
+    all_goals
+      simp only [maybeNonChildrenOnly, Bool.false_eq_true, ↓reduceIte, nonchildrenOnly,
+        applyAccessPerm, hf, hi] at he
+      cases k
+      · cases hact : decide (ProtectorIsActive it.iprot C) <;>
+          rw [hact] at he <;> rw [← Option.some.inj he] <;> exact ⟨rfl, .inl ⟨rfl, .inl rfl⟩⟩
+      try contradiction
+    all_goals
+      by_cases hact : ProtectorIsActive it.iprot C
+      · rw [decide_eq_true hact] at he
+        contradiction
+      rw [decide_eq_false hact] at he
+      rw [← Option.some.inj he]
+      refine ⟨rfl, .inr ⟨rfl, ⟨rfl, _, rfl, ?_⟩, hact⟩⟩
+      intro j hj
+      first | rfl | contradiction
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_preserved_by_access_base.parent_has_perm_similarly_disabled_after_access]
 theorem parent_has_perm_similarly_disabled_after_access {pp tr tr' tg acc k r l b it}
@@ -312,27 +300,25 @@ theorem parent_has_perm_similarly_disabled_after_access {pp tr tr' tg acc k r l 
     exact ⟨hi, False.elim⟩
   case isTrue hin =>
     rw [ite_eq_left hin]
-    rcases maybe_non_children_only_effect_or_nop_strong b (applyAccessPerm k)
-        (relDec tr acc it.itag) with ha'|hn
-    case inr =>
-      obtain ⟨he', hb, i, hr⟩ := hn (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)
-      rw [he'] at he
+    generalize relDec tr acc it.itag = rel at he ⊢
+    cases b <;> rcases rel with (i|_)|ch
+    case true.foreign.parent =>
       rw [← Option.some.inj he]
       refine ⟨hi, ?_⟩
-      rintro ⟨_, f, hrel, hb'⟩
-      rw [hr] at hrel
+      rintro ⟨_, f, hrel, hb⟩
       cases hrel
-      exact (Bool.noConfusion (hb.symm.trans (hb' i rfl)))
-    rw [(ha' _ _).1] at he
-    unfold applyAccessPerm at he
-    rw [hf, hi] at he
-    constructor
-    · obtain ⟨new, _, he⟩ := Option.bind_eq_some_iff.mp he
-      obtain ⟨validated, _, he⟩ := Option.bind_eq_some_iff.mp he
-      rw [← Option.some.inj he]
-      cases requiresInit (relDec tr acc it.itag) <;> rfl
-    · rintro ⟨rfl, f, hrel, _⟩
-      rw [hrel] at he
+      cases hb i rfl
+    all_goals
+      simp only [maybeNonChildrenOnly, Bool.false_eq_true, ↓reduceIte, nonchildrenOnly,
+        applyAccessPerm, hf, hi] at he
+      constructor
+      · obtain ⟨new, _, he⟩ := Option.bind_eq_some_iff.mp he
+        obtain ⟨validated, _, he⟩ := Option.bind_eq_some_iff.mp he
+        rw [← Option.some.inj he]
+        rfl
+      rintro ⟨rfl, f, hrel, _⟩
+      cases hrel
+    all_goals
       by_cases hact : ProtectorIsActive it.iprot C
       · rw [decide_eq_true hact] at he
         cases pp <;> contradiction
