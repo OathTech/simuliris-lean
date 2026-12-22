@@ -1,7 +1,7 @@
 module
 
-import Simuliris.Simulation.Adequacy
-import Simuliris.SimuLang.Behavior
+public import Simuliris.Simulation.Adequacy
+public import Simuliris.SimuLang.Behavior
 
 namespace Simuliris.SimuLang.Test
 open SimpLang Iris Iris.BI
@@ -10,7 +10,7 @@ local bi (IProp GF)
 
 -- The application boundary of gen_adequacy.v:36–48. The resource setup
 -- is still a premise. It can choose different parameters for each gs.
-private theorem withGlobals (pₜ pₛ : Simuliris.Prog simpLang)
+public theorem withGlobals (pₜ pₛ : Simuliris.Prog simpLang)
     (hinit : isat (M := IResUR GF) iprop(∀ (gs : GMap Ident Val),
       ⌜GMap.Forall (fun _ v => ValWf v) gs⌝ -∗
       |==> ∃ (simG : SimulirisGS (IProp GF) simpLang),

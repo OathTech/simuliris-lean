@@ -119,7 +119,20 @@ The correctness checks are a successful build, inspection of
 `#print axioms` on the headline results in `SimulirisTest/` (only
 `propext`, `Classical.choice` and `Quot.sound` are standard) and isolated
 kernel replay with `lake check`. Replay with the sandbox disabled is
-a diagnostic only. For source review, the optional [comparison tool](review/README.md)
+a diagnostic only.
+
+Lean 4.36 starts replay at noninternal names and follows their
+dependencies. The test modules expose five client proofs for this
+purpose, covering adequacy, caller composition, the two invariant
+proofs, a looping program and the read swap. Private regression
+tests are checked at build time. For an additional diagnostic,
+`lake env leanchecker --fresh SimulirisTest` replays the imported
+environment including private declarations. The single-module
+form `lake env leanchecker SimulirisTest.SimuLang.Notation`
+checks that module against its imports. Neither command enforces
+an axiom allowlist.
+
+For source review, the optional [comparison tool](review/README.md)
 pairs declarations, compares imports, declaration order and opacity, and lists
 lemma references in both compiled proofs. Its `--programs` option
 compares the syntax of the compiled example programs. To inspect

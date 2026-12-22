@@ -1,7 +1,7 @@
 module
 
-import Simuliris.SimuLang.NaInv.Examples.Paper
-import Simuliris.SimuLang.SimpleInv.Examples.Paper
+public import Simuliris.SimuLang.NaInv.Examples.Paper
+public import Simuliris.SimuLang.SimpleInv.Examples.Paper
 
 namespace Simuliris.SimuLang.NaInv.Examples.Test
 open SimpLang Paper Iris.Std
@@ -9,7 +9,7 @@ open Simuliris.SimuLang.SimpleInv.Examples.Paper
 
 -- First optimize the intervening expression, then use its read-only
 -- evidence to eliminate the final load. Both steps use the same table.
-theorem composeLoads (f : Ident) (p : SimpLang.Prog)
+public theorem composeLoads (f : Ident) (p : SimpLang.Prog)
     (hp : GMap.Forall (fun _ fn => ExprWf fn.2 ∧ freeVars fn.2 ⊆ {fn.1}) p) :
     ProgRef (p.insert f (Ident.ofString "x", load_na_opt ex_2_1_opt))
       (p.insert f (Ident.ofString "x", load_na_unopt ex_2_1_unopt)) := by

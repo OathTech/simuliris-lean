@@ -1,12 +1,12 @@
 module
 
-import Simuliris.StackedBorrows.Examples.Coinductive
+public import Simuliris.StackedBorrows.Examples.Coinductive
 
 namespace Simuliris.StackedBorrows.Examples.Test
 open BorLang Iris Iris.BI
 local stepindex Nat
 
-theorem loopMain :
+public theorem loopMain :
     let main := Ident.ofString "main"
     let arg := Ident.ofString "p"
     ProgRef ((∅ : Prog).insert main (arg, loopOpt))

@@ -1,13 +1,13 @@
 module
 
-import Simuliris.SimuLang.Behavior
+public import Simuliris.SimuLang.Behavior
 
 namespace Simuliris.SimuLang.Test
 open SimpLang Iris.Std
 
 -- Each application of CtxRef needs its own closure proof. The two
 -- intermediate functions then have the same name, binder, body and table.
-theorem composeInCaller (e₁ e₂ e₃ : Expr) (h₁₂ : CtxRef e₁ e₂) (h₂₃ : CtxRef e₂ e₃)
+public theorem composeInCaller (e₁ e₂ e₃ : Expr) (h₁₂ : CtxRef e₁ e₂) (h₂₃ : CtxRef e₂ e₃)
     (C : Ctx) (f x : Ident) (p : SimpLang.Prog)
     (hp : GMap.Forall (fun _ fn => ExprWf fn.2 ∧ freeVars fn.2 ⊆ {fn.1}) p)
     (hc : CtxWf C) (hends : freeVars (fillCtx C e₁) ∪ freeVars (fillCtx C e₃) ⊆ {x})

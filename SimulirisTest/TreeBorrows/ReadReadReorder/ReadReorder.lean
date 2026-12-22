@@ -1,6 +1,6 @@
 module
 
-import Simuliris.TreeBorrows.ReadReadReorder.ReadReorder
+public import Simuliris.TreeBorrows.ReadReadReorder.ReadReorder
 
 namespace Simuliris.TreeBorrows.Test
 open BorLang ReadReadReorder
@@ -12,7 +12,7 @@ example (P : Prog) (l : Loc) (t t' : Tag) (n n' : Nat) (rest : Expr) :
       (target (Ident.ofString "x") (Ident.ofString "y") l t n l t' n' rest) :=
   read_reorder _ _ _ _ _ _ _ _ _ P (by decide)
 
-theorem swappedZeroReads (P : Prog) (σ : State) (hw : StateWf σ)
+public theorem swappedZeroReads (P : Prog) (σ : State) (hw : StateWf σ)
     (x y : Ident) (hne : x ≠ y) (l l' : Loc) (t t' : Tag) :
     NSteps P (target x y l t 0 l' t' 0 (.var x)) σ (.val []) σ 4 := by
   apply read_reorder_onesided x y l t 0 l' t' 0 (.var x) P σ hw hne
