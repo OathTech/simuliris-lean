@@ -73,10 +73,14 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/lang_base.v | StackedBorrows.LangBase | event |
 | stacked_borrows/notation.v | StackedBorrows.Notation | solve_closed |
 | stacked_borrows/expr_semantics.v | StackedBorrows.ExprSemantics | mem_expr_step |
+| stacked_borrows/bor_semantics.v | StackedBorrows.BorSemantics | bor_step |
+| stacked_borrows/parallel_subst.v | StackedBorrows.ParallelSubst | free_vars_subst_map |
+| stacked_borrows/lang.v | StackedBorrows.Lang | bor_lang |
 
-Sixty-one files complete. The next gap is `access_kind` in
-`stacked_borrows/bor_semantics.v`. Matching events to stack transitions,
-the language instance and downstream borrow proofs remain open.
+Sixty-four files complete. The next gap is `reshape_expr` in
+`stacked_borrows/tactics.v`, imported by `defs.v`. The language is
+available. State preservation, simulation rules, examples and all Tree
+Borrows files remain open.
 
 ## logic/satisfiable.v
 
@@ -1546,3 +1550,42 @@ program and value arguments are available directly to clients.
   access premise. `bor_semantics.v` lines 408–415 supply the respective
   success and failure checks on the stack. See `successfulAndFailedCopies`
   and `danglingComparison` for both kinds of nondeterminism.
+
+## stacked_borrows/bor_semantics.v, parallel_subst.v and lang.v
+
+* Borrow semantics lines 18–175 search the stack top first. Inactive
+  permissions, active protectors and removal checks use three different
+  predicates. Reads disable unique entries, writes remove an incompatible
+  prefix, deallocation checks all active protectors and the range traversal
+  works from the high end down. Compare the two outcomes for the same
+  stack in `readDisables` and `writePops`.
+* Lines 176–362 retain the frozen-region accumulator and the left-to-right
+  traversal of non-frozen products. Lean mutual recursion names the
+  inner list function `visitLR` (exception 2). `visitsMiddle` checks the
+  accumulated offsets and the final frozen action. Shared-read-write
+  grants insert at the compatibility boundary. Retagging a nonempty
+  raw reference increments the counter even for an untagged result.
+  `Check @retag_ref` with all printing enabled shows a left-associated
+  result triple. The visit accumulator is right-associated. Lines 363–433
+  keep the tag checks and eight instrumented rules, including no stack
+  change on a failed copy.
+* Parallel substitution lines 9–148 use the nested expression recursor
+  to prove `expr_ind` with the original premise order, then induct over
+  branches and maps. Substitution contains results, including places.
+  The inner map wins collisions. Lines 149–271 keep the branch set fold
+  in its original order and commute substitution with free variables by
+  single substitution followed by map induction. See
+  `substMapList_eq_map` and `freeVarsList_eq_foldr` for the nested recursion
+  equations (exception 2).
+* Language lines 16–293 keep the two records, closedness lemmas, both
+  result cases and the explicit Boolean decision with list recursion.
+  The twenty tree codes include 23 for fork and 24 for while. The five
+  discrete OFEs work for arbitrary step indices as in `Check @stateO`.
+  Lines 297–465 use separate inversions of the pure and memory steps.
+  The impure constructor shares exactly one event with `BorStep`.
+  Lines 466–548 use reverse induction on evaluation contexts and the
+  parallel substitution laws for `borLangMixin`. The import tests use
+  the generic primitive-step API to invert a call with a place argument,
+  lift a fork and derive a denied copy with a poison list of the right
+  length. The last test consumes the failure premise checked separately
+  by `failureExcluded`.

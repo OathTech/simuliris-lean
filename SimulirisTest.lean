@@ -59,3 +59,6 @@ import SimulirisTest.StackedBorrows.Locations
 import SimulirisTest.StackedBorrows.LangBase
 import SimulirisTest.StackedBorrows.Notation
 import SimulirisTest.StackedBorrows.ExprSemantics
+import SimulirisTest.StackedBorrows.BorSemantics
+import SimulirisTest.StackedBorrows.ParallelSubst
+import SimulirisTest.StackedBorrows.Lang
