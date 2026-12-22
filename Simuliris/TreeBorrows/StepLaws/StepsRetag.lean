@@ -234,9 +234,11 @@ private theorem RetagStep.tainted (hs : RetagStep σ mid ts l ot nt c pk im sz r
   ipureintro
   refine disabled_tag_tree_apply_access_irreversible _ (b := false) (k := .read)
     (r := (l.2, sz)) ?_ hs.child hs.wfMid.treeUnq hs.read
-  refine disabled_tag_create_child_irreversible _ ?_ hs.absent ⟨Nat.lt_succ_of_lt hd.1, hd.2⟩ hs.create
+  have hlt := Int.ofNat_lt.mp hd.1
+  refine disabled_tag_create_child_irreversible _ ?_ hs.absent
+    ⟨Int.ofNat_lt.mpr (Nat.lt_succ_of_lt hlt), hd.2⟩ hs.create
   rw [hs.fresh]
-  exact (Nat.ne_of_lt hd.1).symm
+  exact (Nat.ne_of_lt hlt).symm
 
 private theorem retag_rel (he : TreesEqual σₛ.scs .forwards tsₛ tsₜ)
     {Mc' : CallMap} {Mₜ' : TaggedHeap}

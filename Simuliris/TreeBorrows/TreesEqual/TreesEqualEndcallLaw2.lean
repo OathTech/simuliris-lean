@@ -369,7 +369,7 @@ theorem disabled_tag_at_access_all_protected_initialized (cid : CallId)
   exact hl.1
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_endcall_law_2.disabled_tag_access_all_protected_initialized]
-theorem disabled_tag_access_all_protected_initialized (cid : CallId) (nxtp : Tag)
+theorem disabled_tag_access_all_protected_initialized (cid : CallId) (nxtp : Int)
     (trs trs' : Trees) (tg : Tag) (l : Loc) (hd : DisabledTag C trs nxtp tg l) (hw : WfTrees trs)
     (ha : treesAccessAllProtectedInitialized C cid trs = some trs') :
     DisabledTag C trs' nxtp tg l := by

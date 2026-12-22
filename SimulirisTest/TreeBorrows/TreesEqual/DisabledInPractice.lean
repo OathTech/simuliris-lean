@@ -24,6 +24,12 @@ theorem cousinCannotDisableCell (prot : Option Protector) :
 example (l : Loc) (n : Tag) : DisabledTag C ∅ n tg l ↔ tg < n := by
   simp [DisabledTag]
 
+-- The relation in disabled_in_practice.v quantifies over Z.
+example (trs : Trees) (l : Loc) (n : Int) (hn : n < 0) : ¬DisabledTag C trs n tg l := by
+  intro hd
+  have h := hd.1
+  omega
+
 #print axioms disabledAtSelf
 #print axioms cousinCannotDisableCell
 

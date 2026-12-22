@@ -84,7 +84,7 @@ theorem disabled_tag_at_create_child_irreversible
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_create_child.disabled_tag_create_child_irreversible]
 theorem disabled_tag_create_child_irreversible {trs trs' : Trees} {blk : Block} {tg old new : Tag}
-    {pk : PointerKind} {im : InteriorMut} {rk : RetagKind} {cid : CallId} {l : Loc} {nxtp : Tag}
+    {pk : PointerKind} {im : InteriorMut} {rk : RetagKind} {cid : CallId} {l : Loc} {nxtp : Int}
     (hne : new ≠ tg) (hn : ¬TreesContain new trs blk) (hd : DisabledTag C trs nxtp tg l)
     (ha : applyWithinTrees (createChild C old new pk im rk cid) blk trs = some trs') :
     DisabledTag C trs' nxtp tg l := by

@@ -2443,6 +2443,11 @@ program and value arguments are available directly to clients.
 * The disabled witness can be the node itself or any ancestor.
   The protected active cousin case excludes both Cell and ReservedIM.
   The client checks that the lazy Cell case cannot be disabled this way.
+  At line 52, `Set Printing All. Print disabled_tag.` shows
+  `Z.lt (Z.of_nat tg) nxtp`. The threshold in `DisabledTag` and the
+  corresponding preservation lemmas is an arbitrary integer. At uses
+  with a natural next-tag counter the comparison reduces by
+  `Int.ofNat_lt`. The test also covers negative thresholds.
 * Base lines 13–160 retain the two directions, all seven permission
   rules, per-offset equality and the three clauses of `TreeEqual`.
   `Option.Rel` supplies the two matching constructors of stdpp's

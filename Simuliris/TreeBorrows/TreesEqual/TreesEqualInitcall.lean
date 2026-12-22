@@ -87,7 +87,7 @@ theorem disabled_tag_at_mono (C₁ : CallIdSet) (nxtc : CallId) (tr₁ : Tree It
   exact ⟨w, disabled_in_practice_mono _ _ _ _ _ _ hw⟩
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_initcall.disabled_tag_mono]
-theorem disabled_tag_mono (C₁ : CallIdSet) (nxtc : CallId) (trs : Trees) (nxtp tg : Tag) (l : Loc)
+theorem disabled_tag_mono (C₁ : CallIdSet) (nxtc : CallId) (trs : Trees) (nxtp : Int) (tg : Tag) (l : Loc)
     (h : DisabledTag C₁ trs nxtp tg l) : DisabledTag (C₁ ∪ {nxtc}) trs nxtp tg l := by
   obtain ⟨ht, hd⟩ := h
   refine ⟨ht, ?_⟩

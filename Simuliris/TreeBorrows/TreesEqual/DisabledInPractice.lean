@@ -66,8 +66,8 @@ def DisabledTagAt (tr : Tree Item) (tg : Tag) (l : Int) : Prop :=
   ∃ witness, DisabledInPractice C tr tg witness l
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.disabled_in_practice.disabled_tag]
-def DisabledTag (trs : Trees) (nxtp tg : Tag) (l : Loc) : Prop :=
-  tg < nxtp ∧ match trs[l.1]? with
+def DisabledTag (trs : Trees) (nxtp : Int) (tg : Tag) (l : Loc) : Prop :=
+  (tg : Int) < nxtp ∧ match trs[l.1]? with
     | some tr => DisabledTagAt C tr tg l.2 ∨ ¬TreeContains tg tr
     | none => True
 

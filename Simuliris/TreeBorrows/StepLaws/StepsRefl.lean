@@ -203,7 +203,8 @@ theorem sim_alloc_public (T : Nat) (Φ : Expr → Expr → IProp GF) (π : Threa
     iframe Htaint
     ipureintro
     obtain ⟨hlt, hdis⟩ := hd'
-    refine ⟨Nat.lt_succ_of_lt hlt, ?_⟩
+    have hlt := Int.ofNat_lt.mp hlt
+    refine ⟨Int.ofNat_lt.mpr (Nat.lt_succ_of_lt hlt), ?_⟩
     dsimp only [σₛ', αₛ', extendTrees]
     by_cases he : l'.1 = blk
     · rw [he, Std.ExtTreeMap.getElem?_insert_self]
