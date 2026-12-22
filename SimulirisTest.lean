@@ -52,3 +52,4 @@ import SimulirisTest.SimuLang.SimpleInv.Examples.HeapTest
 import SimulirisTest.SimuLang.SimpleInv.Examples.ReorderMalloc
 import SimulirisTest.SimuLang.SimpleInv.Examples.While
 import SimulirisTest.SimuLang.SimpleInv.Examples.Derived
+import SimulirisTest.BaseLogic.GenHeapBij

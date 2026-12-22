@@ -66,9 +66,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/simple_inv/examples/reorder_malloc.v | SimuLang.SimpleInv.Examples.ReorderMalloc | alloc2_reorder_ctx |
 | simulang/simple_inv/examples/while.v | SimuLang.SimpleInv.Examples.While | loop_rec' |
 | simulang/simple_inv/examples/derived.v | SimuLang.SimpleInv.Examples.Derived | sim_free_public |
+| base_logic/gen_heap_bij.v | BaseLogic.GenHeapBij | gen_heap_bij_init |
 
-Fifty-four files complete. Next is `gen_heap_bijGpreS` in
-`base_logic/gen_heap_bij.v`.
+Fifty-five files complete. The next gap is `foldr_gmap_insert_dom` in
+`stacked_borrows/helpers.v`.
 
 ## logic/satisfiable.v
 
@@ -1448,3 +1449,24 @@ program and value arguments are available directly to clients.
   and public operations. As in the non-atomic file, the public store
   and free postconditions repeat the target equality. A client frames
   a load at an arbitrary order with the value rule.
+
+## base_logic/gen_heap_bij.v
+
+* Lines 8–45 define the pre-instance, named instance, authority, elements
+  and invariant over two independent key and value types. The ordered
+  keys use the same countability and map convention as `gen_sim_heap.v`.
+  Exception 2 makes the value types and named heap evidence output
+  parameters for instance inference. Otherwise Lean cannot infer them
+  from the two locations in an element assertion. The underlying
+  parameters remain explicit on the classes, and a caller can supply
+  the exact instance with `(hb := ...)`. Open `Simuliris.GenHeapBij`
+  for the generic `↔h`, separate from SimuLang's block and offset rule.
+* Lines 46–113 derive both uniqueness laws from agreement. Access uses
+  membership and `bigSepS_delete` to open and restore a single pair.
+  Insertion proves absence on each side from `pointsto_valid_2` and
+  `DFrac.valid_op_own` before extending the authority and inserting
+  in the separating conjunction.
+* Lines 115–134 allocate the empty authority by name before packing
+  the instance. No other module at the pin imports this file. The
+  client uses byte-string and natural keys, Boolean and natural
+  values, inserts into a fresh bijection and re-closes the accessor.
