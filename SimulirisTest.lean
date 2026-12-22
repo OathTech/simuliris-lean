@@ -106,3 +106,5 @@ import SimulirisTest.TreeBorrows.Lang
 import SimulirisTest.TreeBorrows.Tactics
 import SimulirisTest.TreeBorrows.Defs
 import SimulirisTest.TreeBorrows.StepsForeach
+import SimulirisTest.TreeBorrows.StepsPreserve
+import SimulirisTest.TreeBorrows.StepsWf

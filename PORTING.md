@@ -120,9 +120,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/tactics.v | TreeBorrows.Tactics | base_step |
 | tree_borrows/defs.v | TreeBorrows.Defs | state_upd_calls |
 | tree_borrows/steps_foreach.v | TreeBorrows.StepsForeach | init_mem_lookup_fresh_inv |
+| tree_borrows/steps_preserve.v | TreeBorrows.StepsPreserve | memory_access_protected_initialized_preserves_nondis |
+| tree_borrows/steps_wf.v | TreeBorrows.StepsWf | zero_sized_memory_access_unchanged |
 
-One hundred and eight files complete. The next gap is `preserve_item_metadata`
-in `tree_borrows/steps_preserve.v`.
+One hundred and ten files complete. The next gap is `alloc_base_step`
+in `tree_borrows/steps_progress.v`.
 
 ## logic/satisfiable.v
 
@@ -2245,3 +2247,53 @@ program and value arguments are available directly to clients.
   cases. Lines 187–238 classify allocation at a fresh block by
   block equality and the two signed bounds. Tests recover the
   bounds and poison value from a successful fresh lookup.
+
+## tree_borrows/steps_preserve.v and steps_wf.v
+
+* StepsPreserve lines 16–195. Both metadata lemmas preserve the tag,
+  protector and default permission. The relation equivalences precede
+  tag preservation and the per-node specification. Its result gives a
+  concrete item update and universal determination of that item. Lines
+  196–end lift the permission table cases through the same item update
+  and offset split. In the client, initialization on a path is paired
+  with the existence and determination of the post item.
+* StepsWf lines 9–26. The general first-key laws in
+  `Std/MapFirstKey` prove the insertion equation for every accumulator.
+  They use stability on ties in the code order and induction over the
+  enumeration, matching stdpp's first-key induction. The Lean tactic
+  `map_fold_weak_ind M as k v m hn firstKey ih in xs` abstracts the fold
+  and map together after reverting the named variables (exception 2).
+  The code uses the accumulator universe for the tactic's second fold.
+  The theorem takes an independent universe. The test instantiates the
+  equation with a second fold and changes the initial accumulator.
+* Lines 27–679. The element and forest bounds are implications
+  parameterized by the two inequalities in the Rocq Proper instances.
+  The protected ReservedIM case uses a fresh offset outside the old
+  map. `Std/InfiniteInt` uses the integer maximum from stdpp. The
+  allocation proof at lines 680–879 establishes root agreement for both
+  the inserted block and unchanged blocks.
+* Lines 881–1665. The parent proofs extract both determined items,
+  transfer ancestry and split the two permission maps at the same
+  offset. `access_perm_parts` packages the repeated inversion of the
+  two binds and the check on a protected initialized result. The
+  active-cousin proof retains both directions of the ancestry test
+  and the read and write cases. The deallocation lemmas use the
+  successful identity check on the second join. Lines 1666–2083
+  preserve the exact block domain for deallocation, keep separate
+  zero-size cases for reads and writes, and exclude existing
+  protectors for a new call ID.
+* Lines 2085–2712. The two families of induction helpers retain
+  the inner map and outer list folds. The first-key equation in
+  `tree_access_many_protected_not_disabled_helper_2` recovers
+  initialization for the full inserted map. The pointwise proofs
+  use set-fold induction with unchanged lookups outside the processed
+  set. End call obtains each pre-tree via the backwards lemma, then
+  uses the individual preservation results and shrinking laws.
+* Lines 2714–end. Each insertion proof handles the fresh tag at the
+  parent and child separately before using old determination and
+  ancestry for surviving nodes. `retag_step_wf` invokes the insertion
+  theorem and the read theorem on the intermediate forest. Inspection
+  of the Lean proof terms confirms those two dependencies and all
+  seven event lemmas in `base_step_wf`. The remaining silent event
+  cannot have a memory expression step. The final identity lemma
+  handles a zero-sized access even on an arbitrary tree.

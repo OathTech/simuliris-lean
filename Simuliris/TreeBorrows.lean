@@ -13,3 +13,5 @@ public import Simuliris.TreeBorrows.Lang
 public import Simuliris.TreeBorrows.Tactics
 public import Simuliris.TreeBorrows.Defs
 public import Simuliris.TreeBorrows.StepsForeach
+public import Simuliris.TreeBorrows.StepsPreserve
+public import Simuliris.TreeBorrows.StepsWf

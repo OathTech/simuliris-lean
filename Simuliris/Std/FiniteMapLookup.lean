@@ -6,13 +6,19 @@ module
 
 public import Simuliris.Std.FiniteMap
 
-/-! Domain tests for insertion, difference and left-biased union. -/
+/-! Domain tests for insertion, deletion, difference and left-biased union. -/
 
 @[expose] public section
 
 namespace Simuliris.GMap
 
 variable {K V : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+
+theorem lookup_erase_some {m : GMap K V} {k j : K} {v : V} :
+    (m.erase k)[j]? = some v ↔ j ≠ k ∧ m[j]? = some v := by
+  by_cases h : j = k
+  · simp [h]
+  · simp [lookup_erase_ne h, h]
 
 theorem lookup_insert_isSome {m : GMap K V} {k j : K} {v : V} :
     (m.insert k v)[j]?.isSome ↔ j = k ∨ (j ≠ k ∧ m[j]?.isSome) := by
