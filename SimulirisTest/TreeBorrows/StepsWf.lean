@@ -43,6 +43,29 @@ private theorem foldOrder (m : GMap Int Bool) (xs : List Int) :
   · rw [firstKey]
     exact congrArg (k :: ·) (ih xs)
 
+section
+open Stdpp
+universe u
+
+variable {K : Type} [DecidableEq K] [Pos.Countable K]
+local instance : Ord K := Pos.Countable.ord K
+local instance : Std.TransOrd K := Pos.Countable.transOrd K
+local instance : Std.LawfulEqOrd K := Pos.Countable.lawfulEqOrd K
+local instance : FoldCode K := ⟨Pos.Countable.encode, Pos.encode_inj⟩
+
+-- The other fold may live in a different universe from the primary fold.
+private theorem foldTwoUniverses (m : GMap K Bool) (n : Nat)
+    (h : mapFold (fun _ _ (z : ULift.{u} Nat) => ⟨z.down + 1⟩) ⟨0⟩ m = ⟨n⟩) :
+    mapFold (fun _ _ z => z + 1) 0 m = n := by
+  map_fold_weak_ind m as k v old _ firstKey ih in n h
+  · simpa [mapFold, FoldCode.enumerate, Std.ExtTreeMap.toList_eq_nil_iff.mpr rfl] using h
+  · rw [firstKey] at h
+    cases h
+    exact congrArg Nat.succ (ih _ rfl)
+
+#print axioms foldTwoUniverses
+end
+
 #print axioms map_fold_ind_strong
 #print axioms wf_init_state
 #print axioms tree_apply_access_compat_nexts

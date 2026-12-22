@@ -27,8 +27,9 @@ open BorLang GMap Stdpp
 universe w
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.map_fold_ind_strong]
-theorem map_fold_ind_strong {K V B : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
-    [DecidableEq K] [FoldCode K] (P : B → GMap K V → Prop) (f : K → V → B → B) (b : B) (M : GMap K V)
+theorem map_fold_ind_strong {K V B : Type _} [DecidableEq K] [Ord K] [Std.TransOrd K]
+    [Std.LawfulEqOrd K] [FoldCode K] (P : B → GMap K V → Prop) (f : K → V → B → B) (b : B)
+    (M : GMap K V)
     (hemp : P b ∅)
     (hstep : ∀ k v (m : GMap K V), m[k]? = none →
       (∀ (B' : Type w) (f' : K → V → B' → B') (b' : B'),
@@ -48,18 +49,26 @@ scoped syntax (name := mapFoldWeakInd) &"map_fold_weak_ind" ident "as"
 attribute [rocq_alias simuliris.tree_borrows.steps_wf.map_fold_weak_ind] mapFoldWeakInd
 elab_rules : tactic
   | `(tactic| map_fold_weak_ind $m:ident as $k $v $l $hn $hf $ih in $hs:ident*) => focus do
+    let isFold (map e : Lean.Expr) := e.isAppOfArity ``mapFold 9 && e.appArg! == map
+    -- As in steps_wf.v:23, select the primary fold before generalizing hypotheses.
+    let (map, r) ← withMainContext do
+      let target ← instantiateMVars (← getMainTarget)
+      let map ← getFVarFromUserName m.getId
+      let some r := target.find? (fun e => isFold map e && !e.hasLooseBVars)
+        | throwError "expected a mapFold over {map} in the goal"
+      return (map, r)
     evalTactic (← `(tactic| revert $hs:ident*))
     withMainContext do
       let g ← getMainGoal
       let target ← instantiateMVars (← g.getType)
-      let map ← getFVarFromUserName m.getId
-      let some r := target.find? (fun e => e.isAppOfArity ``mapFold 9 && e.appArg! == map && !e.hasLooseBVars)
-        | throwError "expected a mapFold over {map} in the goal"
-      let p ← withLocalDeclD `acc (← inferType r) fun acc => do
+      let (p, w) ← withLocalDeclD `acc (← inferType r) fun acc => do
         let body := (← kabstract target r).instantiate1 acc
-        mkLambdaFVars #[acc, map] body
+        -- Choose the universe for the first-key equation from the remaining fold.
+        -- A goal with a single fold must also work when the equation is unused.
+        let other := body.find? (isFold map)
+        return (← mkLambdaFVars #[acc, map] body, (other.getD r).getAppFn.constLevels!.getLast!)
       let us := r.getAppFn.constLevels!
-      let rule ← mkAppM' (mkConst ``map_fold_ind_strong (us.getLast! :: us))
+      let rule ← mkAppM' (mkConst ``map_fold_ind_strong (w :: us))
         #[p, r.appFn!.appFn!.appArg!, r.appFn!.appArg!, map]
       replaceMainGoal (← g.apply rule)
     evalTactic (← `(tactic| (all_goals clear $m:ident)))

@@ -2538,11 +2538,17 @@ program and value arguments are available directly to clients.
   `Std/MapFirstKey` prove the insertion equation for every accumulator.
   They use the strict order of a trie traversal and induction over
   the enumeration, matching stdpp's first-key induction. The Lean tactic
-  `map_fold_weak_ind M as k v m hn firstKey ih in xs` abstracts the fold
-  and map together after reverting the named variables (exception 2).
-  The code uses the accumulator universe for the tactic's second fold.
-  The theorem takes an independent universe. The test instantiates the
-  equation with a second fold and changes the initial accumulator.
+  `map_fold_weak_ind M as k v m hn firstKey ih in xs` selects a fold
+  in the goal before reverting the named variables, then abstracts
+  the fold and map together. Lean needs a universe even when the proof
+  leaves the first-key equation unused (exception 2). The tactic takes
+  it from the first remaining fold over the same map, falling back
+  to the primary fold. Use `map_fold_ind_strong.{w}` directly to choose
+  a different universe. In the StepsWf tests, `foldOrder` changes the
+  initial accumulator and `foldTwoUniverses` rewrites a generalized
+  hypothesis with a second accumulator in an arbitrary universe.
+  The latter supplies both the map order and the traversal code
+  using the key's positive encoding.
 * Lines 27–679. The element and forest bounds are implications
   parameterized by the two inequalities in the Rocq Proper instances.
   At lines 255–301, both `tree_items_compat_next_not_containing`
