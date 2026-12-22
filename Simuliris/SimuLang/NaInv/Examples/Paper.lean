@@ -190,7 +190,7 @@ theorem load_na_log (e : Expr) (hw : GenExprWf ReadonlyWf e) :
     ⊢ log_rel (load_na_opt e) (load_na_unopt e) := by
   unfold genLogRel load_na_opt load_na_unopt
   iintro !> %π %m #Hsubst Hcol
-  dsimp only [Language.substMap, Language.freeVars, simpLang, freeVars, substMap,
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap,
     freeVars.binderToCtx, binderDelete]
   icases substMapRel_lookup (Λ := simpLang) _ (Ident.ofString "x") ?_ $$ Hsubst with
     ⟨%xt, %xs, %heq, #Hx'⟩

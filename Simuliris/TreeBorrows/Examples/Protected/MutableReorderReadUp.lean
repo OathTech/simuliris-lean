@@ -56,6 +56,7 @@ theorem protMutableReorderReadUp : ⊢ logRel protMutableReorderReadUpOpt protMu
   sim_pures
 
   source_bind (newPlace _ _)
+  rw [subst_result _ _ rs]
   iapply sourceRed_safe_reach (Λ := borLang) _ _ _ _
     (fun P σ => newPlace_safe_reach P σ 1 rs)
   iintro %h

@@ -69,7 +69,7 @@ theorem sim_result (rₜ rₛ : Result) (Φ : Result → Result → IProp GF) (�
   dsimp only [sim, simStutter, simDef]
   iapply simExpr_base (Λ := borLang)
   ihave Hv := liftPost_val (Λ := borLang) $$ H
-  dsimp only [ofVal, borLang, BorLang.ofClass]
+  dsimp only [ofVal, BorLang.ofClass]
   iexact Hv
 
 @[rocq_alias simuliris.tree_borrows.early_proofmode.tac_sim_expr_eval]
@@ -388,7 +388,7 @@ def exprSimp : TacticM (TSyntax `tactic) :=
     [TreeBorrows.fill, List.foldl_cons, List.foldl_nil, flip, TreeBorrows.fillItem,
       TreeBorrows.ofResult.eq_1, TreeBorrows.ofResult.eq_2, TreeBorrows.applyFunc,
       subst'_named, subst'_anon, TreeBorrows.subst, TreeBorrows.substList,
-      TreeBorrows.subst_result, id_eq, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true,
+      id_eq, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true,
       Int.reduceAdd, Int.reduceSub,
       Int.reduceMul, Int.reduceNeg, Int.reduceLT, Int.reduceLE, Int.reduceEq, decide_true,
       decide_false, Bool.not_true, Bool.not_false, Bool.and_true, Bool.and_false, Bool.or_true,
@@ -827,7 +827,7 @@ def logRel : TacticM Unit := withMainContext do
   replaceMainGoal [← (← getMainGoal).change (IrisGoal.toExpr {g with e := _, goal})]
   logRelSubstL (← freeNames t u) do
     evalTactic (← `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
-      [TreeBorrows.subst, TreeBorrows.substList, TreeBorrows.subst_result,
+      [TreeBorrows.subst, TreeBorrows.substList,
        ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]))
     withMainContext do
       let g ← current
@@ -836,6 +836,7 @@ def logRel : TacticM Unit := withMainContext do
         let [] ← run h.mvarId! do
           evalTactic (← `(tactic| (apply Iris.Std.LawfulSet.ext; intro x; simp
             [TreeBorrows.freeVars, TreeBorrows.freeVarsList, TreeBorrows.freeVars_result,
+             TreeBorrows.subst_result,
              TreeBorrows.freeVars.binderToCtx, Iris.Std.LawfulSet.mem_union, Iris.Std.LawfulSet.mem_diff,
              Iris.Std.LawfulSet.mem_singleton, Iris.Std.LawfulSet.mem_empty] <;> grind only)))
           | throwError "unresolved closure goal for {e}"

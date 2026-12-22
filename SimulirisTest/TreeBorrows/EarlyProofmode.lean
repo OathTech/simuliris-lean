@@ -63,6 +63,17 @@ theorem variableGoal : ⊢ logRel (GF := GF) tb(let: x := y in x) tb(y) := by
   imodintro
   iframe H
 
+-- Keep the substitution on an unknown result until the client rewrites it.
+theorem twoVariableGoal : ⊢ logRel (GF := GF) tb(let: x := y in z) tb(z) := by
+  log_rel
+  iintro %zt %zs #Hz %yt %ys #Hy !> %π -
+  simp only [subst_result]
+  sim_pures
+  simp only [subst_result]
+  sim_val
+  imodintro
+  iframe Hz
+
 theorem impossibleFree (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp GF) :
     ⊢ simE Φ π e (.free (ofResult (.val []))) := by
   discr_source
@@ -86,6 +97,7 @@ theorem invalidIndex (v : Value) (π : ThreadId) (Φ : Expr → Expr → IProp G
 #print axioms tac_source_red_pure
 #print axioms selectIndex
 #print axioms variableGoal
+#print axioms twoVariableGoal
 #print axioms underLet
 #print axioms underEndCall
 #print axioms sim_value_result

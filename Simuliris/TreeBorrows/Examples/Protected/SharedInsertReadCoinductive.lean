@@ -75,11 +75,11 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
   source_bind (.proj _ _)
   cases rs
   case place =>
-    dsimp only [ofResult]
+    dsimp only [ofResult, subst]
     discr_source
     contradiction
   rename_i vs
-  dsimp only [ofResult]
+  dsimp only [ofResult, subst]
   iapply sourceRed_safe_implies (Λ := borLang) _ _ _ _
     (fun P σ => irred_proj_val _ [.int 0] P σ)
   iintro %h

@@ -50,6 +50,7 @@ theorem unprotSharedDeleteReadEscaped : ⊢ logRel unprotSharedDeleteReadEscaped
   log_rel
   iintro %rt %rs #Hrel %ft %fs #Henv !> %π -
   sim_pures
+  simp only [subst_result]
   source_bind (newPlace _ _)
   iapply sourceRed_safe_reach (Λ := borLang) _ _ _ _
     (fun P σ => newPlace_safe_reach P σ 1 rs)
@@ -118,6 +119,7 @@ theorem unprotSharedDeleteReadEscaped : ⊢ logRel unprotSharedDeleteReadEscaped
   source_apply (.copy _) using source_copy_local _ [.ptr i ti] 1 l l t π _
     (hread ..) rfl $$ Htag Hs as Hs Htag
   sim_pures
+  simp only [subst_result]
   source_bind (.conc _ _)
   rw [← show ofResult (.val [.ptr i ti]) = Expr.val [.ptr i ti] from rfl]
   iapply sourceRed_safe_implies (Λ := borLang) _ _ _ _

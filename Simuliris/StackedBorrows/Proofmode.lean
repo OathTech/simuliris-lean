@@ -352,7 +352,7 @@ def exprSimp : TacticM (TSyntax `tactic) :=
     [StackedBorrows.fill, List.foldl_cons, List.foldl_nil, flip, StackedBorrows.fillItem,
       StackedBorrows.ofResult.eq_1, StackedBorrows.ofResult.eq_2, StackedBorrows.applyFunc,
       subst'_named, subst'_anon, StackedBorrows.subst, StackedBorrows.substList,
-      StackedBorrows.subst_result, id_eq, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true,
+      id_eq, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true,
       Int.reduceAdd, Int.reduceSub,
       Int.reduceMul, Int.reduceNeg, Int.reduceLT, Int.reduceLE, Int.reduceEq, decide_true,
       decide_false, Bool.not_true, Bool.not_false, Bool.and_true, Bool.and_false, Bool.or_true,
@@ -791,7 +791,7 @@ def logRel : TacticM Unit := withMainContext do
   replaceMainGoal [← (← getMainGoal).change (IrisGoal.toExpr {g with e := _, goal})]
   logRelSubstL (← freeNames t u) do
     evalTactic (← `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
-      [StackedBorrows.subst, StackedBorrows.substList, StackedBorrows.subst_result,
+      [StackedBorrows.subst, StackedBorrows.substList,
        ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]))
     withMainContext do
       let g ← current
@@ -800,6 +800,7 @@ def logRel : TacticM Unit := withMainContext do
         let [] ← run h.mvarId! do
           evalTactic (← `(tactic| (apply Iris.Std.LawfulSet.ext; intro x; simp
             [StackedBorrows.freeVars, StackedBorrows.freeVarsList, StackedBorrows.freeVars_result,
+             StackedBorrows.subst_result,
              StackedBorrows.freeVars.binderToCtx, Iris.Std.LawfulSet.mem_union, Iris.Std.LawfulSet.mem_diff,
              Iris.Std.LawfulSet.mem_singleton, Iris.Std.LawfulSet.mem_empty] <;> grind only)))
           | throwError "unresolved closure goal for {e}"

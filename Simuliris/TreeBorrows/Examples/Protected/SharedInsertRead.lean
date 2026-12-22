@@ -57,6 +57,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
   sim_pures
 
   source_bind (newPlace _ _)
+  rw [subst_result _ _ rs]
   iapply sourceRed_safe_reach (Λ := borLang) _ _ _ _
     (fun P σ => newPlace_safe_reach P σ 1 rs)
   iintro %h
@@ -131,6 +132,7 @@ theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInse
   iintro Hit - Hcall
   target_finish
   sim_pures
+  simp only [subst_result]
   source_bind (.binOp _ _ _)
   rw [← show ofResult (.val [.int 0]) = Expr.val [.int 0] from rfl]
   iapply sourceRed_safe_implies (Λ := borLang) _ _ _ _

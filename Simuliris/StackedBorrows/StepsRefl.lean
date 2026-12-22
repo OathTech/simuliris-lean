@@ -66,7 +66,7 @@ theorem sim_result (rₜ rₛ : Result) (Φ : Result → Result → IProp GF) (�
   dsimp only [sim, simStutter, simDef]
   iapply simExpr_base (Λ := borLang)
   ihave Hv := liftPost_val (Λ := borLang) $$ H
-  dsimp only [ofVal, borLang, BorLang.ofClass]
+  dsimp only [ofVal, BorLang.ofClass]
   iexact Hv
 
 @[rocq_alias simuliris.stacked_borrows.steps_refl.sim_alloc_public]

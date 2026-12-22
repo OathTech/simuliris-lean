@@ -22,7 +22,7 @@ open SimpLang
 theorem language_to_val_eq (e : Expr) :
     Simuliris.toVal (Λ := simpLang) e = SimpLang.toVal e := by
   unfold Simuliris.toVal
-  dsimp only [simpLang]
+  dsimp only
   cases hv : SimpLang.toVal e with
   | some v => rw [to_val_class e v hv]
   | none =>

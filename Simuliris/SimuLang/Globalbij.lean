@@ -90,7 +90,7 @@ theorem logRel_global_var (x : Ident) (hr : SHeapInvContainsGlobalbij R) :
   unfold genLogRel
   iintro !> %π %xs #Hs Ht
   to_sim
-  dsimp only [Language.substMap, simpLang, substMap]
+  dsimp only [Language.substMap, substMap]
   iapply sim_global_var R x π _ hr
   iintro %t %s Hrel
   rw [show sl(#t) = Simuliris.ofVal (Λ := simpLang) sv(#t) from rfl,

@@ -41,7 +41,7 @@ theorem logRel_func (x : Ident) (eₜ eₛ : Expr) (hv : freeVars eₜ ∪ freeV
   iintro Hlog %t %s %π Hval
   dsimp only [extRel, sborGS_simulirisGS]
   iapply sim_wand (Λ := borLang) _ _ (fun t s => iprop(True ∗ rrel t s)) $$ [Hlog Hval]
-  · dsimp only [borLang, applyFunc]
+  · dsimp only [applyFunc]
     rw [← substMap_singleton, ← substMap_singleton]
     iapply genLogRel_singleton (Λ := borLang) rrel (fun _ => iprop(True))
       eₜ eₛ t s x π hv $$ Hlog Hval []
@@ -67,7 +67,7 @@ theorem valueWf_sound (v : Value) (hw : ValueWf v) : ⊢ valueRel v v := by
 theorem logRel_var (x : Ident) : ⊢ logRel (.var x) (.var x) := by
   unfold logRel genLogRel
   iintro !> %π %xs Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   icases substMapRel_lookup (Λ := borLang) _ x ?_ $$ Hs with ⟨%t, %s, %h, Hv⟩
   · simp only [mem_union, mem_singleton, or_self]
   simp only [lookup_fmap, h, Option.map_some]
@@ -88,7 +88,7 @@ theorem logRel_let (x : Binder) (t₁ s₁ t₂ s₂ : Expr) :
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.let_ x t₁ t₂) (.let_ x s₁ s₂) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ t₁) (substMap _ s₁) IH₁ $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
     intro k hk
@@ -165,7 +165,7 @@ theorem logRel_call (t₁ s₁ t₂ s₂ : Expr) :
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.call t₁ t₂) (.call s₁ s₂) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ t₂) (substMap _ s₂) IH₂ $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
     intro k hk
@@ -195,7 +195,7 @@ theorem logRel_call (t₁ s₁ t₂ s₂ : Expr) :
 theorem logRel_initcall : ⊢ logRel .initCall .initCall := by
   unfold logRel genLogRel
   iintro !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   to_sim
   iapply sim_init_call
   iintro %c Hc
@@ -211,7 +211,7 @@ theorem logRel_endcall (eₜ eₛ : Expr) :
     logRel eₜ eₛ ⊢ logRel (.endCall eₜ) (.endCall eₛ) := by
   unfold logRel genLogRel
   iintro #IH !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ eₜ) (substMap _ eₛ) IH $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ (fun _ h => h) $$ Hs
   · itrivial
@@ -380,7 +380,7 @@ theorem logRel_binop (t₁ s₁ t₂ s₂ : Expr) (o : BinOp) :
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.binOp o t₁ t₂) (.binOp o s₁ s₂) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ t₂) (substMap _ s₂) IH₂ $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
     intro k hk
@@ -413,7 +413,7 @@ theorem logRel_proj (t₁ s₁ t₂ s₂ : Expr) :
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.proj t₁ t₂) (.proj s₁ s₂) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ t₂) (substMap _ s₂) IH₂ $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
     intro k hk
@@ -444,7 +444,7 @@ theorem logRel_conc (t₁ s₁ t₂ s₂ : Expr) :
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.conc t₁ t₂) (.conc s₁ s₂) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ t₂) (substMap _ s₂) IH₂ $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
     intro k hk
@@ -475,7 +475,7 @@ theorem logRel_deref (eₜ eₛ : Expr) (T : Ty) :
     ⊢ logRel eₜ eₛ -∗ logRel (.deref eₜ T) (.deref eₛ T) := by
   unfold logRel genLogRel
   iintro #IH !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ eₜ) (substMap _ eₛ) IH $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ (fun _ h => h) $$ Hs
   · itrivial
@@ -490,7 +490,7 @@ theorem logRel_ref (eₜ eₛ : Expr) :
     ⊢ logRel eₜ eₛ -∗ logRel (.ref eₜ) (.ref eₛ) := by
   unfold logRel genLogRel
   iintro #IH !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ eₜ) (substMap _ eₛ) IH $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ (fun _ h => h) $$ Hs
   · itrivial
@@ -505,7 +505,7 @@ theorem logRel_copy (eₜ eₛ : Expr) :
     ⊢ logRel eₜ eₛ -∗ logRel (.copy eₜ) (.copy eₛ) := by
   unfold logRel genLogRel
   iintro #IH !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ eₜ) (substMap _ eₛ) IH $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ (fun _ h => h) $$ Hs
   · itrivial
@@ -528,7 +528,7 @@ theorem logRel_write (t₁ s₁ t₂ s₂ : Expr) :
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.write t₁ t₂) (.write s₁ s₂) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ t₂) (substMap _ s₂) IH₂ $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
     intro k hk
@@ -556,7 +556,7 @@ theorem logRel_retag (t₁ s₁ t₂ s₂ : Expr) (pk : PointerKind) (T : Ty) (k
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.retag t₁ t₂ pk T k) (.retag s₁ s₂ pk T k) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ t₂) (substMap _ s₂) IH₂ $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ ?_ $$ Hs
     intro k hk
@@ -611,7 +611,7 @@ theorem logRel_case (eₜ eₛ : Expr) (ts ss : List Expr) :
       logRel (.case_ eₜ ts) (.case_ eₛ ss) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, substMap]
+  dsimp only [Language.substMap, Language.freeVars, substMap]
   to_sim
   iapply sim_case
   · simp only [true_sep.to_eq]
@@ -638,7 +638,7 @@ theorem logRel_while (t₁ s₁ t₂ s₂ : Expr) :
     ⊢ logRel t₁ s₁ -∗ logRel t₂ s₂ -∗ logRel (.while_ t₁ t₂) (.while_ s₁ s₂) := by
   unfold logRel genLogRel
   iintro #IH₁ #IH₂ !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   to_sim
   iapply sim_while_while iprop(emp) $$ []
   · itrivial
@@ -685,7 +685,7 @@ theorem logRel_fork (eₜ eₛ : Expr) :
     logRel eₜ eₛ ⊢ logRel (.fork eₜ) (.fork eₛ) := by
   unfold logRel genLogRel
   iintro #IH !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   to_sim
   iapply sim_fork $$ []
   · solve_rrel_refl
@@ -698,7 +698,7 @@ theorem logRel_fork (eₜ eₛ : Expr) :
 theorem logRel_alloc (T : Ty) : ⊢ logRel (.alloc T) (.alloc T) := by
   unfold logRel genLogRel
   iintro !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   to_sim
   iapply sim_alloc_public
   iintro %t %l Hp Hr
@@ -711,7 +711,7 @@ theorem logRel_free (eₜ eₛ : Expr) :
     logRel eₜ eₛ ⊢ logRel (.free eₜ) (.free eₛ) := by
   unfold logRel genLogRel
   iintro #IH !> %π %xs #Hs -
-  dsimp only [Language.substMap, Language.freeVars, borLang, freeVars, substMap]
+  dsimp only [Language.substMap, Language.freeVars, freeVars, substMap]
   smart_sim_bind (substMap _ eₜ) (substMap _ eₛ) IH $$ %π %xs [] []
   · iapply substMapRel_weaken (Λ := borLang) _ _ _ _ (fun _ h => h) $$ Hs
   · itrivial
@@ -727,7 +727,7 @@ theorem logRel_free (eₜ eₛ : Expr) :
 theorem logRel_result (t s : Result) : rrel t s ⊢ logRel (ofResult t) (ofResult s) := by
   unfold logRel genLogRel
   iintro #Hv !> %π %xs #Hs -
-  dsimp only [Language.substMap, borLang]
+  dsimp only [Language.substMap]
   rw [substMap_ofResult, substMap_ofResult]
   sim_val
   imodintro

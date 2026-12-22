@@ -61,6 +61,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
   sim_pures
 
   source_bind (newPlace _ _)
+  rw [subst_result _ _ rs]
   iapply sourceRed_safe_reach (Λ := borLang) _ _ _ _
     (fun P σ => newPlace_safe_reach P σ 1 rs)
   iintro %h
@@ -205,6 +206,7 @@ theorem protMutableReorderWriteDownActivated : ⊢ logRel protMutableReorderWrit
   rw [GMap.erase_insert, GMap.erase_insert, GMap.erase_eq_self Std.ExtTreeMap.getElem?_empty]
   sim_apply (.endCall _) (.endCall _) using sim_endcall_own c π _ $$ Hc as
   sim_pures
+  simp only [subst_result]
   sim_val
   imodintro
   isplit

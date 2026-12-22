@@ -55,10 +55,12 @@ theorem protMutableReorderWriteUpActivatedPaper : ⊢ logRel protMutableReorderW
   log_rel
   iintro %rt %rs #Hrel %gt %gs #Hg %ft %fs #Hf !> %π -
   sim_pures
+  simp only [subst_result]
   sim_apply .initCall .initCall using sim_init_call as %c Hcall
   sim_pures
 
   source_bind (newPlace _ _)
+  rw [subst_result _ _ rs]
   iapply sourceRed_safe_reach (Λ := borLang) _ _ _ _
     (fun P σ => newPlace_safe_reach P σ 1 rs)
   iintro %h
@@ -116,6 +118,7 @@ theorem protMutableReorderWriteUpActivatedPaper : ⊢ logRel protMutableReorderW
     simp [L, shiftLoc]
   have hM : M[ti]? = some L := Std.ExtTreeMap.getElem?_insert_self
 
+  simp only [subst_result]
   sim_apply (.call _ _) (.call _ _) using sim_call _ ft fs $$ Hf as
   iintro %rft %rfs -
   sim_pures

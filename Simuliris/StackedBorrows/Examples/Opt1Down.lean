@@ -61,6 +61,7 @@ theorem sim_opt1_down : ⊢ logRel ex1DownOpt ex1DownUnopt := by
   sim_pures
 
   source_bind (newPlace _ _)
+  rw [subst_result _ _ rs]
   iapply sourceRed_safe_reach (Λ := borLang) _ _ _ _
     (fun P σ => newPlace_safe_reach P σ sbt(&mut int) rs)
   iintro %h

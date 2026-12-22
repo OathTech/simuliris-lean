@@ -2135,7 +2135,11 @@ program and value arguments are available directly to clients.
   the same two cases as the `destruct` at line 627 without duplicating
   the entire remaining goal for every combination of result shapes.
   The `variableGoal` client exercises the opening sequence from
-  examples/opt1.v:56–57.
+  examples/opt1.v:56–57. For nested substitutions, `subst_result`
+  participates in this closure proof only. The program still contains
+  substitutions on unknown results. As in examples/opt2.v:66, clients
+  can rewrite just the source result at the safety premise. Both
+  borrow proof modes test this distinction with `twoVariableGoal`.
 
 ## stacked_borrows/wf.v, log_rel_structural.v and behavior.v
 
@@ -2875,7 +2879,11 @@ program and value arguments are available directly to clients.
   sizes in place expressions. The same exception 2 applies to
   environment interpretation, tactic syntax and free-variable
   enumeration. The closure proof uses the corresponding two cases
-  of `freeVars_result` (parallel_subst.v:203–205).
+  of `freeVars_result` (parallel_subst.v:203–205). At
+  examples/protected/shared_insert_read_coinductive.v:103–106, splitting
+  the source result lets the proof compute the substitution on a place
+  or a value. The other protected clients can still rewrite
+  `subst_result` under `source_bind`.
   Imports of the language tactics and instances are
   public to support the exported scoped commands. Tests include
   `log_rel`, a failing projection side condition, places, arbitrary

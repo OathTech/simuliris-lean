@@ -131,7 +131,7 @@ section SafeReach
 theorem language_to_val_eq (e : Expr) :
     Simuliris.toVal (Λ := borLang) e = toResult e := by
   unfold Simuliris.toVal
-  dsimp only [borLang]
+  dsimp only
   cases hv : toResult e with
   | some v => rw [to_result_class e v hv]
   | none =>
@@ -156,7 +156,7 @@ theorem of_result_place (r : Result) (l : Loc) (tg : Tag) (T : Ty)
 @[rocq_alias simuliris.stacked_borrows.class_instances.to_val_of_result]
 theorem to_val_of_result (r : Result) :
     Simuliris.toVal (Λ := borLang) (ofResult r) = some r := by
-  simp only [Simuliris.toVal, borLang, toClass, to_of_result]
+  simp only [Simuliris.toVal, toClass, to_of_result]
 
 @[rocq_alias simuliris.stacked_borrows.class_instances.solve_sub_redexes_are_values]
 meta def solveSubRedexesAreValues : Lean.Elab.Tactic.TacticM Unit := do
