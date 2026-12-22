@@ -167,9 +167,15 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/refl.v | TreeBorrows.Refl | log_rel_closed_1 |
 | tree_borrows/adequacy.v | TreeBorrows.Adequacy | log_rel_adequacy |
 | tree_borrows/examples/lib.v | TreeBorrows.Examples.Lib | new_place_safe_reach |
+| tree_borrows/examples/protected/mutable_reorder_read_down.v | TreeBorrows.Examples.Protected.MutableReorderReadDown | prot_mutable_reorder_read_down_ctx |
+| tree_borrows/examples/protected/mutable_reorder_read_up.v | TreeBorrows.Examples.Protected.MutableReorderReadUp | prot_mutable_reorder_read_up_ctx |
+| tree_borrows/examples/protected/shared_reorder_read_down_escaped.v | TreeBorrows.Examples.Protected.SharedReorderReadDownEscaped | prot_shared_reorder_read_down_escaped_ctx |
+| tree_borrows/examples/protected/shared_reorder_read_up_escaped.v | TreeBorrows.Examples.Protected.SharedReorderReadUpEscaped | prot_shared_reorder_read_up_escaped_ctx |
+| tree_borrows/examples/protected/shared_insert_read.v | TreeBorrows.Examples.Protected.SharedInsertRead | prot_shared_insert_read_ctx |
+| tree_borrows/examples/protected/shared_insert_read_coinductive.v | TreeBorrows.Examples.Protected.SharedInsertReadCoinductive | unprot_shared_insert_read_coinductive_ctx |
 
-One hundred and fifty-five files complete. The next gap is
-`tree_borrows/examples/protected/mutable_reorder_read_down.v`.
+One hundred and sixty-one files complete. The next gap is
+`tree_borrows/examples/protected/mutable_reorder_write_down_activated.v`.
 
 ## logic/satisfiable.v
 
@@ -3000,3 +3006,41 @@ program and value arguments are available directly to clients.
   line 10 uses a reducible abbreviation for binding the
   allocation under substitution, as in the Stacked Borrows
   examples.
+
+## tree_borrows/examples/protected — read reordering and insertion
+
+* Each module keeps its two expressions, `log_rel` proof and
+  contextual corollary. Instantiate `logRel_adequacy` at
+  `GFunctors.bundle sborSig`. As in the Stacked Borrows examples,
+  Lean's bind and finish tactics handle `simExpr_base` when they
+  reach the continuation (exception 2, e.g. lines 52 and 68 of
+  mutable_reorder_read_down.v). The proof still obtains size
+  information from the source, allocates the local, reads the
+  pointer on each side, uses retag safety to identify it, and
+  writes the reborrowed pointer back on each side.
+* mutable_reorder_read_down.v and mutable_reorder_read_up.v,
+  lines 8–124. Use the entry retag of a mutable reference,
+  move the two protected reads to opposite sides of the empty
+  argument call, free the local and publish the reserved tag
+  before removing the protector. The two shared_reorder_read
+  files, lines 8–134, pass the reborrowed pointer to the call,
+  so use the persistent public tag in the call argument proof
+  and retain the two heaplets. Both pairs are tested in both
+  directions on definitionally identical terms.
+* shared_insert_read.v:14–157. Retain the call result. After the
+  target read, invert the source comparison to get an integer,
+  use the paired value relation to identify the target integer
+  and split on `≤ 0`. Read on the source only on the true branch.
+  Each branch disposes of the local and the protector.
+* shared_insert_read_coinductive.v:38–278 deliberately keeps
+  the upstream `unprot_` prefix although this proof uses the
+  entry protector. Project the four arguments, allocate the
+  pointer and the counter, do the target read and use
+  `sim_while_while` with the existential counter, both local
+  pairs and tags, both public heaplets and call ownership.
+  Compare counters, do the source read only in the body,
+  relate the environment and value at the indirect call, then
+  increment both counters. The exit frees both places and ends
+  the call. The proof term contains both protected read rules,
+  the loop rule and `sim_call`. Clients close the examples as
+  functions in an arbitrary well-formed program.

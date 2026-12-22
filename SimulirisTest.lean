@@ -153,3 +153,9 @@ import SimulirisTest.TreeBorrows.Behavior
 import SimulirisTest.TreeBorrows.Refl
 import SimulirisTest.TreeBorrows.Adequacy
 import SimulirisTest.TreeBorrows.Examples.Lib
+import SimulirisTest.TreeBorrows.Examples.Protected.MutableReorderReadDown
+import SimulirisTest.TreeBorrows.Examples.Protected.MutableReorderReadUp
+import SimulirisTest.TreeBorrows.Examples.Protected.SharedReorderReadDownEscaped
+import SimulirisTest.TreeBorrows.Examples.Protected.SharedReorderReadUpEscaped
+import SimulirisTest.TreeBorrows.Examples.Protected.SharedInsertRead
+import SimulirisTest.TreeBorrows.Examples.Protected.SharedInsertReadCoinductive

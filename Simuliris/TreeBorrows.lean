@@ -60,3 +60,9 @@ public import Simuliris.TreeBorrows.Behavior
 public import Simuliris.TreeBorrows.Refl
 public import Simuliris.TreeBorrows.Adequacy
 public import Simuliris.TreeBorrows.Examples.Lib
+public import Simuliris.TreeBorrows.Examples.Protected.MutableReorderReadDown
+public import Simuliris.TreeBorrows.Examples.Protected.MutableReorderReadUp
+public import Simuliris.TreeBorrows.Examples.Protected.SharedReorderReadDownEscaped
+public import Simuliris.TreeBorrows.Examples.Protected.SharedReorderReadUpEscaped
+public import Simuliris.TreeBorrows.Examples.Protected.SharedInsertRead
+public import Simuliris.TreeBorrows.Examples.Protected.SharedInsertReadCoinductive
