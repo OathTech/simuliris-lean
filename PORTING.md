@@ -143,9 +143,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/trees_equal/trees_equal_preserved_by_access.v | TreeBorrows.TreesEqual.TreesEqualPreservedByAccess | trees_equal_preserved_by_access |
 | tree_borrows/trees_equal/trees_equal_dealloc.v | TreeBorrows.TreesEqual.TreesEqualDealloc | tree_equal_allows_more_deallocation |
 | tree_borrows/step_laws/steps_refl_delete.v | TreeBorrows.StepLaws.StepsReflDelete | sim_free_public |
+| tree_borrows/trees_equal/trees_equal_endcall_law.v | TreeBorrows.TreesEqual.TreesEqualEndcallLaw | disabled_tag_remove_call |
+| tree_borrows/trees_equal/trees_equal_endcall_law_2.v | TreeBorrows.TreesEqual.TreesEqualEndcallLaw2 | disabled_tag_access_all_protected_initialized |
+| tree_borrows/step_laws/steps_refl_endcall.v | TreeBorrows.StepLaws.StepsReflEndcall | sim_endcall |
 
-One hundred and thirty-one files complete. The next gap is
-`is_pseudo_conflicted_by_in'` in `tree_borrows/trees_equal/trees_equal_endcall_law.v`.
+One hundred and thirty-four files complete. The next gap is
+`sim_value_result` in `tree_borrows/early_proofmode.v`.
 
 ## logic/satisfiable.v
 
@@ -2628,3 +2631,47 @@ program and value arguments are available directly to clients.
   as at refl.v:455.
 * Exception 2 at imports 9–12. TreesEqualBase and LogicalState
   are visible where required by the public signatures.
+
+## tree_borrows/trees_equal/trees_equal_endcall_law{,_2}.v and step_laws/steps_refl_endcall.v
+
+* First law lines 14–403. Keep old and new pseudo-conflict
+  and pseudo-disabling witnesses separate through the offset map,
+  then combine them through the list of protected tags. Helper
+  `active_before_access` isolates the active cousin argument in
+  the old-witness proof. The case that creates activity requires
+  a child write, so the two cousins have disjoint descendants.
+* Lines 404–1105. Preserve protectors, initialization, cell and
+  initialized active permissions. Use the same nested inductions
+  for each fact. For the scan's idempotence compare memberships
+  in both directions through `tree_all_protected_initialized_elem_of`.
+  The two possible actions are distinguished by activity at an
+  initialized location.
+* Lines 1106–1374. Remove the call after accessing both trees.
+  `remove_conflict_witness`, `remove_disabled_witness` and
+  `remove_disabled_parent` share the two copies of each case.
+  A protected cousin for the ending call is in the scan,
+  so its effect is already real. Apply this again to tainted
+  tags. Retain all upstream premises even when the proof
+  only needs a subset.
+* Second law lines 17–189. Compare the scans on distinct
+  related trees. Exclude an initialized protected non-cell
+  below a disabled parent, then compare cell and active
+  permissions. Lines 190–409 use non-children-only success
+  and preservation on the identical schedule. The map proof
+  uses the same first key on both sides. The tree-map proof
+  uses pointwise existence followed by pointwise equality.
+  Irreversibility for a disabled tag follows the three folds.
+* The clients exercise removal in isolation and after the
+  access proof. Both simulations (lines 22–170) invert the
+  target step, delete the empty ghost call entry and update
+  tainted tags via access then removal. `endCall_stateRel`
+  and `endCall_tagInterp` factor the repeated state and tag
+  arguments. The public rule gets ownership from
+  `pubCid_endCall`. The owned rule receives it directly.
+  Both are tested under a bind from InitCall as used separately
+  at refl.v:136 and examples/protected/mutable_reorder_read_down.v:110.
+* Exception 2 at imports 9–11. TreesEqualBase and LogicalState
+  are public where exposed in theorem types. At steps_refl_endcall.v:124–135
+  the public rule uses `pubCidInterp_preserve_sub` with identity
+  subset proofs to change only the tree fields. Iris-Lean proof
+  mode does not match these two applications directly.

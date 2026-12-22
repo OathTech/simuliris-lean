@@ -36,3 +36,6 @@ public import Simuliris.TreeBorrows.TreesEqual.TreesEqualTransitivity
 public import Simuliris.TreeBorrows.TreesEqual.TreesEqualPreservedByAccess
 public import Simuliris.TreeBorrows.TreesEqual.TreesEqualDealloc
 public import Simuliris.TreeBorrows.StepLaws.StepsReflDelete
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualEndcallLaw
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualEndcallLaw2
+public import Simuliris.TreeBorrows.StepLaws.StepsReflEndcall

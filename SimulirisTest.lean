@@ -129,3 +129,6 @@ import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualTransitivity
 import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualPreservedByAccess
 import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualDealloc
 import SimulirisTest.TreeBorrows.StepLaws.StepsReflDelete
+import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualEndcallLaw
+import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualEndcallLaw2
+import SimulirisTest.TreeBorrows.StepLaws.StepsReflEndcall
