@@ -12,17 +12,18 @@ Use a fresh checkout of [Simuliris at 669e5f6](https://gitlab.mpi-sws.org/iris/s
 with [its dependencies](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/README.md)
 available in the shell. The native query uses the Rocq 9.3.0 OCaml API,
 `ocamlfind` and the development files for `rocq-runtime.vernac`.
-The tested versions were OCaml 5.4.0, rocq-stdlib 9.2.0,
-rocq-equations 1.3.2+9.3, rocq-iris dev.2026-11-30.0.308f469e and
-rocq-stdpp dev.2026-11-27.2.4bfcd9aa. The comparison needs Python 3.9
-or later and uses only the standard library.
+The comparison needs Python 3.9 or later and uses only the standard
+library. See [local Rocq setup](#local-rocq-setup) for the tested
+versions and a way to install them under `.lake/`.
 
-From the Lean package directory, set `src` to the Rocq checkout and run
+From the Lean package directory, adjust `src` if you keep the Rocq
+checkout elsewhere.
 
 ```sh
-src=/path/to/simuliris-rocq
+src="$PWD/.lake/simuliris-rocq"
 make -C "$src" -j4
 lake --no-cache build
+python3 review/compare.py "$src" --programs --extra --trust
 python3 review/compare.py "$src" --show simuliris.simulation.adequacy.slsls_adequacy
 python3 review/compare.py "$src" --programs --show simuliris.simulang.simple_inv.examples.paper.ex_2_1_unopt
 ```
@@ -169,3 +170,43 @@ The report is a review aid. Shared references cannot establish equality
 of the statements or arguments, the order of the proof steps, the
 invariants chosen or the use made of an intermediate fact. Read both
 proofs and run the [verification checks](../README.md#verification).
+
+## Local Rocq setup
+
+Skip this section for a Lean-only build. The following recipe uses a
+separate opam root so it leaves your default switch and shell configuration
+alone. It was tested on Linux with opam 2.6.1, Bubblewrap (`bwrap`), Git,
+GNU Make, a C toolchain, `pkg-config` and GMP development headers.
+Building OCaml in the switch keeps the compiler and its libraries together.
+The Iris package index is pinned because the upstream build needs specific
+development versions of Iris and std++.
+
+Run once from the Lean package directory. The subshell asks opam to
+leave installation of system packages to you.
+
+```sh
+(
+  set -eu
+  unset OPAMSWITCH
+  export OPAMROOT="$PWD/.lake/review-opam"
+  export OPAMASSUMEDEPEXTS=1
+  opam init --bare --no-setup --no-opamrc
+  opam switch create --no-switch review ocaml-base-compiler.5.4.0
+  opam repository add --switch=review coq-released https://coq.inria.fr/opam/released
+  opam repository add --switch=review iris-dev \
+    'git+https://gitlab.mpi-sws.org/iris/opam.git#8e7da9e5656d234e0376e558df6769dc8b1f7514'
+  opam install --switch=review ocamlfind.1.9.8 rocq-core.9.3.0 rocq-stdlib.9.2.0 \
+    rocq-equations.1.3.2+9.3 rocq-elpi.3.8.0 \
+    rocq-stdpp.dev.2026-11-27.2.4bfcd9aa rocq-iris.dev.2026-11-30.0.308f469e
+  src="$PWD/.lake/simuliris-rocq"
+  git clone --no-checkout https://gitlab.mpi-sws.org/iris/simuliris.git "$src"
+  git -C "$src" checkout --detach 669e5f660909ab8e676708bc67cdea4c8d5d1ce9
+)
+```
+
+For each review session, start a shell in that switch, follow
+[Running the report](#running-the-report) and use `exit` to return.
+
+```sh
+opam exec --root="$PWD/.lake/review-opam" --switch=review --set-root --set-switch -- sh
+```
