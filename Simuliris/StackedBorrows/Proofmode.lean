@@ -205,6 +205,10 @@ end Simuliris.StackedBorrows
 
 namespace Simuliris.StackedBorrows.SimProof
 
+-- Keep a variable binder abstract so subst'_substMap can rewrite it.
+theorem subst'_named (x : Ident) (e : Expr) : subst' (.named x) e = subst x e := rfl
+theorem subst'_anon (e : Expr) : subst' .anon e = id := rfl
+
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
@@ -347,7 +351,8 @@ def evalExpr (e : Lean.Expr) (tac : Syntax) : TacticM (Lean.Expr × Lean.Expr) :
 def exprSimp : TacticM (TSyntax `tactic) :=
   `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
     [StackedBorrows.fill, List.foldl_cons, List.foldl_nil, flip, StackedBorrows.fillItem,
-      StackedBorrows.ofResult.eq_1, StackedBorrows.ofResult.eq_2, StackedBorrows.applyFunc, StackedBorrows.subst', StackedBorrows.subst, StackedBorrows.substList,
+      StackedBorrows.ofResult.eq_1, StackedBorrows.ofResult.eq_2, StackedBorrows.applyFunc,
+      subst'_named, subst'_anon, StackedBorrows.subst, StackedBorrows.substList,
       StackedBorrows.subst_result, id_eq, ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true,
       Int.reduceAdd, Int.reduceSub,
       Int.reduceMul, Int.reduceNeg, Int.reduceLT, Int.reduceLE, Int.reduceEq, decide_true,

@@ -82,3 +82,5 @@ import SimulirisTest.StackedBorrows.Proofmode
 import SimulirisTest.StackedBorrows.Wf
 import SimulirisTest.StackedBorrows.LogRelStructural
 import SimulirisTest.StackedBorrows.Behavior
+import SimulirisTest.StackedBorrows.Refl
+import SimulirisTest.StackedBorrows.Adequacy

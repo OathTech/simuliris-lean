@@ -29,3 +29,5 @@ public import Simuliris.StackedBorrows.Proofmode
 public import Simuliris.StackedBorrows.Wf
 public import Simuliris.StackedBorrows.LogRelStructural
 public import Simuliris.StackedBorrows.Behavior
+public import Simuliris.StackedBorrows.Refl
+public import Simuliris.StackedBorrows.Adequacy

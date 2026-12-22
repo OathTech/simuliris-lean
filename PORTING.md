@@ -96,9 +96,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/wf.v | StackedBorrows.Wf | expr_gen_ctx_wf_fill |
 | stacked_borrows/log_rel_structural.v | StackedBorrows.LogRelStructural | sim_refl |
 | stacked_borrows/behavior.v | StackedBorrows.Behavior | ctx_ref |
+| stacked_borrows/refl.v | StackedBorrows.Refl | log_rel_closed_1 |
+| stacked_borrows/adequacy.v | StackedBorrows.Adequacy | log_rel_adequacy |
 
-Eighty-four files complete. The next gap is `log_rel_func` in
-`stacked_borrows/refl.v`.
+Eighty-six files complete. The next gap is `new_place` in
+`stacked_borrows/examples/lib.v`.
 
 ## logic/satisfiable.v
 
@@ -1951,3 +1953,39 @@ program and value arguments are available directly to clients.
   match any place, values use `List.Forall₂`, and the entry argument
   is a singleton poison value. The test instantiates `CtxRef` with
   an empty context and empty program, and checks poison asymmetry.
+
+## stacked_borrows/refl.v and adequacy.v
+
+* Refl lines 8–139 use the singleton map for a function argument,
+  binder deletion and reinsertion for a let, and the right operand
+  before the left at calls. The proof mode now simplifies substitution
+  by a known named or anonymous binder and leaves an unknown one for
+  `subst'_substMap`. This is the distinction needed at lines 51–55.
+  The scalar and result discrimination tactics retain the public token
+  for a pointer or call ID. Lean discharges an introduced side condition
+  automatically when the proof is in the local context (exception 2).
+* Lines 141–244 and 245–460. Equality on dangling pointers may go
+  either way. `sim_eq_op` uses source safety for progress and inverts
+  **every** target step. All four combinations of the initial witness
+  and the actual answer are present. Both directions of heap-domain
+  transfer and both inequality lemmas are direct dependencies.
+  `comparePointers` instantiates this with two untagged pointers and
+  no allocation premise. Projection uses the paired length and lookup.
+  Both case and while use the private `sim_case` with a lookup into the
+  paired branches. While uses the empty invariant, exit through
+  `liftPost` and the recursive alternative after the body.
+* Lines 461–549. `sb_logRelStructural` splits source and target,
+  eliminates the impossible literal place and uses the 19 corresponding
+  compatibility lemmas. The specialized reflexivity and both context
+  rules apply the generic results. Closed simulation weakens the post
+  of `genLogRel_closed_1`.
+* Adequacy lines 8–64. Scalar observation extracts the call ID
+  equality. Value observation inducts on the target list and splits
+  the paired separating conjunction. `progRel_adequacy` applies
+  `slsls_adequacy` at `isat`, transports the premise with `sat_mono`,
+  runs `sbor_init` and supplies the two program fragments before
+  choosing the simulation instance. `logRel_adequacy` uses
+  `progRel_refl_insert`, `logRel_func` and `logRel_ctx` for the
+  edited body and `logRel_refl` for the other entries. The test
+  instantiates `sborSig` for a source poison refined to an integer
+  and for a well-formed expression in any admissible caller.
