@@ -1382,7 +1382,9 @@ theorem subst_substMap (x : Ident) (v : Val) (map : GMap Ident Val) (e : Expr) :
     · subst x
       simp [subst]
     · rw [lookup_erase_ne (Ne.symm h), lookup_insert_ne (Ne.symm h)]
-      cases map[y]? <;> simp [subst, h]
+      cases map[y]? with
+      | some w => cases w <;> rfl
+      | none => simp [subst, h]
   all_goals
     simp_all only [Expr.let_.injEq, Expr.match_.injEq, true_and]
     try rfl

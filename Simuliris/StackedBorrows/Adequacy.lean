@@ -48,16 +48,10 @@ theorem rrel_obs {GF : BundledGFunctors} [SBorGS GF] (t s : Result) :
   | nil =>
     cases vs with
     | nil => exact pure_intro .nil
-    | cons =>
-      iintro Hv
-      ihave %hlen := bigSepL2_length $$ Hv
-      contradiction
+    | cons => exact false_elim
   | cons x xs ih =>
     cases vs with
-    | nil =>
-      iintro Hv
-      ihave %hlen := bigSepL2_length $$ Hv
-      contradiction
+    | nil => exact false_elim
     | cons y ys =>
       rw [bigSepL2_cons.to_eq]
       iintro ⟨Hx, Hxs⟩

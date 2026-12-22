@@ -87,7 +87,7 @@ theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
     rw [rel_dec_flip2] at ho
     rcases hr : relDec tr it.itag i.itag with (j|_)|(j|_) <;>
       rw [hr] at hinner hcheck ho <;> dsimp only [relPosInv] at ho
-    case parent | cousin =>
+    case parent =>
       rw [RandomLemmas.most_init_comm] at hcheck ⊢
       rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;>
         rw [hpp] at hinner hcheck ho
@@ -100,6 +100,22 @@ theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
         first
         | exact .directional _ _ _ (.active _ (of_decide_eq_false hpro))
         | exact .directional _ _ _ (.resConfl _ (of_decide_eq_true hpro))
+    case cousin =>
+      rw [RandomLemmas.most_init_comm] at hcheck ⊢
+      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;>
+        rw [hpp] at hinner hcheck ho
+      all_goals try exact False.elim (PermInit.noConfusion (ho rfl))
+      all_goals
+        cases hpro : decide (ProtectorIsActive i.iprot C) <;>
+          rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck
+      all_goals try exact .refl _
+      all_goals try exact .directional _ _ _ (.active _ (of_decide_eq_false hpro))
+      -- As at lines 108–110, distinguish the protector itself in the
+      -- remaining Reserved cases after splitting its Boolean test.
+      all_goals
+        by_cases hp : ProtectorIsActive i.iprot C
+        · exact .directional _ _ _ (.resConfl _ hp)
+        · exact .pseudoPostProt _ _ _ hp
     · obtain ⟨hinit, _⟩ := ho
       rcases hpp : itemLookup i z with ⟨ini, perm⟩
       rw [hpp] at hinner hcheck hinit
