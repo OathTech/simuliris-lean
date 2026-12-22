@@ -112,3 +112,6 @@ import SimulirisTest.TreeBorrows.StepsProgress
 import SimulirisTest.TreeBorrows.StepsInv
 import SimulirisTest.TreeBorrows.ClassInstances
 import SimulirisTest.TreeBorrows.TkmapView
+import SimulirisTest.TreeBorrows.TreesEqual.DisabledInPractice
+import SimulirisTest.TreeBorrows.TreesEqual.TreesEqualBase
+import SimulirisTest.TreeBorrows.LogicalState

@@ -126,9 +126,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/steps_inv.v | TreeBorrows.StepsInv | head_alloc_inv |
 | tree_borrows/class_instances.v | TreeBorrows.ClassInstances | safe_implies_retag_result_weak |
 | tree_borrows/tkmap_view.v | TreeBorrows.TkmapView | tkmap_insert_big |
+| tree_borrows/trees_equal/disabled_in_practice.v | TreeBorrows.TreesEqual.DisabledInPractice | active_child |
+| tree_borrows/trees_equal/trees_equal_base.v | TreeBorrows.TreesEqual.TreesEqualBase | tree_equal_asymmetric_write_pre_protected |
+| tree_borrows/logical_state.v | TreeBorrows.LogicalState | sbor_init |
 
-One hundred and fourteen files complete. The next gap is `pseudo_disabled`
-in `tree_borrows/trees_equal/disabled_in_practice.v`.
+One hundred and seventeen files complete. The next gap is
+`every_node_iff_every_lookup` in `tree_borrows/trees_equal/random_lemmas.v`.
 
 ## logic/satisfiable.v
 
@@ -2349,3 +2352,59 @@ program and value arguments are available directly to clients.
   The client inserts a reservation, activates it and uses
   `tkmap_update_strong` to publish it as at step_laws/steps_opt.v:50,
   then splits the public element.
+
+## tree_borrows/trees_equal/disabled_in_practice.v and trees_equal_base.v
+
+* The disabled witness can be the node itself or any ancestor.
+  The protected active cousin case excludes both Cell and ReservedIM.
+  The client checks that the lazy Cell case cannot be disabled this way.
+* Base lines 13–160 retain the two directions, all seven permission
+  rules, per-offset equality and the three clauses of `TreeEqual`.
+  `Option.Rel` supplies the two matching constructors of stdpp's
+  option_Forall2 (exception 2). Lines 161–400 use determination in
+  reflexivity, reverse the direction on symmetry and lift through a
+  block via inversion on both lookups. The client matches a change
+  at one block, then reverses the result.
+* The three asymmetric preconditions at lines 412–454 compare each
+  tag to the access tag in that order. The protected read's mode test
+  stays under the per-item quantifier. Its false branch includes the
+  Frozen test on the accessed item.
+
+## tree_borrows/logical_state.v
+
+* Lines 14–126 retain the five entries of the resource signature.
+  Each heap view maps a tag and block to an integer-indexed heaplet.
+  The logical protector order distinguishes both access modes.
+  Lines 129–310 use forward equality from source to target with
+  source call IDs. The location alternatives retain the active
+  unique tag and ensuring protector conditions. `GMap.dom_insert_lookup`
+  supplies the stdpp domain law for both private updates.
+* Lines 313–604 parameterize the call interpretation by its
+  no-children predicate. Deallocable protection quantifies over all
+  matching items, ensuring protection requires a witness. The
+  ownership conditions keep the conditional Frozen test and the
+  separate cases for immediate children, parents and cousins.
+  `TagInterp` requires nonempty local heaplets, two directions of
+  domain agreement and one block per tag on each side.
+* Lines 605–849. Public calls use the dead-or-empty alternative.
+  The persistent tainted element carries a source `DisabledTag`
+  through the interpretation. `borInterpInner` supplies `TagIsUnq`
+  to the call interpretation. The pure projection uses both
+  `stateRel_get_pure` and `stateRel_dom_eq`.
+* Lines 851–1250. Each array assertion is a single ghost element.
+  Offset induction, domain bounds and indexed reads connect
+  heaplets to physical memory. Both write proofs use induction on
+  the values and commute the earlier insert out of the recursive
+  memory write. The two list lookup lemmas retain the old length
+  bound, including when an out-of-range set does nothing. The ghost
+  update keeps the length premise even though the update rule can
+  be applied without it.
+* Lines 1252–1556. Scalar inversion uses wands where the pin uses
+  wands. Pointer equality carries the public tag and any target may
+  refine source poison. `willReadInSimulation` takes the source first
+  but passes the target first to `valueRel`. The commented poison
+  alternative is absent. The signature, program and tag notations
+  follow the Stacked Borrows encodings. Proof-term inspection of
+  `sbor_init` finds ghost-map and tag-map allocation, program
+  initialization, `trees_equal_empty`, `wf_init_state`, distribution
+  of the function facts and program agreement.

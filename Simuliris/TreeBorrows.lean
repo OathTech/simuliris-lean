@@ -19,3 +19,6 @@ public import Simuliris.TreeBorrows.StepsProgress
 public import Simuliris.TreeBorrows.StepsInv
 public import Simuliris.TreeBorrows.ClassInstances
 public import Simuliris.TreeBorrows.TkmapView
+public import Simuliris.TreeBorrows.TreesEqual.DisabledInPractice
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualBase
+public import Simuliris.TreeBorrows.LogicalState
