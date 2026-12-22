@@ -136,12 +136,12 @@ all in tactic code. See `Lean/Elab/PreDefinition/Basic.lean` and
 At the pinned versions, the paired declarations and the full set of
 Lean theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 Neither selection reaches unsafe or partial logical definitions.
-The theorem count includes 9,700 library and 1,959 client declarations.
+The theorem count includes 9,700 library and 1,965 client declarations.
 
 | Starting set | `extern` (all in `Init`) | `implemented_by` | Generated `ctorIdx` | Simuliris `ctorIdx` |
 | --- | ---: | ---: | ---: | ---: |
 | 5,295 paired declarations | 65 | 77 | 72 | 55 |
-| 11,659 Lean theorems | 65 | 84 | 79 | 62 |
+| 11,665 Lean theorems | 65 | 84 | 79 | 62 |
 
 All the project overrides are compiler-generated `ctorIdx` definitions.
 See `Lean/Meta/Constructions/CtorIdx.lean` in the toolchain for the
