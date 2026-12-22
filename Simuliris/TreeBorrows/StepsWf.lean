@@ -2778,6 +2778,9 @@ end
 theorem endcall_step_wf_inner {trs' : Trees} {c : CallId} {σ : State} (_hc : c ∈ σ.scs)
     (h : treesAccessAllProtectedInitialized σ.scs c σ.strs = some trs') (hw : StateWf σ) :
     StateWf ⟨σ.shp, trs', σ.scs \ {c}, σ.snp, σ.snc⟩ := by
+  -- Collect the repeated pointwise fact of lines 2646–2682 once. The
+  -- per-block proofs use its backwards consequence to recover the old tree.
+  have _hpoint := trees_access_all_protected_initialized_pointwise_1 h
   have hback := trees_access_all_protected_initialized_backwards h
   have hcount := tree_access_all_protected_initialized_tag_count σ.scs c
   have hw' : WfTrees trs' := by

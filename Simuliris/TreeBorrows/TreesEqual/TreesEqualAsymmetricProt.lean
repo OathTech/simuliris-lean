@@ -85,6 +85,8 @@ private theorem asymmetric_disabled {tr tr' : Tree Item} {acc tg w : Tag} {r : R
   change applyAccessPerm k (relDec tr acc iw.itag) (decide (ProtectorIsActive iw.iprot C))
       (itemLookup iw z) = some p at he
   rw [tree_lookup_correct_tag hw, rel_dec_flip2, hr] at he
+  dsimp only [applyAccessPerm] at he
+  rw [RandomLemmas.most_init_comm] at he
   dsimp only [itemLookup]
   rw [hv, Option.getD_some]
   rcases hpp : itemLookup iw z with ⟨ini, perm⟩
@@ -93,12 +95,6 @@ private theorem asymmetric_disabled {tr tr' : Tree Item} {acc tg w : Tag} {r : R
   subst perm
   cases k <;> cases ini <;> cases hpro : decide (ProtectorIsActive iw.iprot C) <;>
     rw [hpro] at he <;> cases he <;> rfl
-
-private theorem asymmetric_parent_perm {p p' : LazyPermission} {i : Immediacy} {k : AccessKind}
-    {prot : Bool} (he : applyAccessPerm k (.foreign (.parent i)) prot p = some p') :
-    p.initialized = p'.initialized ∧ (p.perm = .cell ↔ p'.perm = .cell) := by
-  rcases p with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> cases k <;> cases prot <;> cases he <;>
-    exact ⟨rfl, by first | rfl | constructor <;> intro h <;> cases h⟩
 
 private theorem asymmetric_frozen {tr tr' : Tree Item} {acc tg : Tag} {r : Range'}
     {z : Loc'} {it : Item} {i : Immediacy}
@@ -118,6 +114,8 @@ private theorem asymmetric_frozen {tr tr' : Tree Item} {acc tg : Tag} {r : Range
   change applyAccessPerm .read (relDec tr acc it.itag) (decide (ProtectorIsActive it.iprot C))
       (itemLookup it z) = some p at he
   rw [tree_lookup_correct_tag hl, rel_dec_refl] at he
+  dsimp only [applyAccessPerm] at he
+  rw [RandomLemmas.most_init_comm] at he
   have hpos : relDec tr tg acc = .child (.strict i) := rel_dec_flip _ _ _ _ hr
   cases d
   · exact ⟨_, _, hpos, hl, hf, hini⟩
@@ -150,6 +148,9 @@ theorem tree_equal_asymmetric_read_protected {d : Direction} {tr tr' : Tree Item
   option step in hs as ps : hps
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
+  have htg := tree_determined_specifies_tag _ _ _ hi.1 hi.2
+  have hacc := tree_determined_specifies_tag _ _ _ hl.1 hl.2
+  subst tg acc
   split at spec
   case isFalse =>
     dsimp only [itemLookup]
@@ -160,15 +161,18 @@ theorem tree_equal_asymmetric_read_protected {d : Direction} {tr tr' : Tree Item
     obtain ⟨p, hv, he⟩ := spec
     have ho := hall _ _ hi
     dsimp only at ho
-    change applyAccessPerm .read (relDec tr acc i.itag) (decide (ProtectorIsActive i.iprot C))
+    change applyAccessPerm .read (relDec tr it.itag i.itag) (decide (ProtectorIsActive i.iprot C))
         (itemLookup i z) = some p at he
-    change PermEqUpToC C tr tr' tg z i.iprot d (itemLookup i z)
+    change PermEqUpToC C tr tr' i.itag z i.iprot d (itemLookup i z)
         (ps[z]?.getD ⟨.lazy, i.initp⟩)
     rw [hv, Option.getD_some]
-    rw [tree_lookup_correct_tag hi] at he
+    dsimp only [applyAccessPerm] at he
+    obtain ⟨tmp, hinner, hval⟩ := Option.bind_eq_some_iff.mp he
+    obtain ⟨validated, hcheck, hres⟩ := Option.bind_eq_some_iff.mp hval
+    rw [← Option.some.inj hres]
     rw [rel_dec_flip2] at ho
-    rcases hr : relDec tr acc tg with (j|_)|(j|_) <;> rw [hr] at he ho <;>
-      dsimp only [relPosInv] at ho
+    rcases hr : relDec tr it.itag i.itag with (j|_)|(j|_) <;>
+      rw [hr] at hinner hcheck ho <;> dsimp only [relPosInv] at ho
     · cases mode
       case true =>
         obtain ⟨w, hw, hwa, hwt⟩ := asymmetric_sandwich hu hl hr
@@ -178,44 +182,51 @@ theorem tree_equal_asymmetric_read_protected {d : Direction} {tr tr' : Tree Item
           rintro tr₀ prot ⟨(_|_), perm⟩ heq <;> dsimp only at heq <;> subst perm
           · exact .init _
           · exact .pseudo _ _ (.disabled _))
-        have hh := asymmetric_parent_perm he
-        exact .disabledParent w _ _ hd₁ hd₂ hh.1 hh.2
+        rw [RandomLemmas.most_init_comm] at hcheck ⊢
+        refine .disabledParent w _ _ hd₁ hd₂ rfl ?_
+        rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;>
+          rw [hpp] at hinner hcheck <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
+          rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;>
+          first | rfl | constructor <;> intro h <;> cases h
       case false =>
+        rw [RandomLemmas.most_init_comm] at hcheck ⊢
         have hf := ho.2.1
         have hn := ho.2.2 j rfl
-        rcases hpp : itemLookup i z with ⟨ini, _|confl|_|_|_|_⟩ <;> rw [hpp] at he hn
+        rcases hpp : itemLookup i z with ⟨ini, _|confl|_|_|_|_⟩ <;> rw [hpp] at hinner hcheck hn
         case active => exact False.elim (hn rfl)
         case reserved =>
           have hfr := asymmetric_frozen C ha hz hl hr hini hf d
           cases ini <;> cases confl <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
-            rw [hpro] at he <;> cases he <;> exact .frozenParent _ _ _ _ hfr
+            rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .frozenParent _ _ _ _ hfr
         all_goals
           cases ini <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
-            rw [hpro] at he <;> cases he <;> exact .refl _
-    · have hn := ho.1
-      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> rw [hpp] at he hn
+            rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
+    · rw [RandomLemmas.most_init_comm] at hcheck ⊢
+      have hn := ho.1
+      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> rw [hpp] at hinner hcheck hn
       all_goals try exact False.elim (hn rfl)
       all_goals
-        cases hpro : decide (ProtectorIsActive i.iprot C) <;> rw [hpro] at he <;> cases he
+        cases hpro : decide (ProtectorIsActive i.iprot C) <;>
+          rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck
       all_goals try exact .refl _
       all_goals
         exact .pseudo _ _ _ (of_decide_eq_true hpro)
           (.cousinInit _ _ (rel_dec_flip _ _ _ _ hr) hl hp hnd hini hnc) .conflicted
     · obtain ⟨hinit, _⟩ := ho.1
       rcases hpp : itemLookup i z with ⟨ini, perm⟩
-      rw [hpp] at he hinit
+      rw [hpp] at hinner hcheck hinit
       dsimp only at hinit
       subst ini
       cases perm <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
-        rw [hpro] at he <;> cases he <;> exact .refl _
+        rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
     · have heq := asymmetric_self hl hi hr
       subst i
-      rw [decide_eq_true hp] at he
+      rw [decide_eq_true hp] at hinner hcheck
       rcases hpp : itemLookup it z with ⟨ini, perm⟩
-      rw [hpp] at he hini
+      rw [hpp] at hinner hcheck hini
       dsimp only at hini
       subst ini
-      cases perm <;> cases he <;> exact .refl _
+      cases perm <;> cases hinner <;> cases hcheck <;> exact .refl _
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_asymmetric_prot.disabled_is_disabled]
 theorem disabled_is_disabled (tr : Tree Item) (tg : Tag) (z : Loc') (prot : Option Protector)
@@ -244,6 +255,9 @@ theorem tree_equal_asymmetric_write_protected {d : Direction} {tr tr' : Tree Ite
   option step in hs as ps : hps
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
+  have htg := tree_determined_specifies_tag _ _ _ hi.1 hi.2
+  have hacc := tree_determined_specifies_tag _ _ _ hl.1 hl.2
+  subst tg acc
   split at spec
   case isFalse =>
     dsimp only [itemLookup]
@@ -254,15 +268,18 @@ theorem tree_equal_asymmetric_write_protected {d : Direction} {tr tr' : Tree Ite
     obtain ⟨p, hv, he⟩ := spec
     have ho := hall _ _ hi
     dsimp only at ho
-    change applyAccessPerm .write (relDec tr acc i.itag) (decide (ProtectorIsActive i.iprot C))
+    change applyAccessPerm .write (relDec tr it.itag i.itag) (decide (ProtectorIsActive i.iprot C))
         (itemLookup i z) = some p at he
-    change PermEqUpToC C tr tr' tg z i.iprot d (itemLookup i z)
+    change PermEqUpToC C tr tr' i.itag z i.iprot d (itemLookup i z)
         (ps[z]?.getD ⟨.lazy, i.initp⟩)
     rw [hv, Option.getD_some]
-    rw [tree_lookup_correct_tag hi] at he
+    dsimp only [applyAccessPerm] at he
+    obtain ⟨tmp, hinner, hval⟩ := Option.bind_eq_some_iff.mp he
+    obtain ⟨validated, hcheck, hres⟩ := Option.bind_eq_some_iff.mp hval
+    rw [← Option.some.inj hres]
     rw [rel_dec_flip2] at ho
-    rcases hr : relDec tr acc tg with (j|_)|(j|_) <;> rw [hr] at he ho <;>
-      dsimp only [relPosInv] at ho
+    rcases hr : relDec tr it.itag i.itag with (j|_)|(j|_) <;>
+      rw [hr] at hinner hcheck ho <;> dsimp only [relPosInv] at ho
     · obtain ⟨w, hw, hwa, hwt⟩ := asymmetric_sandwich hu hl hr
       obtain ⟨iw, hw'⟩ := unique_implies_lookup (hu _ hw)
       have hd := hall w iw hw'
@@ -270,16 +287,22 @@ theorem tree_equal_asymmetric_write_protected {d : Direction} {tr tr' : Tree Ite
       rw [hwa] at hd
       obtain ⟨hd₁, hd₂⟩ := asymmetric_disabled C ha hz hw' hwa hwt hd
         (fun tr₀ => disabled_is_disabled C tr₀ w z)
-      have hh := asymmetric_parent_perm he
-      exact .disabledParent w _ _ hd₁ hd₂ hh.1 hh.2
-    · have hpos := rel_dec_flip _ _ _ _ hr
+      rw [RandomLemmas.most_init_comm] at hcheck ⊢
+      refine .disabledParent w _ _ hd₁ hd₂ rfl ?_
+      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;>
+        rw [hpp] at hinner hcheck <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
+        rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;>
+        first | rfl | constructor <;> intro h <;> cases h
+    · rw [RandomLemmas.most_init_comm] at hcheck ⊢
+      have hpos := rel_dec_flip _ _ _ _ hr
       have hactive : itemLookup it z = ⟨.init, .active⟩ := by
         rw [← hini, ← hact]
-      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> rw [hpp] at he ho <;>
+      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> rw [hpp] at hinner hcheck ho <;>
         dsimp only at ho
       all_goals try contradiction
       all_goals
-        cases hpro : decide (ProtectorIsActive i.iprot C) <;> rw [hpro] at he <;> cases he
+        cases hpro : decide (ProtectorIsActive i.iprot C) <;>
+          rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck
       all_goals try exact .refl _
       all_goals try exact False.elim (ho (of_decide_eq_true hpro))
       all_goals
@@ -287,19 +310,20 @@ theorem tree_equal_asymmetric_write_protected {d : Direction} {tr tr' : Tree Ite
           (.cousinActive _ _ _ _ hpos hl hp hactive (by decide) (by decide)) (.disabled _)
     · obtain ⟨hinit, hperm⟩ := ho
       rcases hpp : itemLookup i z with ⟨ini, perm⟩
-      rw [hpp] at he hinit hperm
+      rw [hpp] at hinner hcheck hinit hperm
       dsimp only at hinit hperm
       subst ini
       rcases hperm with rfl|rfl <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
-        rw [hpro] at he <;> cases he <;> exact .refl _
+        rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
     · have heq := asymmetric_self hl hi hr
       subst i
-      rw [decide_eq_true hp] at he
+      rw [decide_eq_true hp] at hinner hcheck
       rcases hpp : itemLookup it z with ⟨ini, perm⟩
-      rw [hpp] at he hini hact
+      rw [hpp] at hinner hcheck hini hact
       dsimp only at hini hact
       subst ini perm
-      cases he
+      cases hinner
+      cases hcheck
       exact .refl _
 
 end Simuliris.TreeBorrows

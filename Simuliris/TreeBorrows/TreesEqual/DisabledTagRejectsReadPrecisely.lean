@@ -200,7 +200,13 @@ theorem read_fails_disabled_tag_or_prot_act_child (b : Bool) (tg : Tag) (ittg : 
     refine .inl ⟨it.itag, .parent it incl hrel hit ?_⟩
     generalize itemLookup it l = p at hp ⊢
     rcases p with ⟨ini, _|(_|_)|_|_|_|_⟩ <;>
-      cases ini <;> cases h : decide (ProtectorIsActive it.iprot C) <;> rw [h] at hp <;>
-      first | exact .init _ | exact .pseudo _ _ (.disabled _) | cases hp
+      dsimp only [applyAccessPerm, applyAccessPermInner, requiresInit] at hp
+    case disabled =>
+      cases ini
+      · exact .init _
+      · exact .pseudo _ _ (.disabled _)
+    all_goals
+      rw [RandomLemmas.most_init_comm] at hp
+      cases h : decide (ProtectorIsActive it.iprot C) <;> rw [h] at hp <;> cases hp
 
 end Simuliris.TreeBorrows

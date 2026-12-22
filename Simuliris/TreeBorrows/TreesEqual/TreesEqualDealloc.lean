@@ -73,8 +73,8 @@ theorem trees_equal_same_protector_end_action {tr₁ tr₂ tg d it₁ it₂}
     ∀ l, protectorEndAction (itemLookup it₁ l) = protectorEndAction (itemLookup it₂ l) := by
   intro l
   obtain ⟨it₁', it₂', hl₁', hl₂', he'⟩ := he.2.2 _ hl₁.1
-  obtain rfl := RandomLemmas.tree_lookup_unique _ _ _ _ hl₁ hl₁'
-  obtain rfl := RandomLemmas.tree_lookup_unique _ _ _ _ hl₂ hl₂'
+  obtain rfl := tree_lookup_unique _ _ _ _ hl₁ hl₁'
+  obtain rfl := tree_lookup_unique _ _ _ _ hl₂ hl₂'
   obtain ⟨hprot, he'⟩ := he' l
   rw [hprot] at ha
   generalize itemLookup it₁ l = x at he' ⊢

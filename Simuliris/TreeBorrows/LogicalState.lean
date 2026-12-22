@@ -1213,8 +1213,13 @@ theorem read_range_list_to_heaplet_read_memory_strict (lhl lrd : Loc) (sz : Nat)
   cases hx : vrd[i]? with
   | none => have := List.getElem?_eq_none_iff.mp hx; omega
   | some x =>
-    have hl := read_range_lookup_nth _ _ _ _ _ hr i x hx
-    rw [show off + ↑os + ↑i = off + ↑(os + i) by omega, list_to_heaplet_nth] at hl
+    -- Lines 1017–1018 also identify the value in the original list.
+    -- The strict memory hypothesis has already given the desired equality.
+    have _hlist : vₜ[os + i]? = some x := by
+      have hl := read_range_lookup_nth _ _ _ _ _ hr i x hx
+      rw [show off + ↑os + ↑i = off + ↑(os + i) by omega, list_to_heaplet_nth] at hl
+      exact hl
+    rfl
 
 @[rocq_alias simuliris.tree_borrows.logical_state.read_range_list_to_heaplet_read_memory]
 theorem read_range_list_to_heaplet_read_memory (lhl lrd : Loc) (sz : Nat)

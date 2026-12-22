@@ -174,7 +174,7 @@ theorem is_disabled_tree_apply_access_irreversible {tr tr' tg acc k r l b it}
           exact hsame (Option.some.inj he).symm
         rw [hf] at he
         unfold applyAccessPerm at he
-        rw [most_init_comm] at he
+        rw [RandomLemmas.most_init_comm] at he
         generalize decide (ProtectorIsActive it.iprot C) = ip at he
         cases k <;> cases ip <;> rcases lp with _|(_|_)|_|_|_|_ <;>
           first | exact (him rfl).elim | exact (hcell rfl).elim |

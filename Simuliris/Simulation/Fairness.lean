@@ -718,7 +718,8 @@ noncomputable def fairDivDelayToExec {T : TPool Λ} {D : Delays} {σ : Λ.state}
 @[rocq_alias simuliris.simulation.fairness.fair_div_delay_to_exec_succ]
 theorem fairDivDelayToExec_succ (h : FairDivDelay p T D σ) (n : Nat) :
     fairDivDelayToExec h (n+1) =
-      fairDivDelayToExec (fairDivDelayStepInvStrong h).property.1 n := rfl
+      fairDivDelayToExec (fairDivDelayStepInvStrong h).property.1 n :=
+  Eq.refl (fairDivDelayToExec (fairDivDelayStepInvStrong h).property.1 n)
 
 @[rocq_alias simuliris.simulation.fairness.fair_div_delay_to_exec_step]
 theorem fairDivDelayToExec_step (h : FairDivDelay p T D σ) (n : Nat) :

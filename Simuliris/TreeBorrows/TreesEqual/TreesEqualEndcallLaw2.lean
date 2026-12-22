@@ -199,10 +199,11 @@ theorem tree_equals_access_many_helper_2 (tg : Tag) (L : GMap Int AccessKind)
   have hn₂ := tree_access_many_protected_not_disabled_helper_2 C tg L hw₂ h₂ hi hn ht
   have hi₂ := tree_access_many_more_init_helper_2 C tg L hw₂ h₂ hi ht
   obtain ⟨t', ht'⟩ := Option.isSome_iff_exists.mp
-    (tree_equal_allows_more_access_nonchildren_only C (k := k) (r := (off, 1)) hw₁' hw₂'
+    (tree_equal_allows_more_access_nonchildren_only C (k := k) (r := (off, 1))
+      (wf_tree_tree_unique hw₁') (wf_tree_tree_unique hw₂')
       hn₂ hi₂ (fun _ => rfl) he' hu' (Option.isSome_iff_exists.mpr ⟨_, ha⟩))
   refine ⟨t', ht', tree_equal_preserved_by_memory_access_nonchildren_only C
-    hw₁' hw₂' ?_ ?_ ?_ ?_ he' (unique_exists hu') ha ht'⟩
+    (wf_tree_tree_unique hw₁') (wf_tree_tree_unique hw₂') ?_ ?_ ?_ ?_ he' (unique_exists hu') ha ht'⟩
   · exact tree_access_many_more_active_helper_2 C tg L hw₁ h₁ hma₁ hs
   · exact tree_access_many_no_cousins_helper_2 C tg L hw₁ h₁ hc₁ hs
   · exact tree_access_many_more_active_helper_2 C tg L hw₂ h₂ hma₂ ht
@@ -259,7 +260,8 @@ theorem tree_equals_access_all_protected_initialized' (tr₁ tr₁' tr₂ : Tree
     (hc : cid ∈ C) (he : TreeEqual C .forwards tr₁ tr₂)
     (ha : treeAccessAllProtectedInitialized C cid tr₁ = some tr₁') :
     ∃ tr₂', treeAccessAllProtectedInitialized C cid tr₂ = some tr₂' ∧ TreeEqual C .forwards tr₁' tr₂' := by
-  have heq := tree_equals_protected_initialized C _ _ _ _ _ _ hw₁ hw₂ hn₁ hn₂ hc₁ hc₂
+  have heq := tree_equals_protected_initialized C _ _ _ _ _ _
+    (wf_tree_tree_unique hw₁) (wf_tree_tree_unique hw₂) hn₁ hn₂ hc₁ hc₂
     hcompat₁ hcompat₂ hc he
   unfold treeAccessAllProtectedInitialized
   rw [← heq]
@@ -268,7 +270,7 @@ theorem tree_equals_access_all_protected_initialized' (tr₁ tr₁' tr₂ : Tree
   intro tg A hm
   obtain ⟨a, hl, _⟩ := (tree_all_protected_initialized_elem_of _ _ _ _ hw₁).mp
     (Std.ExtTreeSet.mem_toList.mp ((FoldCode.perm _ _).mem_iff.mp hm))
-  exact hw₁ _ hl.1
+  exact wf_tree_tree_unique hw₁ _ (lookup_implies_contains hl)
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_endcall_law_2.trees_equal_access_all_protected_initialized]
 theorem trees_equal_access_all_protected_initialized (trs₁ trs₁' trs₂ : Trees)

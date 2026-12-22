@@ -2682,7 +2682,9 @@ program and value arguments are available directly to clients.
 
 * Preservation lines 18–176 lift the active cousin, frozen and
   disabled witnesses. Initialization changes according to the
-  range and the relative position. Lines 177–587 pair the two
+  range and the relative position. The child case uses
+  `most_init_absorb`, the cousin case uses `most_init_noop` and
+  unrestricted access uses commutativity. Lines 177–587 pair the two
   node specifications once and distinguish no change from two
   successful permission applications. `reserved_access` factors
   the repeated machine cases. The pseudo-disabled case excludes
@@ -2725,7 +2727,10 @@ program and value arguments are available directly to clients.
   a child write, so the two cousins have disjoint descendants.
 * Lines 404–1105. Preserve protectors, initialization, cell and
   initialized active permissions. Use the same nested inductions
-  for each fact. For the scan's idempotence compare memberships
+  for each fact. In the empty cases `RandomLemmas.tree_lookup_unique`
+  is the statement from random_lemmas.v:326. The single-step
+  proofs at 463–596 use `tree_determined_unify` on the two
+  determinations. For the scan's idempotence compare memberships
   in both directions through `tree_all_protected_initialized_elem_of`.
   The two possible actions are distinguished by activity at an
   initialized location.
@@ -2734,8 +2739,12 @@ program and value arguments are available directly to clients.
   `remove_disabled_parent` share the two copies of each case.
   A protected cousin for the ending call is in the scan,
   so its effect is already real. Apply this again to tainted
-  tags. Retain all upstream premises even when the proof
-  only needs a subset.
+  tags. In `disabled_tag_at_remove_call` recover the explicit
+  permission at the offset using `mem_enumerate_sat_elem_of`.
+  The facts derived at 841–852, 1059–1065 and 1133–1144 include
+  invariants of the intermediate trees beyond what is needed for
+  the conclusion. Their local names start with an underscore
+  where the remaining proof does not use them.
 * Second law lines 17–189. Compare the scans on distinct
   related trees. Exclude an initialized protected non-cell
   below a disabled parent, then compare cell and active
@@ -2937,7 +2946,9 @@ program and value arguments are available directly to clients.
 
 * Lines 33–181 and 189–305. Transfer membership and relative
   positions, recover each affected item and inspect the range
-  update. In both proofs `asymmetric_sandwich` finds the immediate
+  update. Resolve both tag equalities, open the inner permission
+  transition and its validation, then split on relative position.
+  In both proofs `asymmetric_sandwich` finds the immediate
   child on the way down to a descendant. `asymmetric_disabled`
   supplies witnesses before and after access. The read proof
   handles lazy and initialized disabled permissions inline.

@@ -137,16 +137,29 @@ theorem item_apply_access_effect_on_initialized {it it' l b k rel r}
   case isFalse hn => rw [ite_eq_right hn, he]
   case isTrue hin =>
     rw [ite_eq_left hin]
-    rcases maybe_non_children_only_effect_or_nop_strong b (applyAccessPerm k) rel with hf|hf
-    case inr =>
-      obtain ⟨hn, _, i, rfl⟩ := hf (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)
-      rw [hn] at he
-      rw [← Option.some.inj he, requiresInit, most_init_noop]
-    rw [(hf _ _).1] at he
-    unfold applyAccessPerm at he
-    option step in he as new : ?
-    option step in he as validated : ?
-    rw [← Option.some.inj he]
+    rw [most_init_comm]
+    unfold maybeNonChildrenOnly at he
+    split at he
+    · rcases rel with (_|i)|ch
+      · rw [← Option.some.inj he]
+        rfl
+      · dsimp only [nonchildrenOnly, applyAccessPerm] at he
+        obtain ⟨new, _, h⟩ := Option.bind_eq_some_iff.mp he
+        obtain ⟨validated, _, heq⟩ := Option.bind_eq_some_iff.mp h
+        rw [← Option.some.inj heq]
+        dsimp only [requiresInit, mostInit]
+        exact most_init_noop
+      · dsimp only [nonchildrenOnly, applyAccessPerm] at he
+        obtain ⟨new, _, h⟩ := Option.bind_eq_some_iff.mp he
+        obtain ⟨validated, _, heq⟩ := Option.bind_eq_some_iff.mp h
+        rw [← Option.some.inj heq]
+        dsimp only [requiresInit, mostInit]
+        exact most_init_absorb
+    · dsimp only [applyAccessPerm] at he
+      obtain ⟨new, _, h⟩ := Option.bind_eq_some_iff.mp he
+      obtain ⟨validated, _, heq⟩ := Option.bind_eq_some_iff.mp h
+      rw [← Option.some.inj heq]
+      exact most_init_comm _ _
 
 -- In all three Reserved cases the state machine either unifies the
 -- permissions or keeps the respective conflict bits with a common
@@ -319,10 +332,20 @@ theorem perm_eq_up_to_C_preserved_by_access (b : Bool)
     rw [he']
     exact .refl _
   | pseudo ini c₁ c₂ ha h₁ h₂ =>
-    have h₁' := access_preserves_pseudo_conflicted C b h₁ ha₁
-    have h₂' := access_preserves_pseudo_conflicted C b h₂ ha₂
+    have h₁' : PseudoConflicted C tr₁' tg l c₁ := by
+      cases c₁ with
+      | conflicted => exact .conflicted
+      | activable => exact access_preserves_pseudo_conflicted_activable C b h₁ ha₁
+    have h₂' : PseudoConflicted C tr₂' tg l c₂ := by
+      cases c₂ with
+      | conflicted => exact .conflicted
+      | activable => exact access_preserves_pseudo_conflicted_activable C b h₂ ha₂
     rcases hpair with ⟨hx, hy⟩|⟨_, hx, hy⟩
     · rw [hx, hy]
+      by_cases hin : Range'Contains r l
+      · -- In range, the non-children-only operation was a no-op.
+        exact .pseudo _ _ _ ha (access_preserves_pseudo_conflicted C b h₁ ha₁)
+          (access_preserves_pseudo_conflicted C b h₂ ha₂)
       exact .pseudo _ _ _ ha h₁' h₂'
     rw [decide_eq_true ha] at hx hy
     rcases reserved_access hx hy with he|⟨i, he₁, he₂⟩

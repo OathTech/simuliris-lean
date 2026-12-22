@@ -143,8 +143,10 @@ theorem frozen_in_practice_rejects_child_write {tr tg w l b acc r}
   obtain ⟨_, hr⟩ := hr
   obtain ⟨x, hx⟩ := rel_dec_child_transitive hr hr'
   have hs := item_access_at C hnode hin
-  rw [tree_determined_specifies_tag _ _ _ hl.1 hl.2, hx,
-    maybe_non_children_only_no_effect _ _ _ _ _ (by intro i h; cases h)] at hs
+  rw [tree_determined_specifies_tag _ _ _ hl.1 hl.2, hx, maybeNonChildrenOnly,
+    if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args] at hs
+  dsimp only [nonchildrenOnly] at hs
+  rw [ite_self] at hs
   unfold applyAccessPerm at hs
   rw [hp] at hs
   contradiction
@@ -161,8 +163,10 @@ private theorem disabled_parent_rejects_child {tr tg w l b k acc r ch}
   obtain ⟨_, hrel⟩ := rel_dec_child_transitive hr hrw
   by_cases hd : (itemLookup iw l).perm = .disabled
   · have hs := item_access_at C (hev _ _ hlw) hin
-    rw [tree_determined_specifies_tag _ _ _ hlw.1 hlw.2, hrel,
-      maybe_non_children_only_no_effect _ _ _ _ _ (by intro i h; cases h)] at hs
+    rw [tree_determined_specifies_tag _ _ _ hlw.1 hlw.2, hrel, maybeNonChildrenOnly,
+      if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args] at hs
+    dsimp only [nonchildrenOnly] at hs
+    rw [ite_self] at hs
     unfold applyAccessPerm at hs
     rw [hd] at hs
     cases k <;> contradiction

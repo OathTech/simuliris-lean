@@ -62,6 +62,9 @@ theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
   option step in hs as ps : hps
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
+  have htg := tree_determined_specifies_tag _ _ _ hi.1 hi.2
+  have hacc := tree_determined_specifies_tag _ _ _ hl.1 hl.2
+  subst tg acc
   split at spec
   case isFalse =>
     dsimp only [itemLookup]
@@ -72,20 +75,26 @@ theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
     obtain ⟨p, hv, he⟩ := spec
     have ho := hall _ _ hi
     dsimp only at ho
-    change applyAccessPerm .read (relDec tr acc i.itag) (decide (ProtectorIsActive i.iprot C))
+    change applyAccessPerm .read (relDec tr it.itag i.itag) (decide (ProtectorIsActive i.iprot C))
         (itemLookup i z) = some p at he
-    change PermEqUpToC C tr tr' tg z i.iprot .backwards (itemLookup i z)
+    change PermEqUpToC C tr tr' i.itag z i.iprot .backwards (itemLookup i z)
         (ps[z]?.getD ⟨.lazy, i.initp⟩)
     rw [hv, Option.getD_some]
-    rw [tree_lookup_correct_tag hi] at he
+    dsimp only [applyAccessPerm] at he
+    obtain ⟨tmp, hinner, hval⟩ := Option.bind_eq_some_iff.mp he
+    obtain ⟨validated, hcheck, hres⟩ := Option.bind_eq_some_iff.mp hval
+    rw [← Option.some.inj hres]
     rw [rel_dec_flip2] at ho
-    rcases hr : relDec tr acc tg with (j|_)|(j|_) <;> rw [hr] at he ho <;>
-      dsimp only [relPosInv] at ho
+    rcases hr : relDec tr it.itag i.itag with (j|_)|(j|_) <;>
+      rw [hr] at hinner hcheck ho <;> dsimp only [relPosInv] at ho
     case parent | cousin =>
-      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> rw [hpp] at he ho
+      rw [RandomLemmas.most_init_comm] at hcheck ⊢
+      rcases hpp : itemLookup i z with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;>
+        rw [hpp] at hinner hcheck ho
       all_goals try exact False.elim (PermInit.noConfusion (ho rfl))
       all_goals
-        cases hpro : decide (ProtectorIsActive i.iprot C) <;> rw [hpro] at he <;> cases he
+        cases hpro : decide (ProtectorIsActive i.iprot C) <;>
+          rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck
       all_goals try exact .refl _
       all_goals
         first
@@ -93,18 +102,18 @@ theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
         | exact .directional _ _ _ (.resConfl _ (of_decide_eq_true hpro))
     · obtain ⟨hinit, _⟩ := ho
       rcases hpp : itemLookup i z with ⟨ini, perm⟩
-      rw [hpp] at he hinit
+      rw [hpp] at hinner hcheck hinit
       dsimp only at hinit
       subst ini
       cases perm <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
-        rw [hpro] at he <;> cases he <;> exact .refl _
+        rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
     · have heq := source_read_self hl hi hr
       subst i
       rcases hpp : itemLookup it z with ⟨ini, perm⟩
-      rw [hpp] at he hini
+      rw [hpp] at hinner hcheck hini
       dsimp only at hini
       subst ini
       cases perm <;> cases hpro : decide (ProtectorIsActive it.iprot C) <;>
-        rw [hpro] at he <;> cases he <;> exact .refl _
+        rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
 
 end Simuliris.TreeBorrows

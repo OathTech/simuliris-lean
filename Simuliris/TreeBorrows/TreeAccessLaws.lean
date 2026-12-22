@@ -504,10 +504,15 @@ theorem rel_dec_concat_cousin (tr : Tree Item) (t1 t2 t3 : Tag) (hw : WfTree tr)
 
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.rel_dec_concat_parent]
 theorem rel_dec_concat_parent (tr : Tree Item) (t1 t2 t3 : Tag) (_hw : WfTree tr)
-    (_hu1 : TreeUnique t1 tr) (_hu2 : TreeUnique t2 tr) (_hu3 : TreeUnique t3 tr)
+    (hu1 : TreeUnique t1 tr) (hu2 : TreeUnique t2 tr) (hu3 : TreeUnique t3 tr)
     (b1 b2 : Immediacy) (h1 : relDec tr t1 t2 = .foreign (.parent b1))
     (h2 : relDec tr t2 t3 = .foreign (.parent b2)) :
     ∃ b3, relDec tr t1 t3 = .foreign (.parent b3) := by
+  -- The three membership facts of lines 544–546 precede the case split.
+  -- Transitivity alone rules out the contradictory branches.
+  have _hc1 := unique_exists hu1
+  have _hc2 := unique_exists hu2
+  have _hc3 := unique_exists hu3
   unfold relDec at h1 h2 ⊢
   split at h1
   · contradiction
