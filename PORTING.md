@@ -28,10 +28,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/behavior.v | SimuLang.Behavior | ctx_ref_refl |
 | simulation/gen_log_rel.v | Simulation.GenLogRel | gen_log_rel_subst |
 | simulation/closed_sim.v | Simulation.ClosedSim | open_to_closed_call |
+| simulation/fairness_adequacy.v | Simulation.FairnessAdequacy | sim_pool_preserves_fair_termination |
 
-Sixteen files complete. The simulation for a program call now closes
-under related tables. Next is `simulation/fairness_adequacy.v` starting
-at `all_values`. Fairness transfer and whole-program adequacy remain open.
+Seventeen files complete. A closed simulation on every thread now
+transfers fair divergence at the pool level. The remaining generic
+adequacy file is `simulation/adequacy.v`, starting with `msim`.
 
 ## logic/satisfiable.v
 
@@ -542,3 +543,47 @@ program and value arguments are available directly to clients.
   supplies the unary version used in the coinduction rule. The
   additional `BIPersistentlyForall` premise is retained in the
   proofs and seal under the upstream section's `Type*` convention.
+
+## simulation/fairness_adequacy.v
+
+* Lines 27–162 use `PairPool.tgt` and `.src` for the two list maps.
+  `mustStep` is the least fixpoint over a pool, finite set of outstanding
+  threads and delay map. Its clauses are base, a finite source trace
+  with stationary target, and matching every fair target step. The
+  last clause contains no target reducibility assertion. `simPool` is
+  the greatest fixpoint, restarting with every target thread and
+  universally quantified delays. The two discrete instances precede
+  monotonicity of the bodies, iteration and coiteration.
+* **Lean idiom (2), lines 35–58,81–92.** `Std/Curry.lean` adds the
+  stdpp left-associated triple, since Iris's three-argument OFE
+  helpers use right association. The discrete set OFE is local on
+  `GSet Nat`, following Iris's `TotalAdequacy` treatment of `CoPset`.
+  This is the distance on `gsetO` in iris/algebra/gset.v:10.
+  Lists and maps use the existing Iris instances.
+* Lines 185–343 add values by least induction and preservation of
+  each projection. `csimExprAllWo` omits selected indices. Its split,
+  insert and append laws use `bigSepL_delete_cond`, both directions
+  of an insertion via the accessor, and index addition (commuted
+  because Iris-Lean places the offset second). Target stepping
+  eliminates the value case and distinguishes stuttering from a
+  prefix with a proper source step. `bigSepL2_alt` supplies the zip.
+* Lines 344–499 keep the strong least induction on the selected thread
+  inside the well-founded induction on outstanding threads. The value
+  case uses source steps, weakening and adding values. For an active
+  thread the third induction uses its delay. Stepping that thread
+  without a source step uses least recursion. A proper match removes it
+  using the set hypothesis. Another thread uses the smaller delay,
+  the target-step lemma and reconstruction around the two holes.
+  `csimExpr_to_pool` wraps these arguments in coinduction.
+* Lines 503–690 retain even the satisfiability section arguments in
+  the first five pure lemmas, as checked with Rocq's
+  `Check @no_magic_values_step.` and `Check @threads_src_tgt.`
+  `mustStep_sat` eliminates five existential witnesses and separates
+  the pure facts after a least induction under update. Its local
+  `hjoin` is the repeated trace concatenation and active-thread filter
+  argument in the two recursive cases. Nonempty activity follows
+  from the impossibility of a fair target step on values alone.
+  The final proof coinduces on the source configuration, carrying
+  the fair target, paired pool, safety and satisfiability witnesses.
+  `SimulirisTest/FairnessAdequacy.lean` exercises the conversions of
+  adequacy.v:179–187,215–234 with a framed satisfiability predicate.
