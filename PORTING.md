@@ -2819,7 +2819,10 @@ program and value arguments are available directly to clients.
   needs the new pointers.
 * Match the actual target step by inversion. Preserve disabled tags
   through creation then access. Preserve protection and old controls
-  in the same order. Default and function entry insert two heaplets
+  in the same order. The two applications of `loc_controlled_ext`
+  at lines 529 and 538 transfer control using the old heap, trees
+  and calls. In `RetagStep.control` these three equalities hold by
+  reflexivity. Default and function entry insert two heaplets
   and derive control of their contents from reborrowing. At 281–303
   the location map includes exactly the offsets strictly below the
   size. Function entry updates call ownership, checks disjointness,
@@ -2843,7 +2846,9 @@ program and value arguments are available directly to clients.
   from the protecting call and the tree equality witness. The
   local case uses the trivial precondition. `publish_tags` shares
   the domain and control argument with separate same-tag deletion
-  lemmas at the two call sites.
+  lemmas at the two call sites. For other tags at lines 153–162
+  use the tree lookup within the updated call and the block-indexed
+  lookup in the other calls.
 * Lines 310–465. Keep the range premise even though the proof
   uses the protected entry directly. Removing the tag from the
   call set publishes the locations of an active unique tag via
@@ -2866,7 +2871,8 @@ program and value arguments are available directly to clients.
   their common bounds, write specification, tree and domain facts.
   Keep the target zero case before updating the ghost array.
   For each array update, transport nonemptiness by length, recover
-  the old control for offsets in the heaplet and exclude surviving
+  the old control for offsets in the heaplet by ruling out
+  a missing lookup with `list_to_heaplet_lookup_None` and exclude surviving
   controls at other tags by write invalidation. On source writes
   use the old domain agreement to recover target privacy.
 * Lines 322–511 allocate a fresh local tag with two nonempty
@@ -3168,7 +3174,9 @@ program and value arguments are available directly to clients.
   items, discharging default and explicit permission validity separately.
 * Lines 430–645. Use `join_success_condition` on the mapped tree.
   Induct on trees with both relative positions determined by the
-  same reference tree. Move to that tree using the parent and
+  same reference tree. Decompose each joined branch into the three
+  successful option binds for the item, sibling and child. Move
+  to the reference tree using the parent and
   immediate-parent equivalences. The local
   `tree_apply_access_only_cares_about_rel` in `ReadReadReorder`
   takes those two equivalences, distinct from the lemma in

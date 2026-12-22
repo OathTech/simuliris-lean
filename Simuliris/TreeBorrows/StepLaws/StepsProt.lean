@@ -377,10 +377,15 @@ private theorem ProtectedWrite.refresh (h : ProtectedWrite σ ts lhl lrd v vwr v
     (heapletLookup (H.insert (t, lhl.1) (listToHeaplet v' lhl.2)) (tg, x)).isSome := by
   dsimp only [heapletLookup] at hv ⊢
   by_cases he : (tg, x.1) = (t, lhl.1)
-  · rw [he, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, ← mem_dom,
-      list_to_heaplet_dom_1 _ _ _ h.len.symm, mem_dom]
-    rw [he, hh] at hv
-    exact hv
+  · rw [he, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some]
+    cases hx : (listToHeaplet v' lhl.2)[x.2]? with
+    | some => rfl
+    | none =>
+      rw [he, hh, Option.bind_some] at hv
+      obtain ⟨sc, hsc⟩ := Option.isSome_iff_exists.mp hv
+      have hbound := list_to_heaplet_lookup_Some _ _ _ _ hsc
+      rw [h.len] at hbound
+      exact (list_to_heaplet_lookup_None _ _ _ hx hbound).elim
   · rw [lookup_insert_ne he]
     exact hv
 
@@ -572,9 +577,14 @@ theorem target_write_protected_active (vₜ vwr : Value) (sz : Nat) (lhl lrd : L
     rw [heq] at ha'
     refine ⟨t, .unq .act, hkind, ?_, .inr ⟨c, ae, rfl, M, hcall, L, hM, ha'⟩⟩
     dsimp only [heapletLookup]
-    rw [hin.1, ← hb, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, ← mem_dom, ← list_to_heaplet_dom]
-    dsimp [Loc'] at hin hbnd ⊢
-    omega
+    rw [hin.1, ← hb, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some]
+    cases he : (listToHeaplet vₜ' lhl.2)[x.2]? with
+    | some => rfl
+    | none =>
+      exfalso
+      apply list_to_heaplet_lookup_None _ _ _ he
+      dsimp [Loc'] at hin hbnd ⊢
+      omega
   have hx' : σₜ.shp[x]?.isSome := by
     rw [← mem_dom, ← writeMem_dom_sane _ _ _ hdom, mem_dom]
     exact hx
@@ -723,9 +733,14 @@ theorem source_write_protected_active (vₛ vwr : Value) (sz : Nat) (lhl lrd : L
     obtain ⟨_, _, _, _, _, hag⟩ := htag.1 _ _ hkind
     apply hag.2
     dsimp only [heapletLookup]
-    rw [hin.1, ← hb, hh, Option.bind_some, ← mem_dom, ← list_to_heaplet_dom]
-    dsimp [Loc'] at hin hbnd ⊢
-    omega
+    rw [hin.1, ← hb, hh, Option.bind_some]
+    cases he : (listToHeaplet vₛ lhl.2)[x.2]? with
+    | some => rfl
+    | none =>
+      exfalso
+      apply list_to_heaplet_lookup_None _ _ _ he
+      dsimp [Loc'] at hin hbnd ⊢
+      omega
   icases Hloc $$ %x %hx with ⟨Hpl|%hpriv⟩
   · ileft
     unfold pubLoc

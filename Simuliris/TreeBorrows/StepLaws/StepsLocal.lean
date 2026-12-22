@@ -421,8 +421,10 @@ theorem target_write_local (vₜ vwr : Value) (sz : Nat) (lhl lrd : Loc) (vₜ' 
     ipureintro
     refine ⟨t, .local_, ht, ?_, .inl rfl⟩
     dsimp only [heapletLookup]
-    rw [hin.1, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, ← mem_dom, ← list_to_heaplet_dom]
-    exact hin.2
+    rw [hin.1, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some]
+    cases he : (listToHeaplet vₜ' lhl.2)[x.2]? with
+    | some => rfl
+    | none => exact (list_to_heaplet_lookup_None _ _ _ he hin.2).elim
   have hx' : σₜ.shp[x]?.isSome := by
     rw [← mem_dom, ← writeMem_dom_sane _ _ _ h.valid, mem_dom]
     exact hx
@@ -442,8 +444,11 @@ theorem target_write_local (vₜ vwr : Value) (sz : Nat) (lhl lrd : Loc) (vₜ' 
   · exact hhl
   intro heq
   obtain ⟨rfl, hex⟩ := Prod.mk.inj heq
-  rw [hex, hh, Option.bind_some, ← mem_dom, ← list_to_heaplet_dom, hlength] at hhl
-  exact hin ⟨hex, hhl⟩
+  rw [hex, hh, Option.bind_some] at hhl
+  obtain ⟨sc, hsc⟩ := Option.isSome_iff_exists.mp hhl
+  have hbound := list_to_heaplet_lookup_Some _ _ _ _ hsc
+  rw [hlength] at hbound
+  exact hin ⟨hex, hbound⟩
 
 @[rocq_alias simuliris.tree_borrows.step_laws.steps_local.source_write_local]
 theorem source_write_local (vₛ vwr : Value) (sz : Nat) (lhl lrd : Loc) (vₛ' : Value) (t : Tag)
@@ -525,8 +530,14 @@ theorem source_write_local (vₛ vwr : Value) (sz : Nat) (lhl lrd : Loc) (vₛ' 
     ipureintro
     refine ⟨t, .local_, ht, (htag.1 _ _ ht).2.2.2.2.2.2 x ?_, .inl rfl⟩
     dsimp only [heapletLookup]
-    rw [hin.1, hh, Option.bind_some, ← mem_dom, ← list_to_heaplet_dom, hlength]
-    exact hin.2
+    rw [hin.1, hh, Option.bind_some]
+    cases he : (listToHeaplet vₛ lhl.2)[x.2]? with
+    | some => rfl
+    | none =>
+      exfalso
+      apply list_to_heaplet_lookup_None _ _ _ he
+      rw [hlength]
+      exact hin.2
   icases Hloc $$ %x %hx with ⟨Hpl|%hp⟩
   · ileft
     unfold pubLoc
@@ -677,7 +688,8 @@ private theorem local_alloc_tags {σₜ σₛ : State} {Mₜ Mₛ : TaggedHeap}
   · cases heq
     refine ⟨Nat.lt_succ_self _, ?_, fun _ => ⟨local_alloc_nonempty hpos hnt, local_alloc_nonempty hpos hns⟩,
       local_alloc_control σₜ hwt rfl rfl hnt,
-      local_alloc_control σₛ hws (freshBlock_det _ _ hd).symm hsnp.symm hns, ?_⟩
+      local_alloc_control σₛ hws (fresh_block_equiv σₜ.shp σₛ.shp (fun _ => by rw [hd]))
+        hsnp.symm hns, ?_⟩
     · dsimp only
       rw [hsnp]
       exact Nat.lt_succ_self _
@@ -976,7 +988,7 @@ theorem sim_free_local (l₀ : Loc) (t : Tag) (sz : Nat) (vₜ vₛ : Value)
     have hm₂ := hwt.treeMoreActive _ _ hl₂
     obtain ⟨tr₂', ha₂⟩ := Option.isSome_iff_exists.mp (tree_equal_allows_more_deallocation _ hu₁ hu₂
       (by rw [hscs]; exact hwt.treeNotDisabled _ _ hl₂) hn₁ hn₂ hm₁ hm₂ (hwt.treeMoreInit _ _ hl₂)
-      he' (hu₁ _ hc₁) (Option.isSome_iff_exists.mpr ⟨_, ha₁⟩))
+      he' (wf_tree_tree_unique hu₁ _ hc₁) (Option.isSome_iff_exists.mpr ⟨_, ha₁⟩))
     exact ⟨tr₂', ha₂, tree_equal_memory_deallocate _ hu₁ hu₂ hm₁ hn₁ hm₂ hn₂ he' hc₁ ha₁ ha₂⟩
   obtain ⟨tsₜ, hat, htrees'⟩ := hmatch
   isplitr

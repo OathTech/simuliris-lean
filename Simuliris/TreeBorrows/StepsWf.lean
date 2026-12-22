@@ -1745,7 +1745,7 @@ theorem memory_access_root_unaffected (hw : WfTree tr)
       .strict (if ImmediateParentChildIn it.itag tg (.branch it .empty c) then .immediate else .furtherAway)) = ch at hacc
     rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm acc) (.child ch)
       with he|he <;> rw [he] at hacc
-    · rw [hdis] at hacc
+    · rw [hdis, applyAccessPerm, most_init_comm] at hacc
       cases hlook : it.iperm[i]? with
       | none => rw [hlook] at hacc; cases acc <;> cases hacc
       | some q =>

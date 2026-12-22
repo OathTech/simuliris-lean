@@ -399,7 +399,7 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
           rcases hpc with he | hsp
           · subst tgLu
             rw [rel_dec_refl] at hr
-            contradiction
+            cases hr
           exact hsp
         obtain ⟨tsw, h1, h2⟩ := immediate_sandwich _ _ _ hwtr (hwtr _ hcont) hsp
         have he := contains_child (.inr (Immediate_is_StrictParentChild _ _ _ h1)) hcont

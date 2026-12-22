@@ -272,7 +272,7 @@ private theorem activate_pre (l : Loc) (tkk : TkActivationKind)
     _ _ _ _ _ _ _ ha hw.treeUnq (by dsimp [Loc']; omega) hl
   rw [trees_rel_dec_refl] at he
   dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ↓reduceIte, applyAccessPerm] at he
-  option step in he as p : hp
+  obtain ⟨p, hp, _⟩ := option_bind_inv _ _ _ he
   intro _ hd
   change (itemLookup it (l.2 + i)).perm = .disabled at hd
   rw [hd] at hp
@@ -443,9 +443,13 @@ private theorem activate_same (hw : StateWf σ) (hc : TreesContain t σ.strs l.1
   · have hb := (Prod.mk.inj he).2
     have ho : ∃ old, heapletLookup H (t, x) = some old := by
       dsimp only [heapletLookup]
-      rw [hb, hh, Option.bind_some, ← Option.isSome_iff_exists, ← mem_dom,
-        list_to_heaplet_dom_1 _ _ _ hlen, mem_dom]
-      exact Option.isSome_iff_exists.mpr ⟨_, hx⟩
+      rw [hb, hh, Option.bind_some]
+      cases he : (listToHeaplet v l.2)[x.2]? with
+      | some z => exact ⟨z, rfl⟩
+      | none =>
+        have hbound := list_to_heaplet_lookup_Some _ _ _ _ hx
+        rw [← hlen] at hbound
+        exact (list_to_heaplet_lookup_None _ _ _ he hbound).elim
     obtain ⟨old, ho⟩ := ho
     exact loc_controlled_write_becomes_active x sc σ _ _ _ _ _ v' old tkk
       ha rfl rfl hw hb rfl hc hx (hctrl _ _ ho)
@@ -464,8 +468,10 @@ private theorem activate_other {tg : Tag} {tk : TagKind} (hw : StateWf σ)
   rw [heaplet_lookup_raw_insert_ne (t, l) (tg, x) _ _ _ (fun h => hne (Prod.mk.inj h).1.symm) rfl] at hx
   have h := hctrl _ _ hx
   by_cases hin : x.1 = l.1 ∧ l.2 ≤ x.2 ∧ x.2 < l.2 + v'.length
-  · have hlookup := (list_to_heaplet_dom v' _ _).mp hin.2
-    obtain ⟨a, hsc⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hlookup)
+  · obtain ⟨a, hsc⟩ : ∃ a, (listToHeaplet v' l.2)[x.2]? = some a := by
+      cases he : (listToHeaplet v' l.2)[x.2]? with
+      | some a => exact ⟨a, rfl⟩
+      | none => exact (list_to_heaplet_lookup_None _ _ _ he hin.2).elim
     intro hp
     exact loc_controlled_write_invalidates_others x sc σ (activatedState σ ts l v') _ _ _ t tg tk _
       ha rfl hw hin.1 hin.2 hne.symm hc h hp
@@ -479,7 +485,8 @@ private theorem activate_tags (hwt : StateWf σₜ) (hws : StateWf σₛ)
     (htag : TagInterp Mt Mₜ Mₛ σₜ σₛ) (htk : Mt[t]? = some (.unq tkk, ()))
     (ht : Mₜ[(t, l.1)]? = some (listToHeaplet vₜ l.2))
     (hs : Mₛ[(t, l.1)]? = some (listToHeaplet vₛ l.2))
-    (hlt : vₜ.length = vₜ'.length) (hls : vₛ.length = vₛ'.length) (hlen : vₜ'.length = vₛ'.length) :
+    (hlt : vₜ.length = vₜ'.length) (hls : vₛ.length = vₛ'.length) (hlen : vₜ'.length = vₛ'.length)
+    (hne₀ : vₛ'.length ≠ 0) :
     TagInterp (Mt.insert t (.unq .act, ())) (Mₜ.insert (t, l.1) (listToHeaplet vₜ' l.2))
       (Mₛ.insert (t, l.1) (listToHeaplet vₛ' l.2)) (activatedState σₜ tsₜ l vₜ') (activatedState σₛ tsₛ l vₛ') := by
   obtain ⟨htag, htd, hsd, hut, hus⟩ := htag
@@ -499,9 +506,13 @@ private theorem activate_tags (hwt : StateWf σₜ) (hws : StateWf σₛ)
     dom_agree_on_tag_upd_ne _ _ _ _ _ _ _ hne.symm hag⟩
   intro hlocal
   obtain ⟨hl₁, hl₂⟩ := hloc hlocal
-  constructor <;> intro b m hm <;> rw [lookup_insert_ne (fun he => hne (Prod.mk.inj he).1)] at hm
-  · exact hl₁ _ _ hm
-  · exact hl₂ _ _ hm
+  constructor <;> intro b m hm <;> rcases lookup_insert_some.mp hm with ⟨_, rfl⟩ | ⟨_, h⟩
+  · rw [Ne, list_to_heaplet_empty_length, hlen]
+    exact hne₀
+  · exact hl₁ _ _ h
+  · rw [Ne, list_to_heaplet_empty_length]
+    exact hne₀
+  · exact hl₂ _ _ h
 
 end Activate
 
@@ -737,7 +748,8 @@ theorem sim_write_activate_general (b : Bool) (c : CallId) (M : CallSet)
   isplit
   · exact pure_intro (activate_calls (l := l) hwt hc hht hlt hat)
   isplit
-  · exact pure_intro (activate_tags (l := l) hwt hws hct hcs hat has htag htk hht hhs hlt hls' hlen)
+  · exact pure_intro (activate_tags (l := l) hwt hws hct hcs hat has htag htk hht hhs hlt hls'
+      hlen (hls ▸ hz))
   isplit
   · exact pure_intro (base_step_wf hs hws)
   · exact pure_intro (base_step_wf ht hwt)

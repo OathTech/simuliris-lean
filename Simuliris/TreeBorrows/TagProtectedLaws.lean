@@ -219,14 +219,15 @@ theorem tag_protected_preserved_by_delete (tgAcc tgPrs : Tag) (l : Loc) (C : Cal
       obtain ⟨it, ⟨tr, htr, hlu⟩, hp, hs, _, hi, _, hnc⟩ := hh
       cases ae with
       | weaklyNoChildren =>
-        obtain ⟨it', hl', hp', _, hw', _, hd', _⟩ := hold
-        rw [trees_lookup_correct_tag hl'] at hw'
-        exact hprotect it' rfl rfl hl' (hw' rfl) hp' (fun _ => hd')
+        obtain ⟨it', ⟨tr', htr', hlu'⟩, hp', _, hw', _, hd', _⟩ := hold
+        rw [tree_lookup_correct_tag hlu'] at hw'
+        exact hprotect it' rfl rfl ⟨tr', htr', hlu'⟩ (hw' rfl) hp' (fun _ => hd')
       | strongly =>
         rw [applyWithinTrees, htr, Option.bind_some] at ha
         option step in ha as ok : hcheck
         have he := Option.isSome_iff_exists.mpr ⟨ok, hcheck⟩
         rw [join_success_condition, everyNode_map, everyNode_eqv_universal] at he
+        rw [← tree_lookup_correct_tag hlu] at hlu
         specialize he it (tree_lookup_to_exists_node _ _ _ hlu)
         dsimp only [Function.comp_apply] at he
         have hbad := is_Some_if_neg _ _ he

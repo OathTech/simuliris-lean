@@ -88,7 +88,15 @@ theorem tree_access_succeeds_heap_value (σ : State) (b : Bool) (ak : AccessKind
     unfold itemLookup at hx
     have hpc := root_node_IsParentChild (hw.treeUnq.1 _ _ hl) hc
     rw [hx, relDec, ite_eq_left hpc] at hh
-    cases b <;> cases ak <;> cases hh
+    generalize (if ParentChildIn tg it.itag (.branch it .empty child) then ChildRelPos.this else
+      .strict (if ImmediateParentChildIn it.itag tg (.branch it .empty child) then
+        .immediate else .furtherAway)) = ch at hh
+    rcases maybe_non_children_only_effect_or_nop_strong b (applyAccessPerm ak) (.child ch)
+      with he | he
+    · rw [(he _ _).1] at hh
+      cases ak <;> cases hh
+    · obtain ⟨_, _, _, hc'⟩ := he false ⟨.lazy, .disabled⟩
+      contradiction
 
 -- Shared intermediate steps of steps_retag.v:87–112, 334–359 and 594–619.
 private abbrev retagState (σ : State) (ts : Trees) : State :=
@@ -308,7 +316,8 @@ private theorem RetagStep.control (hs : RetagStep σ mid ts l ot nt c pk im sz r
   refine loc_controlled_read_preserved_everywhere x sc (retagState σ mid) _ _ _ _ nt t tk false
     hs.read rfl rfl hs.wfMid hs.child ?_
   refine loc_controlled_create_child_preserved_everywhere x sc σ _ _ _ _ _ _ _ _ _ t tk
-    hs.create rfl rfl hs.wf hs.wfMid hs.parent hs.absent hne ?_ h
+    hs.create rfl rfl hs.wf hs.wfMid hs.parent hs.absent hne ?_
+    (loc_controlled_ext _ _ _ _ _ _ rfl rfl rfl hs.wf h)
   rintro rfl
   rw [hpub] at htk
   cases htk

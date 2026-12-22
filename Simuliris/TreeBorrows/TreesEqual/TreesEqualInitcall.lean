@@ -155,6 +155,7 @@ theorem tree_equal_mono (C₁ : CallIdSet) (d : Direction) (tr₁ tr₂ : Tree I
   intro tg hc
   obtain ⟨it₁, it₂, hl₁, hl₂, he⟩ := h.2.2 tg hc
   refine ⟨it₁, it₂, hl₁, hl₂, item_eq_up_to_C_mono _ _ _ _ _ _ _ _ _ ?_ hw₁ hw₂ hu₁ hu₂ he⟩
+  rw [← tree_lookup_correct_tag hl₁] at hl₁
   exact (everyNode_eqv_universal _ _).mp hw₁ _ (tree_lookup_to_exists_node _ _ _ hl₁)
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_initcall.trees_equal_mono]

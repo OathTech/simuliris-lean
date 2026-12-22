@@ -239,14 +239,6 @@ private theorem filter_protected {ps : LogicalProtector} {P Q : Tag → Loc → 
     subst it'
     exact ⟨h₁, (by generalize it.iprot = p at h₂ ⊢; cases p <;> exact h₂), (fun h => by cases h), h₃⟩
 
-private theorem publish_protected_ne {t' : Tag} {ps : LogicalProtector} {b : Block}
-    (hne : t' ≠ t) (h : TagProtectedFor (TagIsUnq Mt Mₜ) c σₜ.strs x t' ps) :
-    TagProtectedFor (TagIsUnq (Mt.insert t (.pub, ())) (Mₜ.erase (t, b))) c σₜ.strs x t' ps := by
-  refine tag_protected_for_mono _ _ _ _ _ _ _ ?_ h
-  rintro y it hl _ _ ⟨a, ha, hh⟩
-  have hne' : it.itag ≠ t := (trees_lookup_correct_tag hl).symm ▸ hne
-  exact ⟨a, lookup_insert_some.mpr (.inr ⟨hne', ha⟩), by rw [publish_heap_ne hne']; exact hh⟩
-
 private theorem publish_unique_calls (hc : CallSetInterp (TagIsUnq Mt Mₜ) Mc σₜ)
     (hm : Mc[c]? = some M) (hl : M[t]? = some L) (b : Block) :
     CallSetInterp (TagIsUnq (Mt.insert t (.pub, ())) (Mₜ.erase (t, b)))
@@ -271,7 +263,12 @@ private theorem publish_unique_calls (hc : CallSetInterp (TagIsUnq Mt Mₜ) Mc �
       obtain ⟨ps, hps, rfl⟩ := Option.map_eq_some_iff.mp hx
       exact filter_protected (σₜ := σₜ) (hp x ps hps)
     · obtain ⟨hv, hp⟩ := hp _ _ h
-      exact ⟨hv, fun x ps hx => publish_protected_ne (σₜ := σₜ) hne (hp x ps hx)⟩
+      refine ⟨hv, ?_⟩
+      intro x ps hx
+      refine tag_protected_for_mono _ _ _ _ _ _ _ ?_ (hp x ps hx)
+      rintro y it ⟨tr, _, hlu⟩ _ _ ⟨a, ha, hh⟩
+      have hne' : it.itag ≠ t := (tree_lookup_correct_tag hlu).symm ▸ hne
+      exact ⟨a, lookup_insert_some.mpr (.inr ⟨hne', ha⟩), by rw [publish_heap_ne hne']; exact hh⟩
   · obtain ⟨hin, hp⟩ := hc.1 _ _ h
     refine ⟨hin, ?_⟩
     intro tg L' hl'
@@ -280,7 +277,12 @@ private theorem publish_unique_calls (hc : CallSetInterp (TagIsUnq Mt Mₜ) Mc �
       exact hne (hc.2 _ _ _ _ _ h hm (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl'⟩))
         (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl⟩)))
     obtain ⟨hv, hp⟩ := hp _ _ hl'
-    exact ⟨hv, fun x ps hx => publish_protected_ne (σₜ := σₜ) hne' (hp x ps hx)⟩
+    refine ⟨hv, ?_⟩
+    intro x ps hx
+    refine tag_protected_for_mono _ _ _ _ _ _ _ ?_ (hp x ps hx)
+    rintro y it hlu _ _ ⟨a, ha, hh⟩
+    have hit : it.itag ≠ t := (trees_lookup_correct_tag hlu).symm ▸ hne'
+    exact ⟨a, lookup_insert_some.mpr (.inr ⟨hit, ha⟩), by rw [publish_heap_ne hit]; exact hh⟩
 
 @[rocq_alias simuliris.tree_borrows.step_laws.steps_opt.sim_make_unique_public]
 theorem sim_make_unique_public (l : Loc) (t : Tag) (ac : TkActivationKind) (scₛ scₜ : List Scalar)

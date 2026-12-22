@@ -314,10 +314,16 @@ theorem join_map_commutes {fn₁ fn₂ : CallIdSet → RelPos → Range' → Ite
     exact ⟨.empty, rfl, rfl⟩
   case branch d₀ s₀ c₀ ihs ihc =>
     dsimp only at h₁ h₂ ⊢
-    rw [mapNodes_branch] at h₁
-    obtain ⟨d₁, s₁, c₁, rfl, hd₁, hs₁, hc₁⟩ := destruct_joined _ _ _ _ h₁
-    rw [mapNodes_branch] at h₂
-    obtain ⟨d₂, s₂, c₂, rfl, hd₂, hs₂, hc₂⟩ := destruct_joined _ _ _ _ h₂
+    rw [mapNodes_branch, joinNodes] at h₁
+    option step in h₁ as d₁ : hd₁
+    option step in h₁ as s₁ : hs₁
+    option step in h₁ as c₁ : hc₁
+    cases h₁
+    rw [mapNodes_branch, joinNodes] at h₂
+    option step in h₂ as d₂ : hd₂
+    option step in h₂ as s₂ : hs₂
+    option step in h₂ as c₂ : hc₂
+    cases h₂
     obtain ⟨d', hd', hd''⟩ := hcomm _ _ _ _ _ hd₁ hd₂
     obtain ⟨s', hs', hs''⟩ := ihs _ _ hs₁ hs₂
     obtain ⟨c', hc', hc''⟩ := ihc _ _ hc₁ hc₂
@@ -347,10 +353,16 @@ theorem join_map_persistent {fn₁ fn₂ : CallIdSet → RelPos → Range' → I
     exact ⟨.empty, rfl⟩
   case branch d₀ s₀ c₀ ihs ihc =>
     dsimp only at h₁ h₂ ⊢
-    rw [mapNodes_branch] at h₁
-    obtain ⟨d₁, s₁, c₁, rfl, hd₁, hs₁, hc₁⟩ := destruct_joined _ _ _ _ h₁
-    rw [mapNodes_branch] at h₂
-    obtain ⟨d₂, s₂, c₂, rfl, hd₂, hs₂, hc₂⟩ := destruct_joined _ _ _ _ h₂
+    rw [mapNodes_branch, joinNodes] at h₁
+    option step in h₁ as d₁ : hd₁
+    option step in h₁ as s₁ : hs₁
+    option step in h₁ as c₁ : hc₁
+    cases h₁
+    rw [mapNodes_branch, joinNodes] at h₂
+    option step in h₂ as d₂ : hd₂
+    option step in h₂ as s₂ : hs₂
+    option step in h₂ as c₂ : hc₂
+    cases h₂
     obtain ⟨hd, hs, hc⟩ := hw
     obtain ⟨d', hd'⟩ := hcomm _ _ _ _ _ ⟨nxtp, nxtc, hd⟩ hd₁ hd₂
     obtain ⟨s', hs'⟩ := ihs hs _ _ hs₁ hs₂
