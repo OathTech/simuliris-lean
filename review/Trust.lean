@@ -46,21 +46,44 @@ private def namedRoots (env : Environment) (file : String) : CoreM (Array Name) 
     throwError "found {roots.size} of {names.length} declarations, missing {wanted.toList}"
   return roots
 
--- Use the defining module so private proofs and proofs in other namespaces count.
+private def isCtorImpl (env : Environment) (n impl : Name) : Bool :=
+  (isCtorIdxCore? env n).isSome && impl == .str n "_impl" &&
+    Compiler.getImplementedBy? env n == some impl && (env.find? impl).any (·.isUnsafe)
+
+-- Select proofs by defining module. Inspect runtime declarations here too,
+-- since the logical dependency walk doesn't follow compiler overrides.
 private def projectProofs (env : Environment) : CoreM (Array Name) := do
   let mut roots := #[]
   let mut clients := 0
+  let mut ctorImpls := 0
+  let mut recImpls := 0
+  let mut other := #[]
   for (n, ci) in env.constants do
+    let some idx := env.getModuleIdxFor? n | continue
+    let mod := env.header.moduleNames[idx.toNat]!
+    let isClient := (`SimulirisTest).isPrefixOf mod
+    unless isClient || (`Simuliris).isPrefixOf mod do continue
     if let .thmInfo _ := ci then
-      let some idx := env.getModuleIdxFor? n | continue
-      let mod := env.header.moduleNames[idx.toNat]!
-      let isClient := (`SimulirisTest).isPrefixOf mod
-      if isClient || (`Simuliris).isPrefixOf mod then
-        roots := roots.push n
-        if isClient then clients := clients + 1
+      roots := roots.push n
+      if isClient then clients := clients + 1
+    if ci.isUnsafe then
+      if isCtorImpl env n.getPrefix n then
+        ctorImpls := ctorImpls + 1
+      else other := other.push s!"project unsafe {n}"
+    if ci.isPartial then
+      if (Compiler.isUnsafeRecName? n).any (fun base => env.getModuleIdxFor? base == some idx) then
+        recImpls := recImpls + 1
+      else other := other.push s!"project partial {n}"
+    if let .axiomInfo _ := ci then other := other.push s!"project axiom {n}"
+    if isExtern env n then other := other.push s!"project extern {n}"
+    if let some impl := Compiler.getImplementedBy? env n then
+      unless isCtorImpl env n impl do
+        other := other.push s!"project implemented_by {n} => {impl}"
   unless clients > 0 && clients < roots.size do
     throwError "expected both library and client theorems"
   IO.println s!"Library theorems = {roots.size - clients}, client theorems = {clients}"
+  IO.println s!"Project runtime helpers, unsafe ctorIdx = {ctorImpls}, partial recursion = {recImpls}"
+  for line in other.qsort (· < ·) do IO.println line
   return roots
 
 run_meta do

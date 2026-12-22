@@ -118,12 +118,20 @@ including the imported libraries. It lists each reachable axiom,
 annotation. The walk records the target of a runtime override separately
 and follows the definition used for kernel reduction.
 
-The `partial` line describes a kernel declaration marked partial.
-A recursive source `partial def` can instead elaborate to an opaque
-logical constant and a separate runtime implementation. Also run
-`git grep -n 'partial def' -- Simuliris` to inspect these source uses.
-They are confined to tactic code. See `Lean/Elab/PreDefinition/Main.lean`
-in the pinned toolchain.
+The `SIMULIRIS_REVIEW_ALL_PROOFS=1` command also inspects declarations
+outside the proof dependencies in both module trees. Its runtime summary
+counts 65 `unsafe` implementations of generated `ctorIdx` functions and
+134 `partial` recursion helpers. The report checks each constructor
+override against the inductive type and each `_unsafe_rec` name against
+a declaration in the same module. Other findings in this scan appear
+on lines beginning with `project`.
+
+The compiler generates recursion helpers even for total functions.
+A source `partial def` can elaborate to an opaque logical constant and
+a separate runtime implementation. Run
+`git grep -n 'partial def' -- Simuliris` to inspect the 12 source uses,
+all in tactic code. See `Lean/Elab/PreDefinition/Basic.lean` and
+`Lean/Elab/PreDefinition/Main.lean` in the pinned toolchain.
 
 At the pinned versions, the paired declarations and the full set of
 Lean theorems use only `propext`, `Classical.choice` and `Quot.sound`.
