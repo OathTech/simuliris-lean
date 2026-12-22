@@ -63,6 +63,23 @@ Lean aliases. Rebuild after edits so all proof bodies are current.
   definition `sat_frame` and the class projection `sat_mono` fall outside
   the lemma counts.
 
+### Additional lemma references
+
+At the pin, the comparison finds all 8,917 upstream references in 2,848
+proofs. `--extra` lists another 73 references in Lean. The table groups
+these by callee, combining the same rule across languages. Each entry counts
+distinct caller and callee pairs. The 1,396 definitions and instances
+share all 506 references with no additional ones.
+
+| Pairs | Rocq name of the lemma used in Lean | Reason for the additional reference |
+| ---: | --- | --- |
+| 19 | `tac_sim_to_sim_expr` | [Turn a `sim Φ` goal into `simExpr (liftPost Φ)`](../PORTING.md#simulangproofmodev). |
+| 14 | `tac_sim_expr_to_sim` | Turn a `simExpr (liftPost Φ)` goal back into `sim Φ`. |
+| 12 | `tac_sim_expr_eval` | Prove the two expression equalities when finishing a step. |
+| 21 | `free_vars_result` | [Split a result into the value and place cases](../PORTING.md#stacked_borrowsproofmodev) when closing substitutions in both borrow languages. |
+| 6 | `Loc_add` | [Rewrite the offset](../PORTING.md#simulangbasev-and-simulanglocationsv) because Lean cannot reduce `0 + i` for a variable integer. |
+| 1 | `W.to_expr_add_substmap` | [Simplify a multi-entry substitution](../PORTING.md#simulangna_invexamplesdata_racesv) in `hoist_load_unknown_sim`. |
+
 ## Inspecting Lean dependencies
 
 To see which axioms and runtime annotations occur in the dependencies of

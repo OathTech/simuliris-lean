@@ -19,10 +19,25 @@ lake check
 
 The toolchain is Lean 4.36.0. The manifest pins
 [Iris-Lean at dd3afcc7](https://github.com/leanprover-community/iris-lean/tree/dd3afcc7bf8f47737f92249b08ecbc0cf254c9aa/Iris)
-and its dependencies. Use `lake --no-cache build` for a source build.
-The default targets include the library and the `SimulirisTest` client
-checks. To use the library, `import Simuliris` or import the individual
-module, then `open Simuliris`.
+and its dependencies. This revision includes the
+[generalization of OFEs over step indices](https://github.com/leanprover-community/iris-lean/commit/354ee07b3b47fc2c3fbf4e5f07887e10456fceae)
+needed by [the language interface](Simuliris/Simulation/Language.lean)
+and still targets Lean 4.36.0. Use `lake --no-cache build` for a source
+build. The default targets include the library and the `SimulirisTest`
+client checks.
+
+To use a sibling checkout from a Lean 4.36.0 client, add this dependency
+to the client’s `lakefile.toml` and adjust `path` to the directory that
+contains this README.
+
+```toml
+[[require]]
+name = "simuliris"
+path = "../simuliris"
+```
+
+Use `import Simuliris` or import the individual module, then
+`open Simuliris`. Run `lake build` from the client directory.
 
 The first four modules support composition of whole-program refinements.
 For a checked client see [the composition test](SimulirisTest/Behavior.lean).
