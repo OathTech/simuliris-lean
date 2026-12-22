@@ -1,0 +1,6 @@
+name = "simuliris"
+version = "0.1.0"
+defaultTargets = ["Simuliris"]
+
+[[lean_lib]]
+name = "Simuliris"
