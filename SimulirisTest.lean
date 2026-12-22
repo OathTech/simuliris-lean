@@ -13,3 +13,4 @@ import SimulirisTest.SimuLang.Notation
 import SimulirisTest.SimuLang.GenValRel
 import SimulirisTest.SimuLang.Behavior
 import SimulirisTest.GenLogRel
+import SimulirisTest.ClosedSim

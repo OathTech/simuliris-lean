@@ -27,10 +27,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/gen_val_rel.v | SimuLang.GenValRel | gen_val_rel_inj |
 | simulang/behavior.v | SimuLang.Behavior | ctx_ref_refl |
 | simulation/gen_log_rel.v | Simulation.GenLogRel | gen_log_rel_subst |
+| simulation/closed_sim.v | Simulation.ClosedSim | open_to_closed_call |
 
-Fifteen files complete. The open-term logical relation now includes
-single-variable substitution. Closed simulation and adequacy remain
-open. Next is `simulation/closed_sim.v` starting at `expr_rel_func_ne`.
+Sixteen files complete. The simulation for a program call now closes
+under related tables. Next is `simulation/fairness_adequacy.v` starting
+at `all_values`. Fairness transfer and whole-program adequacy remain open.
 
 ## logic/satisfiable.v
 
@@ -505,3 +506,39 @@ program and value arguments are available directly to clients.
   keeps the identical fields and mixin. The test uses the two directions
   of the external-value equivalence, `sim_wand`, `substMap_singleton`
   and `genLogRel_singleton` in the function rule.
+
+## simulation/closed_sim.v
+
+* Lines 23–215 build the two fixpoints again. The inner disjunction
+  has just base and step. A fork-free target step that leaves the
+  source still uses the least recursion. A matched step and its
+  spawned threads use the greatest recursion. The closed least
+  fixpoint takes a two-argument non-expansiveness instance, and its
+  unfolding takes the postcondition before the thread. Compare
+  `closedLeastDef_mono`, which still takes the thread first.
+* Lines 217–399 seal the result separately. `csimExpr` is a function,
+  outside both notation classes. Its two-branch unfolding, coinduction,
+  least induction and strengthening precede the basic rules.
+* Lines 403–625 keep both private bind predicates and the recursive
+  postcondition in the least induction. Parameterized coinduction
+  still uses `cjoinExpr`, strong coinduction, and an induction that
+  turns an intermediate post into a lock step or a final post.
+  Both one-sided rules split a source prefix at its last step.
+* Lines 628–693 use `csimExpr_coind` on the open simulation followed
+  by `leastDef_ind` with `closedLeastDef simExpr`. The tables come
+  from `progsAre`. For a call, pool safety under the source context
+  and `safe_call_in_prg` supply the lookup after the prefix.
+  `progRel` gives target reducibility. Inverting any target call then
+  justifies a matched step under the source contexts using the pure
+  step law, bind, monotonicity, function relatedness and the return
+  continuation. The call corollary uses `sim_call_inline`.
+  `SimulirisTest/ClosedSim.lean` checks sealing, elimination under
+  irreducibility alone and the call rule on two singleton tables,
+  the rule consumed at `simulation/adequacy.v:341–343`.
+* **Lean idiom (2), lines 10–14,96–112,198–220,253–260.**
+  As in slsls, pure universal introduction is available directly,
+  and pointwise properness is expressed by equality and distance
+  lemmas. The seal is opaque. The `NonExpansive₄` instance also
+  supplies the unary version used in the coinduction rule. The
+  additional `BIPersistentlyForall` premise is retained in the
+  proofs and seal under the upstream section's `Type*` convention.

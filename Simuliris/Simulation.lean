@@ -7,3 +7,4 @@ public import Simuliris.Simulation.Simulation
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.Simulation.GenLogRel
+public import Simuliris.Simulation.ClosedSim
