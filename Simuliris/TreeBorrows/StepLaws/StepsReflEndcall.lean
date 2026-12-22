@@ -246,11 +246,8 @@ theorem sim_endcall (π : ThreadId) (Φ : Expr → Expr → IProp GF) (c c' : Ca
     exact disabled_tag_remove_call _ _ _ _ _ _ _ _ hws.treeUnq hws.treeMoreInit hws.treeCompat
       hws.treeMoreActive hws.treeNoActiveCousins hws.treeNotDisabled hin has hd
   isplitl [Hpub]
-  · iapply pubCidInterp_preserve_sub $$ Hpub
-    · exact fun _ h => h
-    · exact fun _ h => h
-    · rfl
-    · rfl
+  · unfold pubCidInterp callIdIsPublic
+    iexact Hpub
   isplit
   · iapply endCall_stateRel σₜ σₛ tsₜ tsₛ c Mt Mₜ Mc hws hwt hsnp hsnc hscs hin hlook has hat heq $$ Hrel
   isplit

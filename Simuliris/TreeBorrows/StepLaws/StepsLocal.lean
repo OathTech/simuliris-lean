@@ -386,11 +386,8 @@ theorem target_write_local (vₜ vwr : Value) (sz : Nat) (lhl lrd : Loc) (vₜ' 
   isplitl [Htaint]
   · iexact Htaint
   isplitl [Hpub]
-  · iapply pubCidInterp_preserve_sub $$ Hpub
-    · exact fun _ h => h
-    · exact fun _ h => h
-    · rfl
-    · rfl
+  · unfold pubCidInterp callIdIsPublic
+    iexact Hpub
   isplit
   rotate_left
   · isplit
@@ -495,11 +492,8 @@ theorem source_write_local (vₛ vwr : Value) (sz : Nat) (lhl lrd : Loc) (vₛ' 
   · dsimp only [tagTaintedInterp, writtenState]
     iexact Htaint
   isplitl [Hpub]
-  · iapply pubCidInterp_preserve_sub $$ Hpub
-    · exact fun _ h => h
-    · exact fun _ h => h
-    · rfl
-    · rfl
+  · unfold pubCidInterp callIdIsPublic
+    iexact Hpub
   isplit
   rotate_left
   · isplit

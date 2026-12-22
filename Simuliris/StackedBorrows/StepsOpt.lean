@@ -325,8 +325,9 @@ theorem sim_retag_default (mutab : Mutability) (T : Ty) (lₜ lₛ : Loc) (c : C
   simp only [List.cons.injEq, Scalar.ptr.injEq, Scalar.callId.injEq, _root_.and_true] at he₁ he₂
   obtain ⟨rfl, rfl⟩ := he₁
   subst c'
-  icases scRel_ptr_source $$ Hsc with ⟨%he, -⟩
-  have hl := (Scalar.ptr.inj he).1
+  ihave %hl : ⌜lₜ = lₛ⌝ $$ []
+  · rw [scRel]
+    icases Hsc with ⟨$, -⟩
   subst lₜ
   ihave %hp := borInterp_get_pure $$ Hbor
   have hrt : (retag σₜ.sst σₜ.snp σₜ.scs c lₛ ot .default pk T).isSome := by
@@ -717,8 +718,9 @@ theorem sim_retag_fnentry (mutab : Mutability) (T : Ty) (lₜ lₛ : Loc) (c : C
   simp only [List.cons.injEq, Scalar.ptr.injEq, Scalar.callId.injEq, _root_.and_true] at he₁ he₂
   obtain ⟨rfl, rfl⟩ := he₁
   subst c'
-  icases scRel_ptr_source $$ Hsc with ⟨%he, -⟩
-  have hl := (Scalar.ptr.inj he).1
+  ihave %hl : ⌜lₜ = lₛ⌝ $$ []
+  · rw [scRel]
+    icases Hsc with ⟨$, -⟩
   subst lₜ
   ihave %hp := borInterp_get_pure $$ Hbor
   have hrt : (retag σₜ.sst σₜ.snp σₜ.scs c lₛ ot .fnEntry pk T).isSome := by
@@ -1870,11 +1872,8 @@ theorem borInterp_free_local (t : PtrId) (vₜ vₛ : Value) (l : Loc) (σₜ σ
     have hs' := (forEach_dealloc_lookup_Some _ _ _ _ _ hss _ _ he).2
     exact .inr (.inr ⟨stk', hs', hi⟩)
   isplitl [Hpub]
-  · iapply pubCidInterp_preserve_sub $$ Hpub
-    · exact fun _ h => h
-    · exact fun _ h => h
-    · rfl
-    · rfl
+  · unfold pubCidInterp callIdIsPublic
+    iexact Hpub
   isplit
   · unfold stateRel
     icases Hrel with ⟨%hd, %hsst, %hsnp, %hsnc, %hscs, Hstate⟩

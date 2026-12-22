@@ -2815,9 +2815,9 @@ program and value arguments are available directly to clients.
   at refl.v:136 and examples/protected/mutable_reorder_read_down.v:110.
 * Exception 2 at imports 9–11. TreesEqualBase and LogicalState
   are public where exposed in theorem types. At steps_refl_endcall.v:124–135
-  the public rule uses `pubCidInterp_preserve_sub` with identity
-  subset proofs to change only the tree fields. Iris-Lean proof
-  mode does not match these two applications directly.
+  the public rule uses the interpretation returned by `pubCid_endCall`.
+  Unfolding `pubCidInterp` and `callIdIsPublic` exposes the unchanged
+  call data under the updated tree fields.
 
 ## tree_borrows/early_proofmode.v and step_laws/steps_read_write_simple.v
 
@@ -2873,10 +2873,13 @@ program and value arguments are available directly to clients.
   578–749 share the same construction. `retag_pair` creates the
   target child, establishes both intermediate states, transfers the
   read and proves preservation. `RetagStep` groups these facts.
-  `retag_values` traces the read back to a virtual parent access,
-  then excludes a private location with that public tag. Retain
-  this step even in the public case where the continuation only
-  needs the new pointers.
+  `retag_values` traces the read back to a virtual parent access.
+  It opens the state relation at the offset being read, identifies
+  the source scalar by the two lookups in the public case and
+  excludes a private location with that public tag. The public rule
+  still proves this even though its continuation only needs the new
+  pointers. At 249–252, 543–546 and 733–735, `retag_empty_dom`
+  uses both heaplet domain inclusions to contradict freshness.
 * Match the actual target step by inversion. Preserve disabled tags
   through creation then access. Preserve protection and old controls
   in the same order. The two applications of `loc_controlled_ext`
@@ -2945,9 +2948,9 @@ program and value arguments are available directly to clients.
   and keep the tag. `allocateAndFree` passes these resources
   between the two rules used at examples/lib.v:48 and
   examples/protected/mutable_reorder_read_up.v:106. Exception 2
-  at import 9 exposes LogicalState for the signatures. For
-  unchanged call data after a write Iris-Lean needs the identity
-  case of `pubCidInterp_preserve_sub`.
+  at import 9 exposes LogicalState for the signatures. Both writes
+  keep the call data unchanged. The proofs frame the interpretation
+  after unfolding `pubCidInterp` and `callIdIsPublic`.
 
 ## tree_borrows/trees_equal/disabled_tag_rejects_read_precisely.v
 

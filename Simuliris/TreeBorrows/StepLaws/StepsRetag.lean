@@ -215,14 +215,14 @@ private theorem retag_values (ht : RetagStep σₜ midₜ tsₜ l ot nt c pk im 
   have hi : i < sz := by
     rw [← hlt]
     exact (List.getElem?_eq_some_iff.mp hit).choose
-  have hdom : σₜ.shp[l +ₗ i]?.isSome :=
-    Option.isSome_iff_exists.mpr ⟨_, (hvt i hi).trans hit⟩
-  ihave Hpl := stateRel_pub_or_priv scRel Mt Mₜ Mc σₜ σₛ (l +ₗ i) $$ %hdom Hrel
-  icases Hpl with ⟨Hpl|%hpriv⟩
-  · icases pubLoc_lookup $$ %hdom Hpl with ⟨%scₜ', %scₛ', %hboth, Hsc⟩
-    have het := Option.some.inj (hit.symm.trans ((hvt i hi).symm.trans hboth.1))
-    have hes := Option.some.inj (his.symm.trans ((hvs i hi).symm.trans hboth.2))
-    subst scₜ' scₛ'
+  have ht' := (hvt i hi).trans hit
+  have hdom : σₜ.shp[l +ₗ i]?.isSome := Option.isSome_iff_exists.mpr ⟨_, ht'⟩
+  unfold stateRel pubLoc
+  icases Hrel with ⟨-, -, -, -, -, Hloc⟩
+  icases Hloc $$ %(l +ₗ i) %hdom with ⟨Hpl|%hpriv⟩
+  · icases Hpl $$ %scₜ %ht' with ⟨%scₛ', %hs', Hsc⟩
+    have hes := Option.some.inj (hs'.symm.trans ((hvs i hi).trans his))
+    subst scₛ'
     iexact Hsc
   obtain ⟨t, hp⟩ := hpriv
   have he := priv_loc_access_must_use_same_tag Mc Mₜ Mₛ Mt σₜ σₛ (l +ₗ i) t ot .read l.2 sz
@@ -370,12 +370,20 @@ private theorem RetagStep.new_control (hs : RetagStep σ mid ts l ot nt c pk im 
   · rw [hf] at h
     contradiction
 
-private theorem retag_empty_heap {M : TaggedHeap} (h : ∀ b : Block, M[(nt, b)]? = none)
-    (x : Loc) : heapletLookup M (nt, x) = none := by
-  unfold heapletLookup
-  dsimp only
-  rw [h]
-  rfl
+private theorem retag_heap_absent {M : TaggedHeap} (hf : Mt[nt]? = none)
+    (hsub : ∀ (t : Tag) (b : Block), M[(t, b)]?.isSome → Mt[t]?.isSome)
+    (x : Loc) (h : (heapletLookup M (nt, x)).isSome) : False := by
+  obtain ⟨_, h⟩ := Option.isSome_iff_exists.mp h
+  obtain ⟨m, hm, _⟩ := Option.bind_eq_some_iff.mp h
+  have h := hsub nt x.1 (Option.isSome_iff_exists.mpr ⟨m, hm⟩)
+  rw [hf] at h
+  contradiction
+
+private theorem retag_empty_dom (hf : Mt[nt]? = none)
+    (htd : ∀ (t : Tag) (b : Block), Mₜ[(t, b)]?.isSome → Mt[t]?.isSome)
+    (hsd : ∀ (t : Tag) (b : Block), Mₛ[(t, b)]?.isSome → Mt[t]?.isSome) :
+    DomAgreeOnTag Mₜ Mₛ nt :=
+  ⟨fun x h => (retag_heap_absent hf htd x h).elim, fun x h => (retag_heap_absent hf hsd x h).elim⟩
 
 private theorem retag_tags (ht : RetagStep σₜ midₜ tsₜ l ot nt c pk im sz rk)
     (hs : RetagStep σₛ midₛ tsₛ l ot nt c pk im sz rk)
@@ -399,7 +407,7 @@ private theorem retag_tags (ht : RetagStep σₜ midₜ tsₜ l ot nt c pk im sz
     · rintro rfl
       cases pk <;> cases im <;> cases rk <;> cases htk
     · exact dom_agree_on_tag_update_same _ _ _ _ _ _
-        (dom_agree_on_tag_not_elem _ _ _ (retag_empty_heap hft) (retag_empty_heap hfs))
+        (retag_empty_dom hf htd hsd)
         (list_to_heaplet_dom_1 _ _ _ ((readMem_values _ _ _ _ hrt).1.trans
           (readMem_values _ _ _ _ hrs).1.symm))
   obtain ⟨hvt, hvs, hloc, hct, hcs, hag⟩ := htag _ _ hold
@@ -442,8 +450,8 @@ theorem sim_retag_default (sz : Nat) (lₜ lₛ : Loc) (ot : Tag) (c : CallId) (
   cases he₂
   rcases hcase with hn | ⟨midₛ, tsₛ, hx, ha, hr⟩
   · cases pk <;> cases im <;> cases hn
-  icases scRel_ptr_source $$ Hsc with ⟨%heq, Htoken⟩
-  obtain ⟨hl, _⟩ := Scalar.ptr.inj heq
+  rw [scRel]
+  icases Hsc with ⟨%hl, -, Htoken⟩
   subst lₜ
   ihave %hp := borInterp_get_pure $$ Hbor
   obtain ⟨htrees, hsnp, hsnc, hscs, hws, hwt, _⟩ := hp
@@ -659,8 +667,8 @@ theorem sim_retag_fnentry (sz : Nat) (lₜ lₛ : Loc) (ot : Tag) (c : CallId) (
   cases he₂
   rcases hcase with hn | ⟨midₛ, tsₛ, hx, ha, hr⟩
   · cases pk <;> cases im <;> cases hn
-  icases scRel_ptr_source $$ Hsc with ⟨%heq, Htoken⟩
-  obtain ⟨hl, _⟩ := Scalar.ptr.inj heq
+  rw [scRel]
+  icases Hsc with ⟨%hl, -, Htoken⟩
   subst lₜ
   ihave %hp := borInterp_get_pure $$ Hbor
   obtain ⟨htrees, hsnp, hsnc, hscs, hws, hwt, _⟩ := hp
@@ -739,16 +747,12 @@ private theorem retag_public_tags {σₜ σₛ : State} {midₜ tsₜ midₛ ts�
   intro t tk h
   rcases lookup_insert_some.mp h with ⟨rfl, he⟩ | ⟨hne, hold⟩
   · cases he
-    have hft := retag_empty_heap (retag_heap_fresh hf htd)
-    have hfs := retag_empty_heap (retag_heap_fresh hf hsd)
     refine ⟨ht.fresh ▸ Nat.lt_succ_self _, hs.fresh ▸ Nat.lt_succ_self _, (fun h => by cases h),
-      ?_, ?_, dom_agree_on_tag_not_elem _ _ _ hft hfs⟩
+      ?_, ?_, retag_empty_dom hf htd hsd⟩
     · intro x sc hx
-      rw [hft] at hx
-      contradiction
+      exact (retag_heap_absent hf htd x (Option.isSome_iff_exists.mpr ⟨sc, hx⟩)).elim
     · intro x sc hx
-      rw [hfs] at hx
-      contradiction
+      exact (retag_heap_absent hf hsd x (Option.isSome_iff_exists.mpr ⟨sc, hx⟩)).elim
   obtain ⟨hvt, hvs, hloc, hct, hcs, hag⟩ := htag _ _ hold
   exact ⟨Nat.lt_succ_of_lt hvt, Nat.lt_succ_of_lt hvs, hloc,
     fun x sc hhl => ht.control hne hpub hold (hct x sc hhl),
@@ -762,7 +766,7 @@ theorem sim_retag_public (sz : Nat) (lₜ lₛ : Loc) (ot os : Tag) (c : CallId)
         simE Φ π (.val [.ptr lₜ nt]) (.val [.ptr lₛ nt])) -∗
       simE Φ π (.retag (.val [.ptr lₜ ot]) (.val [.callId c]) pk im sz rk)
         (.retag (.val [.ptr lₛ ot]) (.val [.callId c]) pk im sz rk) := by
-  rw [(valueRel_singleton ..).to_eq]
+  rw [valueRel, bigSepL2_singleton.to_eq]
   iintro #Hsc Hsim
   iapply sim_lift_base_step_both (Λ := borLang)
   dsimp only [stateInterp, sborGS_simulirisGS]
@@ -775,8 +779,8 @@ theorem sim_retag_public (sz : Nat) (lₜ lₛ : Loc) (ot os : Tag) (c : CallId)
   cases he₂
   rcases hcase with hn | ⟨midₛ, tsₛ, hx, ha, hr⟩
   · cases pk <;> cases im <;> cases rk <;> cases hn
-  icases scRel_ptr_source $$ Hsc with ⟨%heq, Htoken⟩
-  obtain ⟨hl, htagEq⟩ := Scalar.ptr.inj heq
+  rw [scRel]
+  icases Hsc with ⟨%hl, %htagEq, Htoken⟩
   subst lₜ os
   ihave %hp := borInterp_get_pure $$ Hbor
   obtain ⟨htrees, hsnp, hsnc, hscs, hws, hwt, _⟩ := hp
@@ -790,7 +794,7 @@ theorem sim_retag_public (sz : Nat) (lₜ lₛ : Loc) (ot os : Tag) (c : CallId)
   have hf := retag_fresh htag
   imod tkmap_insert .pub σₛ.snp () hf $$ Hta with ⟨Hta, #Htk⟩
   ihave Hcont := Hsim $$ %σₛ.snp []
-  · rw [(valueRel_singleton ..).to_eq]
+  · rw [valueRel, bigSepL2_singleton.to_eq]
     dsimp only [scRel, tagToken]
     iframe Htk
     isplit <;> exact pure_intro rfl

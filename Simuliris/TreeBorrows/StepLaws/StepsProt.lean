@@ -539,11 +539,8 @@ theorem target_write_protected_active (vₜ vwr : Value) (sz : Nat) (lhl lrd : L
   isplitl [Htaint]
   · iexact Htaint
   isplitl [Hpub]
-  · iapply pubCidInterp_preserve_sub $$ Hpub
-    · exact fun _ h => h
-    · exact fun _ h => h
-    · rfl
-    · rfl
+  · unfold pubCidInterp callIdIsPublic
+    iexact Hpub
   isplit
   rotate_left
   · isplit
@@ -693,11 +690,8 @@ theorem source_write_protected_active (vₛ vwr : Value) (sz : Nat) (lhl lrd : L
     exact disabled_tag_tree_apply_access_irreversible _ (b := false) (k := .write)
       (r := (lrd.2, vwr.length)) hd' hct hws.treeUnq ha
   isplitl [Hpub]
-  · iapply pubCidInterp_preserve_sub $$ Hpub
-    · exact fun _ h => h
-    · exact fun _ h => h
-    · rfl
-    · rfl
+  · unfold pubCidInterp callIdIsPublic
+    iexact Hpub
   isplit
   rotate_left
   · isplit
