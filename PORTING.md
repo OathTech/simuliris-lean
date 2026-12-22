@@ -137,10 +137,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/wishlist.v | TreeBorrows.Wishlist | reexports |
 | tree_borrows/trees_equal/trees_equal_initcall.v | TreeBorrows.TreesEqual.TreesEqualInitcall | trees_equal_mono |
 | tree_borrows/step_laws/steps_refl.v | TreeBorrows.StepLaws.StepsRefl | sim_fork |
+| tree_borrows/trees_equal/trees_equal_more_access.v | TreeBorrows.TreesEqual.TreesEqualMoreAccess | trees_equal_allows_more_access |
+| tree_borrows/trees_equal/trees_equal_preserved_by_access_base.v | TreeBorrows.TreesEqual.TreesEqualPreservedByAccessBase | disabled_tag_tree_apply_access_irreversible |
+| tree_borrows/trees_equal/trees_equal_transitivity.v | TreeBorrows.TreesEqual.TreesEqualTransitivity | trees_equal_trans |
 
-One hundred and twenty-five files complete. The next gap is
-`cousin_write_for_initialized_protected_nondisabled_is_ub` in
-`tree_borrows/trees_equal/trees_equal_more_access.v`.
+One hundred and twenty-eight files complete. The next gap is
+`access_preserves_pseudo_conflicted_activable` in
+`tree_borrows/trees_equal/trees_equal_preserved_by_access.v`.
 
 ## logic/satisfiable.v
 
@@ -2539,3 +2542,50 @@ program and value arguments are available directly to clients.
 * Exception 2 at imports 9–11 exposes LogicalState in StepsRefl
   and TreesEqualBase in TreesEqualInitcall for Lean public
   signatures. No changes to the proof premises.
+
+## tree_borrows/trees_equal/trees_equal_{more_access,preserved_by_access_base,transitivity}.v
+
+* More access lines 17–216. In the exceptional child write,
+  project global success to the protected cousin and derive a
+  contradiction. The pseudo-disabled case uses disjoint children
+  of cousins and transitivity of ancestry. A frozen witness rejects
+  a child write. Lines 217–479 align the relative positions and
+  split off the no-op once for the permission cases. The disabled
+  ancestor rules out child access. For a protected foreign access
+  to a non-Cell item use non-disabling of parents and increasing
+  initialization to show laziness. Lines 480–613 lift via the
+  offset success test and all lookups to blocks. Tests exercise
+  both reads and forward writes as at steps_read_write_simple.v:
+  121,240. Reverse reads use symmetry.
+* Access base lines 17–202 project successful node updates to
+  the relevant offset. The active cousin survives. An in-range
+  child access conflicts with either an actual disabled permission
+  or a protected active cousin. Uniqueness unifies the witnesses
+  when lifting actual disabling. Lines 203–381 distinguish the
+  frozen and disabled outcomes including skipped parents, preserve
+  Cell in both directions, and lift the ancestor witness and the
+  absent-tag case through the block update. The client restores
+  the tainted-tag interpretation as at steps_read_write_simple.v:
+  154,270. The two final Rocq Definitions are opaque (Qed) proofs
+  of propositions, hence Lean theorems.
+* Transitivity lines 16–285. Useful protection transfers using
+  non-disabling of ancestors and the active-cousin exclusion.
+  The two transparent decisions traverse the tree. The test
+  reduces them with and without an active sibling and for Cell.
+  At 161 `Set Printing All` shows Rocq `sum` applied to two
+  propositions. Exception 2 uses Lean `PSum`, since `Sum`
+  expects types. The opaque result retains two distinguishable
+  branches and uses `find_highest_parent_with_property`.
+* Lines 286–423 choose the highest disabled witness to transfer
+  to every related tree. Frozen transfer allows an active
+  counterpart only forwards, or yields a common disabled witness.
+  Lines 424–626 compose the seven permission cases. The repeated
+  disabled-parent argument factors the initialization and Cell
+  observations as `trans_init_cell`. The term uses
+  `trees_equal_transfer_disabled_in_practice_twice`,
+  `trees_equal_transfer_frozen_in_practice_many` and both pseudo
+  transfers. Lift through items and unify the two middle lookups
+  before composing the trees. The client composes a target update
+  via `apply_within_trees_lift` as at steps_prot.v:62–70.
+* Exception 2 at line 11 in each file makes TreesEqualBase public
+  because its types occur in public statements.

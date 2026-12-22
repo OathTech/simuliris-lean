@@ -30,3 +30,6 @@ public import Simuliris.TreeBorrows.LocControlledLaws
 public import Simuliris.TreeBorrows.Wishlist
 public import Simuliris.TreeBorrows.TreesEqual.TreesEqualInitcall
 public import Simuliris.TreeBorrows.StepLaws.StepsRefl
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualMoreAccess
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualPreservedByAccessBase
+public import Simuliris.TreeBorrows.TreesEqual.TreesEqualTransitivity
