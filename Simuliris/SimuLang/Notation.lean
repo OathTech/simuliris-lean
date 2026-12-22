@@ -179,13 +179,13 @@ macro_rules
   | `(sl(if: $c then $a else $b)) => `(Expr.ite sl($c) sl($a) sl($b))
   | `(sl(λ: $x, $e)) => `(((sl_name($x), sl($e)) : Func))
   | `(sl(let: $x := $e in $b)) => `(Expr.let_ sl_binder($x) sl($e) sl($b))
-  | `(sl($a ;; $b)) => `(Seq(sl($a), sl($b)))
+  | `(sl($a ;; $b)) => `(Expr.let_ Binder.anon sl($a) sl($b))
   | `(sl($a && $b)) => `(Expr.ite sl($a) sl($b) (Expr.val (.lit (.bool false))))
   | `(sl($a || $b)) => `(Expr.ite sl($a) (Expr.val (.lit (.bool true))) sl($b))
 
 scoped syntax:max "NONE" : sl_exp
 scoped syntax:max "NONEV" : sl_val
-scoped syntax:100 "SOME" sl_exp:101 : sl_exp
+scoped syntax:98 "SOME" sl_exp:99 : sl_exp
 scoped syntax:100 "SOMEV" sl_val:101 : sl_val
 scoped syntax:max "match: " sl_exp " with " "NONE" " => " sl_exp
   " | " "SOME" sl_binder " => " sl_exp " end" : sl_exp
@@ -231,6 +231,15 @@ def asBinder : Term → UnexpandM (TSyntax `sl_binder)
     | _ => `(sl_binder|&$b)
   | b => `(sl_binder|&$b)
 
+-- Complex host terms need their original expected type. Otherwise a
+-- re-parsed addition, for example, would have to produce a BaseLit.
+def printTypedLit (ty : Name) (t : Term) : UnexpandM Term :=
+  match t with
+  | `($i:ident) => `(sv(#$i:ident))
+  | `($n:num) => `(sv(#$n:num))
+  | `(-$n:num) => `(sv(#(-$n:num)))
+  | _ => `(sv(#($t : $(mkIdent ty))))
+
 @[app_unexpander Val.lit]
 def printLit : Unexpander
   | `($_ $lit) => do
@@ -240,9 +249,9 @@ def printLit : Unexpander
       match f with
       | `(Ident.ofString $s:str) => `(sv(f#$s))
       | _ => `(sv(f#$f))
-    | `(BaseLit.int $n) => `(sv(#$n))
-    | `(BaseLit.bool $b) => `(sv(#$b))
-    | `(BaseLit.loc $l) => `(sv(#$l))
+    | `(BaseLit.int $n) => printTypedLit ``Int n
+    | `(BaseLit.bool $b) => printTypedLit ``Bool b
+    | `(BaseLit.loc $l) => printTypedLit ``Loc l
     | _ => `(sv(#$lit))
   | _ => throw ()
 

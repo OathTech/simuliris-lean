@@ -740,10 +740,14 @@ program and value arguments are available directly to clients.
   `From simuliris.simulang Require Import notation. Print Grammar constr.`
   The printer uses canonical left-first match order. It takes the
   following operator into account when printing `if:` and `let:` so
-  that the operator stays outside the final branch or body.
+  that the operator stays outside the final branch or body. Complex
+  literals retain their host types so that e.g. `sl(#(i + 1 : Int))`
+  elaborates with integer addition. The option syntax takes a load
+  as its argument (`SOME !x`). Sequencing expands to anonymous binding
+  independently of whether the `Seq` abbreviation is in scope.
   A function prints as the underlying pair because `Func` is a
-  product abbreviation. The
-  formatting and escape syntax differ, the constructors are the same.
+  product abbreviation. The formatting and escape syntax differ,
+  the constructors are the same.
 
 ## simulang/gen_val_rel.v
 

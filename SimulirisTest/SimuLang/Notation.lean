@@ -2,6 +2,9 @@ module
 
 import Simuliris.SimuLang.Notation
 
+-- Sequencing is available even when the scoped Seq notation is closed.
+example : sl(x ;; y) = sl(let: _ := x in y) := rfl
+
 open Simuliris Simuliris.SimuLang Simuliris.SimuLang.SimpLang
 
 -- Macro expansion scopes and escaped-identifier delimiters are Lean syntax.
@@ -28,6 +31,8 @@ example (e : Expr) : sl(match: &e with SOME x => x | NONE => #() end) =
 
 example : sv(SOMEV NONEV) = .injR (.injL (.lit .unit)) := rfl
 example : sl(SOME NONE) = .injR (.injL (.val (.lit .unit))) := rfl
+example : sl(SOME !x + #1) = sl(SOME (!x) + #1) := rfl
+example : sl(SOME !ˢᶜx) = sl(SOME (!ˢᶜx)) := rfl
 
 example (e : Expr) (x : Binder) : sl(let: &x := #true in &e) = .let_ x (.val (.lit (.bool true))) e :=
   rfl
@@ -45,6 +50,15 @@ example (e : Expr) : Free(e) = Expr.freeN sl(#1) e := rfl
 /-- info: sl((let: "x" := #0 in "x") ;; "w") : Expr -/
 #guard_msgs in
 #check sl((let: x := #0 in x) ;; w)
+
+section
+variable (i : Int)
+
+/-- info: sl(#(i + 1 : Int)) : Expr -/
+#guard_msgs in
+#check sl(#((i + 1) : Int))
+
+end
 
 example : sl(a + b * c quot d) = sl(a + (b * (c quot d))) := rfl
 example : sl(a * b rem c +ₗ d ≪ e) = sl((a * (b rem c)) +ₗ (d ≪ e)) := rfl
