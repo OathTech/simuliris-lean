@@ -89,9 +89,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/tkmap_view.v | StackedBorrows.TkmapView | tkmap_insert_big |
 | stacked_borrows/logical_state.v | StackedBorrows.LogicalState | sbor_init |
 | stacked_borrows/inv_accessors.v | StackedBorrows.InvAccessors | bor_state_own_access1_write |
+| stacked_borrows/steps_refl.v | StackedBorrows.StepsRefl | sim_fork |
 
-Seventy-seven files complete. The next gap is `sim_value_result` in
-`stacked_borrows/steps_refl.v`.
+Seventy-eight files complete. The next gap is `bor_interp_retag_default`
+in `stacked_borrows/steps_opt.v`.
 
 ## logic/satisfiable.v
 
@@ -1819,3 +1820,33 @@ program and value arguments are available directly to clients.
   have no ghost-state or postcondition parameters after section
   generalization. Read includes public ownership. Write requires
   local or unique ownership.
+
+## stacked_borrows/steps_refl.v
+
+* Lines 20–213 distinguish values, places and general results, then
+  lift paired allocation and free. Public allocation inserts only
+  the tag and leaves the two tagged heaps unchanged. Free recovers
+  the source range and stack operation from safety. It uses inactive
+  protectors on the deallocated range to preserve the call map.
+* Lines 215–503 keep the read control update, copy and write separate.
+  Copy uses `safe_implies_copy_place`, inverts the target step in both
+  branches and pairs failure with failure, yielding a replicated
+  poison value by induction. Success proves public access at each
+  index via `priv_pub_access_UB`, then uses `pubLoc_lookup` and the
+  two read equations. Write uses `valueRel_lookup_total` for changed
+  cells. Both proofs transport active protectors. The client
+  `copyNewPlace` binds allocation to copy (refl lines 331 and 444).
+* Lines 505–663 retain both resulting-state well-formedness premises.
+  Only a changed, tagged result inserts a new public entry.
+  `sim_retag_public` obtains the active call and source retag from
+  safety, proves target progress, inverts the actual step and supplies
+  both `base_step_wf` proofs to `borInterp_retag_public`.
+* Lines 665–880 preserve the empty call-set token, publication through
+  `sim_updateSI`, and both end-call proofs including their separate
+  deletions. The public path needs source membership and uses
+  `pubCid_endCall` to recover the token. `callThroughPublic` follows
+  refl lines 121–135 under an end-call context. `callThroughOwnership`
+  checks the same term via `sim_endcall_own`.
+* Lines 882–920 use `sim_lift_call`, paired pure while-step
+  coinduction and the fork base steps. The child is related at any
+  thread ID using the result relation.

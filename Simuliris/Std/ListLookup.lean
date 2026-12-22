@@ -27,6 +27,11 @@ theorem list_lookup_total_alt (l : List A) (i : Nat) : l !!! i = l[i]?.getD defa
     | zero => rfl
     | succ i => exact ih i
 
+theorem list_lookup_total_correct (l : List A) (i : Nat) (x : A) (h : l[i]? = some x) :
+    l !!! i = x := by
+  rw [list_lookup_total_alt, h]
+  rfl
+
 theorem list_lookup_lookup_total (l : List A) (i : Nat) (h : l[i]?.isSome) :
     l[i]? = some (l !!! i) := by
   rw [list_lookup_total_alt]
