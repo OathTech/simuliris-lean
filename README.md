@@ -65,6 +65,15 @@ and program table. The caller supplies evidence that the intermediate
 body closes under the same argument. Only then can
 `Simuliris.SimuLang.prog_ref_trans` chain the whole-program results.
 
+For generic adequacy, start with
+[`slsls_adequacy`](Simuliris/Simulation/Adequacy.lean). The caller
+chooses the simulation parameters after learning the two initial
+states. Given related starts and a safe source, the result proves
+target safety, matches main-thread returns and transfers fair
+target divergence to the source. The [SimuLang client](SimulirisTest/Adequacy.lean)
+shows how to use the theorem at `isat` with a setup premise for each
+initial globals map.
+
 ## Verification
 
 The correctness checks are a successful build, inspection of

@@ -29,10 +29,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulation/gen_log_rel.v | Simulation.GenLogRel | gen_log_rel_subst |
 | simulation/closed_sim.v | Simulation.ClosedSim | open_to_closed_call |
 | simulation/fairness_adequacy.v | Simulation.FairnessAdequacy | sim_pool_preserves_fair_termination |
+| simulation/adequacy.v | Simulation.Adequacy | slsls_adequacy |
 
-Seventeen files complete. A closed simulation on every thread now
-transfers fair divergence at the pool level. The remaining generic
-adequacy file is `simulation/adequacy.v`, starting with `msim`.
+Eighteen files complete, including the generic adequacy theorem.
+Language-specific resources, tactics and examples remain open. The
+next gap on the simple-invariant paper path is `reshape_expr` in
+`simulang/tactics.v`.
 
 ## logic/satisfiable.v
 
@@ -587,3 +589,47 @@ program and value arguments are available directly to clients.
   the fair target, paired pool, safety and satisfiability witnesses.
   `SimulirisTest/FairnessAdequacy.lean` exercises the conversions of
   adequacy.v:179–187,215–234 with a framed satisfiability predicate.
+
+## simulation/adequacy.v
+
+* Lines 11–36 keep the language and simulation parameters before the
+  update and affine classes. `msim` only needs the external predicate.
+  Its lemmas require `Satisfiable`. Its arguments alternate target pool
+  and state, then source pool and state, followed by the known-value
+  set. The length lemma projects the left conjunct of `bigSepL2_alt`.
+* Lines 38–187 use the paired insertion accessor and unfold the closed
+  simulation at the empty context. Insertion takes a source prefix and
+  adds one known index. Projection inverts the prefix on a source
+  value. The step proof keeps the set fixed in both cases by value
+  preservation and appends the spawned simulations after a match.
+  The non-stuck proof extracts a target value or reducibility. The
+  pool proof uses the right conjunct of `bigSepL2_alt` and
+  `csimExpr_to_pool`.
+* Lines 190–297 lift steps by trace induction. Safety follows by
+  applying non-stuckness after this lifting. For divergence, target
+  safety permits conversion to the coinductive and then the delay
+  presentation. `msim_simPool` and both zip projections feed
+  `simPool_preserves_fair_termination`. The return proof first executes
+  target steps, finishes the source for every inactive target thread
+  by well-founded set induction, then projects the desired values.
+* Lines 300–354 correspond to `slsls_adequacy`. Compare Rocq
+  `Check @slsls_adequacy.` with Lean
+  `set_option pp.explicit true in #check @Simuliris.slsls_adequacy`.
+  The initial relation, entry name, argument and observation come
+  before the two programs. Both states are quantified inside
+  satisfiability. The wand for the initial relation precedes the update
+  and existential choice of a single `SimulirisGS` for all five
+  conjuncts. The observation quantifies the source value first but
+  applies both relations target first.
+* The source safety lookup precedes the two `sat_forall` eliminations,
+  `sat_wand`, `sat_bupd` and `sat_exists`. The initial `msim` uses
+  `satFrame` with that observation and `open_to_closed_call` at zero.
+  The three conclusions use `msim_fair_divergence`, `msim_return` at
+  index zero with the framed observation, and `msim_safety`, in that
+  order. These dependencies can be inspected in the elaborated body
+  with `import all Simuliris.Simulation.Adequacy` in a Lean module
+  and `#print Simuliris.slsls_adequacy`.
+* `SimulirisTest/Adequacy.lean` applies the theorem at `isat` and
+  SimuLang's `InitState` and `ObsVal` as in simulang/gen_adequacy.v:36–48.
+  It assumes the resources after setup for each globals map. The
+  language-specific setup proof belongs to that later file.

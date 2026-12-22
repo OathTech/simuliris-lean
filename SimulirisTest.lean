@@ -15,3 +15,4 @@ import SimulirisTest.SimuLang.Behavior
 import SimulirisTest.GenLogRel
 import SimulirisTest.ClosedSim
 import SimulirisTest.FairnessAdequacy
+import SimulirisTest.Adequacy
