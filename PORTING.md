@@ -32,11 +32,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulation/adequacy.v | Simulation.Adequacy | slsls_adequacy |
 | simulang/tactics.v | SimuLang.Tactics | solve_is_closed |
 | simulang/class_instances.v | SimuLang.ClassInstances | pure_match_inr |
+| simulang/logical_heap.v | SimuLang.LogicalHeap | heap_init |
 
-Twenty files complete through SimuLang's safety and pure-execution
-instances. The next gap on the simple-invariant paper path is
-`lock_stateR` in `simulang/logical_heap.v`. The resource proofs,
-proof mode and examples are still open.
+Twenty-one files complete through SimuLang heap initialization. The
+next gap is `gen_progR` in `base_logic/gen_sim_prog.v`. The combined
+state interpretation, proof mode and invariant developments remain open.
 
 ## logic/satisfiable.v
 
@@ -701,3 +701,53 @@ program and value arguments are available directly to clients.
   `synthInstance.checkSynthOrder false`. Lean's static check requires
   the result value to be fixed before the evaluation premise is solved.
   That premise stays explicit. No proof obligations change.
+
+## simulang/logical_heap.v
+
+* Lines 13–45 give the exclusive writer or additive reader count,
+  the fraction/lock/value product, the authoritative finite heap,
+  a ghost map of optional block sizes, and agreement on globals.
+  `HeapBlockSizeRel` keeps the two different defaults for a freed
+  block. It remains recorded, with an empty interval of live addresses.
+* **Lean idiom (2), lines 19–34.** Iris-Lean's
+  `Algebra/IProp.lean:26–62` uses a function on natural numbers for
+  the bundle and omits finite concatenation and `subG`.
+  `Iris/SubG.lean` represents the finite signature by a list of
+  `GFunctor`s. Its inclusion chooses a matching slot for each finite
+  index as in `iris/base_logic/lib/iprop.v:88–89`. Restriction to
+  either summand and projection to an `ElemG` preserve the slot
+  equality. A closed bundle uses the unit algebra beyond its prefix.
+  `heapSig` has the three entries of `heapΣ` in order. Its middle entry
+  is precisely the functor in `GhostMapG.elem`. The heap fractions
+  use Iris-Lean's positive rationals and the ordinary additive CMRA
+  of `Algebra/Numbers.lean:52–145`.
+* Lines 47–96 seal the four predicates at their entire type, including
+  the implicit instance parameters. `heapCtx` is transparent to proof
+  mode. The plain vector remains a definition. Lean has no counterpart
+  of the two Rocq `Params` hints for generalized rewriting. The unseal
+  equalities and ordinary congruence serve this role (exception 2).
+* Lines 111–174 use the pointwise finite-map laws, then agreement
+  validity to recover global names in the context. Lines 176–353 use
+  the same local notation, singleton product and exclusive writer
+  contradiction. The fractional instances are for read count zero.
+  The length premise of the vector operation gives `List.Forall₂`
+  induction. Nonempty vectors use `Auth.bigOpL_frag` and
+  `bigOpL_iOwn`, with the length equality and zip in the two-list case.
+* Lines 355–469 maintain the exact dynamic-block interval by disjoint
+  union and deletion. `heapBlockSize_inj` distinguishes a freed entry,
+  the zero offset and the two possible nonzero signs. It compares
+  both endpoints before concluding length equality.
+* Lines 471–560 use `auth_update_alloc` and `auth_update_dealloc`.
+  Both recurse on the tail at offset one. Allocation proves the head
+  absent by commuting lookup over the list product. Freeing uses
+  validity and exclusivity of a full share. The public rules update
+  the block map separately and recover the relation and well-formedness.
+* Lines 562–748 keep inclusion (arbitrary fraction) distinct from
+  exclusivity (full fraction). Read updates use cancellation under
+  both products and the right summand. Write updates use exclusivity.
+  The non-atomic read and write rules each call both phases, with a
+  universally quantified intermediate state in the continuation.
+* Lines 750–784 allocate all three resources and split global cells
+  by finite-map induction. Compare `primitive_laws.v:218–236,304,355–356`
+  with `SimulirisTest/SimuLang/LogicalHeap.lean` for two initial heaps
+  in a single signature and the allocation-to-free vector conversion.

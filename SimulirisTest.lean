@@ -18,3 +18,4 @@ import SimulirisTest.FairnessAdequacy
 import SimulirisTest.Adequacy
 import SimulirisTest.SimuLang.Tactics
 import SimulirisTest.SimuLang.ClassInstances
+import SimulirisTest.SimuLang.LogicalHeap

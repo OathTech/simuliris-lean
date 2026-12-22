@@ -144,12 +144,29 @@ theorem disjoint_spec (m n : GMap K V) :
   · rintro h k ⟨⟨v, hv⟩, w, hw⟩
     exact h k v w hv hw
 
+theorem lookup_union_some {m n : GMap K V} {k : K} {v : V}
+    (hd : Iris.Std.PartialMap.disjoint m n) :
+    (m ∪ₘ n)[k]? = some v ↔ m[k]? = some v ∨ n[k]? = some v := by
+  rw [lookup_union]
+  cases h : m[k]? with
+  | none => simp
+  | some w =>
+    have hn : n[k]? ≠ some v := (disjoint_spec m n).mp hd k w v h
+    simp [hn]
+
 theorem partialMap_insert (m : GMap K V) (k : K) (v : V) :
     Iris.Std.insert m k v = m.insert k v := by
   apply ext
   intro j
   change (m.alter k (fun _ => some v))[j]? = _
   simp only [Std.ExtTreeMap.getElem?_alter, Std.ExtTreeMap.getElem?_insert]
+
+theorem partialMap_delete (m : GMap K V) (k : K) :
+    Iris.Std.delete m k = m.erase k := by
+  apply ext
+  intro j
+  change (m.alter k (fun _ => none))[j]? = _
+  simp only [Std.ExtTreeMap.getElem?_alter, Std.ExtTreeMap.getElem?_erase]
 
 @[elab_as_elim] theorem inductionOn [DecidableEq K] {P : GMap K V → Prop}
     (empty : P ∅) (insert : ∀ i v m, m[i]? = none → P m → P (m.insert i v)) (m : GMap K V) :
@@ -203,10 +220,21 @@ abbrev fmap (f : W → W') (m : GMap K W) := Iris.Std.PartialMap.map f m
     fmap f (∅ : GMap K W) = (∅ : GMap K W') :=
   Iris.Std.LawfulPartialMap.map_empty
 
+theorem map_eq_fmap (f : W → W') (m : GMap K W) :
+    m.map (fun _ v => f v) = fmap f m := by
+  apply ext
+  intro k
+  rw [Std.ExtTreeMap.getElem?_map, lookup_fmap]
+
 theorem fmap_insert (f : W → W') (m : GMap K W) (k : K) (v : W) :
     fmap f (m.insert k v) = (fmap f m).insert k (f v) := by
   rw [← partialMap_insert, ← partialMap_insert]
   exact Iris.Std.LawfulPartialMap.map_insert
+
+theorem fmap_delete (f : W → W') (m : GMap K W) (k : K) :
+    fmap f (m.erase k) = (fmap f m).erase k := by
+  rw [← partialMap_delete, ← partialMap_delete]
+  exact Iris.Std.LawfulPartialMap.map_delete
 
 @[simp] theorem fmap_singleton {f : W → W'} {k : K} {v : W} :
     fmap f ((∅ : GMap K W).insert k v) = (∅ : GMap K W').insert k (f v) := by
@@ -230,6 +258,33 @@ theorem lookup_kmap_some [DecidableEq K'] {f : K → K'} (hf : Function.Injectiv
     exact ⟨k, rfl, Std.ExtTreeMap.mem_toList_iff_getElem?_eq_some.mp hw⟩
   · rintro ⟨k, rfl, h⟩
     exact ⟨(k, v), Std.ExtTreeMap.mem_toList_iff_getElem?_eq_some.mpr h, rfl⟩
+
+theorem lookup_kmap_none [DecidableEq K'] {f : K → K'} (hf : Function.Injective f)
+    {m : GMap K V} {k' : K'} :
+    (kmap f m)[k']? = none ↔ ∀ k, f k = k' → m[k]? = none := by
+  simp only [← Option.not_isSome_iff_eq_none, Option.isSome_iff_exists, lookup_kmap_some hf]
+  constructor
+  · rintro h k he ⟨v, hv⟩
+    exact h ⟨v, k, he, hv⟩
+  · rintro h ⟨v, k, he, hv⟩
+    exact h k he ⟨v, hv⟩
+
+theorem kmap_insert [DecidableEq K'] {f : K → K'} (hf : Function.Injective f)
+    (m : GMap K V) (k : K) (v : V) :
+    kmap f (m.insert k v) = (kmap f m).insert (f k) v := by
+  apply ext
+  intro j
+  apply Option.ext
+  intro w
+  rw [lookup_kmap_some hf, lookup_insert_some, lookup_kmap_some hf]
+  constructor
+  · rintro ⟨i, rfl, h⟩
+    rcases lookup_insert_some.mp h with ⟨rfl, he⟩ | ⟨hne, hl⟩
+    · exact .inl ⟨rfl, he⟩
+    · exact .inr ⟨fun he => hne (hf he), i, rfl, hl⟩
+  · rintro (⟨rfl, rfl⟩ | ⟨hne, i, rfl, hl⟩)
+    · exact ⟨k, rfl, Std.ExtTreeMap.getElem?_insert_self⟩
+    · exact ⟨i, rfl, lookup_insert_some.mpr (.inr ⟨mt (congrArg f) hne, hl⟩)⟩
 
 end GMap
 end Simuliris
