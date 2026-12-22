@@ -26,11 +26,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/notation.v | SimuLang.Notation | both option match orders |
 | simulang/gen_val_rel.v | SimuLang.GenValRel | gen_val_rel_inj |
 | simulang/behavior.v | SimuLang.Behavior | ctx_ref_refl |
+| simulation/gen_log_rel.v | Simulation.GenLogRel | gen_log_rel_subst |
 
-Fourteen files complete. SimuLang contextual refinement and the
-caller-side composition test are available. The next file is
-`simulation/gen_log_rel.v`, starting with `func_rel`. The connection
-from simulations to whole-program behavior remains open.
+Fifteen files complete. The open-term logical relation now includes
+single-variable substitution. Closed simulation and adequacy remain
+open. Next is `simulation/closed_sim.v` starting at `expr_rel_func_ne`.
 
 ## logic/satisfiable.v
 
@@ -469,3 +469,39 @@ program and value arguments are available directly to clients.
   instances use `Std.Refl` and `Trans`. The specialized well-formedness
   notations are abbreviations. The source's three ordinary reflexivity
   or transitivity lemmas remain theorems with explicit binders.
+
+## simulation/gen_log_rel.v
+
+* Lines 27–70 separate `funcRel` from the boxed, source-indexed lookup
+  in `progRel`. Union only requires the **target** tables to be disjoint.
+  A left source hit determines the function immediately, whereas a
+  right hit needs disjointness to rule out target shadowing.
+  `progRel_refl_insert` treats the replaced function separately.
+* Lines 72–148 take a paired map and require the value relation only
+  at keys in the given set. A missing binding gives false. Domain
+  inclusion keeps the persistence premise and uses `bigSepS_forall`.
+  The insert proof separates the anonymous case, uses
+  `bigSepS_delete_elim` at a named binder, then uses `bigSepS_impl`
+  on the remaining domain.
+* Lines 150–243 keep `threadOwn` independent of `valRel`. Closure
+  uses the empty map in one direction and closed substitution in the
+  reverse direction. Singleton elimination projects a paired singleton.
+  Single-variable substitution still needs a reflexively related
+  default. The absent case uses agreement on free variables with the
+  empty map. The present case uses lookup, weakening and composition
+  of substitutions followed by the insertion identity on each projection.
+  `GMap.fmap` and its laws in `Std/FiniteMap.lean` use Iris's
+  `PartialMap.map` via the previously proved insertion equality.
+* **Lean idiom (2), lines 33–36,246–248.** Ordinary definitions
+  `progRel` and `genLogRel` are opaque to reducible instance search.
+  Neither is a simplification rule. The instances and lemmas explicitly
+  retain `BIPersistentlyForall` and the other section assumptions of
+  the checked Rocq types, including those in `@subst_map_rel_lookup`.
+* **Lean idiom (2), simulang/lang.v:1306 and gen_refl.v:20–31.**
+  `simpLang` is a transparent abbreviation of the language record.
+  With a semireducible definition, the singleton substitution rewrite
+  in `SimulirisTest/GenLogRel.lean` fails to match a value of type
+  `simpLang.val` against `Val` at implicit transparency. The abbreviation
+  keeps the identical fields and mixin. The test uses the two directions
+  of the external-value equivalence, `sim_wand`, `substMap_singleton`
+  and `genLogRel_singleton` in the function rule.

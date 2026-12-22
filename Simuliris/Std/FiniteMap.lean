@@ -184,6 +184,36 @@ theorem erase_eq_self {m : GMap K V} {k : K} (h : m[k]? = none) : m.erase k = m 
 @[simp] theorem erase_idem (m : GMap K V) (k : K) :
     (m.erase k).erase k = m.erase k := erase_eq_self (by simp)
 
+theorem insert_id {m : GMap K V} {k : K} {v : V} (h : m[k]? = some v) :
+    m.insert k v = m := by
+  rw [← partialMap_insert]
+  exact Iris.Std.LawfulPartialMap.insert_get? (i := k) h
+
+section Fmap
+universe u
+variable {W W' : Type u}
+
+abbrev fmap (f : W → W') (m : GMap K W) := Iris.Std.PartialMap.map f m
+
+@[simp] theorem lookup_fmap {f : W → W'} {m : GMap K W} {k : K} :
+    (fmap f m)[k]? = m[k]?.map f :=
+  Iris.Std.LawfulPartialMap.get?_map (m := m) (f := f) (k := k)
+
+@[simp] theorem fmap_empty {f : W → W'} :
+    fmap f (∅ : GMap K W) = (∅ : GMap K W') :=
+  Iris.Std.LawfulPartialMap.map_empty
+
+theorem fmap_insert (f : W → W') (m : GMap K W) (k : K) (v : W) :
+    fmap f (m.insert k v) = (fmap f m).insert k (f v) := by
+  rw [← partialMap_insert, ← partialMap_insert]
+  exact Iris.Std.LawfulPartialMap.map_insert
+
+@[simp] theorem fmap_singleton {f : W → W'} {k : K} {v : W} :
+    fmap f ((∅ : GMap K W).insert k v) = (∅ : GMap K W').insert k (f v) := by
+  rw [fmap_insert, fmap_empty]
+
+end Fmap
+
 variable {K' : Type _} [Ord K'] [Std.TransOrd K'] [Std.LawfulEqOrd K']
 
 abbrev kmap (f : K → K') (m : GMap K V) : GMap K' V := Iris.Std.FiniteMap.kmap f m

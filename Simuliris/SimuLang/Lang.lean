@@ -1595,7 +1595,8 @@ end SimpLang
 
 open SimpLang in
 @[rocq_alias simuliris.simulang.lang.simp_lang]
-def simpLang : Language where
+-- Keep projections transparent to proof mode and rewriting in concrete clients.
+abbrev simpLang : Language where
   expr := Expr
   val := Val
   func := Func

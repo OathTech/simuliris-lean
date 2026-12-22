@@ -6,3 +6,4 @@ public import Simuliris.Simulation.Behavior
 public import Simuliris.Simulation.Simulation
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
+public import Simuliris.Simulation.GenLogRel
