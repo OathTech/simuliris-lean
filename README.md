@@ -103,7 +103,9 @@ The correctness checks are a successful build, inspection of
 `#print axioms` on the headline results in `SimulirisTest/` (only
 `propext`, `Classical.choice` and `Quot.sound` are standard) and isolated
 kernel replay with `lake check`. Replay with the sandbox disabled is
-a diagnostic only. Source correspondence requires separate review.
+a diagnostic only. For source review, the optional [comparison tool](review/README.md)
+pairs declarations, compares imports and declaration order, and lists
+lemma references in both compiled proofs.
 
 Upstream copyright and redistribution terms are in [LICENSE](LICENSE).
 The stdpp correspondence lemmas carry the [std++ terms](LICENSE.stdpp).

@@ -1,0 +1,63 @@
+# Comparing the proofs
+
+This optional report helps reviewers navigate the [port](../PORTING.md).
+It reads both compiled libraries, including opaque proofs. Nothing in
+the Lean build depends on these tools or on a Rocq installation.
+
+## Running the report
+
+Use a fresh checkout of [Simuliris at 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9)
+with [its dependencies](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/README.md)
+available in the shell. The native query uses the Rocq 9.3.0 OCaml API,
+`ocamlfind` and the development files for `rocq-runtime.vernac`.
+The tested versions were OCaml 5.4.0, rocq-stdlib 9.2.0,
+rocq-equations 1.3.2+9.3, rocq-iris dev.2026-11-30.0.308f469e and
+rocq-stdpp dev.2026-11-27.2.4bfcd9aa. The comparison needs Python 3.9
+or later and uses only the standard library.
+
+From the Lean package directory, set `src` to the Rocq checkout and run
+
+```sh
+src=/path/to/simuliris-rocq
+make -C "$src" -j4
+lake build
+python3 review/compare.py "$src" --show simuliris.simulation.adequacy.slsls_adequacy
+```
+
+Use `--show` with any paired proof, definition or instance name. Omit it
+for the summary or use `--extra` to list all additional lemma references.
+The script creates a temporary directory under `.lake` for the native
+query and its output. Run it only with trusted inputs. The script checks
+the source digests in the Rocq `.glob` files and the names of the compiled
+Lean aliases. Rebuild after edits so all proof bodies are current.
+
+## Reading the output
+
+* The file inventory comes from `_RocqProject` and the Lean file headers.
+  The report compares Simuliris library references in `.glob` files with
+  imports of the corresponding Lean modules. It compares the order of
+  shared names in each `.glob` with the order of `rocq_alias` attributes.
+* A compiled pair consists of a Rocq constant and the Lean declaration
+  named by the corresponding alias. Syntax and tactic aliases can lack a
+  Rocq constant. The source records three further names with no retained
+  constant. Two proofs, `target_store_sc` in the derived examples and
+  `tkmap_view_make_public` in Stacked Borrows, end in `Abort`. The local
+  `foo` checks in Tree Borrows use `Succeed Example`.
+* For each proof (`prf`), definition (`def`) and instance (`inst`) the
+  report traverses the body, including implicit arguments. It follows
+  unpaired local helpers and stops at the next paired declaration. It
+  counts each distinct reference to a paired `prf` once per caller. It
+  excludes the separate type of the caller and references to external
+  libraries. An extra reference can be an explicit rewrite where Rocq
+  computes, or a proof-mode rule used to change the shape of a goal.
+* For example, the adequacy query should show `safe_call_in_prg`,
+  `fill_empty`, `sat_forall`, `sat_wand`, `open_to_closed_call` and the
+  three `msim` consequences. Check the formation of `msim` with `satFrame`
+  in [the proof](../Simuliris/Simulation/Adequacy.lean) itself. The
+  definition `sat_frame` and the class projection `sat_mono` fall outside
+  the lemma counts.
+
+The report is a review aid. Shared references cannot establish equality
+of the statements or arguments, the order of the proof steps, the
+invariants chosen or the use made of an intermediate fact. Read both
+proofs and run the [verification checks](../README.md#verification).
