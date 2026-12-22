@@ -21,3 +21,4 @@ public import Simuliris.StackedBorrows.StepsInv
 public import Simuliris.StackedBorrows.ClassInstances
 public import Simuliris.StackedBorrows.TkmapView
 public import Simuliris.StackedBorrows.LogicalState
+public import Simuliris.StackedBorrows.InvAccessors

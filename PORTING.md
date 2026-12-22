@@ -88,9 +88,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/class_instances.v | StackedBorrows.ClassInstances | safe_implies_retag_weak_result |
 | stacked_borrows/tkmap_view.v | StackedBorrows.TkmapView | tkmap_insert_big |
 | stacked_borrows/logical_state.v | StackedBorrows.LogicalState | sbor_init |
+| stacked_borrows/inv_accessors.v | StackedBorrows.InvAccessors | bor_state_own_access1_write |
 
-Seventy-six files complete. The next gap is `init_mem_dom_L` in
-`stacked_borrows/inv_accessors.v`.
+Seventy-seven files complete. The next gap is `sim_value_result` in
+`stacked_borrows/steps_refl.v`.
 
 ## logic/satisfiable.v
 
@@ -1786,3 +1787,35 @@ program and value arguments are available directly to clients.
   fields are populated in constructor order as at the pin. Client
   tests synthesize the pre-class from `sborSig` and recover
   `borInterp` and `progsAre` from the initialized instance.
+
+## stacked_borrows/inv_accessors.v
+
+* Lines 21–235 preserve both fresh blocks, the domain facts and the
+  allocation split between old and new entries. The equality lemma at
+  line 30 is `InvAccessors.freeMem_dom` to distinguish the membership
+  lemma in StepsAccess. `borInterp_alloc_local` takes the two resulting
+  well-formedness proofs as premises. It rules out the next tag from
+  the three maps, inserts two poison arrays, inserts the local token,
+  and reconstructs the taint, public-call, state, call and tag relations.
+* Lines 237–390 give three read accessors per side. Ordinary control
+  is conditional. Local and protected reads yield heap agreement and
+  ownership at each index. Source protection follows separately by
+  `locProtectedBy_source`.
+* Lines 392–857 distinguish the three kinds in the incompatible write
+  argument. The Proper instance becomes `stateUpdMem_proper` with its
+  relational premises (exception 2). Lean rewrites by equality and
+  function extensionality. The four array writes induct on the new
+  value, update the tail first and use the matching single-cell rule
+  and `stateUpd_writeMem_head`. The protected source rule still uses
+  the call map, transfer of protection, domain equality, ghost update,
+  private source update and protected authority. `protectedWriteChecks`
+  combines target read, write, stack extraction and unchanged-stack
+  access as in steps_opt lines 885–901.
+* Lines 860–1153 handle deallocation, the new reference and preexisting
+  tags separately. The private retag contradiction uses nonzero size,
+  the reference grant, `grant_access1` and `priv_pub_access_UB`.
+  The public read test transports a source access using stack and
+  call equality as in steps_refl lines 392–401. The last four lemmas
+  have no ghost-state or postcondition parameters after section
+  generalization. Read includes public ownership. Write requires
+  local or unique ownership.
