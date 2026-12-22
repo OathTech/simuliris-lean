@@ -2456,13 +2456,24 @@ program and value arguments are available directly to clients.
 
 * LangBase lines 33–278 use natural tags, distinguish conflicted
   and activable reservations, and keep initialization separate
-  from permission. All seven countability instances retain the
-  source encodings. A missing offset defaults to a lazy entry with
+  from permission. The seven countability instances keep the source
+  injections and inverses. A missing offset defaults to a lazy entry with
   the item's initial permission. The source spelling `immediaity`
   is an alias for `Immediacy`. Lines 281–443 carry sizes in places
   and interior mutability in retags. As in Stacked Borrows, mutual
   structural recursion on expressions and branch lists implements
   `is_closed`, with `isClosedList_eq_all` proving the list equation.
+* **Lean idiom (2), LangBase lines 46–77,92–110,122–147,243–278.**
+  The positive numbers behind the injections come from Iris-Lean's
+  `Pos.Countable` (see [locations](#simulangbasev-and-simulanglocationsv)).
+  For example, `AccessRead` maps to `true` and `AccessWrite` to
+  `false` in both libraries. At `Iris/Std/Positives.lean:449–452,469–472`
+  those booleans have codes 2 and 1. At `stdpp/countable.v:147–150`
+  the codes are 1 and 2. The same distinction applies to the Boolean
+  injections for interior mutability, reservation conflicts and
+  protector strength. Where enumeration affects behavior,
+  [end-call folding](#tree_borrowsbor_semanticsv) instead uses
+  `Stdpp.FoldCode`, with codes 1 and 2 in that order.
 * Notation lines 4–94 use `tb(...)` and `tbr(...)` for the two Lean
   syntax categories (exception 2, as for Stacked Borrows). The size
   in `*{n} x` is a Lean term. Reversed branches for `if:`, result
