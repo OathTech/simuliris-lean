@@ -941,7 +941,8 @@ def applyHyp (ivar : IVarId) : TacticM Unit :=
 
 /-- Pose the lemma once, then try it at each decomposition. Resolve the
 constraints left by the lemma after the chosen application. -/
-def applyOnce (k : Judgment) (lem : TSyntax `pmTerm) : TacticM Unit := do
+def applyOnce (k : Judgment) (lem : TSyntax `pmTerm)
+    (onSuccess : IVarId → TacticM Unit) : TacticM Unit := do
   let pmt ← liftMacroM <| PMTerm.parse lem
   ProofModeM.runTactic `sim_apply fun m {bi, hyps, goal, ..} => do
     let ⟨_, rest, p, A, pose⟩ ← iHave hyps goal pmt true
@@ -955,49 +956,75 @@ def applyOnce (k : Judgment) (lem : TSyntax `pmTerm) : TacticM Unit := do
         if k == .simExpr then
           atFocus args[7]! none fun K' u => do
             simBindCore K K' t u
-            applyHyp ivar
+            onSuccess ivar
         else
           if k == .target then targetBindCore K t else sourceBindCore K t
-          applyHyp ivar
-      if k == .simExpr then evalTactic (← `(tactic| all_goals try sim_expr_simpl))
-      else if k == .target then evalTactic (← `(tactic| all_goals try target_expr_simpl))
-      else evalTactic (← `(tactic| all_goals try source_expr_simpl))
+          onSuccess ivar
     modify fun st => { st with goals := st.goals ++ goals.toArray }
     m.assign q($pose ($(add).mp.trans $next))
 
-def applyCore (k : Judgment) (lem : TSyntax `pmTerm) (smart : Bool) : TacticM Unit := do
-  repeat
-    let before ← expect k
-    if let some _ ← observing? (applyOnce k lem) then return
-    unless smart do throwError "cannot apply {lem} to {before.goal}"
-    if k == .simExpr then
-      simPures
-      toSim
-      let after ← expect k
-      if ← isDefEq before.goal after.goal then throwError "cannot apply {lem} to {after.goal}"
-    else pureStep k (← `(_)) true
+/-- A failing success callback backtracks to the next context. Only after
+all decompositions fail does the failure callback receive a continuation
+that poses the original lemma again. A client may also finish without retrying. -/
+partial def applyCore (k : Judgment) (lem : TSyntax `pmTerm) (onSuccess : IVarId → TacticM Unit)
+    (onFailure : (Unit → TacticM Unit) → TacticM Unit) : TacticM Unit := focus do
+  if k == .simExpr then toSim
+  if let some _ ← observing? (withoutRecover (applyOnce k lem onSuccess)) then return
+  onFailure fun _ => withIncRecDepth <| applyCore k lem onSuccess onFailure
+
+def applyAndSimplify (k : Judgment) (h : IVarId) : TacticM Unit := do
+  applyHyp h
+  if k == .simExpr then evalTactic (← `(tactic| all_goals try sim_expr_simpl))
+  else if k == .target then evalTactic (← `(tactic| all_goals try target_expr_simpl))
+  else evalTactic (← `(tactic| all_goals try source_expr_simpl))
+
+def cannotApply (lem : TSyntax `pmTerm) (_ : Unit → TacticM Unit) : TacticM Unit := do
+  throwError "cannot apply {lem} to {(← current).goal}"
+
+def retryAfterStep (k : Judgment) (lem : TSyntax `pmTerm) (retry : Unit → TacticM Unit) :
+    TacticM Unit := do
+  let before ← expect k
+  if k == .simExpr then
+    simPures
+    toSim
+    let after ← expect k
+    if ← isDefEq before.goal after.goal then cannotApply lem retry
+  else
+    pureStep k (← `(_)) true
+  retry ()
 
 @[rocq_alias simuliris.simulang.proofmode.target_apply_core]
-def targetApplyCore (lem : TSyntax `pmTerm) (smart : Bool) : TacticM Unit :=
-  applyCore .target lem smart
+def targetApplyCore (lem : TSyntax `pmTerm) (onSuccess : IVarId → TacticM Unit)
+    (onFailure : (Unit → TacticM Unit) → TacticM Unit) : TacticM Unit :=
+  applyCore .target lem onSuccess onFailure
 
-elab &"target_apply" colGt lem:pmTerm : tactic => targetApplyCore lem false
-elab &"target_smart_apply" colGt lem:pmTerm : tactic => targetApplyCore lem true
+elab &"target_apply" colGt lem:pmTerm : tactic =>
+  targetApplyCore lem (applyAndSimplify .target) (cannotApply lem)
+
+elab &"target_smart_apply" colGt lem:pmTerm : tactic =>
+  targetApplyCore lem (applyAndSimplify .target) (retryAfterStep .target lem)
 
 @[rocq_alias simuliris.simulang.proofmode.source_apply_core]
-def sourceApplyCore (lem : TSyntax `pmTerm) (smart : Bool) : TacticM Unit :=
-  applyCore .source lem smart
+def sourceApplyCore (lem : TSyntax `pmTerm) (onSuccess : IVarId → TacticM Unit)
+    (onFailure : (Unit → TacticM Unit) → TacticM Unit) : TacticM Unit :=
+  applyCore .source lem onSuccess onFailure
 
-elab &"source_apply" colGt lem:pmTerm : tactic => sourceApplyCore lem false
-elab &"source_smart_apply" colGt lem:pmTerm : tactic => sourceApplyCore lem true
+elab &"source_apply" colGt lem:pmTerm : tactic =>
+  sourceApplyCore lem (applyAndSimplify .source) (cannotApply lem)
+
+elab &"source_smart_apply" colGt lem:pmTerm : tactic =>
+  sourceApplyCore lem (applyAndSimplify .source) (retryAfterStep .source lem)
 
 @[rocq_alias simuliris.simulang.proofmode.sim_apply_core]
-def simApplyCore (lem : TSyntax `pmTerm) (smart : Bool) : TacticM Unit := do
-  toSim
-  applyCore .simExpr lem smart
+def simApplyCore (lem : TSyntax `pmTerm) (onSuccess : IVarId → TacticM Unit)
+    (onFailure : (Unit → TacticM Unit) → TacticM Unit) : TacticM Unit :=
+  applyCore .simExpr lem onSuccess onFailure
 
-elab &"sim_apply" colGt lem:pmTerm : tactic => simApplyCore lem false
-elab &"sim_smart_apply" colGt lem:pmTerm : tactic => simApplyCore lem true
+elab &"sim_apply" colGt lem:pmTerm : tactic =>
+  simApplyCore lem (applyAndSimplify .simExpr) (cannotApply lem)
+
+elab &"sim_smart_apply" colGt lem:pmTerm : tactic =>
+  simApplyCore lem (applyAndSimplify .simExpr) (retryAfterStep .simExpr lem)
 
 /-- Switch to the requested side, run its pure prelude, then choose the
 first redex of the requested kind before looking up resources. -/

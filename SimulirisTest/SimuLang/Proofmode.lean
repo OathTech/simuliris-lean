@@ -1,6 +1,6 @@
 module
 
-import Simuliris.SimuLang.Proofmode
+public import Simuliris.SimuLang.Proofmode
 import Simuliris.SimuLang.GenValRel
 
 namespace Simuliris.SimuLang.Test
@@ -127,6 +127,70 @@ example (t : Expr) (Ψ : Expr → IProp GF) :
   fail_if_success target_apply H
   target_smart_apply H
 
+-- A retry callback can choose one step at a time and resume in the
+-- original judgment. The source case needs two invocations.
+open Lean Elab Tactic in
+local elab "retry_source_if " lem:pmTerm : tactic =>
+  SimProof.sourceApplyCore lem SimProof.applyHyp fun retry => do
+    evalTactic (← `(tactic| source_if_false))
+    retry ()
+
+example (π : ThreadId) (t : Expr) (Ψ : Expr → IProp GF) :
+    ⊢ sred t π Ψ -∗ sred (.ite sl(#false) t (.ite sl(#false) t t)) π Ψ := by
+  iintro H
+  fail_if_success source_apply H
+  retry_source_if H
+
+open Lean Elab Tactic in
+local elab "retry_sim_if " lem:pmTerm : tactic =>
+  SimProof.simApplyCore lem SimProof.applyHyp fun retry => do
+    evalTactic (← `(tactic| target_if_true))
+    retry ()
+
+example (π : ThreadId) (t u : Expr) (Φ : Expr → Expr → IProp GF) :
+    ⊢ simE Φ π t u -∗ simE Φ π (.ite sl(#true) t t) u := by
+  iintro H
+  fail_if_success sim_apply H
+  retry_sim_if H
+
+private theorem targetId (t : Expr) (Ψ : Expr → IProp GF) : ⊢ tred t Ψ -∗ tred t Ψ := by
+  iintro H
+  iexact H
+
+-- Applying targetId succeeds at the root. Reject that application *after*
+-- it has consumed the temporary hypothesis, and require a second attempt.
+open Lean Elab Tactic in
+local elab "target_inside " lem:pmTerm : tactic =>
+  SimProof.targetApplyCore lem (fun h => do
+    SimProof.applyHyp h
+    let g ← SimProof.expect .target
+    guard (!g.goal.getAppArgs[6]!.isAppOf ``SimpLang.Expr.fst))
+    (fun _ => throwError "no inner context accepted the lemma")
+
+example (t : Expr) (Ψ : Expr → IProp GF) :
+    ⊢ tred t (fun u => tred (.fst u) Ψ) -∗ tred (.fst t) Ψ := by
+  iintro H
+  target_inside targetId
+  iexact H
+
+-- The expression that selects the instance is known only after applying the lemma.
+private class IsFst (t : Expr) where
+  arg : Expr
+  eq : t = .fst arg
+
+private instance (u : Expr) : IsFst (.fst u) := ⟨u, rfl⟩
+
+private theorem atFst (t : Expr) [p : IsFst t] (Ψ : Expr → IProp GF) :
+    ⊢ tred (.fst p.arg) Ψ -∗ tred t Ψ := by
+  rw [← p.eq]
+  iintro H
+  iexact H
+
+example (t : Expr) (Ψ : Expr → IProp GF) :
+    ⊢ tred (.fst t) Ψ -∗ tred (.fst t) Ψ := by
+  iintro H
+  target_apply atFst
+  iexact H
 
 example (f : Ident) (v : Val) (Ψ : Expr → IProp GF) :
     ⊢ f @ₜ (Ident.ofString "x", sl(x)) -∗ (f @ₜ (Ident.ofString "x", sl(x)) -∗ Ψ (.val v)) -∗

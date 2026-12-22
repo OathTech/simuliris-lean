@@ -1238,10 +1238,15 @@ program and value arguments are available directly to clients.
   A single pure step can leave a premise. Repetition stops before an
   unresolved premise, and unrolling a loop is explicit. Application
   poses a lemma once per attempt and searches evaluation contexts
-  before the smart variant retries after pure steps. The three
-  `*_apply_core` aliases lack the upstream success and retry
-  callbacks. This [interface difference](review/DISCUSSION.md#2-tactic-extension-points-medium)
-  remains open.
+  before the smart variant retries after pure steps. Each of
+  `targetApplyCore`, `sourceApplyCore` and `simApplyCore` takes a
+  proof-mode term and two callbacks, as at lines 758–829. The success
+  callback receives the temporary hypothesis and can call `applyHyp`.
+  Failure there restores the state for the next context. After all
+  contexts fail, the other callback can step and invoke `retry ()`.
+  Ordinary and smart tactics supply these callbacks. See the
+  [tests](SimulirisTest/SimuLang/Proofmode.lean) for custom retries,
+  backtracking and instance search after application.
 * **Upstream correction (1), lines 808–829.** In `sim_apply_core`
   the pattern `sim_expr _ ?e_t ?e_s ?Q` at line 814 selects the
   thread index and the target for context search. With different

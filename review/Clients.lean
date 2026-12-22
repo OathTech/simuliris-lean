@@ -3,16 +3,32 @@ Released under the BSD 3-Clause license as described in LICENSE.
 -/
 module
 
-import Simuliris
+public import Simuliris
 
-/-! These examples record the current client differences in DISCUSSION.md.
-A successful repair will invalidate the corresponding negative check. -/
+/-! Clients of the tactic and instance interfaces, paired with Clients.v. -/
 
 namespace Simuliris
 
-#check SimuLang.SimProof.targetApplyCore
-#check SimuLang.SimProof.sourceApplyCore
-#check SimuLang.SimProof.simApplyCore
+namespace SimuLang.Review
+open Iris Iris.BI SimpLang
+local stepindex Nat
+local bi (IProp GF)
+variable {GF : BundledGFunctors} [SHeapGS GF] [SHeapInv GF]
+local notation "tred" => targetRed (Λ := simpLang)
+
+open Lean Elab Tactic in
+local elab "retry_target_if " lem:pmTerm : tactic =>
+  SimProof.targetApplyCore lem SimProof.applyHyp fun retry => do
+    evalTactic (← `(tactic| target_if_true))
+    retry ()
+
+example (t : Expr) (Ψ : Expr → IProp GF) :
+    ⊢ tred t Ψ -∗ tred (.ite sl(#true) t t) Ψ := by
+  iintro H
+  fail_if_success target_apply H
+  retry_target_if H
+
+end SimuLang.Review
 
 namespace StackedBorrows.Review
 open BorLang Iris Iris.BI

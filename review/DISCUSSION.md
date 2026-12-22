@@ -37,17 +37,16 @@ the `true` assertion equals the natural-zero assertion while `false` differs.
 The default [heap tests](../SimulirisTest/BaseLogic/GenSimHeap.lean)
 check the equalities through the public unsealing law.
 
-## 2. Tactic extension points (medium)
+## 2. Tactic extension points
 
-**Should custom tactics have the same hooks as at the pin?** The
-ordinary tactic forms work in the translated examples. Two extension
-interfaces are narrower.
+At `simulang/proofmode.v:758–829`, the three `*_apply_core` tactics
+take success and retry callbacks. The [Lean cores](../Simuliris/SimuLang/Proofmode.lean)
+now accept both callbacks. The earlier Boolean only selected between
+the ordinary and smart policies. The [tests](../SimulirisTest/SimuLang/Proofmode.lean)
+retry after successive conditionals, reject an application after using
+the temporary hypothesis and exercise an instance premise determined by
+the application.
 
-* At `simulang/proofmode.v:758–829`, the three `*_apply_core` tactics
-  take success and retry callbacks. The [Lean cores](../Simuliris/SimuLang/Proofmode.lean#L944-L1000)
-  take a lemma and a Boolean. The Rocq client steps through an `if`
-  on failure, then invokes the supplied continuation. A Lean client
-  cannot supply that policy through the corresponding core.
 * At `stacked_borrows/proofmode.v:473–493` and
   `tree_borrows/early_proofmode.v:486–506`, `sim_bind_base` accepts
   a rule term and applies it positionally. [Stacked Borrows](../Simuliris/StackedBorrows/Proofmode.lean#L632-L651)
@@ -56,8 +55,7 @@ interfaces are narrower.
   standard rule via a local binding fails. Renaming only `Kₜ` also
   prevents a global rule from applying.
 
-**Recommendation.** Restore the two callbacks, keeping the ordinary
-and smart forms as wrappers. For both borrow models, elaborate a rule
+**Recommendation.** For both borrow models, elaborate a rule
 term, check its arguments by position and keep the existing checks on
 the conclusion and side goals. Test backtracking, local and partially
 applied rules and failure with an ill-typed rule.
@@ -114,9 +112,9 @@ built pinned checkout at `$src`. From the Lean package directory run
 ```
 
 [Clients.v](Clients.v) and [Clients.lean](Clients.lean) exercise the last
-two findings. The Lean file prints the three core types and checks that
-the narrower calls fail while the controls succeed. These witnesses are
-optional and stay outside the library.
+two findings. They include a custom target retry policy and examples
+with two orders and two heaps. These witnesses are optional and stay
+outside the library.
 
 The report pairs 5,295 declarations across 171 modules. It matched
 all 117 selected program bodies and all 8,917 upstream lemma references

@@ -19,6 +19,14 @@ Proof.
   target_apply_core "H" ltac:(fun H => iApplyHyp H)
     ltac:(fun cont => target_if_true; []; cont ()).
 Qed.
+Lemma source_retry (t : expr) π (Ψ : expr → iProp Σ) :
+  ⊢ source_red t π Ψ -∗
+    source_red (If (LitV (LitBool false)) t (If (LitV (LitBool false)) t t)) π Ψ.
+Proof.
+  iIntros "H".
+  source_apply_core "H" ltac:(fun H => iApplyHyp H)
+    ltac:(fun cont => source_if_false; []; cont ()).
+Qed.
 End Retry.
 End Apply.
 
