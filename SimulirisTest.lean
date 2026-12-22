@@ -34,3 +34,4 @@ import SimulirisTest.SimuLang.PureRefl
 import SimulirisTest.SimuLang.SimpleInv.Refl
 import SimulirisTest.SimuLang.SimpleInv.Adequacy
 import SimulirisTest.SimuLang.SimpleInv.Examples.Paper
+import SimulirisTest.SimuLang.NaInv.NaLocs

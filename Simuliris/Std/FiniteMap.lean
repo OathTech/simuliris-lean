@@ -144,6 +144,11 @@ theorem disjoint_spec (m n : GMap K V) :
   · rintro h k ⟨⟨v, hv⟩, w, hw⟩
     exact h k v w hv hw
 
+theorem lookup_union_some_raw {m n : GMap K V} {k : K} {v : V} :
+    (m ∪ₘ n)[k]? = some v ↔ m[k]? = some v ∨ (m[k]? = none ∧ n[k]? = some v) := by
+  rw [lookup_union]
+  cases m[k]? <;> simp
+
 theorem lookup_union_some {m n : GMap K V} {k : K} {v : V}
     (hd : Iris.Std.PartialMap.disjoint m n) :
     (m ∪ₘ n)[k]? = some v ↔ m[k]? = some v ∨ n[k]? = some v := by

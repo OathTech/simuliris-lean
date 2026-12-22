@@ -48,12 +48,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/simple_inv/refl.v | SimuLang.SimpleInv.Refl | log_rel_func |
 | simulang/simple_inv/adequacy.v | SimuLang.SimpleInv.Adequacy | log_rel_adequacy |
 | simulang/simple_inv/examples/paper.v | SimuLang.SimpleInv.Examples.Paper | ex_2_4_ctx |
+| simulang/na_inv/na_locs.v | SimuLang.NaInv.NaLocs | na_locs_in_L_extend |
 
-Thirty-six files complete through `ex_2_4_ctx`. The first paper client
-milestone includes all five quadruples, logical relations and closed
-contextual refinements. The next declaration is `safe_reach_store` in
-`simulang/na_inv/na_locs.v`. The non-atomic invariant, other clients
-and both borrow developments remain open.
+Thirty-seven files complete through the pure model of non-atomic
+locations. Next is `naGS` in `simulang/na_inv/inv.v`.
 
 ## logic/satisfiable.v
 
@@ -1115,3 +1113,38 @@ program and value arguments are available directly to clients.
   The external test `secondUnderFork` applies `ex_2_1_ctx` to the second
   of two identical occurrences. It checks context well-formedness and
   both closures and obtains `ProgRef` for the caller's extended table.
+
+## simulang/na_inv/na_locs.v
+
+* Lines 14–74. The reachability lemmas use one SC step or both phases
+  of a non-atomic access. Store first extracts the source fact from
+  safety. In the combination operation, `none` means conflict and
+  `some none` means no record. Compatible reads add positive rationals.
+* Lines 75–188. Commutativity and associativity split the nested options
+  and use the corresponding rational laws. The list inductions isolate
+  one thread, distinguish other readers from absence, and handle a change
+  via `ExtTreeMap.alter` at the selected key. Insertion and deletion are
+  special cases, using the equality with the Iris partial-map operations.
+* Lines 190–251. `AllocRelPred` constrains the remaining optional
+  share. `HeapAgree` compares only locations present in both heaps
+  outside the exclusion set. `NaAltExec` retains a safe alternative
+  pool, a state-independent reachability witness, heap constraints and
+  equality of globals. `NaLocsWf` uses a covering list per thread,
+  allowing extra entries. The exclusion set filters this list.
+* Lines 252–444. Each conflict proof first brings two distinct threads
+  to the two accesses. Load/store conflict follows from taking the first
+  non-atomic step in the alternative thread. For free, take the actual
+  free step and use `lookup_freeMem_some` and the source range to exclude
+  either alternative access. Step, fork and pure preservation keep
+  separate hypotheses, including the same-thread pure case.
+* Lines 446–583. Combined-state bounds follow from precisely these
+  conflicts. A new exclusive witness enlarges the exclusion set. A read
+  preserves it. Deletion keeps the covering list. The external test
+  uses the read bound at an empty current record as in `na_inv/inv.v`.
+* Lines 584–765. Store, load, allocation, free and fork separately
+  consider the selected thread and its peers. SC store reconstructs
+  the list from the map. Allocation uses freshness in the larger used
+  set, disjointness and the left-biased union lookup in both heaps.
+  Fork appends an empty map. `NaLocsInL` covers the source block of
+  every recorded cell. The redundant subset premise of
+  `na_alt_exec_mono` and safety premise of `na_locs_wf_load` are retained.
