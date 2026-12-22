@@ -579,7 +579,7 @@ def simLoad (t s : Lean.Ident) (spec : Option HypName) : TacticM Unit := withMai
 scoped elab &"sim_load" t:ident s:ident " as " h:binderIdent : tactic => simLoad t s h
 scoped elab &"sim_load" t:ident s:ident : tactic => simLoad t s none
 
-scoped elab &"sim_store" : tactic => withMainContext do
+scoped elab &"sim_store" : tactic => withMainContext <| focus do
   let _ ← bijApply ``tac_bij_store
   onContinuation simFinish
 

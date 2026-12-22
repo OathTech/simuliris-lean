@@ -21,11 +21,14 @@ private theorem loadUnderContext (π : ThreadId) (t s : Loc) :
   imodintro
   iexact Hv
 
+-- The continuation of sim_store must be selected among the goals it produced.
+-- Leave an unrelated goal pending throughout the proof.
 private theorem writeAndFree (π : ThreadId) (t s : Loc) (v w : Val)
     (Φ : Val → Val → IProp GF) :
-    ⊢ t ↔h s -∗ val_rel v w -∗ Φ sv(#()) sv(#()) -∗
+    (⊢ t ↔h s -∗ val_rel v w -∗ Φ sv(#()) sv(#()) -∗
       simV Φ π (.let_ .anon (.store .sc sl(#t) (.val v)) (Free(sl(#t))))
-        (.let_ .anon (.store .sc sl(#s) (.val w)) (Free(sl(#s)))) := by
+        (.let_ .anon (.store .sc sl(#s) (.val w)) (Free(sl(#s))))) ∧ True := by
+  constructor
   iintro Hbij Hv HΦ
   sim_store
   · iexact Hv
@@ -34,6 +37,7 @@ private theorem writeAndFree (π : ThreadId) (t s : Loc) (v w : Val)
   sim_val
   imodintro
   iexact HΦ
+  trivial
 
 -- A store through a persistent bijection leaves the entry available to the next load.
 private theorem storeThenLoad (π : ThreadId) (t s : Loc) (v w : Val) :
