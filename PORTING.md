@@ -90,9 +90,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/logical_state.v | StackedBorrows.LogicalState | sbor_init |
 | stacked_borrows/inv_accessors.v | StackedBorrows.InvAccessors | bor_state_own_access1_write |
 | stacked_borrows/steps_refl.v | StackedBorrows.StepsRefl | sim_fork |
+| stacked_borrows/steps_opt.v | StackedBorrows.StepsOpt | source_red_call |
+| stacked_borrows/primitive_laws.v | StackedBorrows.PrimitiveLaws | exports |
 
-Seventy-eight files complete. The next gap is `bor_interp_retag_default`
-in `stacked_borrows/steps_opt.v`.
+Eighty files complete. The next gap is `tac_sim_expr_eval` in
+`stacked_borrows/proofmode.v`.
 
 ## logic/satisfiable.v
 
@@ -1850,3 +1852,42 @@ program and value arguments are available directly to clients.
 * Lines 882–920 use `sim_lift_call`, paired pure while-step
   coinduction and the fork base steps. The child is related at any
   thread ID using the result relation.
+
+## stacked_borrows/steps_opt.v and primitive_laws.v
+
+* StepsOpt lines 25–498 retain two retag updates and their simulation
+  proofs. Both obtain public access from `privLoc_UB_retag_access_eq`,
+  recover the two arrays, allocate the new tag at its mutability-specific
+  kind and keep the persistent part for immutable references. Only the
+  function-entry rule changes the call token. `seqLocSet_elem` and
+  `retag_fnEntry_item_active` establish protection for its new range.
+* Lines 501–624 remove protection through `sim_updateSI`. A removed
+  location becomes public using both protected reads and the value
+  relation. The one-cell rule instantiates the array rule. The last
+  update erases an empty entry.
+* Lines 627–953 retain the critical related-value premise for a paired
+  unprotected write. `sim_write_unique_unprotected` uses source safety,
+  the no-change access proof and two ghost updates. The two local and
+  two protected write rules instead apply the respective read and
+  write accessors on one side. Their continuations receive the array,
+  optional call token and tag in that order.
+* Lines 954–1331 keep separate local and protected copies and the
+  possibility of poison for `source_copy_any`. The deferred target
+  proof inducts on length, tests stack membership, excludes an enabled
+  duplicate using `stackItemTaggedNoDup_eq` and records a failed access
+  with `tagTaintedInterp_insert`. The source proof uses
+  `tagTaintedInterp_lookup` to exclude that case on success. On failure
+  any same-length target refines the poison array. The test
+  `deferredPair` uses both rules in the order of examples/opt1.v:172–183
+  without the intervening call.
+* Lines 1335–1532 use `borInterp_alloc_local` and delete the two tagged
+  arrays in `borInterp_free_local`. The one-sided call rules use
+  `hasProg_hasFun_agree` and the pure call step. PrimitiveLaws lines 1–6
+  re-export both sets of rules. Its test imports this module alone and
+  composes allocation, free and the value rule.
+* Exception 2 at steps_refl.v:9 and steps_opt.v:9. Both Lean modules
+  publicly import LogicalState because Lean's module system requires
+  the declarations appearing in exported signatures (including
+  `SBorGS` and `scRel`) to be public dependencies. Rocq uses
+  `Require Import` there. Thus LogicalState is also visible on importing
+  either step module directly. Both keep InvAccessors private.
