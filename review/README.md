@@ -63,6 +63,34 @@ Lean aliases. Rebuild after edits so all proof bodies are current.
   definition `sat_frame` and the class projection `sat_mono` fall outside
   the lemma counts.
 
+## Inspecting Lean dependencies
+
+To see which axioms and runtime annotations occur in the dependencies of
+`Simuliris.slsls_adequacy`, run `lake env lean review/Trust.lean` from the
+package directory. This needs only the Lean build. For all paired
+declarations, use `python3 review/compare.py "$src" --trust`. To inspect
+another subset, set `SIMULIRIS_REVIEW_ROOTS` to a text file with one
+fully qualified Lean name per line when running `Trust.lean`.
+
+The report calls Lean's `collectAxioms` for each root. It also walks types,
+logical bodies and inductive constructors with `getUsedConstantsAsSet`,
+including the imported libraries. It lists each reachable axiom,
+`unsafe` or `partial` declaration and each `extern` or `implemented_by`
+annotation. The walk records the target of a runtime override separately
+and follows the definition used for kernel reduction.
+
+At the pinned versions the 5,295 paired declarations use only
+`propext`, `Classical.choice` and `Quot.sound`. There are no reachable
+unsafe or partial logical definitions. All 64 `extern` annotations are
+in Lean's `Init`. Of 77 `implemented_by` annotations, 72 belong to
+compiler-generated `ctorIdx` definitions, including all 55 in Simuliris.
+See `Lean/Meta/Constructions/CtorIdx.lean` in the toolchain for the
+case analysis and separate runtime implementation. The other five are
+Lean's three name constructors, `List.attachWith` and `Nat.repr`.
+Lean 4.36's `native_decide` would introduce an axiom, as described in
+`Lean/Meta/Native.lean`. The report does not check native execution,
+tactic code or the elaborator.
+
 ## Checking example programs
 
 `--programs` compares the compiled bodies of the expression, function and

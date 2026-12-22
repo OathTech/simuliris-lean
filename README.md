@@ -107,7 +107,9 @@ kernel replay with `lake check`. Replay with the sandbox disabled is
 a diagnostic only. For source review, the optional [comparison tool](review/README.md)
 pairs declarations, compares imports, declaration order and opacity, and lists
 lemma references in both compiled proofs. Its `--programs` option
-compares the syntax of the compiled example programs.
+compares the syntax of the compiled example programs. To inspect
+axioms and runtime annotations across all paired declarations, use
+[`--trust`](review/README.md#inspecting-lean-dependencies).
 
 Upstream copyright and redistribution terms are in [LICENSE](LICENSE).
 The stdpp correspondence lemmas carry the [std++ terms](LICENSE.stdpp).

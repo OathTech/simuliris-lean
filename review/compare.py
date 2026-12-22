@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -276,6 +277,17 @@ def compare(source, port, kinds, declared, args):
                     print("Extra use", n, "->", dep)
         print(f"{label} ({counts['roots']}), {counts['matched']}/{counts['source']} "
               f"lemma references matched, {counts['extra']} extra")
+    return translated.keys()
+
+
+def audit(roots, tmp):
+    """Ask Lean about dependencies of every paired declaration, including imports."""
+    file = tmp / "roots"
+    file.write_text("\n".join(sorted(roots)) + "\n")
+    sys.stdout.flush()
+    env = dict(os.environ, SIMULIRIS_REVIEW_ROOTS=str(file))
+    subprocess.run(["lake", "env", "lean", str(HERE / "Trust.lean")],
+                   cwd=ROOT, env=env, check=True)
 
 
 def main():
@@ -284,6 +296,7 @@ def main():
     parser.add_argument("--show", help="show lemma references for a qualified Rocq name")
     parser.add_argument("--extra", action="store_true", help="list all additional references")
     parser.add_argument("--programs", action="store_true", help="compare example program bodies")
+    parser.add_argument("--trust", action="store_true", help="list axioms and runtime annotations")
     args = parser.parse_args()
     source = args.source.resolve()
     modules, kinds, declared = inventory(source)
@@ -292,7 +305,9 @@ def main():
         raise ValueError("No example definitions found")
     with tempfile.TemporaryDirectory(dir=ROOT / ".lake") as tmp:
         rocq, lean = collect(source, modules, Path(tmp), programs)
-    compare(rocq, lean, kinds, declared, args)
+        roots = compare(rocq, lean, kinds, declared, args)
+        if args.trust:
+            audit(roots, Path(tmp))
 
 
 if __name__ == "__main__":
