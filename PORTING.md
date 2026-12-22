@@ -1572,8 +1572,10 @@ program and value arguments are available directly to clients.
 
 ## simulang/na_inv/readonly_refl.v
 
-* Lines 8–50. `ReadonlyWf` permits allocation. `NaLocsInPointstoList`
-  checks a source entry against its target and share. For an entry
+* Lines 8–50. `ReadonlyWf` permits allocation. The list at lines
+  21 and 25 has left-nested products, so the outer second projection
+  is the fraction. `NaLocsInPointstoList` checks a source entry
+  against its target and share. For an entry
   already held, `sim_bij_load_pointstolist` uses the indexed list
   accessor, injectivity, and both load reductions. Iris-Lean's
   accessor returns a list update, so `list_insert_id` restores the

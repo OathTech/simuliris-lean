@@ -222,7 +222,7 @@ theorem load_na_log (e : Expr) (hw : GenExprWf ReadonlyWf e) :
       _root_.true_or, _root_.or_true]
   ihave %hdom := substMapRel_dom (Λ := simpLang) _ _ _ $$ Hsubst'
   to_sim
-  let ms : List (Loc × Loc × Val × Val × Qp) := [(xₜ, xₛ, sv(#42), sv(#42), 1)]
+  let ms : List ((((Loc × Loc) × Val) × Val) × Qp) := [((((xₜ, xₛ), sv(#42)), sv(#42)), 1)]
   let c := (∅ : GMap Loc (Loc × NaLocsState)).insert xₛ (xₜ, naExcl)
   iapply sim_refl' locRel (readonlyThreadOwn ms c) ReadonlyWf π (fmap Prod.fst m) (fmap Prod.snd m) e _
     (by rw [dom_fmap, dom_fmap]) (by rwa [dom_fmap]) (readonly_logRel_structural ms c) hw

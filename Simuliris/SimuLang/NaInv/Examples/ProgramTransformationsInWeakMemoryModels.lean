@@ -365,7 +365,7 @@ theorem R_RR_sim (o₁ o₂ : Order) (x y : Ident)
     sim_bind (.load _ _) (.load _ _)
     to_sim
     let c := (∅ : GMap Loc (Loc × NaLocsState)).insert (globalLoc x) (globalLoc x, naRead q)
-    let cells := [(globalLoc x, globalLoc x, vt, vs, q)]
+    let cells := [((((globalLoc x, globalLoc x), vt), vs), q)]
     iapply sim_bij_load_pointstolist cells π (globalLoc y) (globalLoc y) _
       c o₂ h₂ ?_ $$ Hy Hc [Ht Hs]
     · intro l t st hl
@@ -422,7 +422,7 @@ theorem R_RR_sim (o₁ o₂ : Order) (x y : Ident)
     sim_bind (.load _ _) (.load _ _)
     to_sim
     let c := (∅ : GMap Loc (Loc × NaLocsState)).insert (globalLoc y) (globalLoc y, naRead q)
-    let cells := [(globalLoc y, globalLoc y, vt, vs, q)]
+    let cells := [((((globalLoc y, globalLoc y), vt), vs), q)]
     iapply sim_bij_load_pointstolist cells π (globalLoc x) (globalLoc x) _
       c o₁ h₁ ?_ $$ Hx Hc [Ht Hs]
     · intro l t st hl

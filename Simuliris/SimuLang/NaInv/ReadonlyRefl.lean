@@ -34,19 +34,19 @@ section Refl
 variable {GF : BundledGFunctors} [NaGS GF]
 local stepindex Nat
 local bi (IProp GF)
-local notation "Ms" => List (Loc × Loc × Val × Val × Qp)
+local notation "Ms" => List ((((Loc × Loc) × Val) × Val) × Qp)
 local notation "Col" => GMap Loc (Loc × NaLocsState)
 local notation "simE" => simExpr (Λ := simpLang)
 
 @[rocq_alias simuliris.simulang.na_inv.readonly_refl.pointsto_list]
 def pointstoList (ms : Ms) : IProp GF :=
-  iprop([∗list] _i ↦ m ∈ ms, let (t, s, v, w, q) := m
+  iprop([∗list] _i ↦ m ∈ ms, let ((((t, s), v), w), q) := m
     iprop(t ↦t{q} v ∗ s ↦s{q} w ∗ val_rel v w ∗ t ↔h s))
 
 @[rocq_alias simuliris.simulang.na_inv.readonly_refl.na_locs_in_pointsto_list]
 def NaLocsInPointstoList (ms : Ms) (col : Col) : Prop :=
   ∀ (s t : Loc) ns, col[s]? = some (t, ns) →
-    ∃ (i : Nat) (v w : Val), ms[i]? = some (t, s, v, w, match ns with
+    ∃ (i : Nat) (v w : Val), ms[i]? = some ((((t, s), v), w), match ns with
       | .naRead q => q
       | .naExcl => 1)
 
@@ -75,7 +75,7 @@ theorem sim_bij_load_pointstolist (ms : Ms) (π : ThreadId) (lₜ lₛ : Loc) (�
     iintro Ht
     to_sim
     iapply HΦ $$ Hval Hc
-    ispecialize Hms $$ %(lₜ, lₛ, v, w, match (generalizing := false) ns with | .naRead q => q | .naExcl => (1 : Qp))
+    ispecialize Hms $$ %((((lₜ, lₛ), v), w), match (generalizing := false) ns with | .naRead q => q | .naExcl => (1 : Qp))
       [Ht Hs Hl]
     · dsimp only
       iframe Ht Hs Hval Hl

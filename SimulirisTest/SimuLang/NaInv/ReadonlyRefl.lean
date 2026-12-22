@@ -16,9 +16,13 @@ private theorem forbiddenHeads :
     (∀ o, ¬ ReadonlyWf (.store o)) ∧ ¬ ReadonlyWf (.load .na2) := by
   simp [ReadonlyWf]
 
+-- In the public list API, projecting the second field recovers the fraction.
+example {GF : BundledGFunctors} [NaGS GF] (ms : List ((((Loc × Loc) × Val) × Val) × Qp)) :
+    IProp GF := pointstoList ms
+
 -- Coverage associates the precise target, source and fraction with a list entry.
 private theorem singleReader (t s : Loc) (q : Qp) (v w : Val) :
-    NaLocsInPointstoList [(t, s, v, w, q)]
+    NaLocsInPointstoList [((((t, s), v), w), q)]
       ((∅ : GMap Loc (Loc × NaLocsState)).insert s (t, .naRead q)) := by
   intro s' t' ns h
   by_cases he : s' = s

@@ -701,7 +701,7 @@ theorem hoist_load_unknown_sim (e : Expr)
     iintro !> ⟨Ht, Hs, Hc⟩
     sim_bind (substMap _ _) (substMap _ _)
     to_sim
-    let cells := [(lₜ, lₛ, sv(#m), sv(#m), q)]
+    let cells := [((((lₜ, lₛ), sv(#m)), sv(#m)), q)]
     iapply sim_refl locRel (readonlyThreadOwn cells c) ReadonlyWf π σt σs e _
       hdom hfree (readonly_logRel_structural cells c) hw $$ Hzip [Hc Ht Hs]
     · unfold readonlyThreadOwn pointstoList cells
