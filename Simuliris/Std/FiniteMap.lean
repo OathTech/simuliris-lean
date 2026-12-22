@@ -216,6 +216,14 @@ abbrev fmap (f : W → W') (m : GMap K W) := Iris.Std.PartialMap.map f m
     (fmap f m)[k]? = m[k]?.map f :=
   Iris.Std.LawfulPartialMap.get?_map (m := m) (f := f) (k := k)
 
+theorem fmap_injective {f : W → W'} (hf : Function.Injective f) :
+    Function.Injective (fmap (K := K) f) := by
+  intro p q he
+  apply ext
+  intro k
+  apply Option.map_injective hf
+  rw [← lookup_fmap, ← lookup_fmap, he]
+
 @[simp] theorem fmap_empty {f : W → W'} :
     fmap f (∅ : GMap K W) = (∅ : GMap K W') :=
   Iris.Std.LawfulPartialMap.map_empty

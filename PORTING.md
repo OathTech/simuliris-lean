@@ -33,9 +33,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/tactics.v | SimuLang.Tactics | solve_is_closed |
 | simulang/class_instances.v | SimuLang.ClassInstances | pure_match_inr |
 | simulang/logical_heap.v | SimuLang.LogicalHeap | heap_init |
+| base_logic/gen_sim_prog.v | BaseLogic.GenSimProg | gen_sim_prog_init |
 
-Twenty-one files complete through SimuLang heap initialization. The
-next gap is `gen_progR` in `base_logic/gen_sim_prog.v`. The combined
+Twenty-two files complete through paired program initialization. The
+next gap is `sheapGS` in `simulang/primitive_laws.v`. The combined
 state interpretation, proof mode and invariant developments remain open.
 
 ## logic/satisfiable.v
@@ -751,3 +752,25 @@ program and value arguments are available directly to clients.
   by finite-map induction. Compare `primitive_laws.v:218–236,304,355–356`
   with `SimulirisTest/SimuLang/LogicalHeap.lean` for two initial heaps
   in a single signature and the allocation-to-free vector conversion.
+
+## base_logic/gen_sim_prog.v
+
+* Lines 10–50 keep the agreement resource, singleton signature, pre-class,
+  named class and paired class. In `GenSimProgGS` the names are ordered
+  target then source, the memberships source then target. `hasProg` uses
+  the whole map. `hasFunDef` hides a program behind an existential, pure
+  lookup and ownership. Only the latter predicate is sealed.
+* Exception 2 at lines 10 and 39–44. Iris-Lean's discrete OFE wraps each
+  function body in `DiscreteO`. `GMap.lookup_fmap` proves the pointwise
+  lookup law and `GMap.fmap_injective` reflects equality using the
+  constructor's injectivity. The map keeps the supplied lawful ordering
+  as elsewhere in the port. `Pos.Countable.ord` supplies one for any
+  countable key type. No equality or countability of the bodies is needed.
+* Lines 55–94 use combined ownership validity before lookup injectivity,
+  and distribute the persistent program across the map. The checked
+  Rocq type of `has_fun_agree` omits the unused `Countable L` at line
+  55. Lines 96–114 first allocate one named agreement and then invoke
+  that lemma twice. `SimulirisTest/BaseLogic/GenSimProg.lean` tests
+  heterogeneous tables, both lookup directions at the same type, and
+  token distribution from a single signature as in
+  `simulang/primitive_laws.v:231–236,560,573`.
