@@ -1,48 +1,93 @@
 # Simuliris for Lean
 
-This is an independent Lean port of [Simuliris at 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9).
-All 171 files in the [source inventory](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/_RocqProject)
-have Lean counterparts. The [paper index](PAPERS.md) links the Simuliris
-and Tree Borrows results to their Lean proofs. The [correspondence guide](PORTING.md) maps
-source files to modules, follows the proof arguments and records the
-differences. In particular, Iris-Lean's BI uses natural step indices.
-The affected simulation interfaces specialize to that case.
-The [review brief](review/DISCUSSION.md) covers mixed-type heap metadata,
+[Simuliris](https://iris-project.org/pdfs/2022-popl-simuliris.pdf) is a
+separation logic for proving that optimizations of concurrent programs
+preserve observable behavior. This independent Lean 4 port includes the
+language-generic simulation and adequacy proofs, two program logics for
+SimuLang, and examples for Stacked Borrows and Tree Borrows.
+
+All 171 files in the [Rocq build at 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/_RocqProject)
+have Lean counterparts. The [paper index](PAPERS.md) connects published
+results to Lean declarations. The [correspondence guide](PORTING.md)
+maps files and records differences, including the specialization of some
+interfaces to Iris-Lean's natural-number step indices. The
+[review brief](review/DISCUSSION.md) covers mixed-type heap metadata,
 tactic extension points and instance inference.
+
+## Build and check
+
+With Git and [Elan](https://github.com/leanprover/elan) on your path,
+build from source in the repository root.
+
+```sh
+lake --no-cache build
+```
+
+Elan selects [Lean 4.36.0](lean-toolchain). The first build needs network
+access to fetch the dependencies in [lake-manifest.json](lake-manifest.json).
+The Iris-Lean revision has no release tag. Without `--no-cache`, Lake
+first looks for a GitHub release, warns when it cannot find one, then
+builds from source. Subsequent builds can use `lake build`.
+
+Both the library and the `SimulirisTest` clients build by default.
+Use `lake test` to build just the client target and its dependencies.
+Rocq is only needed for the optional [source comparison](review/README.md).
+
+For isolated kernel replay on Linux, install Bubblewrap (`bwrap`) and run
+`lake check`. The host must allow Bubblewrap to create its sandbox.
+See [verification](#verification) for coverage and diagnostics.
+
+## Try a proof
+
+In [§2.1 of the Simuliris paper](PAPERS.md#simuliris), the source
+allocates a cell with value 42 and immediately reads it. The target keeps
+the allocation and returns 42 directly. Save this as `Example.lean` and
+run `lake env lean Example.lean` after building.
+
+```lean
+import Simuliris.SimuLang.SimpleInv.Examples.Paper
+open Simuliris.SimuLang Simuliris.SimuLang.SimpLang
+open Simuliris.SimuLang.SimpleInv.Examples.Paper
+
+example : CtxRef sl(let: y := ref #42 in #42) sl(let: y := ref #42 in !y) :=
+  ex_2_1_ctx
+
+#print axioms ex_2_1_ctx
+```
+
+[`CtxRef`](Simuliris/SimuLang/Behavior.lean) takes the target first.
+It lets a caller make this replacement in a well-formed context when
+the surrounding functions and free variables meet its premises. The
+[proof](Simuliris/SimuLang/SimpleInv/Examples/Paper.lean) uses
+`ex_2_1_log` and adequacy. A [client](SimulirisTest/SimuLang/SimpleInv/Examples/Paper.lean)
+uses the result to replace just the second of two reads under a fork.
 
 ## Using the library
 
-Run the following commands from this directory with Elan available.
-
-```sh
-lake build
-lake check
-```
-
-The toolchain is Lean 4.36.0. The manifest pins
-[Iris-Lean at dd3afcc7](https://github.com/leanprover-community/iris-lean/tree/dd3afcc7bf8f47737f92249b08ecbc0cf254c9aa/Iris)
-and its dependencies. This revision includes the
-[generalization of OFEs over step indices](https://github.com/leanprover-community/iris-lean/commit/354ee07b3b47fc2c3fbf4e5f07887e10456fceae)
-needed by [the language interface](Simuliris/Simulation/Language.lean)
-and still targets Lean 4.36.0. Use `lake --no-cache build` for a source
-build. The default targets include the library and the `SimulirisTest`
-client checks.
-
-To use a sibling checkout from a Lean 4.36.0 client, add this dependency
-to the client’s `lakefile.toml` and adjust `path` to the directory that
-contains this README.
+Add this dependency to the `lakefile.toml` of a Lean 4.36.0 project.
 
 ```toml
 [[require]]
 name = "simuliris"
-path = "../simuliris-lean"
+git = "https://github.com/OathTech/simuliris-lean"
+rev = "main"
 ```
 
-Use `import Simuliris` or import the individual module, then
-`open Simuliris`. Run `lake build` from the client directory.
+Run `lake update simuliris` and `lake --no-cache build` in the client project.
+Keep its `lake-manifest.json` to reproduce the resolved revision or
+replace `main` with a specific commit. For a sibling checkout, replace
+the `git` and `rev` lines with `path = "../simuliris-lean"`.
+Use `import Simuliris` for the whole library or import an individual module.
 
-The first four modules support composition of whole-program refinements.
-For a checked client see [the composition test](SimulirisTest/Behavior.lean).
+The port pins
+[Iris-Lean at dd3afcc7](https://github.com/leanprover-community/iris-lean/tree/dd3afcc7bf8f47737f92249b08ecbc0cf254c9aa/Iris)
+for the [generalization of OFEs over step indices](https://github.com/leanprover-community/iris-lean/commit/354ee07b3b47fc2c3fbf4e5f07887e10456fceae)
+used in [the language interface](Simuliris/Simulation/Language.lean).
+The Iris-Lean tags `v4.36.0` and `v4.36.0-cached` predate that change.
+
+### Composing refinements
+
+Use `prog_ref_trans` to [compose whole-program refinements](SimulirisTest/Behavior.lean).
 Here `hi` proves that related initial states are equal, and `ho` proves
 transitivity of the observation relation.
 
@@ -57,6 +102,8 @@ example {Λ : Language} (I : Λ.state → Λ.state → Prop) (main : Ident)
     (h₂ : ProgRef I main u O p₂ p₃) : ProgRef I main u O p₁ p₃ :=
   prog_ref_trans I main u O hi ho p₁ p₂ p₃ h₁ h₂
 ```
+
+### SimuLang contexts
 
 For a selected occurrence, use a list of general context items ordered
 from the hole outwards. See [the well-formedness test](SimulirisTest/SimuLang/Wf.lean)
@@ -83,6 +130,8 @@ applies two `CtxRef` hypotheses at one context, function name, argument
 and program table. The caller supplies evidence that the intermediate
 body closes under the same argument. Only then can
 `Simuliris.SimuLang.prog_ref_trans` chain the whole-program results.
+
+### Adequacy and optimization examples
 
 For generic adequacy, start with
 [`slsls_adequacy`](Simuliris/Simulation/Adequacy.lean). The caller
@@ -120,8 +169,10 @@ names, even when the two reads overlap.
 The correctness checks are a successful build, inspection of
 `#print axioms` on the headline results in `SimulirisTest/` (only
 `propext`, `Classical.choice` and `Quot.sound` are standard) and isolated
-kernel replay with `lake check`. Replay with the sandbox disabled is
-a diagnostic only.
+kernel replay with `lake check`. The build prints the axiom reports.
+To inspect a single file, run `lake env lean SimulirisTest/Adequacy.lean`.
+The checker rejects nonstandard axioms in the export. Replay with the
+sandbox disabled is a diagnostic only.
 
 Lean 4.36 starts replay at noninternal names and follows their
 dependencies. The test modules expose five client proofs for this
@@ -141,7 +192,11 @@ compares the syntax of the compiled example programs. To inspect
 axioms and runtime annotations across all paired declarations, use
 [`--trust`](review/README.md#inspecting-lean-dependencies).
 
-Upstream copyright and redistribution terms are in [LICENSE](LICENSE).
-The stdpp correspondence lemmas carry the [std++ terms](LICENSE.stdpp).
-For notation support adapted from Iris-Lean, see its
-[license](LICENSE.iris-lean) and [notice](NOTICE.iris-lean).
+## Credits and licenses
+
+The [upstream Simuliris development](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9)
+uses the [BSD 3-Clause license](LICENSE). The file headers identify
+adaptations from [Iris](LICENSE.iris) and [std++](LICENSE.stdpp).
+For code adapted from Iris-Lean, including notation, tactics and proof
+rules, see its [Apache 2.0 license](LICENSE.iris-lean) and
+[notice](NOTICE.iris-lean).

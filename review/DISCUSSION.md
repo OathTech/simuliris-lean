@@ -99,7 +99,7 @@ built pinned checkout at `$src`. From the Lean package directory run
 ```sh
 (
   set -eu
-  lake build
+  lake --no-cache build
   lake check
   lake env leanchecker --fresh SimulirisTest
   python3 review/compare.py "$src" --programs --extra --trust

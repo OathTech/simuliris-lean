@@ -22,7 +22,7 @@ From the Lean package directory, set `src` to the Rocq checkout and run
 ```sh
 src=/path/to/simuliris-rocq
 make -C "$src" -j4
-lake build
+lake --no-cache build
 python3 review/compare.py "$src" --show simuliris.simulation.adequacy.slsls_adequacy
 python3 review/compare.py "$src" --programs --show simuliris.simulang.simple_inv.examples.paper.ex_2_1_unopt
 ```
