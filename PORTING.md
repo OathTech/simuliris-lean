@@ -20,10 +20,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/locations.v | SimuLang.Locations | Loc_add |
 | simulang/lang.v | SimuLang.Lang | simp_lang |
 | simulang/wf.v | SimuLang.Wf | expr_gen_ctx_wf_fill |
+| simulation/simulation.v | Simulation.Simulation | SimE |
 
-Eight files complete. SimuLang contexts can select a repeated occurrence
-and reconstruct an expression. The next file is `simulation/simulation.v`,
-beginning with `Sim`. The simulation construction and adequacy remain open.
+Nine files complete. SimuLang contexts can select a repeated occurrence
+and reconstruct an expression. The next file is `simulation/slsls.v`,
+beginning with `simulirisGS`. The simulation construction and adequacy remain open.
 
 ## logic/satisfiable.v
 
@@ -274,3 +275,20 @@ program and value arguments are available directly to clients.
   universal quantification over members. The cons, append and singleton
   laws are Lean's `List.forall_mem_*` equivalences. The same head and
   sibling premises are recovered on each item.
+
+## simulation/simulation.v
+
+* Lines 9–29 expose two classes with the postcondition first, then the
+  thread id, target and source. `Sim` uses a value postcondition and
+  `SimE` uses an expression postcondition. The two notations reduce
+  definitionally to the corresponding methods as checked in
+  `SimulirisTest/Simulation.lean`. Compare the two instance bodies at
+  `slsls.v:265–275`.
+* **Lean idiom (2), lines 9–29.** Rocq's single-method classes are
+  convertible to functions. Lean class projections `sim` and `simExpr`
+  apply their fields. The scoped syntax uses Iris-Lean's postcondition
+  delimiters, with compound right operands parenthesized as in `WP`.
+  The commented-out binder syntax is absent upstream.
+* **Iris-Lean feature (4), lines 9–15.** Both classes take a BI at
+  arbitrary `SI` upstream. As with the paired-list lemmas the BI here
+  fixes natural indices. The language remains independently polymorphic.

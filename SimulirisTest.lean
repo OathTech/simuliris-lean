@@ -6,3 +6,4 @@ import SimulirisTest.Fairness
 import SimulirisTest.Behavior
 import SimulirisTest.SimuLang.Locations
 import SimulirisTest.SimuLang.Wf
+import SimulirisTest.Simulation
