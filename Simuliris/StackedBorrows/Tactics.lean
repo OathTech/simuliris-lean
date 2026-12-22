@@ -115,6 +115,18 @@ private meta def invertRedex (g : MVarId) : MetaM (Option (List MVarId)) := g.wi
     if (ty.isAppOfArity ``BaseStep 6 && !ty.getAppArgs[1]!.consumeMData.isFVar) ||
         ty.isAppOfArity ``MemExprStep 6 || ty.isAppOfArity ``PureExprStep 5 ||
         ty.isAppOfArity ``BorStep 9 || ty.isAppOfArity ``BinOpEval 5 then
+      -- Inversion in Rocq keeps the equations on a coerced result. Abstract
+      -- those indices before dependent elimination so Lean retains them too.
+      if ty.isAppOf ``MemExprStep || ty.isAppOf ``PureExprStep then
+        let redex := ty.getAppArgs[if ty.isAppOf ``MemExprStep then 1 else 2]!
+        let mut args : Array GeneralizeArg := #[]
+        for arg in redex.consumeMData.getAppArgs do
+          let arg := arg.consumeMData
+          if arg.isAppOfArity ``ofResult 1 && !args.any (·.expr == arg) then
+            args := args.push {expr := arg, hName? := some (← mkFreshUserName `hresult)}
+        unless args.isEmpty do
+          let (s, _, g') ← g.generalizeHyp args #[h.fvarId]
+          return some ((← g'.cases (s.get h.fvarId).fvarId!).toList.map (·.mvarId))
       return some ((← g.cases h.fvarId).toList.map (·.mvarId))
   return none
 
@@ -127,7 +139,7 @@ meta partial def invBaseStep : TacticM Unit := do
           Result.place.injEq, Scalar.int.injEq, Scalar.ptr.injEq, Scalar.callId.injEq,
           List.cons.injEq, Nat.add_right_cancel_iff, reduceCtorEq, true_and, and_true,
           _root_.Std.ExtTreeMap.getElem?_insert_self, _root_.Std.ExtTreeMap.getElem?_erase_self,
-          _root_.Std.ExtTreeMap.getElem?_empty, to_of_result, ofVal_val, ofVal_place]) <;> subst_vars <;> try rfl))
+          _root_.Std.ExtTreeMap.getElem?_empty, to_of_result, toValue, ofVal_val, ofVal_place]) <;> subst_vars <;> try rfl))
     let mut out := []
     for g in gs do
       if let some next ← invertRedex g then

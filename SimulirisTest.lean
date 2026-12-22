@@ -69,3 +69,6 @@ import SimulirisTest.StackedBorrows.StepsList
 import SimulirisTest.StackedBorrows.StepsAccess
 import SimulirisTest.StackedBorrows.StepsWf
 import SimulirisTest.StackedBorrows.StepsProgress
+import SimulirisTest.StackedBorrows.StepsRetag
+import SimulirisTest.StackedBorrows.StepsInv
+import SimulirisTest.StackedBorrows.ClassInstances

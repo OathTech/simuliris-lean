@@ -83,10 +83,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/steps_access.v | StackedBorrows.StepsAccess | dealloc1_singleton_Some |
 | stacked_borrows/steps_wf.v | StackedBorrows.StepsWf | base_step_wf |
 | stacked_borrows/steps_progress.v | StackedBorrows.StepsProgress | retag_base_step |
+| stacked_borrows/steps_retag.v | StackedBorrows.StepsRetag | retag_fn_entry_item_active |
+| stacked_borrows/steps_inv.v | StackedBorrows.StepsInv | head_alloc_inv |
+| stacked_borrows/class_instances.v | StackedBorrows.ClassInstances | safe_implies_retag_weak_result |
 
-Seventy-one files complete. The next gap is `tag_on_top` in
-`stacked_borrows/steps_retag.v`. The retagging laws, logical relations,
-simulation rules, examples and Tree Borrows remain open.
+Seventy-four files complete. The next gap is `tagKindR` in
+`stacked_borrows/tkmap_view.v`. The borrow logics, simulation rules,
+adequacy proofs and examples remain open.
 
 ## logic/satisfiable.v
 
@@ -1662,3 +1665,43 @@ program and value arguments are available directly to clients.
   and the step requires a live call. `retagPreserves` composes that
   result with the general step theorem. These progress lemmas give
   sufficient preconditions, without claiming progress for every term.
+
+## stacked_borrows/steps_retag.v, steps_inv.v and class_instances.v
+
+* Retagging lines 1–329 lift active protector preservation through
+  removal, replacement and range access. As for tagged sublists,
+  `activeLE` supplies an explicit preorder for each active call set
+  (exception 2). Lines 330–663 distinguish disabling on read from
+  removal on write, including the backward search for the first
+  incompatible item. The private helpers `tagged_not_in_tail` and
+  `disabled_nodup` factor repeated filtered-list arguments.
+* Lines 664–822 establish top-of-stack and counter laws, including
+  unchanged raw pointers and empty ranges. Lines 823–1154 use the
+  two-motive visit induction again with a relation on old and new
+  lookups. This version of `visitFreezeSensitive_stacks_unchanged`
+  lives under `StepsRetag` to distinguish the earlier unary theorem
+  (exception 2, Rocq file namespaces). Lines 1155–1795 split grants
+  on shared read-write permission before lifting each conclusion
+  separately. Enabled old tags can be traced backwards. Head and
+  active read-only preservation require survival. The active-call
+  theorem gives survival for a protected entry. See the client tests
+  `protectedEntrySurvives` and `sharedRetagActive` for the uses at
+  steps_refl lines 574–578 and inv_accessors lines 921–933.
+* All seven inversion proofs use `inv_base_step`. A denied copy
+  returns poison with unchanged state. End-call inversion retains
+  the active call premise, as checked before and after the step.
+  The tactic reduces `toValue` for known values and abstracts coerced
+  result indices before Lean's dependent elimination. This retains
+  Rocq's equations for `of_result_value` and `of_result_place`
+  (exception 2, class_instances lines 90–126).
+* Pure executions use the safe and deterministic halves of
+  `pure_base_step_pure_step`. As at class_instances lines 45–65,
+  the projection and case results are fixed by the explicit lookup
+  premise. The two instances alone use the same local synthesis-order
+  exception as SimuLang's operators (exception 2). Both are tested.
+  Equality has no pure rule and `pure_while` requires explicit use.
+  The safety tactic uses the reflexive pool trace, context induction
+  and `prim_base_step` before inversion. All three low-priority
+  weakenings use `safe_implies_weaken`. As at steps_opt line 205,
+  `retagInThread` obtains the strong conjunction via instance search
+  and `pool_safe_implies` under a context.
