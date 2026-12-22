@@ -18,10 +18,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulation/behavior.v | Simulation.Behavior | prog_ref_trans |
 | simulang/base.v | SimuLang.Base | big_sepL2_to_sepL_r |
 | simulang/locations.v | SimuLang.Locations | Loc_add |
+| simulang/lang.v | SimuLang.Lang | simp_lang |
+| simulang/wf.v | SimuLang.Wf | expr_gen_ctx_wf_fill |
 
-Six files complete. Whole-program refinement composes under the
-hypotheses below. The next file is `simulang/lang.v`, beginning with
-`simp_lang.fname`. The simulation construction and its adequacy remain open.
+Eight files complete. SimuLang contexts can select a repeated occurrence
+and reconstruct an expression. The next file is `simulation/simulation.v`,
+beginning with `Sim`. The simulation construction and adequacy remain open.
 
 ## logic/satisfiable.v
 
@@ -214,3 +216,61 @@ program and value arguments are available directly to clients.
   partial inverse construction, maximum fold for positives and product
   embedding. `posBound_toNat` gives the maximum update law. `is_fresh`
   proves the finite set version used by allocation.
+
+## simulang/lang.v and simulang/wf.v
+
+* `lang.v:37–320` keeps the syntax, classifications, unboxed test, heap,
+  initializer and instances inside `SimpLang`. The four discrete OFEs
+  use natural indices already in Rocq (`Set Printing All. Check @stateO.`
+  and similarly for `locO`, `valO` and `exprO`). The anonymous inhabited
+  lock instance is the zero-reader state.
+* Lines 323–590 distinguish 21 evaluation items from 29 general items.
+  Right-to-left evaluation requires a value on the right before taking
+  a left step. A while loop unrolls before the condition is evaluated.
+  The head decompositions retain the order of every remaining child.
+* Lines 592–828 preserve single substitution and the interpreter for
+  primitive operations. Equality requires at least one unboxed operand.
+  Quotient and remainder use truncation and reject zero divisors. Signed
+  bit operations use `Iris.Std.BitOp`. The array proof inducts over cells,
+  with singleton union on the left. Four interval lemmas precede the
+  lookup characterization for freeing memory.
+* Lines 830–1069 keep 24 base steps. `FreeN` requires the exact extent of
+  a dynamic block even though the auxiliary `freeMem` operates on any
+  range. Non-atomic accesses use both phases and retain the original
+  reader counts or write lock. The proof of `fill_eq` removes the last
+  item from both decompositions using non-value injectivity.
+* Lines 1072–1307 preserve both orders of interaction with parallel
+  substitution. Composition and the free variable result induct over
+  fresh insertions. The mixin uses the preceding classification, filling
+  and substitution lemmas. `simpLang` packages it as a `Language`.
+* `wf.v:7–101` lifts an arbitrary head condition, including its own
+  value case. Both filling proofs induct over the context, then split
+  by item. Compare the outer item and sibling obligations at
+  `log_rel_structural.v:43–77` with `SimulirisTest/SimuLang/Wf.lean`.
+  That test also changes one of two identical subexpressions under
+  a fork and uses the generic call rule on the packaged language.
+
+### Encoding differences
+
+* **Lean idiom (2), lang.v:25–28,93–96,624–626,842–844,1304–1307.**
+  Open `Simuliris.SimuLang.SimpLang` for the concrete names and scoped
+  sequence notation. `ofVal` abbreviates the constructor. Namespaces
+  disambiguate the concrete and generic interfaces. The full expression
+  and value parsers belong to `notation.v`.
+* **Lean idiom (2), lang.v:217–315.** Decidable equality is derived.
+  `Val.encodeTree` and `Val.decodeTree` expose the two recursive functions
+  local to the countability proof in Rocq. The inverse is proved by
+  induction with the same tags and default value. `Std/GenTree.lean`
+  encodes a tree by a list of leaves and arity/tag pairs. Its mutual
+  recursion is related to list flattening by `childrenToList_eq_flatMap`.
+* **Lean idiom (2), lang.v:696–828,1072–1257.** The map operations are
+  extensional. `GMap.partialMap_insert` proves equality of Iris's
+  alter-based insertion and Lean's library insertion, allowing
+  `GMap.inductionOn` to reuse Iris's finite-map induction. Binder deletion
+  and insertion are in `Std/Binders.lean`. The qualified
+  `freeVars.binderToCtx` is needed in the public definition of free
+  variables. `binderDelete_eq` remains private.
+* **Lean idiom (2), wf.v:52–101.** List `Forall` is expressed by
+  universal quantification over members. The cons, append and singleton
+  laws are Lean's `List.forall_mem_*` equivalences. The same head and
+  sibling premises are recovered on each item.

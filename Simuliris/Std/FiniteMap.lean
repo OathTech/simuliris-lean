@@ -67,5 +67,136 @@ theorem lookup_ofSet_of_mem [DecidableEq K] {s : GSet K} {k : K} {v : V} (h : k 
     (ofSet v s)[k]? = some v :=
   Iris.Std.LawfulFiniteMap.get?_ofSet_of_mem (M := (Std.ExtTreeMap K ·)) h
 
+theorem lookup_erase_ne {m : GMap K V} {k j : K} (hne : j ≠ k) :
+    (m.erase k)[j]? = m[j]? := by
+  rw [Std.ExtTreeMap.getElem?_erase,
+    ite_eq_right (mt Std.LawfulEqOrd.compare_eq_iff_eq.mp (Ne.symm hne))]
+
+theorem erase_erase (m : GMap K V) (k j : K) :
+    (m.erase k).erase j = (m.erase j).erase k := by
+  apply ext
+  intro x
+  simp only [Std.ExtTreeMap.getElem?_erase]
+  split <;> split <;> rfl
+
+theorem erase_insert_ne (m : GMap K V) (k j : K) (v : V) (hne : k ≠ j) :
+    (m.insert k v).erase j = (m.erase j).insert k v := by
+  apply ext
+  intro x
+  by_cases hx : x = k
+  · subst x
+    rw [lookup_erase_ne hne, Std.ExtTreeMap.getElem?_insert_self, Std.ExtTreeMap.getElem?_insert_self]
+  · rw [lookup_insert_ne hx, Std.ExtTreeMap.getElem?_erase, Std.ExtTreeMap.getElem?_erase,
+      lookup_insert_ne hx]
+
+theorem insert_erase (m : GMap K V) (k : K) (v : V) :
+    (m.erase k).insert k v = m.insert k v := by
+  apply ext
+  intro x
+  by_cases hx : x = k
+  · subst x
+    simp
+  · rw [lookup_insert_ne hx, lookup_insert_ne hx, lookup_erase_ne hx]
+
+theorem erase_union (m n : GMap K V) (k : K) :
+    (m ∪ₘ n).erase k = m.erase k ∪ₘ n.erase k := by
+  apply ext
+  intro x
+  by_cases hx : x = k
+  · subst x
+    simp
+  · rw [lookup_erase_ne hx, lookup_union, lookup_union, lookup_erase_ne hx, lookup_erase_ne hx]
+
+@[simp] theorem union_empty_right (m : GMap K V) : m ∪ₘ ∅ = m :=
+  Iris.Std.LawfulPartialMap.union_empty_right (m := m)
+
+@[simp] theorem union_empty_left (m : GMap K V) : ∅ ∪ₘ m = m :=
+  Iris.Std.LawfulPartialMap.union_empty_left (m := m)
+
+theorem singleton_union (k : K) (v : V) (m : GMap K V) :
+    (∅ : GMap K V).insert k v ∪ₘ m = m.insert k v := by
+  apply ext
+  intro j
+  by_cases h : j = k
+  · subst j
+    simp
+  · rw [lookup_union, lookup_insert_ne h, lookup_insert_ne h]
+    rfl
+
+theorem lookup_insert_some {m : GMap K V} {k j : K} {w v : V} :
+    (m.insert k v)[j]? = some w ↔ (j = k ∧ w = v) ∨ (j ≠ k ∧ m[j]? = some w) := by
+  by_cases h : j = k
+  · subst j
+    simp [eq_comm]
+  · rw [lookup_insert_ne h]
+    simp [h]
+
+omit [Std.LawfulEqOrd K] in
+theorem disjoint_spec (m n : GMap K V) :
+    Iris.Std.PartialMap.disjoint m n ↔ ∀ k : K, ∀ v w : V, m[k]? = some v → n[k]? = some w → False := by
+  change (∀ k : K, ¬ (m[k]?.isSome ∧ n[k]?.isSome)) ↔ _
+  simp only [Option.isSome_iff_exists]
+  constructor
+  · exact fun h k v w hv hw => h k ⟨⟨v, hv⟩, w, hw⟩
+  · rintro h k ⟨⟨v, hv⟩, w, hw⟩
+    exact h k v w hv hw
+
+theorem partialMap_insert (m : GMap K V) (k : K) (v : V) :
+    Iris.Std.insert m k v = m.insert k v := by
+  apply ext
+  intro j
+  change (m.alter k (fun _ => some v))[j]? = _
+  simp only [Std.ExtTreeMap.getElem?_alter, Std.ExtTreeMap.getElem?_insert]
+
+@[elab_as_elim] theorem inductionOn [DecidableEq K] {P : GMap K V → Prop}
+    (empty : P ∅) (insert : ∀ i v m, m[i]? = none → P m → P (m.insert i v)) (m : GMap K V) :
+    P m := by
+  apply Iris.Std.LawfulFiniteMap.induction_on (P := P) empty _ m
+  intro i x t ht ih
+  rw [partialMap_insert]
+  exact insert _ _ _ ht ih
+
+theorem insert_union (k : K) (v : V) (m n : GMap K V) :
+    m.insert k v ∪ₘ n = (m ∪ₘ n).insert k v := by
+  rw [← partialMap_insert, ← partialMap_insert]
+  exact (Iris.Std.LawfulPartialMap.union_insert_left (m₁ := m) (m₂ := n) (i := k) (x := v)).symm
+
+@[simp] theorem erase_insert (m : GMap K V) (k : K) (v : V) :
+    (m.insert k v).erase k = m.erase k := by
+  apply ext
+  intro j
+  by_cases h : j = k
+  · subst j
+    simp
+  · rw [lookup_erase_ne h, lookup_erase_ne h, lookup_insert_ne h]
+
+theorem erase_eq_self {m : GMap K V} {k : K} (h : m[k]? = none) : m.erase k = m := by
+  apply ext
+  intro j
+  by_cases he : j = k
+  · subst j
+    simp [h]
+  · exact lookup_erase_ne he
+
+@[simp] theorem erase_idem (m : GMap K V) (k : K) :
+    (m.erase k).erase k = m.erase k := erase_eq_self (by simp)
+
+variable {K' : Type _} [Ord K'] [Std.TransOrd K'] [Std.LawfulEqOrd K']
+
+abbrev kmap (f : K → K') (m : GMap K V) : GMap K' V := Iris.Std.FiniteMap.kmap f m
+
+theorem lookup_kmap_some [DecidableEq K'] {f : K → K'} (hf : Function.Injective f)
+    {m : GMap K V} {k' : K'} {v : V} :
+    (kmap f m)[k']? = some v ↔ ∃ k : K, f k = k' ∧ m[k]? = some v := by
+  have hp : (kmap f m).toList.Perm (m.toList.map fun kv => (f kv.1, kv.2)) :=
+    Iris.Std.LawfulFiniteMap.toList_kmap (M' := (Std.ExtTreeMap K' ·)) hf (m := m)
+  rw [← Std.ExtTreeMap.mem_toList_iff_getElem?_eq_some, hp.mem_iff, List.mem_map]
+  constructor
+  · rintro ⟨⟨k, w⟩, hw, he⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
+    exact ⟨k, rfl, Std.ExtTreeMap.mem_toList_iff_getElem?_eq_some.mp hw⟩
+  · rintro ⟨k, rfl, h⟩
+    exact ⟨(k, v), Std.ExtTreeMap.mem_toList_iff_getElem?_eq_some.mpr h, rfl⟩
+
 end GMap
 end Simuliris

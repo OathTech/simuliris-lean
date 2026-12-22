@@ -39,6 +39,19 @@ example {Λ : Language} (I : Λ.state → Λ.state → Prop) (main : Ident)
   prog_ref_trans I main u O hi ho p₁ p₂ p₃ h₁ h₂
 ```
 
+For a selected occurrence, use a list of general context items ordered
+from the hole outwards. See [the well-formedness test](SimulirisTest/SimuLang/Wf.lean)
+for the proof that an edit preserves the head predicate.
+
+```lean
+import Simuliris.SimuLang.Wf
+open Simuliris.SimuLang.SimpLang
+
+example (e e' : Expr) :
+    fillCtx [.pairR e, .fork] e = .fork (.pair e e) ∧
+    fillCtx [.pairR e, .fork] e' = .fork (.pair e e') := ⟨rfl, rfl⟩
+```
+
 ## Verification
 
 The correctness checks are a successful build, inspection of
