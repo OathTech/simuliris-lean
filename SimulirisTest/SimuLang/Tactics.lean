@@ -1,0 +1,145 @@
+module
+
+import Simuliris.SimuLang.Tactics
+
+namespace Simuliris.SimuLang.Test
+open SimpLang
+
+-- The right child is still considered after failure on a left value.
+example (v w : Val) : ∃ K e, fill K e = .pair (.val v) (.val w) ∧ K = [.pairR (.val v)] := by
+  reshape_expr (Expr.pair (.val v) (.val w)) with K t =>
+    exact ⟨K, t, rfl, rfl⟩
+
+example (e : Expr) (v : Val) :
+    ∃ K, fill K e = .call (.fst e) (.val v) ∧ K = [.fst, .callL v] := by
+  reshape_expr (Expr.call (.fst e) (.val v)) with K t =>
+    exact ⟨K, rfl, rfl⟩
+
+example (P : SimpLang.Prog) (v w : Val) (σ σ' : State) (t : Expr) (ts : List Expr)
+    (h : BaseStep P (.pair (.val v) (.val w)) σ t σ' ts) : t = .val (.pair v w) := by
+  inv_base_step
+
+example (e : Expr) (v : Val) (h : SimpLang.toVal e = some v) : e = .val v := by
+  inv_base_step
+
+example (P : SimpLang.Prog) (v w : Val) (σ : State) :
+    BaseReducible (Λ := simpLang) P (.pair (.val v) (.val w)) σ := by
+  solve_base_step
+
+example (P : SimpLang.Prog) (v : Val) (n : Int) (σ : State) (hn : 0 < n) (hwf : HeapWf σ) :
+    BaseReducible (Λ := simpLang) P (.allocN (.val (.lit (.int n))) (.val v)) σ := by
+  solve_base_step
+
+example (v : Val) : SimpLang.applyFunc (Ident.ofString "x", sl(let: x := x in x)) v =
+    sl(let: x := &v in x) := by
+  simpl_subst
+
+example (e : Expr) (x : Ident) (v : Val)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
+    SimpLang.subst x v e = e := by
+  simpl_subst
+
+example (e : Expr) (x : Ident) (v : Val) :
+    SimpLang.subst x v e = SimpLang.substMap ((∅ : GMap Ident Val).insert x v) e := by
+  simpl_subst
+
+example : SimpLang.freeVars sl(let: x := #1 in x + x) = ∅ := by
+  solve_is_closed
+
+example (v : Val) : simpLang.freeVars (.val v) = ∅ := by
+  solve_is_closed
+
+example (e : Expr) (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
+    SimpLang.freeVars (.fork e) = ∅ := by
+  solve_is_closed
+
+example (e : Expr) (h : SimpLang.freeVars e = ∅) : SimpLang.freeVars e = ∅ := by
+  fail_if_success solve_is_closed
+  exact h
+
+example (v w : Val) (e : Expr) :
+    SimpLang.subst (Ident.ofString "x") v (SimpLang.subst (Ident.ofString "y") w e) =
+      SimpLang.substMap (((∅ : GMap Ident Val).insert (Ident.ofString "y") w).insert
+        (Ident.ofString "x") v) e := by
+  simpl_subst
+
+example (v w : Val) (e : Expr) :
+    SimpLang.subst (Ident.ofString "x") v (SimpLang.subst (Ident.ofString "x") w e) =
+      SimpLang.substMap ((∅ : GMap Ident Val).insert (Ident.ofString "x") w) e := by
+  simpl_subst
+
+example (v : Val) (e : Expr)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [Ident.ofString "x"]) :
+    SimpLang.freeVars sl(let: x := &v in &e) = ∅ := by
+  solve_is_closed
+
+example : SimpLang.freeVars sl(match: SOME #() with InjL x => x | InjR y => y end) = ∅ := by
+  solve_is_closed
+
+example (e : Expr) (v : Val) (p : Expr → Prop) (hp : p (.pair (.val v) e))
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
+    p (SimpLang.subst (Ident.ofString "x") v sl((x, &e))) := by
+  simpl_subst
+  exact hp
+
+example : True := by
+  fail_if_success
+    have bad : SimpLang.freeVars sl(x) = ∅ := by solve_is_closed
+  trivial
+
+example (x : Ident) (e : Expr) (v w : Val) :
+    SimpLang.subst x v (SimpLang.subst x w e) =
+      SimpLang.substMap ((∅ : GMap Ident Val).insert x w) e := by
+  simpl_subst
+
+example (x : Ident) (e : Expr) (v w : Val) :
+    SimpLang.subst x v (SimpLang.substMap ((∅ : GMap Ident Val).insert x w) e) =
+      SimpLang.substMap ((∅ : GMap Ident Val).insert x w) e := by
+  simpl_subst
+
+example (v w z : Val) (e : Expr) :
+    SimpLang.subst (Ident.ofString "x") v
+      (SimpLang.subst (Ident.ofString "y") w (SimpLang.subst (Ident.ofString "z") z e)) =
+      SimpLang.substMap ((((∅ : GMap Ident Val).insert (Ident.ofString "z") z).insert
+        (Ident.ofString "y") w).insert (Ident.ofString "x") v) e := by
+  simpl_subst
+
+example (e : Expr) (v : Val) (x : Ident) :
+    SimpLang.subst x v (.let_ (.named x) (.var x) e) = .let_ (.named x) (.val v) e := by
+  simpl_subst
+
+example (e : Expr) (v : Val) (x : Ident)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x]) :
+    SimpLang.freeVars (SimpLang.substMap ((∅ : GMap Ident Val).insert x v) e) = ∅ := by
+  solve_is_closed
+
+example (v : Val) : SimpLang.freeVars (.val v) = ∅ := by
+  fail_if_success
+    have bad : SimpLang.freeVars (.val v) = {Ident.ofString "x"} := by solve_is_closed
+  solve_is_closed
+
+-- A fork body is a general program context, never an evaluation hole.
+example (e : Expr) : e = e := by
+  fail_if_success
+    reshape_expr (Expr.fork e) with K t =>
+      exact (show t = e from rfl)
+  rfl
+
+-- A fragment with an upper bound on its names uses multiset inclusion.
+example (e : Expr) (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
+    W.isClosed [] (.closedExpr [] e h) = true ∧ W.isClosed [] (.expr e) = false ∧
+    W.freeVars (.expr e) = [] := ⟨rfl, rfl, rfl⟩
+
+example (v w : Val) (e : Expr) :
+    W.toExpr (.substMap [(Ident.ofString "x", v), (Ident.ofString "x", w)] (.expr e)) =
+      SimpLang.subst (Ident.ofString "x") v e := by
+  rw [W.toExpr, W.toExpr, GMap.listToMap_cons, GMap.listToMap_cons, GMap.listToMap_nil,
+    ← substMap_singleton]
+  rfl
+
+#print axioms W.toExpr_subst
+#print axioms W.toExpr_combineSubstMap
+#print axioms W.toExpr_isClosed_empty
+#print axioms GMap.listToMap_append
+
+end Simuliris.SimuLang.Test

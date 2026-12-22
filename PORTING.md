@@ -30,11 +30,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulation/closed_sim.v | Simulation.ClosedSim | open_to_closed_call |
 | simulation/fairness_adequacy.v | Simulation.FairnessAdequacy | sim_pool_preserves_fair_termination |
 | simulation/adequacy.v | Simulation.Adequacy | slsls_adequacy |
+| simulang/tactics.v | SimuLang.Tactics | solve_is_closed |
 
-Eighteen files complete, including the generic adequacy theorem.
-Language-specific resources, tactics and examples remain open. The
-next gap on the simple-invariant paper path is `reshape_expr` in
-`simulang/tactics.v`.
+Nineteen files complete through SimuLang's tactics. The first remaining
+gap on the simple-invariant paper path is `language_to_val_eq` in
+`simulang/class_instances.v`. The language-specific resource proofs,
+proof mode and examples are still open.
 
 ## logic/satisfiable.v
 
@@ -633,3 +634,32 @@ program and value arguments are available directly to clients.
   SimuLang's `InitState` and `ObsVal` as in simulang/gen_adequacy.v:36–48.
   It assumes the resources after setup for each globals map. The
   language-specific setup proof belongs to that later file.
+
+## simulang/tactics.v
+
+* Lines 8–65 become `reshapeExpr`, `inv_base_step` and `solve_base_step`.
+  The callback tries the whole expression first. For a pair of values the
+  three choices are the whole pair, the left value, then the right value
+  if both previous attempts failed. Compare the nested callbacks in
+  `simulang/proofmode.v:711–712`. The head-step hints try `alloc_fresh`
+  before ordinary constructors, as needed by `primitive_laws.v`.
+* Lines 71–303 give the second syntax, interpretation, reification,
+  substitution and combination passes in `W`. Both correctness arguments
+  use structural induction and supply the two motive lemmas used by
+  `simpl_subst`. A list already under `listToMap` can stay a list between
+  passes. Otherwise `listToMap_toList` justifies converting an opaque map.
+  The append and domain laws in `Std/ListToMap.lean` preserve inner-first
+  lookup and the keys of a substitution, including duplicate names.
+* Lines 306–366 distinguish the heuristic `W.freeVars` from the Boolean
+  certificate `W.isClosed`. The latter rejects unknown fragments without
+  a bound. For a known bound it checks submultiset inclusion, then uses
+  its membership consequence. The substitution case uses the domain law
+  and `freeVars_substMap`.
+* Lines 367–406 use Lean elaborators for Ltac, the same exception 2 as
+  for the other tactics. Lean callbacks and syntax quotations replace
+  Ltac pattern matching and hint databases. Kernel reduction and
+  simplification supply the computation proofs. The tactics check the
+  resulting term against the requested type. Both aliases of the free
+  variable function work. `SimulirisTest/SimuLang/Tactics.lean` checks
+  cross-module invocation, context search, head steps, shadowing, nested
+  substitution on open terms and rejection of false closure goals.

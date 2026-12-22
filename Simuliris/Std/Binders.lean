@@ -26,6 +26,10 @@ instance : Pos.Countable Binder :=
   .ofLeftInverse (B := Option Ident) (fun b => match b with | .anon => none | .named x => some x)
     (fun o => o.elim .anon .named) (fun b => by cases b <;> rfl)
 
+def binderList : Binder → List Ident
+  | .anon => []
+  | .named x => [x]
+
 variable {A : Type _}
 
 def binderDelete (b : Binder) (m : GMap Ident A) : GMap Ident A :=

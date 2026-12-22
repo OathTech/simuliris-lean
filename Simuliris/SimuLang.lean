@@ -7,3 +7,4 @@ public import Simuliris.SimuLang.Wf
 public import Simuliris.SimuLang.Notation
 public import Simuliris.SimuLang.GenValRel
 public import Simuliris.SimuLang.Behavior
+public import Simuliris.SimuLang.Tactics
