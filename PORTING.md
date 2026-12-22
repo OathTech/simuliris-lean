@@ -220,6 +220,20 @@ each group.
 
 ## Reading Rocq names
 
+An ordinary Lean `module` client can import `Simuliris` for the entire
+library or import the defining file. All internal `Require Export`
+dependencies have public Lean imports. A plain Rocq `Require Import`
+also loads names that a client can qualify without importing them
+directly. A private Lean import hides those names downstream
+(exception 2). For example, after importing
+`stacked_borrows/steps_inv.v`, `Check @steps_progress.alloc_base_step.`
+succeeds in Rocq. In Lean add
+`import Simuliris.StackedBorrows.StepsProgress` to use
+`Simuliris.StackedBorrows.alloc_base_step`. Making all imports public
+would also propagate syntax and instance registrations. The report
+compares distinct dependencies. Some files group public imports
+first or combine repeated imports.
+
 Rocq `Local Definition` and `Local Lemma` keep qualified names after
 import. Lean uses an extra namespace or `protected` (exception 2).
 For instance, a client can unfold `Slsls.bindCoindPred`,
@@ -584,7 +598,10 @@ program and value arguments are available directly to clients.
   `slsls.v:265–275`.
 * **Lean idiom (2), lines 9–29.** Rocq's single-method classes are
   convertible to functions. Lean class projections `sim` and `simExpr`
-  apply their fields. The scoped syntax uses Iris-Lean's postcondition
+  apply their fields. The same field projection implements the single
+  methods of `PureExec` and `SafeImplies` (lifting.v:21,69) and
+  `Closed` in the two borrow languages (lang_base.v:210,355
+  respectively). The scoped syntax uses Iris-Lean's postcondition
   delimiters, with compound right operands parenthesized as in `WP`.
   The commented-out binder syntax is absent upstream.
 * **Iris-Lean feature (4), lines 9–15.** Both classes take a BI at

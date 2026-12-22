@@ -88,6 +88,7 @@ def inventory(source):
     names = {".".join(ports[f].relative_to(ROOT).with_suffix("").parts): m
              for m, f in modules.items()}
     kinds, imports, actual, declared = {}, set(), set(), set()
+    exports, public = set(), set()
     for module, f in modules.items():
         glob = (source / "theories" / (f + ".glob")).read_text().splitlines()
         data = (source / "theories" / (f + ".v")).read_bytes()
@@ -108,15 +109,25 @@ def inventory(source):
                 dep = line.split()[1]
                 if dep.startswith("simuliris."):
                     imports.add((module, dep))
+                    # A .glob library entry points at the module name, possibly
+                    # on a continuation line of the pinned Require command.
+                    offset = int(line[1:line.index(":")])
+                    _, keyword, mode = data[:offset].rpartition(b"Require")
+                    if not keyword or b".\n" in mode:
+                        raise ValueError(f"Cannot locate Require for {module} -> {dep}")
+                    if re.match(rb"\s+Export\b", mode):
+                        exports.add((module, dep))
             elif line.split(maxsplit=1)[0] in KINDS | {"abbrev"}:
                 kind, _, prefix, decl = line.split(maxsplit=3)
                 name = ".".join([module, decl] if prefix == "<>" else [module, prefix, decl])
                 ordered.setdefault(name, None)  # A local notation may shadow a definition.
                 if kind != "abbrev":
                     kinds[name] = kind
-        for dep in re.findall(r"^(?:public )?(?:meta )?import (Simuliris\.[\w.]+)$", lean, re.M):
+        for pub, dep in re.findall(r"^(public )?(?:meta )?import (Simuliris\.[\w.]+)$", lean, re.M):
             if dep in names:
                 actual.add((module, names[dep]))
+                if pub:
+                    public.add((module, names[dep]))
         if [n for n in ordered if n in aliases] != [n for n in aliases if n in ordered]:
             print("Check declaration order in", f)
     print(f"{len(files)} modules, {len(imports & actual)}/{len(imports)} internal imports matched")
@@ -124,6 +135,9 @@ def inventory(source):
         print("Missing import", *edge)
     for edge in sorted(actual - imports):
         print("Extra import", *edge)
+    print(f"Rocq exports, {len(exports & public)}/{len(exports)} public in Lean")
+    for edge in sorted(exports - public):
+        print("Missing public import", *edge)
     return modules, kinds, declared
 
 
@@ -244,6 +258,9 @@ def compare(source, port, kinds, declared, args):
     if not paired or len(paired) != len(translated):
         raise ValueError("Missing or ambiguous alias mapping")
     print(f"{len(paired)} paired constants, {len(aliases)} aliases including syntax and tactics")
+    for name in sorted(paired):
+        if aliases[name].startswith("_private."):
+            print("Private Lean target", name, "=>", aliases[name])
     opaque = paired & rocq_opaque
     exposed = {n for n in opaque if aliases[n] not in lean_opaque}
     print(f"Opaque Rocq bodies, {len(opaque - exposed)}/{len(opaque)} remain opaque in Lean")

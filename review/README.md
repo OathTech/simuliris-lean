@@ -36,14 +36,21 @@ Lean aliases. Rebuild after edits so all proof bodies are current.
 
 * The file inventory comes from `_RocqProject` and the Lean file headers.
   The report compares Simuliris library references in `.glob` files with
-  imports of the corresponding Lean modules. It compares the order of
-  shared names in each `.glob` with the order of `rocq_alias` attributes.
+  imports of the corresponding Lean modules. At the pin, all 1,096
+  distinct internal imports match and all 328 `Require Export` edges
+  are public. For this check the byte position of a library reference
+  in the source identifies its preceding `Require` command. The report
+  does not compare import order, duplicates or the transitive
+  [visibility of names](../PORTING.md#reading-rocq-names).
+  It compares the order of shared names in each `.glob` with the order of `rocq_alias` attributes.
 * A compiled pair consists of a Rocq constant and the Lean declaration
   named by the corresponding alias. Syntax and tactic aliases can lack a
   Rocq constant. The source records three further names with no retained
   constant. Two proofs, `target_store_sc` in the derived examples and
   `tkmap_view_make_public` in Stacked Borrows, end in `Abort`. The local
-  `foo` checks in Tree Borrows use `Succeed Example`.
+  `foo` checks in Tree Borrows use `Succeed Example`. The report
+  flags paired targets with Lean's `_private.` name prefix. A
+  `Local Definition` in Rocq still has a qualified name in clients.
 * The opacity check asks whether each paired Rocq `OpaqueDef` is a
   theorem or an `opaque` declaration in Lean. It covers proof terms and
   data such as decisions. It does not compare reduction strategies,
@@ -96,11 +103,19 @@ including the imported libraries. It lists each reachable axiom,
 annotation. The walk records the target of a runtime override separately
 and follows the definition used for kernel reduction.
 
+The `partial` line describes a kernel declaration marked partial.
+A recursive source `partial def` can instead elaborate to an opaque
+logical constant and a separate runtime implementation. Also run
+`git grep -n 'partial def' -- Simuliris` to inspect these source uses.
+They are confined to tactic code. See `Lean/Elab/PreDefinition/Main.lean`
+in the pinned toolchain.
+
 At the pinned versions the 5,295 paired declarations use only
 `propext`, `Classical.choice` and `Quot.sound`. There are no reachable
 unsafe or partial logical definitions. All 64 `extern` annotations are
 in Lean's `Init`. Of 77 `implemented_by` annotations, 72 belong to
-compiler-generated `ctorIdx` definitions, including all 55 in Simuliris.
+compiler-generated `ctorIdx` definitions, including all 55 Simuliris
+overrides reachable from the paired roots.
 See `Lean/Meta/Constructions/CtorIdx.lean` in the toolchain for the
 case analysis and separate runtime implementation. The other five are
 Lean's three name constructors, `List.attachWith` and `Nat.repr`.
