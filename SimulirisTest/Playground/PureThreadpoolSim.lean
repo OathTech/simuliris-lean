@@ -15,7 +15,8 @@ private instance spinLanguage : Language where
 
 private theorem spinSim : SimExpr (Λ := spinLanguage) () () := by
   let R : Unit → Unit → Prop := fun _ _ => True
-  refine gfp_greatest_post_fixpoint (SimExprBody (Λ := spinLanguage)) R ?_ () () trivial
+  have post := gfp_greatest_post_fixpoint (SimExprBody (Λ := spinLanguage)) R
+  refine post ?_ () () trivial
   intro t s _
   apply (lfp_fixpoint (SimExprInner (Λ := spinLanguage) R) t s).mpr
   refine .inr ⟨⟨(), [], rfl⟩, ?_⟩

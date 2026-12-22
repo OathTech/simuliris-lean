@@ -62,21 +62,22 @@ term, check its arguments by position and keep the existing checks on
 the conclusion and side goals. Test backtracking, local and partially
 applied rules and failure with an ill-typed rule.
 
-## 3. Competing instances (medium)
+## 3. Competing instances
 
-**Should clients have to name the intended instance?** Rocq selects
-either of two orders on one carrier and either of two heap bijections
-with the same key types. In Lean, [`Lattice`](../Simuliris/Playground/Fixpoints.lean#L26)
-marks the order as an output. The [heap bijection classes](../Simuliris/BaseLogic/GenHeapBij.lean#L24-L38)
-do the same for the value types and heap evidence. Search can fail
-even when the caller specifies the order or value types. Both
-dictionaries remain usable explicitly.
+Rocq and Lean now both select either of two orders on one carrier
+and either of two heap bijections with the same key types.
+[The lattice class](../Simuliris/Playground/Fixpoints.lean#L26-L64) and
+[the bijection classes](../Simuliris/BaseLogic/GenHeapBij.lean#L24-L100)
+previously treated known inputs as outputs, so a second instance could
+hide the intended one. Ordinary search now honors those inputs. Separate
+defaults handle an omitted order or missing value types.
 
-**Recommendation.** Keep the explicit forms `@top_upper_bound L r _ lr x`
-and `genHeapBijInv (g := g₁) (hb := hb₁) R` available. Test a separate
-inference rule for the common single-instance case before changing
-the classes. A direct switch to `semiOutParam` broke existing fixed-point
-and location-only uses in trial builds.
+[The Lean clients](Clients.lean) also distinguish heaps with identical
+types by supplying `g`. The [default heap tests](../SimulirisTest/BaseLogic/GenHeapBij.lean)
+reject a request combining types from incompatible instances.
+When applying a pointwise bound to further arguments, Lean needs time
+to choose an omitted order. Supply `leq` or use `have h := meet_left x y`
+before applying `h` to the points.
 
 ## Corrections already made
 

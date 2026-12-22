@@ -23,19 +23,19 @@ class AntiSymm {L : Type u} (eq r : L → L → Prop) : Prop where
 class IsEquivalence {L : Type u} (r : L → L → Prop) : Prop extends Equivalence r
 
 @[rocq_alias simuliris.playground.fixpoints.Lattice]
-class Lattice (L : Type u) (leq : outParam (L → L → Prop)) [HasEquiv.{_,0} L] where
-  sup : (L → Prop) → L
-  inf : (L → Prop) → L
-  sup_is_upper_bound (l : L) (A : L → Prop) : A l → leq l (sup A)
-  sup_is_least_upper_bound (l : L) (A : L → Prop) :
+class Lattice (L : Type u) (leq : semiOutParam (L → L → Prop)) [HasEquiv.{_,0} L] where
+  sup {leq} : (L → Prop) → L
+  inf {leq} : (L → Prop) → L
+  sup_is_upper_bound {leq} (l : L) (A : L → Prop) : A l → leq l (sup A)
+  sup_is_least_upper_bound {leq} (l : L) (A : L → Prop) :
     (∀ l', A l' → leq l' l) → leq (sup A) l
-  inf_is_lower_bound (l : L) (A : L → Prop) : A l → leq (inf A) l
-  inf_is_greatest_lower_bound (l : L) (A : L → Prop) :
+  inf_is_lower_bound {leq} (l : L) (A : L → Prop) : A l → leq (inf A) l
+  inf_is_greatest_lower_bound {leq} (l : L) (A : L → Prop) :
     (∀ l', A l' → leq l l') → leq l (inf A)
-  lattice_anti_symm : AntiSymm (· ≈ ·) leq
-  lattice_leq_proper : ∀ x x' y y', x ≈ x' → y ≈ y' → (leq x y ↔ leq x' y')
-  lattice_preorder : PreOrder leq
-  lattice_equivalence : IsEquivalence (L := L) (· ≈ ·)
+  lattice_anti_symm {leq} : AntiSymm (· ≈ ·) leq
+  lattice_leq_proper {leq} : ∀ x x' y y', x ≈ x' → y ≈ y' → (leq x y ↔ leq x' y')
+  lattice_preorder {leq} : PreOrder leq
+  lattice_equivalence {leq} : IsEquivalence (L := L) (· ≈ ·)
 
 attribute [rocq_alias simuliris.playground.fixpoints.Build_Lattice] Lattice.mk
 attribute [rocq_alias simuliris.playground.fixpoints.sup] Lattice.sup
@@ -49,6 +49,19 @@ attribute [rocq_alias simuliris.playground.fixpoints.lattice_leq_proper] Lattice
 attribute [rocq_alias simuliris.playground.fixpoints.lattice_preorder] Lattice.lattice_preorder
 attribute [rocq_alias simuliris.playground.fixpoints.lattice_equivalence] Lattice.lattice_equivalence
 open Lattice
+
+/-- With no order supplied, choose one by ordinary search for a lattice.
+Only this fallback can ignore the order. A specified `leq` can therefore
+select either of two lattices over a common carrier. -/
+class Lattice.Inferred (L : Type u) (leq : outParam (L → L → Prop)) [HasEquiv.{_,0} L] where
+  selected : Lattice L leq
+
+instance {L : Type u} {leq : L → L → Prop} [HasEquiv.{_,0} L] [lat : Lattice L leq] :
+    Lattice.Inferred L leq := ⟨lat⟩
+
+@[default_instance]
+abbrev Lattice.inferOrder {L : Type u} {leq : L → L → Prop} [HasEquiv.{_,0} L]
+    [h : Lattice.Inferred L leq] : Lattice L leq := h.selected
 
 @[rocq_alias simuliris.playground.fixpoints.Mono]
 class Mono {L : Type u} {leq : L → L → Prop} [HasEquiv.{_,0} L] [Lattice L leq]

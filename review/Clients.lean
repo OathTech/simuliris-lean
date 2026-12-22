@@ -76,12 +76,12 @@ variable {L : Type} [HasEquiv.{_,0} L] {r s : L → L → Prop}
     [lr : Lattice L r] [ls : Lattice L s]
 include lr ls
 
-example (x : L) : r x (@top L r _ lr) := by
-  fail_if_success have _ : Lattice L r := inferInstance
-  exact @top_upper_bound L r _ lr x
-
+example (x : L) : r x (top (leq := r)) := top_upper_bound (leq := r) x
 example (x : L) : s x (top (leq := s)) := top_upper_bound x
 
+example : (inferInstance : Lattice L r) = lr := rfl
+example : (inferInstance : Lattice L s) = ls := rfl
+example (P : L → Prop) : Lattice.sup (leq := r) P = lr.sup P := rfl
 end Orders
 
 section Heaps
@@ -90,12 +90,51 @@ variable {GF : BundledGFunctors}
     [g₁ : GenSimHeapGS Nat Nat Bool Bool GF] [hb₁ : GenHeapBijGS Nat Nat Bool Bool GF]
     [g₂ : GenSimHeapGS Nat Nat Nat Nat GF] [hb₂ : GenHeapBijGS Nat Nat Nat Nat GF]
 
-example (R : Bool → Bool → IProp GF) : IProp GF := by
-  fail_if_success exact genHeapBijInv (g := g₁) R
-  exact genHeapBijInv (g := g₁) (hb := hb₁) R
-
+example (R : Bool → Bool → IProp GF) : IProp GF := genHeapBijInv (g := g₁) R
 example (R : Nat → Nat → IProp GF) : IProp GF := genHeapBijInv (g := g₂) R
 
+example (R : Bool → Bool → IProp GF) :
+    genHeapBijInv (Lₜ := Nat) (Lₛ := Nat) R = genHeapBijInv (hb := hb₁) R := rfl
+example (R : Nat → Nat → IProp GF) :
+    genHeapBijInv (Lₜ := Nat) (Lₛ := Nat) R = genHeapBijInv (hb := hb₂) R := rfl
+example : (inferInstance : GenHeapBijGS Nat Nat Bool Bool GF) = hb₁ := rfl
+example : (inferInstance : GenHeapBijGS Nat Nat Nat Nat GF) = hb₂ := rfl
+example (t s : Nat) :
+    genHeapBijElem (g := g₁) t s = genHeapBijElem (hb := hb₁) t s := rfl
+example (t s : Nat) :
+    genHeapBijElem (Vₜ := Bool) (GF := GF) t s =
+      genHeapBijElem (Vₛ := Bool) (GF := GF) t s := rfl
 end Heaps
+
+section NamedHeaps
+open Iris
+variable {GF : BundledGFunctors}
+    [g₁ : GenSimHeapGS Nat Nat Nat Nat GF]
+    [hb₁ : GenHeapBijGS Nat Nat Nat Nat GF (g := g₁)]
+    [pre₁ : GenHeapBijGpreS Nat Nat Nat Nat GF (g := g₁)]
+    [g₂ : GenSimHeapGS Nat Nat Nat Nat GF]
+    [hb₂ : GenHeapBijGS Nat Nat Nat Nat GF (g := g₂)]
+    [pre₂ : GenHeapBijGpreS Nat Nat Nat Nat GF (g := g₂)]
+
+example : (inferInstance : GenHeapBijGS Nat Nat Nat Nat GF (g := g₁)) = hb₁ := rfl
+example : (inferInstance : GenHeapBijGS Nat Nat Nat Nat GF (g := g₂)) = hb₂ := rfl
+example : (inferInstance : GenHeapBijGpreS Nat Nat Nat Nat GF (g := g₁)) = pre₁ := rfl
+example : (inferInstance : GenHeapBijGpreS Nat Nat Nat Nat GF (g := g₂)) = pre₂ := rfl
+example (R : Nat → Nat → IProp GF) :
+    genHeapBijInv (g := g₁) R = genHeapBijInv (g := g₁) (hb := hb₁) R := rfl
+example (R : Nat → Nat → IProp GF) :
+    genHeapBijInv (g := g₂) R = genHeapBijInv (g := g₂) (hb := hb₂) R := rfl
+end NamedHeaps
+
+section PreUses
+open Iris Iris.Algebra
+variable {GF : BundledGFunctors}
+    [g : GenSimHeapGS Nat Nat Bool Nat GF]
+    [pre : GenHeapBijGpreS Nat Nat Bool Nat GF] [h : GenHeapBijGS Nat Nat Bool Nat GF]
+example : GenHeapBijGpreS.genHeapBijPreBijG (Lₜ := Nat) (Lₛ := Nat) (GF := GF) =
+    pre.genHeapBijPreBijG := rfl
+example : GenHeapBijGS.genHeapBijName (Lₜ := Nat) (Lₛ := Nat) (GF := GF) =
+    h.genHeapBijName := rfl
+end PreUses
 
 end Simuliris

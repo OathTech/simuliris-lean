@@ -31,6 +31,29 @@ example [GenHeapBijGS Ident Nat Bool Nat GF] (l : Ident) (i j : Nat) :
     ⊢ l ↔h i -∗ l ↔h j -∗ ⌜i = j⌝ :=
   genHeapBij_func l i j
 
+section Competing
+variable [g₁ : GenSimHeapGS Nat Nat Bool Bool GF] [hb₁ : GenHeapBijGS Nat Nat Bool Bool GF]
+    [g₂ : GenSimHeapGS Nat Nat Nat Nat GF] [hb₂ : GenHeapBijGS Nat Nat Nat Nat GF]
+
+example (R : Bool → Bool → IProp GF) :
+    genHeapBijInv (Lₜ := Nat) (Lₛ := Nat) R = genHeapBijInv (hb := hb₁) R := rfl
+
+example (R : Nat → Nat → IProp GF) :
+    genHeapBijInv (Lₜ := Nat) (Lₛ := Nat) R = genHeapBijInv (hb := hb₂) R := rfl
+
+example (x y : Nat) :
+    genHeapBijElem (Vₜ := Bool) (GF := GF) x y = genHeapBijElem (hb := hb₁) x y := by
+  fail_if_success have _ : IProp GF := genHeapBijElem (Vₜ := Nat) (Vₛ := Bool) x y
+  rfl
+
+example (x y : Nat) :
+    genHeapBijElem (Vₛ := Bool) (GF := GF) x y = genHeapBijElem (hb := hb₁) x y := rfl
+
+example (x y : Nat) :
+    Persistent (PROP := IProp GF) (genHeapBijElem (g := g₁) x y) := inferInstance
+
+end Competing
+
 #print axioms genHeapBij_agree
 #print axioms genHeapBij_func
 #print axioms genHeapBij_inj

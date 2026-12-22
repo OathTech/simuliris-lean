@@ -21,28 +21,85 @@ local stepindex Nat
 local bi (IProp GF)
 
 @[rocq_alias simuliris.base_logic.gen_heap_bij.gen_heap_bijGpreS]
-class GenHeapBijGpreS (Lₜ Lₛ : Type) (Vₜ Vₛ : outParam Type) (GF : BundledGFunctors)
+class GenHeapBijGpreS (Lₜ Lₛ : Type) (Vₜ Vₛ : semiOutParam Type) (GF : BundledGFunctors)
     [DecidableEq Lₛ] [Pos.Countable Lₛ] [Ord Lₛ] [Std.TransOrd Lₛ] [Std.LawfulEqOrd Lₛ]
     [DecidableEq Lₜ] [Pos.Countable Lₜ] [Ord Lₜ] [Std.TransOrd Lₜ] [Std.LawfulEqOrd Lₜ]
-    [outParam (GenSimHeapGS Lₜ Lₛ Vₜ Vₛ GF)] where
-  genHeapBijPreBijG : SetBijG GF Lₜ Lₛ (GSet (Lₜ × Lₛ))
+    [g : semiOutParam (GenSimHeapGS Lₜ Lₛ Vₜ Vₛ GF)] where
+  genHeapBijPreBijG {Vₜ Vₛ} : SetBijG GF Lₜ Lₛ (GSet (Lₜ × Lₛ))
 
 attribute [rocq_alias simuliris.base_logic.gen_heap_bij.GenHeapBijGPreS] GenHeapBijGpreS.mk
 attribute [rocq_alias simuliris.base_logic.gen_heap_bij.gen_heap_bij_pre_bijG] GenHeapBijGpreS.genHeapBijPreBijG
 attribute [reducible, instance] GenHeapBijGpreS.genHeapBijPreBijG
 
 @[rocq_alias simuliris.base_logic.gen_heap_bij.gen_heap_bijGS]
-class GenHeapBijGS (Lₜ Lₛ : Type) (Vₜ Vₛ : outParam Type) (GF : BundledGFunctors)
+class GenHeapBijGS (Lₜ Lₛ : Type) (Vₜ Vₛ : semiOutParam Type) (GF : BundledGFunctors)
     [DecidableEq Lₛ] [Pos.Countable Lₛ] [Ord Lₛ] [Std.TransOrd Lₛ] [Std.LawfulEqOrd Lₛ]
     [DecidableEq Lₜ] [Pos.Countable Lₜ] [Ord Lₜ] [Std.TransOrd Lₜ] [Std.LawfulEqOrd Lₜ]
-    [outParam (GenSimHeapGS Lₜ Lₛ Vₜ Vₛ GF)] where
-  genHeapBijBijG : SetBijG GF Lₜ Lₛ (GSet (Lₜ × Lₛ))
-  genHeapBijName : GName
+    [g : semiOutParam (GenSimHeapGS Lₜ Lₛ Vₜ Vₛ GF)] where
+  genHeapBijBijG {Vₜ Vₛ} : SetBijG GF Lₜ Lₛ (GSet (Lₜ × Lₛ))
+  genHeapBijName {Vₜ Vₛ} : GName
 
 attribute [rocq_alias simuliris.base_logic.gen_heap_bij.GenHeapBijGS] GenHeapBijGS.mk
 attribute [rocq_alias simuliris.base_logic.gen_heap_bij.gen_heap_bij_bijG] GenHeapBijGS.genHeapBijBijG
 attribute [rocq_alias simuliris.base_logic.gen_heap_bij.gen_heap_bij_name] GenHeapBijGS.genHeapBijName
 attribute [reducible, instance] GenHeapBijGS.genHeapBijBijG
+
+-- Locations alone leave the value types unknown. After ordinary search,
+-- pick the supplied type (target or source) as an input and infer the
+-- rest from a single bijection. A constant pick leaves both types free
+-- and runs last. Using outParam directly on the bijection classes would
+-- ignore even a fully specified pair of types when choosing an instance.
+section Inference
+variable (Lₜ Lₛ : Type) (Vₜ Vₛ : outParam Type) (GF : BundledGFunctors)
+    [DecidableEq Lₛ] [Pos.Countable Lₛ] [Ord Lₛ] [Std.TransOrd Lₛ] [Std.LawfulEqOrd Lₛ]
+    [DecidableEq Lₜ] [Pos.Countable Lₜ] [Ord Lₜ] [Std.TransOrd Lₜ] [Std.LawfulEqOrd Lₜ]
+    [g : outParam (GenSimHeapGS Lₜ Lₛ Vₜ Vₛ GF)]
+
+class GenHeapBijGpreS.Inferred (pick : Type → Type → Type) (known : Type) where
+  selected : GenHeapBijGpreS Lₜ Lₛ Vₜ Vₛ GF
+
+class GenHeapBijGS.Inferred (pick : Type → Type → Type) (known : Type) where
+  selected : GenHeapBijGS Lₜ Lₛ Vₜ Vₛ GF
+
+variable {Lₜ Lₛ Vₜ Vₛ GF g}
+
+instance {pick : Type → Type → Type} [hb : GenHeapBijGpreS Lₜ Lₛ Vₜ Vₛ GF (g := g)] :
+    GenHeapBijGpreS.Inferred Lₜ Lₛ Vₜ Vₛ GF pick (pick Vₜ Vₛ) (g := g) := ⟨hb⟩
+
+@[default_instance]
+abbrev GenHeapBijGpreS.inferSource
+    [h : GenHeapBijGpreS.Inferred Lₜ Lₛ Vₜ Vₛ GF (fun t _ => t) Vₜ (g := g)] :
+    GenHeapBijGpreS Lₜ Lₛ Vₜ Vₛ GF (g := g) := h.selected
+
+@[default_instance]
+abbrev GenHeapBijGpreS.inferTarget
+    [h : GenHeapBijGpreS.Inferred Lₜ Lₛ Vₜ Vₛ GF (fun _ s => s) Vₛ (g := g)] :
+    GenHeapBijGpreS Lₜ Lₛ Vₜ Vₛ GF (g := g) := h.selected
+
+@[default_instance low]
+abbrev GenHeapBijGpreS.inferValues
+    [h : GenHeapBijGpreS.Inferred Lₜ Lₛ Vₜ Vₛ GF (fun _ _ => Unit) Unit (g := g)] :
+    GenHeapBijGpreS Lₜ Lₛ Vₜ Vₛ GF (g := g) := h.selected
+
+instance {pick : Type → Type → Type} [hb : GenHeapBijGS Lₜ Lₛ Vₜ Vₛ GF (g := g)] :
+    GenHeapBijGS.Inferred Lₜ Lₛ Vₜ Vₛ GF pick (pick Vₜ Vₛ) (g := g) := ⟨hb⟩
+
+@[default_instance]
+abbrev GenHeapBijGS.inferSource
+    [h : GenHeapBijGS.Inferred Lₜ Lₛ Vₜ Vₛ GF (fun t _ => t) Vₜ (g := g)] :
+    GenHeapBijGS Lₜ Lₛ Vₜ Vₛ GF (g := g) := h.selected
+
+@[default_instance]
+abbrev GenHeapBijGS.inferTarget
+    [h : GenHeapBijGS.Inferred Lₜ Lₛ Vₜ Vₛ GF (fun _ s => s) Vₛ (g := g)] :
+    GenHeapBijGS Lₜ Lₛ Vₜ Vₛ GF (g := g) := h.selected
+
+@[default_instance low]
+abbrev GenHeapBijGS.inferValues
+    [h : GenHeapBijGS.Inferred Lₜ Lₛ Vₜ Vₛ GF (fun _ _ => Unit) Unit (g := g)] :
+    GenHeapBijGS Lₜ Lₛ Vₜ Vₛ GF (g := g) := h.selected
+
+end Inference
 
 variable {Lₜ Lₛ Vₜ Vₛ : Type} {GF : BundledGFunctors}
     [DecidableEq Lₛ] [Pos.Countable Lₛ] [Ord Lₛ] [Std.TransOrd Lₛ] [Std.LawfulEqOrd Lₛ]

@@ -72,5 +72,9 @@ Context {g2 : gen_sim_heapGS nat nat nat nat Σ}.
 Context {h2 : gen_heap_bijGS (L_t := nat) (L_s := nat) (V_t := nat) (V_s := nat) (Σ := Σ)}.
 Definition inv1 (R : bool → bool → iProp Σ) := gen_heap_bij_inv (L_t := nat) (L_s := nat) R.
 Definition inv2 (R : nat → nat → iProp Σ) := gen_heap_bij_inv (L_t := nat) (L_s := nat) R.
+Definition by_target (t s : nat) : iProp Σ := gen_heap_bij_elem (V_t := bool) t s.
+Definition by_source (t s : nat) : iProp Σ := gen_heap_bij_elem (V_s := bool) t s.
+Example same_elem t s : by_target t s = by_source t s.
+Proof. reflexivity. Qed.
 End TwoHeaps.
 End Heaps.

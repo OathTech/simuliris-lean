@@ -426,8 +426,10 @@ theorem simExpr_to_pool (P : Pool Λ) (h : SimExprAll P) : SimPool P := by
           simp only [Pool.tgt, List.getElem?_map, hl, Option.map_some, Option.some.injEq] at hj
           subst x
           rcases hall x' tf hstep with ⟨rfl, hpair⟩ | ⟨s', s'', ss, hf, hs, hlen, hsims⟩
-          · have ih := meet_left R (lfp (SimExprInner SimExpr)) x' s hpair
-            have hsim := (simExpr_unfold x' s).mpr (meet_right R (lfp (SimExprInner SimExpr)) x' s hpair)
+          · have left := meet_left R (lfp (SimExprInner SimExpr))
+            have right := meet_right R (lfp (SimExprInner SimExpr))
+            have ih := left x' s hpair
+            have hsim := (simExpr_unfold x' s).mpr (right x' s hpair)
             rw [List.append_nil] at hu
             apply localAll_stutter_source' i t x' s P O D' ts hu hl
             refine ih _ (simExprAll_insert _ _ _ _ ha hsim)

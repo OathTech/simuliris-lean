@@ -1691,9 +1691,14 @@ program and value arguments are available directly to clients.
   equivalence, which need not be equality. `IsEquivalence` adds
   instance search to Lean's `Equivalence`. `Mono` requires a known
   function. The bounds of the two-element equivalence classes give the
-  meet and join laws. The order is an `outParam`. With two orders
-  on the same type, pass the desired lattice explicitly, as in the
-  [competing instances example](review/Clients.lean#L73-L85).
+  meet and join laws. A `semiOutParam` lets a supplied relation select
+  the lattice, as in the [two-order client](review/Clients.lean).
+  If the order is omitted, `Lattice.inferOrder` uses the ordinary
+  instance for the carrier. Lean resolves this default at the end of
+  elaboration (exception 2). To apply a pointwise bound immediately
+  to its arguments, specify `leq` or bind the proof first, as in
+  [the fixed-point tests](SimulirisTest/Playground/Fixpoints.lean)
+  and the two projections of the induction step in `PureThreadpoolSim`.
 * Lines 94–224. The greatest construction takes the supremum of
   post-fixed points, the least takes the infimum of pre-fixed points.
   The parameterized rules use `mono_paco` and `mono_copaco`, the
@@ -1901,11 +1906,15 @@ program and value arguments are available directly to clients.
 * Lines 8–45 define the pre-instance, named instance, authority, elements
   and invariant over two independent key and value types. The ordered
   keys use the same countability and map convention as `gen_sim_heap.v`.
-  Exception 2 makes the value types and named heap evidence output
-  parameters for instance inference. Otherwise Lean cannot infer them
-  from the two locations in an element assertion. The underlying
-  parameters remain explicit on the classes, and a caller can supply
-  the exact instance with `(hb := ...)`. Open `Simuliris.GenHeapBij`
+  With explicit value types or heap evidence, `semiOutParam` preserves
+  the constraints in both classes. For a location-only assertion, each
+  class has a default that infers the value types and named heap
+  together from the available bijection (exception 2). If only one
+  value type is given, the first two defaults retain it in the search.
+  The [heap examples](review/Clients.lean) use two bijections on the
+  same locations and select between named heaps even with identical
+  value types. A caller can still give the exact instance with
+  `(g := ...)` and `(hb := ...)`. Open `Simuliris.GenHeapBij`
   for the generic `↔h`, separate from SimuLang's block and offset rule.
 * Lines 46–113 derive both uniqueness laws from agreement. Access uses
   membership and `bigSepS_delete` to open and restore a single pair.
