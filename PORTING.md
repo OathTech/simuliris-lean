@@ -2394,9 +2394,11 @@ program and value arguments are available directly to clients.
   `x` the first one introduced by the client.
   To model computation under program constructors, `log_rel` reduces
   transparent expression helpers, branch lists, binders and identifiers
-  before substitution. It stops at symbolic results. The nested `let`
-  client `variableGoal` would otherwise leave a substitution over
-  the call of `innerLet`.
+  before substitution. It stops at symbolic results and keeps
+  `Ident.ofString` intact. Reducing that spelling to the first
+  byte would prevent `iapply` from matching `newPlace_safe_reach`.
+  Without the helper reduction, the nested `let` client `variableGoal`
+  would leave a substitution over the call of `innerLet`.
   The tactic applies `genLogRel_subst` with poison for
   each variable, rewrites singleton substitutions, and proves the
   premises of `genLogRel_closed` by simplifying free variables before

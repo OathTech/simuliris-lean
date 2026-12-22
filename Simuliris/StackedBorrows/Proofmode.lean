@@ -794,7 +794,11 @@ def logRel : TacticM Unit := withMainContext do
     Meta.transform p (skipConstInApp := true) (pre := fun e => do
       let ty ← whnf (← inferType e)
       let elem ← if ty.isAppOf ``List then whnf ty.appArg! else pure ty
-      if ty.isAppOf ``List && elem.isConstOf ``UInt8 then return .done (← whnf e)
+      if ty.isAppOf ``List && elem.isConstOf ``UInt8 then
+        -- Keep the spelling used in rule statements for reducible IPM matching.
+        if e.isAppOf ``Simuliris.Ident.ofString then return .done e
+        if let some v ← unfoldDefinition? e then return .visit v
+        return .done e
       unless elem.isConstOf ``StackedBorrows.Expr || ty.isConstOf ``Simuliris.Binder do
         return .done e
       let v ← whnf e
