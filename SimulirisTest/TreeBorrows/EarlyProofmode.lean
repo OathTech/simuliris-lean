@@ -55,7 +55,12 @@ theorem underLet (π : ThreadId) :
   rw [(rrel_valueRel ..).to_eq]
   iapply valueRel_int
 
-theorem variableGoal : ⊢ logRel (GF := GF) tb(let: x := y in x) tb(y) := by
+private def innerName : Ident := Ident.ofString "x"
+private def innerBinder : Binder := .named innerName
+private def innerLet (e : Expr) : borLang.expr := tb(let: ~innerBinder := ~e in x)
+private def outerLet := tb(let: z := ~(innerLet tb(y)) in z)
+
+theorem variableGoal : ⊢ logRel (GF := GF) outerLet tb(y) := by
   log_rel
   iintro %r %s #H !> %π -
   sim_pures

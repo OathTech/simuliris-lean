@@ -57,7 +57,6 @@ def loopOpt : Expr :=
 
 @[rocq_alias simuliris.stacked_borrows.examples.coinductive.loop_opt1]
 theorem loop_opt1 : ⊢ logRel loopOpt loopUnopt := by
-  unfold loopOpt loopUnopt newPlace retagPlace
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

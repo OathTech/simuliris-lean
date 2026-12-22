@@ -46,7 +46,6 @@ def unprotSharedDeleteReadEscapedOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.unprotected.shared_delete_read_escaped.unprot_shared_delete_read_escaped]
 theorem unprotSharedDeleteReadEscaped : ⊢ logRel unprotSharedDeleteReadEscapedOpt unprotSharedDeleteReadEscapedUnopt := by
-  unfold unprotSharedDeleteReadEscapedOpt unprotSharedDeleteReadEscapedUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %ft %fs #Henv %rt %rs #Hrel !> %π -
   sim_pures

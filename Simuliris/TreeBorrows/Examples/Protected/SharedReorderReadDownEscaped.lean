@@ -48,7 +48,6 @@ def protSharedReorderReadDownEscapedOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_reorder_read_down_escaped.prot_shared_reorder_read_down_escaped]
 theorem protSharedReorderReadDownEscaped : ⊢ logRel protSharedReorderReadDownEscapedOpt protSharedReorderReadDownEscapedUnopt := by
-  unfold protSharedReorderReadDownEscapedOpt protSharedReorderReadDownEscapedUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

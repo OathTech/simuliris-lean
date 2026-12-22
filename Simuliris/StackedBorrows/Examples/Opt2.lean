@@ -53,7 +53,6 @@ def ex2Opt : Expr :=
 
 @[rocq_alias simuliris.stacked_borrows.examples.opt2.sim_opt2]
 theorem sim_opt2 : ⊢ logRel ex2Opt ex2Unopt := by
-  unfold ex2Opt ex2Unopt newPlace retagPlace
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures
@@ -190,7 +189,6 @@ def ex2Opt' : Expr :=
 
 @[rocq_alias simuliris.stacked_borrows.examples.opt2.sim_opt2']
 theorem sim_opt2' : ⊢ logRel ex2Opt' ex2Unopt' := by
-  unfold ex2Opt' ex2Unopt' newPlace retagPlace
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

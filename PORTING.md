@@ -2322,6 +2322,11 @@ program and value arguments are available directly to clients.
   shared prefixes and bytes outside UTF-8. In `twoVariableGoal` the
   traversal visits `y` before `x`, so reverting the variables makes
   `x` the first one introduced by the client.
+  To model computation under program constructors, `log_rel` reduces
+  transparent expression helpers, branch lists, binders and identifiers
+  before substitution. It stops at symbolic results. The nested `let`
+  client `variableGoal` would otherwise leave a substitution over
+  the call of `innerLet`.
   The tactic applies `genLogRel_subst` with poison for
   each variable, rewrites singleton substitutions, and proves the
   premises of `genLogRel_closed` by simplifying free variables before
@@ -2419,9 +2424,9 @@ program and value arguments are available directly to clients.
   the constant variant separately through `logRel_adequacy`.
   Nested lets in the examples need propositional reasoning after
   membership simplification at proofmode.v:617–628. The Lean tactic
-  uses `grind only` for the remaining logic. Unfolding the place
-  helpers before `log_rel` and exposing `ofResult` at `sim_call`
-  implement Rocq conversion (exception 2).
+  uses `grind only` for the remaining logic. The tactic computes
+  through the place helpers. Exposing `ofResult` at `sim_call`
+  implements Rocq conversion (exception 2).
 * Opt1_down lines 12–128. Moving the read after the call requires a
   function-entry retag. The protected target read uses the call map.
   The proof frees the local variable, removes protection over the
@@ -2759,8 +2764,11 @@ program and value arguments are available directly to clients.
 * Lines 187–283. The weak write and retag facts use
   `safe_implies_weaken`, the result variant uses inversion. The test
   synthesizes facts before comparing them to the expected type,
-  including the strong allocation, write and retag cases. It extracts
-  both stages of an effective retag under a source context.
+  including allocation, write and retag. At lines 253–258 the
+  default fact for allocation is `sz > 0`. The stronger rule at
+  cost 2 also supplies a tree lookup. It is available on request,
+  as in `examples/lib.v:72`. The test checks both choices and
+  extracts both stages of an effective retag under a source context.
 
 ## tree_borrows/tkmap_view.v
 
@@ -3139,8 +3147,9 @@ program and value arguments are available directly to clients.
   helpers and tactic forms use the same translation, with natural
   sizes in place expressions. The same exception 2 applies to
   environment interpretation and tactic syntax. Line 636 uses
-  the same string enumeration as Stacked Borrows line 623. The
-  closure proof uses the corresponding two cases
+  the same string enumeration as Stacked Borrows line 623. Both
+  tactics reduce transparent helpers inside expressions and case
+  branches before substitution. The closure proof uses the two cases
   of `freeVars_result` (parallel_subst.v:203–205). At
   examples/protected/shared_insert_read_coinductive.v:103–106, splitting
   the source result lets the proof compute the substitution on a place
@@ -3447,10 +3456,12 @@ program and value arguments are available directly to clients.
   proof uses strong allocation safety, constructs the memory
   and borrow steps and binds the let. Weak write safety yields
   the initializer length and the place alternative is impossible.
-  Both consequences are checked separately. Exception 2 at
-  line 10 uses a reducible abbreviation for binding the
-  allocation under substitution, as in the Stacked Borrows
-  examples.
+  Both consequences are checked separately. Exception 2 at lines
+  7 and 10. Both `sizeofScalar` and `newPlace` are reducible.
+  Iris-Lean's `iapply` must match the size to one in
+  `newPlace_safe_reach` (protected/mutable_reorder_read_down.v:56–57).
+  Binding the allocation under substitution needs `newPlace` to
+  reduce as in the Stacked Borrows examples.
 
 ## tree_borrows/examples/protected — read reordering and insertion
 

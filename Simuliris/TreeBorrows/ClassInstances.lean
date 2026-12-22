@@ -418,7 +418,7 @@ instance safe_implies_alloc (P : Prog) (σ : State) (sz : Nat) :
   prove_safe_implies
 
 @[rocq_alias simuliris.tree_borrows.class_instances.safe_implies_alloc_strong]
-instance (priority := 1050) safe_implies_alloc_strong (P : Prog) (σ : State) (sz : Nat) :
+instance (priority := default - 2) safe_implies_alloc_strong (P : Prog) (σ : State) (sz : Nat) :
     SafeImplies (Λ := borLang) (sz > 0 ∧ σ.strs[freshBlock σ.shp]? = none) P (.alloc sz) σ := by
   prove_safe_implies
 

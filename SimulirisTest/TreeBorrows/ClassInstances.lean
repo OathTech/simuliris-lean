@@ -58,8 +58,10 @@ example : SafeImplies (Λ := borLang) (v.length = T)
 example : SafeImplies (Λ := borLang) False P (.write (.val v) (.place l t T)) σ :=
   inferInstance
 
+example : SafeImplies (Λ := borLang) (T > 0) P (.alloc T) σ := by infer_fact
+
 example : SafeImplies (Λ := borLang) (T > 0 ∧ σ.strs[freshBlock σ.shp]? = none)
-    P (.alloc T) σ := by infer_fact
+    P (.alloc T) σ := inferInstance
 
 example : SafeImplies (Λ := borLang) ((∀ i : Nat, i < v.length → l +ₗ i ∈ GMap.dom σ.shp) ∧
     (TreesContain t σ.strs l.1 ∧

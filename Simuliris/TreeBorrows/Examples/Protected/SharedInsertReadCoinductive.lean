@@ -65,7 +65,6 @@ def unprotSharedInsertReadCoinductiveOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read_coinductive.unprot_shared_insert_read_coinductive]
 theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoinductiveOpt unprotSharedInsertReadCoinductiveUnopt := by
-  unfold unprotSharedInsertReadCoinductiveOpt unprotSharedInsertReadCoinductiveUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

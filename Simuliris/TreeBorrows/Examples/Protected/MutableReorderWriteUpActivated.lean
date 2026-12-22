@@ -49,7 +49,6 @@ def protMutableReorderWriteUpActivatedOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.mutable_reorder_write_up_activated.prot_mutable_reorder_write_up_activated]
 theorem protMutableReorderWriteUpActivated : ⊢ logRel protMutableReorderWriteUpActivatedOpt protMutableReorderWriteUpActivatedUnopt := by
-  unfold protMutableReorderWriteUpActivatedOpt protMutableReorderWriteUpActivatedUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

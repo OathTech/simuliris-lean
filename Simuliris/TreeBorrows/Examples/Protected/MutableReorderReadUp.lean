@@ -48,7 +48,6 @@ def protMutableReorderReadUpOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.mutable_reorder_read_up.prot_mutable_reorder_read_up]
 theorem protMutableReorderReadUp : ⊢ logRel protMutableReorderReadUpOpt protMutableReorderReadUpUnopt := by
-  unfold protMutableReorderReadUpOpt protMutableReorderReadUpUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

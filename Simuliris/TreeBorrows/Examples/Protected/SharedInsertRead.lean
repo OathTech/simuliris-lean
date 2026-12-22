@@ -49,7 +49,6 @@ def protSharedInsertReadOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read.prot_shared_insert_read]
 theorem protSharedInsertRead : ⊢ logRel protSharedInsertReadOpt protSharedInsertReadUnopt := by
-  unfold protSharedInsertReadOpt protSharedInsertReadUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

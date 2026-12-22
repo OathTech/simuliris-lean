@@ -53,7 +53,6 @@ def ex2DownOpt : Expr :=
 
 @[rocq_alias simuliris.stacked_borrows.examples.opt2_down.sim_opt2_down]
 theorem sim_opt2_down : ⊢ logRel ex2DownOpt ex2DownUnopt := by
-  unfold ex2DownOpt ex2DownUnopt newPlace retagPlace
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

@@ -57,7 +57,6 @@ def unprotSharedDeleteReadEscapedCoinductiveOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.unprotected.shared_delete_read_escaped_coinductive.unprot_shared_delete_read_escaped_coinductive]
 theorem unprotSharedDeleteReadEscapedCoinductive : ⊢ logRel unprotSharedDeleteReadEscapedCoinductiveOpt unprotSharedDeleteReadEscapedCoinductiveUnopt := by
-  unfold unprotSharedDeleteReadEscapedCoinductiveOpt unprotSharedDeleteReadEscapedCoinductiveUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures

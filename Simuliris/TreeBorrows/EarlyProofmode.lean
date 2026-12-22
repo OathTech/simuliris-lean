@@ -822,10 +822,20 @@ def logRel : TacticM Unit := withMainContext do
     let some e ← unfoldDefinition? goal | throwError "expected a logical relation"
     goal := e
   let args := goal.getAppArgs
-  let t := args[args.size - 2]!
-  let u := args[args.size - 1]!
-  let t := (← unfoldDefinition? t).getD t
-  let u := (← unfoldDefinition? u).getD u
+  -- Expose expression, branch and binder constructors for substitution.
+  -- Stop at identifiers (byte lists), symbolic results and scalar arguments.
+  let expose (p : Lean.Expr) : MetaM Lean.Expr :=
+    Meta.transform p (skipConstInApp := true) (pre := fun e => do
+      let ty ← whnf (← inferType e)
+      let elem ← if ty.isAppOf ``List then whnf ty.appArg! else pure ty
+      if ty.isAppOf ``List && elem.isConstOf ``UInt8 then return .done (← whnf e)
+      unless elem.isConstOf ``TreeBorrows.Expr || ty.isConstOf ``Simuliris.Binder do
+        return .done e
+      let v ← whnf e
+      unless ← isConstructorApp v do return .done e
+      return .continue (some v))
+  let t ← expose args[args.size - 2]!
+  let u ← expose args[args.size - 1]!
   goal := mkApp2 goal.appFn!.appFn! t u
   replaceMainGoal [← (← getMainGoal).change (IrisGoal.toExpr {g with e := _, goal})]
   logRelSubstL (← freeNames t u) do

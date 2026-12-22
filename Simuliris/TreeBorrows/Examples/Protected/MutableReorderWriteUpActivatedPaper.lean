@@ -51,7 +51,6 @@ def protMutableReorderWriteUpActivatedPaperOpt : Expr :=
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.mutable_reorder_write_up_activated_paper.prot_mutable_reorder_write_up_activated_paper]
 theorem protMutableReorderWriteUpActivatedPaper : ⊢ logRel protMutableReorderWriteUpActivatedPaperOpt protMutableReorderWriteUpActivatedPaperUnopt := by
-  unfold protMutableReorderWriteUpActivatedPaperOpt protMutableReorderWriteUpActivatedPaperUnopt newPlace retagPlace sizeofScalar
   log_rel
   iintro %ft %fs #Hf %rt %rs #Hrel %gt %gs #Hg !> %π -
   sim_pures

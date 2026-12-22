@@ -22,7 +22,7 @@ local stepindex Nat
 local bi (IProp GF)
 
 @[rocq_alias simuliris.tree_borrows.examples.lib.sizeof_scalar]
-def sizeofScalar : Nat := 1
+abbrev sizeofScalar : Nat := 1
 
 @[rocq_alias simuliris.tree_borrows.examples.lib.new_place]
 abbrev newPlace (sz : Nat) (v : Expr) : Expr :=
