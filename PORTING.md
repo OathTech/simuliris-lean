@@ -16,10 +16,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulation/language.v | Simulation.Language | thread_id_equiv |
 | simulation/fairness.v | Simulation.Fairness | fair_div_traditional_coind |
 | simulation/behavior.v | Simulation.Behavior | prog_ref_trans |
+| simulang/base.v | SimuLang.Base | big_sepL2_to_sepL_r |
+| simulang/locations.v | SimuLang.Locations | Loc_add |
 
-Four files complete. Whole-program refinement composes under the
-hypotheses below. The next file is `simulang/base.v`, beginning with
-`big_sepL2_exist`. The simulation construction and its adequacy remain open.
+Six files complete. Whole-program refinement composes under the
+hypotheses below. The next file is `simulang/lang.v`, beginning with
+`simp_lang.fname`. The simulation construction and its adequacy remain open.
 
 ## logic/satisfiable.v
 
@@ -180,3 +182,35 @@ All of these are Lean idioms (2).
 universally quantified propositions. This keeps transitivity in `Prop`
 while Lean's general `Trans` class is data in `Type`. The quantified
 program and value arguments are available directly to clients.
+
+## simulang/base.v and simulang/locations.v
+
+* Both paired-list lemmas in `base.v:6–25` induct on the first list
+  with the other list and predicate generalized. Witness collection
+  inverts the empty and cons cases, extracts the head and tail witnesses
+  separately and constructs their cons. Right projection retains the
+  length premise. Compare `heapbij.v:215–216` with the witness and
+  projection test in `SimulirisTest/SimuLang/Locations.lean`.
+* `locations.v:6–71` keeps the dynamic/global block sum, signed index,
+  countability through sums and products, both infinite instances,
+  constructor tests, injections and offset laws. The tests exercise
+  freshness and offsets together, used at `lang.v:704–724,1040–1050`.
+
+### Encoding differences
+
+* **Iris-Lean feature (4), base.v:6–25.** Both lemmas quantify over
+  `SI : sidx` upstream. `Iris/BI/BI.lean` at dd3afcc7 fixes the BI
+  to natural step indices. These two lemmas cannot instantiate another
+  index type. Their list element types and BI carrier remain independent.
+* **Lean idiom (2), locations.v:6–38.** `Pos.xH` is binary positive one.
+  `Std/Countable.lean` supplies the missing countability instances
+  for sums, products and bytes, with explicit decoding inverses.
+  Extensional maps order keys by positive codes. `Pos.Countable.lawfulEqOrd`
+  uses injectivity to show that this comparison recognizes exactly equal
+  keys. The representation of codes is local to Lean.
+* **Lean idiom (2), locations.v:31–38.** Iris-Lean's `InfiniteType`
+  supplies an injective enumeration. `Std/Infinite.lean` extends it with
+  stdpp's permutation-invariant fresh function, including the original
+  partial inverse construction, maximum fold for positives and product
+  embedding. `posBound_toNat` gives the maximum update law. `is_fresh`
+  proves the finite set version used by allocation.

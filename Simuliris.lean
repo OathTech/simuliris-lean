@@ -2,3 +2,4 @@ module
 
 public import Simuliris.Logic
 public import Simuliris.Simulation
+public import Simuliris.SimuLang
