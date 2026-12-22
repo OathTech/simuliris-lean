@@ -10,12 +10,11 @@ public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.GenLogRel
 public import Simuliris.StackedBorrows.TkmapView
 public import Simuliris.StackedBorrows.Defs
-public import Simuliris.StackedBorrows.StepsList
+public import Simuliris.StackedBorrows.StepsProgress
 public import Simuliris.Std.FiniteMapLookup
 public import Simuliris.Std.ListLookup
 
 import Simuliris.Simulation.Lifting
-import Simuliris.StackedBorrows.StepsProgress
 import Simuliris.StackedBorrows.StepsRetag
 
 /-! Ghost state, interpretation of borrows, and related scalars and results. -/

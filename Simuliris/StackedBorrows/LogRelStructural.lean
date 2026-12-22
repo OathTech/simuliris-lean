@@ -7,7 +7,6 @@ module
 
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
-public import Simuliris.Simulation.GenLogRel
 public import Simuliris.StackedBorrows.Proofmode
 public import Simuliris.StackedBorrows.Tactics
 public import Simuliris.StackedBorrows.PrimitiveLaws

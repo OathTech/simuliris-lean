@@ -13,7 +13,6 @@ public import Iris.ProofMode
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.Simulation.Language
-public import Simuliris.Simulation.GenLogRel
 public import Simuliris.TreeBorrows.Tactics
 public import Simuliris.TreeBorrows.Notation
 public import Simuliris.BaseLogic.GenSimHeap

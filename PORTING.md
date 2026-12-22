@@ -1841,6 +1841,11 @@ program and value arguments are available directly to clients.
 
 ## stacked_borrows/logical_state.v
 
+* **Lean idiom (2), imports at lines 4–14.** `StepsProgress` is a
+  public import here because `tagTaintedInterp_taggedSublist` exposes
+  `TaggedSublist` from `StepsList` in its type. A private import would
+  hide that name in Lean's module system. Both languages reach it
+  through `steps_progress` and `steps_wf`.
 * Lines 13–234 give the two classes, five-entry signature and state
   relations parameterized by an arbitrary scalar relation. As in the
   Rocq section, `stateRel` itself needs no ghost-state class. Its domain

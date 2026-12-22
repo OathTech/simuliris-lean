@@ -13,7 +13,6 @@ public import Iris.ProofMode
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.Simulation.Language
-public import Simuliris.Simulation.GenLogRel
 public import Simuliris.StackedBorrows.Tactics
 public import Simuliris.StackedBorrows.Notation
 public import Simuliris.StackedBorrows.PrimitiveLaws
