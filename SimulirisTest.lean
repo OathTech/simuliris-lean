@@ -40,3 +40,6 @@ import SimulirisTest.SimuLang.NaInv.Refl
 import SimulirisTest.SimuLang.NaInv.Adequacy
 import SimulirisTest.SimuLang.NaInv.ReadonlyRefl
 import SimulirisTest.SimuLang.NaInv.Examples.Paper
+import SimulirisTest.Playground.Fixpoints
+import SimulirisTest.Playground.Language
+import SimulirisTest.Playground.PureThreadpoolSim

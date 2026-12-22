@@ -54,9 +54,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/na_inv/adequacy.v | SimuLang.NaInv.Adequacy | log_rel_adequacy |
 | simulang/na_inv/readonly_refl.v | SimuLang.NaInv.ReadonlyRefl | readonly_log_rel_structural |
 | simulang/na_inv/examples/paper.v | SimuLang.NaInv.Examples.Paper | hoist_load_both_ctx |
+| playground/fixpoints.v | Playground.Fixpoints | gfp_mono |
+| playground/language.v | Playground.Language | fair_div_iff |
+| playground/pure_threadpool_sim.v | Playground.PureThreadpoolSim | sim_expr_all_preserves_fair_termination |
 
-Forty-two files complete, through both sets of paper examples.
-The next gap is `Lattice` in `playground/fixpoints.v`.
+Forty-five files complete through the playground's fair termination
+proof. Next is `val_rel_pure` in `simulang/examples/sum.v`.
 
 ## logic/satisfiable.v
 
@@ -1236,3 +1239,62 @@ program and value arguments are available directly to clients.
   `ex_2_1_ctx` and `load_na_ctx` using two different contexts and
   the same intermediate function. It discharges read-only syntax,
   context well-formedness and free-variable conditions separately.
+
+## playground/fixpoints.v
+
+* Lines 3–93. `Lattice` takes an explicit binary order and an independent
+  equivalence (`HasEquiv` at proposition level). `PreOrder` uses
+  `Std.IsPreorder` at that supplied relation. `AntiSymm` concludes
+  equivalence, which need not be equality. `IsEquivalence` adds
+  instance search to Lean's `Equivalence`. `Mono` requires a known
+  function. The bounds of the two-element equivalence classes give the
+  meet and join laws.
+* Lines 94–224. The greatest construction takes the supremum of
+  post-fixed points, the least takes the infimum of pre-fixed points.
+  The parameterized rules use `mono_paco` and `mono_copaco`, the
+  corresponding fixed-point laws and order compatibility. Lines 225–326
+  instantiate propositions and pointwise relations, carrying existential
+  image witnesses through the pointwise bounds. The last two lemmas
+  retain their asymmetric monotonicity hypotheses.
+* Exception 2 at the global instance and notation commands. The
+  proposition and function equivalences and the order notation are
+  scoped to `Simuliris.Playground` to avoid changing clients' use of
+  `≈`. No order is imposed on arbitrary Lean functions. The external
+  test separates the least and greatest solutions of one relation.
+
+## playground/language.v
+
+* Lines 6–229. A separate class uses a stateless step, decidable value
+  predicate and value exclusion. `PoolStep` uses a list split, then
+  `pool_step_iff` derives lookup and replacement. Active indices use
+  indexed pairing, filtering and projection. The fair trace requires
+  delay coverage at every step, including the empty trace.
+* Lines 230–342. Three native coinductive predicates capture single
+  steps, nonempty traces and rounds covering the active threads.
+  `fair_div_active_threads_steps` nests induction on a decreasing set
+  and the chosen thread's delay. Lines 343–564 build the counters
+  backwards, filter active threads and use the independence of each
+  visited index from its final delay. `Classical.indefiniteDescription`
+  supplies the trace witness as in the generic fairness development.
+  `fair_div_alt_inv` and the two coinductions give `fair_div_iff`.
+  The client checks a looping thread and a value with no successor.
+
+## playground/pure_threadpool_sim.v
+
+* Lines 11–179. `SimExpr` nests the two playground fixed points. The
+  inner relation allows only fork-free target stuttering. The matched
+  branch checks the no-fork prefix, equal lengths and zipped relation.
+  The introduction and inversion rules unfold those same fixed points.
+* Lines 180–474. `MustStep` carries the remaining obligations and
+  delays. The least fixed point permits completed pairs to be restored
+  using value preservation on each projection. `projected_lookup`
+  factors the repeated lookup argument, also used by `lookup_pool`.
+  Non-stuttering steps explicitly zip spawned threads.
+* Lines 475–755. `simExpr_to_pool` uses the greatest post-fixed point
+  rule, strict subset induction, `lfp_strong_ind` and delay induction.
+  The stuttering case projects both sides of the meet. The two step
+  cases in `simPool_unfold_fair_div` share the same prefix concatenation
+  argument, including `no_magic_values_steps`. The final result uses
+  `simExpr_to_pool`, pool-level preservation, coinduction on rounds
+  and the previous file's fairness equivalence. The client supplies a
+  self-loop with an actual divergence witness.
