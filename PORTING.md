@@ -133,9 +133,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/inv_accessors.v | TreeBorrows.InvAccessors | loc_controlled_dealloc_update |
 | tree_borrows/tree_access_laws.v | TreeBorrows.TreeAccessLaws | local_access_preserves_unchanged |
 | tree_borrows/tag_protected_laws.v | TreeBorrows.TagProtectedLaws | call_set_interp_mono |
+| tree_borrows/loc_controlled_laws.v | TreeBorrows.LocControlledLaws | bor_state_own_no_active_child |
+| tree_borrows/wishlist.v | TreeBorrows.Wishlist | reexports |
 
-One hundred and twenty-one files complete. The next gap is
-`loc_controlled_access_outside` in `tree_borrows/loc_controlled_laws.v`.
+One hundred and twenty-three files complete. The next gap is
+`call_is_active_mono` in `tree_borrows/trees_equal/trees_equal_initcall.v`.
 
 ## logic/satisfiable.v
 
@@ -2466,3 +2468,45 @@ program and value arguments are available directly to clients.
   at the imports) because its types occur in public signatures.
   Rocq imports the module without re-export. The extra Lean
   visibility does not change any premises.
+
+## tree_borrows/loc_controlled_laws.v and wishlist.v
+
+* Lines 12–355 preserve public and unique control outside the
+  access via reverse lookup and local control via forward lookup.
+  Self writes use the memory lookup cases. Invalidation of others
+  rules out the strict descendant via an immediate child.
+  At line 222 Rocq infers `A : Type` (check
+  `@loc_controlled_write_invalidates_others`), unlike the explicit
+  `A : Prop` at 1348. Exception 2 uses a Lean opaque constant
+  proved by false elimination with `A : Sort _` since Lean theorems
+  can only conclude propositions. Clients instantiate both
+  `False` and `Item`.
+* Lines 356–725 retain the unprotected, protected and optional
+  protector cases, the reborrow proof by child determination and
+  reverse lookup, then old and new lookups and relative positions
+  through insertion. The new tag cases distinguish the immediate
+  parent, distant ancestors and cousins.
+* Lines 726–1440 preserve control through reads and restricted
+  writes. `nonchildren_parent_other` factors the parent and cousin
+  argument common to public and unique tags.
+  `protected_unique_exclusion` shares the two exclusion proofs
+  with the disjunction of activation and a write.
+* Lines 1441–1870 use the split lookup for the protected access.
+  The two chains of helper lemmas lift well-formedness and control
+  over offsets, tag lists and blocks. The proof before call
+  removal uses both chains, `big_ext` and
+  `apply_within_trees_foldr`. The generic map fold at 1584 uses
+  the ordered-map and fold encoding described above. Exception 2
+  at 1613–1619 qualifies `LocControlledLaws.PS` and `setStrs`
+  since the section-local names occur in public statements.
+* Lines 1871–2354 establish allocation and sufficient conditions
+  for access. Both enabling proofs use `apply_access_success_condition`,
+  `mem_apply_range'_success_condition`, `immediate_sandwich` and
+  mutual ancestry. The remaining results supply the asymmetric
+  access premises and exclude ReservedIM and active children.
+  Clients derive copy and write steps as in steps_prot.v:49–54,
+  211–223. The nonempty read and explicit write lookup are distinct.
+* Exception 2 at imports 9–10 makes LogicalState and TreesEqualBase
+  public for their types in signatures. Wishlist has only exports.
+  Its client uses all three sets of laws in an end-call argument
+  with no other import.

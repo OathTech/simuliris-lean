@@ -26,3 +26,5 @@ public import Simuliris.TreeBorrows.TreesEqual.RandomLemmas
 public import Simuliris.TreeBorrows.InvAccessors
 public import Simuliris.TreeBorrows.TreeAccessLaws
 public import Simuliris.TreeBorrows.TagProtectedLaws
+public import Simuliris.TreeBorrows.LocControlledLaws
+public import Simuliris.TreeBorrows.Wishlist

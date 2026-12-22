@@ -119,3 +119,5 @@ import SimulirisTest.TreeBorrows.TreesEqual.RandomLemmas
 import SimulirisTest.TreeBorrows.InvAccessors
 import SimulirisTest.TreeBorrows.TreeAccessLaws
 import SimulirisTest.TreeBorrows.TagProtectedLaws
+import SimulirisTest.TreeBorrows.LocControlledLaws
+import SimulirisTest.TreeBorrows.Wishlist
