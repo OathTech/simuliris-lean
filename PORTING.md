@@ -86,9 +86,10 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/steps_retag.v | StackedBorrows.StepsRetag | retag_fn_entry_item_active |
 | stacked_borrows/steps_inv.v | StackedBorrows.StepsInv | head_alloc_inv |
 | stacked_borrows/class_instances.v | StackedBorrows.ClassInstances | safe_implies_retag_weak_result |
+| stacked_borrows/tkmap_view.v | StackedBorrows.TkmapView | tkmap_insert_big |
 
-Seventy-four files complete. The next gap is `tagKindR` in
-`stacked_borrows/tkmap_view.v`. The borrow logics, simulation rules,
+Seventy-five files complete. The next gap is `bor_stateGS` in
+`stacked_borrows/logical_state.v`. The borrow logics, simulation rules,
 adequacy proofs and examples remain open.
 
 ## logic/satisfiable.v
@@ -1705,3 +1706,40 @@ program and value arguments are available directly to clients.
   weakenings use `safe_implies_weaken`. As at steps_opt line 205,
   `retagInThread` obtains the strong conjunction via instance search
   and `pool_safe_implies` under a context.
+
+## stacked_borrows/tkmap_view.v
+
+* Lines 14–81 encode local, unique and public by the same nested
+  exclusive sums. Only the last branch uses unit with its duplicable
+  core. `tagKindO` supports arbitrary step indices. **Exception 4**
+  applies to the algebra and view proofs at lines 24–478. Iris-Lean's
+  Csum, Excl, Agree, Heap and View files at the pin use
+  `local stepindex Nat`. Other step-index types are lost there.
+* Lines 82–217 use the custom `tkmapViewRelRaw` on maps of pairs.
+  In particular, `tkmapViewRelRaw_mono` uses pointwise inclusion,
+  agreement and `tagKindR_incl_eq`. `IsViewRel.ofMonoInc` converts
+  Iris-Lean's order premise to inclusion and supplies its extra
+  left-projection law. The converse of `tkmapViewRel_exists` inducts
+  on the fragment with the absent-key invariant. Lean infers the
+  fragment UORA and the OFE, ORA and UORA of `TkmapView` directly.
+  The named structure abbreviations expose the same instances.
+* Lines 221–359 use Lean's non-expansiveness classes and congruence
+  in place of Rocq's Params and Proper machinery (exception 2). All
+  OFE equivalences are equality in Iris-Lean, including for the
+  separate `_L` statements. The direction-dependent `IsOp` instance
+  uses the scoped synthesis-order setting of Iris.HeapView. Lines
+  361–478 use the three frame-preserving view rules and disjoint
+  map induction for bulk allocation. Deletion and replacement require
+  an exclusive kind. `tkmap_view_make_public` is aborted at line 450
+  and the functor construction through line 563 is commented out.
+  Neither contributes a Lean rule.
+* Lines 566–812 use the same one-slot signature and two sealed
+  predicates. As for Iris-Lean's GhostMap, discrete values use
+  `DiscreteO` to avoid fixing the OFE of the user's type (exception 2).
+  `tkmapDiscrete_injective`, `fmap_injective` and the lookup, insertion,
+  deletion, union and big-operator laws transport the results to the
+  unwrapped map. Strong allocation uses `PredInfinite.exists_ge`.
+  The client `allocateLocalTag` uses empty allocation, local insertion
+  and lookup as in logical_state line 1342 and inv_accessors lines
+  186 and 246. Separate tests cover public duplication, local
+  non-persistence under instance search and the absent aborted rule.
