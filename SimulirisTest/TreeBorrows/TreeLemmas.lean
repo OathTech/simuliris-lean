@@ -4,6 +4,10 @@ import Simuliris.TreeBorrows.TreeLemmas
 
 namespace Simuliris.TreeBorrows.Test
 
+example (f : Nat → Bool) (g : Bool → String) (t : Tree Nat) :
+    mapNodes g (mapNodes f t) = mapNodes (g ∘ f) t :=
+  @mapNodes_compose Nat Bool String f g t
+
 theorem stepSuccess (o : Option Nat) (f g : Nat → Option Nat) (v : Nat)
     (h : some v = (o.bind f).bind g) :
     ∃ x y, o = some x ∧ f x = some y ∧ g y = some v := by

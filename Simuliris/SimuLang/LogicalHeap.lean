@@ -102,13 +102,14 @@ def heapPointstoDef (γ : HeapNames) (l : Loc) (st : LockState) (q : Qp) (v : Va
     (◯ (Iris.Std.PartialMap.singleton l ((q, toLockStateR st), toAgree v) : HeapUR))
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto_aux]
-opaque heapPointstoAux : Seal (@heapPointstoDef) := ⟨_, rfl⟩
+opaque heapPointstoAux (γ : HeapNames) : Seal (heapPointstoDef (GF := GF) γ) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto]
-def heapPointsto := @Seal.unseal _ _ heapPointstoAux
+def heapPointsto (γ : HeapNames) := (heapPointstoAux (GF := GF) γ).unseal
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto_eq]
-theorem heapPointsto_eq : @heapPointsto = @heapPointstoDef := heapPointstoAux.seal_eq
+theorem heapPointsto_eq (γ : HeapNames) : heapPointsto (GF := GF) γ = heapPointstoDef (GF := GF) γ :=
+  (heapPointstoAux (GF := GF) γ).seal_eq
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto_vec]
 def heapPointstoVec (γ : HeapNames) (l : Loc) (q : Qp) (vl : List Val) : IProp GF :=
@@ -124,13 +125,14 @@ def heapBlockSizeDef (γ : HeapNames) (l : Loc) (q : Qp) (n : Option Nat) : IPro
   iprop(∃ b, ⌜l = Loc.mk b 0⌝ ∗ ghost_map_elem γ.heapBlockSizeName (.own q) l n)
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_block_size_aux]
-opaque heapBlockSizeAux : Seal (@heapBlockSizeDef) := ⟨_, rfl⟩
+opaque heapBlockSizeAux (γ : HeapNames) : Seal (heapBlockSizeDef (GF := GF) γ) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_block_size]
-def heapBlockSize := @Seal.unseal _ _ heapBlockSizeAux
+def heapBlockSize (γ : HeapNames) := (heapBlockSizeAux (GF := GF) γ).unseal
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_block_size_eq]
-theorem heapBlockSize_eq : @heapBlockSize = @heapBlockSizeDef := heapBlockSizeAux.seal_eq
+theorem heapBlockSize_eq (γ : HeapNames) : heapBlockSize (GF := GF) γ = heapBlockSizeDef (GF := GF) γ :=
+  (heapBlockSizeAux (GF := GF) γ).seal_eq
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_freeable]
 def heapFreeable (γ : HeapNames) (l : Loc) (q : Qp) (n : Option Nat) : IProp GF :=
@@ -141,26 +143,28 @@ def heapGlobalsDef (γ : HeapNames) (gs : GSet Ident) : IProp GF :=
   iOwn (E := HeapG.heapGlobalsInG) γ.heapGlobalsName (toAgree (DiscreteO.mk gs))
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_globals_aux]
-opaque heapGlobalsAux : Seal (@heapGlobalsDef) := ⟨_, rfl⟩
+opaque heapGlobalsAux (γ : HeapNames) : Seal (heapGlobalsDef (GF := GF) γ) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_globals]
-def heapGlobals := @Seal.unseal _ _ heapGlobalsAux
+def heapGlobals (γ : HeapNames) := (heapGlobalsAux (GF := GF) γ).unseal
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_globals_eq]
-theorem heapGlobals_eq : @heapGlobals = @heapGlobalsDef := heapGlobalsAux.seal_eq
+theorem heapGlobals_eq (γ : HeapNames) : heapGlobals (GF := GF) γ = heapGlobalsDef (GF := GF) γ :=
+  (heapGlobalsAux (GF := GF) γ).seal_eq
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_global_def]
 def heapGlobalDef (γ : HeapNames) (g : Ident) : IProp GF :=
   iprop(∃ gs : GSet Ident, ⌜g ∈ gs⌝ ∗ heapGlobals γ gs)
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_global_aux]
-opaque heapGlobalAux : Seal (@heapGlobalDef) := ⟨_, rfl⟩
+opaque heapGlobalAux (γ : HeapNames) : Seal (heapGlobalDef (GF := GF) γ) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_global]
-def heapGlobal := @Seal.unseal _ _ heapGlobalAux
+def heapGlobal (γ : HeapNames) := (heapGlobalAux (GF := GF) γ).unseal
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_global_eq]
-theorem heapGlobal_eq : @heapGlobal = @heapGlobalDef := heapGlobalAux.seal_eq
+theorem heapGlobal_eq (γ : HeapNames) : heapGlobal (GF := GF) γ = heapGlobalDef (GF := GF) γ :=
+  (heapGlobalAux (GF := GF) γ).seal_eq
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_ctx]
 abbrev heapCtx (γ : HeapNames) (σ : State) : IProp GF :=

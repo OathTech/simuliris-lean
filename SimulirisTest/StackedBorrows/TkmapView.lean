@@ -17,6 +17,16 @@ example : TkmapG (GFunctors.bundle (tkmapSig PtrId Unit)) PtrId Unit := inferIns
 variable {GF : BundledGFunctors} [TkmapG GF PtrId Unit]
 local bi (IProp GF)
 
+example : tkmapAuth (GF := GF) (K := PtrId) (V := Unit) =
+    tkmapAuthDef (GF := GF) (K := PtrId) (V := Unit) := by
+  fail_if_success rfl
+  exact tkmapAuth_eq
+
+example : tkmapElem (GF := GF) (K := PtrId) (V := Unit) =
+    tkmapElemDef (GF := GF) (K := PtrId) (V := Unit) := by
+  fail_if_success rfl
+  exact tkmapElem_eq
+
 -- logical_state.v:1342, then the insert and lookup at inv_accessors.v:186,246.
 theorem allocateLocalTag (nt : PtrId) :
     ⊢ |==> ∃ γ, ∃ m : GMap PtrId (TagKind × Unit),

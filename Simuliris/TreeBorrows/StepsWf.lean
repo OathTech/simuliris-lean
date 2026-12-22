@@ -210,7 +210,11 @@ theorem preserve_tag_count_nonempty (hf : PreserveTreeTagCount fn) (ht : tr ≠ 
   apply (tree_empty_iff_count tr').mp
   exact ⟨t, by rwa [← hf _ _ _ he]⟩
 
-variable {trs trs' : Trees} {blk : Block} {p p' : Tag} {c c' : CallId}
+end
+
+section
+variable {trs trs' : Trees} {p p' : Tag} {c c' : CallId} {blk : Block}
+    {fn : Tree Item → Option (Tree Item)}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.apply_within_trees_wf]
 theorem apply_within_trees_wf (h : applyWithinTrees fn blk trs = some trs')
@@ -251,7 +255,8 @@ theorem apply_within_trees_compat (h : applyWithinTrees fn blk trs = some trs')
     exact ht _ (hw _ _ hx)
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_items_compat_next_not_containing]
-theorem tree_items_compat_next_not_containing (h : TreeContains tg tr)
+theorem tree_items_compat_next_not_containing {tg p : Tag} {tr : Tree Item} {c : CallId}
+    (h : TreeContains tg tr)
     (hw : TreeItemsCompatNexts tr p c) (hle : tg ≥ p) : False := by
   suffices ExistsNode (fun _ => False) tr from
     ((existsNode_eqv_existential _ _).mp this).elim fun _ h => h.2
@@ -339,6 +344,11 @@ theorem apply_within_trees_same_dom (h : applyWithinTrees fn blk trs = some trs'
   rw [Iris.Std.LawfulSet.mem_union, Iris.Std.LawfulSet.mem_singleton]
   exact ⟨Or.inr, fun hj => hj.elim (fun hj => by simp [hj, hl]) id⟩
 
+end
+
+section
+variable {C : CallIdSet} {trs : Trees} {tr : Tree Item}
+
 @[rocq_alias simuliris.tree_borrows.steps_wf.extend_trees_wf]
 theorem extend_trees_wf (blk : Block) (hw : WfTrees trs) (hw' : WfTree tr)
     (hnew : ∀ (b : Block) t tg, trs[b]? = some t → TreeContains tg tr → TreeContains tg t → False) :
@@ -357,7 +367,8 @@ theorem extend_trees_wf (blk : Block) (hw : WfTrees trs) (hw' : WfTree tr)
     · exact hw.2 _ _ _ _ _ hx' hy h₁ h₂
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.extend_trees_compat_nexts]
-theorem extend_trees_compat_nexts (blk : Block) (hw : TreesCompatNexts trs p c)
+theorem extend_trees_compat_nexts (blk : Block) {p : Tag} {c : CallId}
+    (hw : TreesCompatNexts trs p c)
     (ht : TreeItemsCompatNexts tr p c) : TreesCompatNexts (trs.insert blk tr) p c := by
   intro b x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -370,7 +381,7 @@ theorem delete_trees_wf (blk : Block) (hw : WfTrees trs) : WfTrees (trs.erase bl
     fun _ _ _ _ _ hx hy => hw.2 _ _ _ _ _ (lookup_erase_some.mp hx).2 (lookup_erase_some.mp hy).2⟩
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.delete_trees_compat_nexts]
-theorem delete_trees_compat_nexts (blk : Block) (hw : TreesCompatNexts trs p c) :
+theorem delete_trees_compat_nexts (blk : Block) {p : Tag} {c : CallId} (hw : TreesCompatNexts trs p c) :
     TreesCompatNexts (trs.erase blk) p c :=
   fun _ _ h => hw _ _ (lookup_erase_some.mp h).2
 
@@ -385,12 +396,12 @@ theorem delete_trees_parents_more_active (blk : Block) (hw : EachTreeParentsMore
   fun _ _ h => hw _ _ (lookup_erase_some.mp h).2
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.delete_trees_parents_not_disabled]
-theorem delete_trees_parents_not_disabled {C : CallIdSet} (blk : Block) (hw : EachTreeProtectedParentsNotDisabled C trs) :
+theorem delete_trees_parents_not_disabled (blk : Block) (hw : EachTreeProtectedParentsNotDisabled C trs) :
     EachTreeProtectedParentsNotDisabled C (trs.erase blk) :=
   fun _ _ h => hw _ _ (lookup_erase_some.mp h).2
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.delete_trees_no_active_cousins]
-theorem delete_trees_no_active_cousins {C : CallIdSet} (blk : Block) (hw : EachTreeNoActiveCousins C trs) :
+theorem delete_trees_no_active_cousins (blk : Block) (hw : EachTreeNoActiveCousins C trs) :
     EachTreeNoActiveCousins C (trs.erase blk) :=
   fun _ _ h => hw _ _ (lookup_erase_some.mp h).2
 
@@ -458,9 +469,11 @@ theorem deallocate_preserve_tree_tag_count (cids : CallIdSet) (tg : Tag) (r : Ra
   · contradiction
   · cases he; exact ⟨rfl, rfl, rfl⟩
 
+end
+
 @[rocq_alias simuliris.tree_borrows.steps_wf.create_child_preserve_nonempty]
 theorem create_child_preserve_nonempty {cids : CallIdSet} {oldt newt : Tag}
-    {pk : PointerKind} {im : InteriorMut} {rk : RetagKind} {cid : CallId}
+    {pk : PointerKind} {im : InteriorMut} {rk : RetagKind} {cid : CallId} {tr tr' : Tree Item}
     (h : createChild cids oldt newt pk im rk cid tr = some tr') (hne : tr ≠ .empty) :
     tr' ≠ .empty := by
   unfold createChild at h
@@ -470,10 +483,13 @@ theorem create_child_preserve_nonempty {cids : CallIdSet} {oldt newt : Tag}
   | empty => contradiction
   | branch data s c => rw [insertChildAt]; split <;> intro he <;> contradiction
 
-variable {tg : Tag} {fn : RelPos → Bool → LazyPermission → Option LazyPermission} {cids : CallIdSet} {accTg : Tag} {r : Range'}
+section
+variable {tr tr' tr0 : Tree Item} {tg : Tag}
+    {fn : RelPos → Bool → LazyPermission → Option LazyPermission}
+    {cids : CallIdSet} {accTg : Tag} {r : Range'}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_apply_access_same_count]
-theorem tree_apply_access_same_count {tr0 : Tree Item}
+theorem tree_apply_access_same_count
     (h : joinNodes (mapNodes (fun it : Item => itemApplyAccess fn cids (relDec tr0 accTg it.itag) r it)
       tr) = some tr') : treeCountTg tg tr = treeCountTg tg tr' :=
   joinmap_preserve_tree_tag_count (item_apply_access_preserves_metadata_dep
@@ -484,6 +500,12 @@ theorem tree_apply_access_preserve_unique (h : treeApplyAccess fn cids accTg r t
     TreeUnique tg tr ↔ TreeUnique tg tr' := by
   rw [TreeUnique, TreeUnique, tree_apply_access_same_count (tr0 := tr)
     (fn := fn) (cids := cids) (accTg := accTg) (r := r) h]
+
+end
+
+section
+variable {fn : RelPos → Bool → LazyPermission → Option LazyPermission}
+    {tr tr' : Tree Item} {cids : CallIdSet} {tg : Tag} {r : Range'}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_apply_access_wf]
 theorem tree_apply_access_wf (hw : WfTree tr) (h : treeApplyAccess fn cids tg r tr = some tr') :
@@ -562,6 +584,8 @@ theorem tree_apply_access_compat_nexts (hlazy : ∀ rp ip, PreservesLazyPermWf (
       | none => exact reach_reflexive _ _ rfl
     · exact hr k q (hsp.symm.trans hn)
 
+end
+
 @[rocq_alias simuliris.tree_borrows.steps_wf.join_map_id_identical]
 theorem join_map_id_identical (fn : Item → Option Item) (tr : Tree Item)
     (hf : ∀ it, ExistsNode (Eq it) tr → fn it = some it) : joinNodes (mapNodes fn tr) = some tr := by
@@ -573,7 +597,7 @@ theorem join_map_id_identical (fn : Item → Option Item) (tr : Tree Item)
       ihc (fun x h => hf x (.inr (.inr h))), Option.bind_some]
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.join_map_id_identical_or_fail]
-theorem join_map_id_identical_or_fail {fn : Item → Option Item}
+theorem join_map_id_identical_or_fail {fn : Item → Option Item} {tr tr' : Tree Item}
     (hf : ∀ it x, ExistsNode (Eq it) tr → fn it = some x → x = it)
     (h : joinNodes (mapNodes fn tr) = some tr') : tr = tr' := by
   induction tr generalizing tr' with
@@ -588,7 +612,7 @@ theorem join_map_id_identical_or_fail {fn : Item → Option Item}
     rw [ihs (fun y z h => hf y z (.inr (.inl h))) hs, ihc (fun y z h => hf y z (.inr (.inr h))) hc]
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.join_map_id_is_Some_identical]
-theorem join_map_id_isSome_identical {P : Item → Bool}
+theorem join_map_id_isSome_identical {P : Item → Bool} {tr tr' : Tree Item}
     (h : joinNodes (mapNodes (fun it => if P it then none else some it) tr) = some tr') :
     tr = tr' := by
   refine join_map_id_identical_or_fail ?_ h
@@ -596,6 +620,10 @@ theorem join_map_id_isSome_identical {P : Item → Bool}
   split at hx
   · contradiction
   · exact (Option.some.inj hx).symm
+
+section
+variable {b : Bool} {tr tr' : Tree Item} {acc : AccessKind} {cids : CallIdSet} {tg : Tag}
+    {r : Range'} {nxtp : Tag} {nxtc : CallId}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.memory_deallocate_wf]
 theorem memory_deallocate_wf (hw : WfTree tr) (h : memoryDeallocate cids tg r tr = some tr') :
@@ -613,8 +641,6 @@ theorem memory_deallocate_compat_nexts (hw : TreeItemsCompatNexts tr nxtp nxtc)
   have hm := tree_apply_access_compat_nexts (apply_access_perm_maybe_wf false .write)
     (apply_access_perm_maybe_reach false .write) hw ht
   rwa [← join_map_id_isSome_identical h]
-
-variable {b : Bool} {acc : AccessKind}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.memory_access_wf]
 theorem memory_access_wf (hw : WfTree tr)
@@ -697,7 +723,7 @@ theorem init_tree_nonempty {t : Tag} {off : Int} {sz : Nat} (tr : Tree Item)
   contradiction
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.init_tree_contains_only]
-theorem init_tree_contains_only {tg1 tg2 : Tag} {off : Int} {sz : Nat}
+theorem init_tree_contains_only {tg1 : Tag} {off : Int} {sz : Nat} {tg2 : Tag}
     (h : TreeContains tg1 (initTree tg2 off sz)) : tg1 = tg2 := by
   rcases h with he|h|h
   · exact he.symm
@@ -1533,7 +1559,11 @@ theorem freeMem_only_only_one_block (h : Mem) {l : Loc} (sz : Nat) {l2 : Loc}
   have hfst := congrArg Prod.fst he.symm
   exact hne hfst
 
-variable {blk : Block} {trs trs' : Trees}
+end
+
+section
+variable {b : Bool} {blk : Block} {trs trs' : Trees} {acc : AccessKind}
+    {cids : CallIdSet} {tg : Tag} {r : Range'}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.apply_within_trees_access_compat_parents_more_init]
 theorem apply_within_trees_access_compat_parents_more_init
@@ -1675,7 +1705,11 @@ theorem root_node_IsParentChild {it : Item} {tr2 : Tree Item} {tg : Tag} :
   · exact False.elim hs
   · exact exists_node_is_root_child _ _ _ _ hw hc
 
-variable {off : Int} {sz : Nat} {hp : Mem}
+end
+
+section
+variable {b : Bool} {acc : AccessKind} {cids : CallIdSet} {tg : Tag} {off : Int} {sz : Nat}
+    {tr tr' : Tree Item} {trs trs' : Trees} {blk : Block} {hp : Mem}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.memory_access_root_unaffected]
 theorem memory_access_root_unaffected (hw : WfTree tr)
@@ -2160,11 +2194,9 @@ theorem tree_access_all_protected_initialized_tag_count (C : CallIdSet) (cid : C
   generalize treeGetAllProtectedTagsInitializedLocs cid tr = s
   exact tree_access_many_helper_1 C (FoldCode.enumerate FoldCode.code s.toList) tr tr' tg
 
-section
-variable {tr tr' : Tree Item} {blk : Block} {hp : Mem}
-
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_root_compat_helper_2]
 theorem tree_access_many_root_compat_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap Int AccessKind)
+    {blk : Block} {hp : Mem} {tr tr' : Tree Item}
     (he : TreeContains tg tr) (hw : WfTree tr) (hp₀ : TreeRootCompatible tr blk hp)
     (h : mapFold (fun l acc (t : Option (Tree Item)) =>
       t.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some tr) L = some tr') :
@@ -2182,6 +2214,7 @@ theorem tree_access_many_root_compat_helper_2 (C : CallIdSet) (tg : Tag) (L : GM
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_root_compat_helper_1]
 theorem tree_access_many_root_compat_helper_1 (C : CallIdSet) (E : List (Tag × GMap Int AccessKind))
+    {blk : Block} {hp : Mem} {tr tr' : Tree Item}
     (he : ∀ tg x, (tg, x) ∈ E → TreeContains tg tr) (hw : WfTree tr) (hp₀ : TreeRootCompatible tr blk hp)
     (h : E.foldr (fun (tg, L) (t : Option (Tree Item)) => t.bind fun t₁ =>
       mapFold (fun l acc (t₂ : Option (Tree Item)) =>
@@ -2202,6 +2235,7 @@ theorem tree_access_many_root_compat_helper_1 (C : CallIdSet) (E : List (Tag × 
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_more_init_helper_2]
 theorem tree_access_many_more_init_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap Int AccessKind)
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : TreeContains tg tr) (hp₀ : ParentsMoreInit tr)
     (h : mapFold (fun l acc (t : Option (Tree Item)) =>
       t.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some tr) L = some tr') :
@@ -2221,6 +2255,7 @@ theorem tree_access_many_more_init_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_more_init_helper_1]
 theorem tree_access_many_more_init_helper_1 (C : CallIdSet) (E : List (Tag × GMap Int AccessKind))
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : ∀ tg x, (tg, x) ∈ E → TreeContains tg tr) (hp₀ : ParentsMoreInit tr)
     (h : E.foldr (fun (tg, L) (t : Option (Tree Item)) => t.bind fun t₁ =>
       mapFold (fun l acc (t₂ : Option (Tree Item)) =>
@@ -2243,6 +2278,7 @@ theorem tree_access_many_more_init_helper_1 (C : CallIdSet) (E : List (Tag × GM
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_more_active_helper_2]
 theorem tree_access_many_more_active_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap Int AccessKind)
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : TreeContains tg tr) (hp₀ : ParentsMoreActive tr)
     (h : mapFold (fun l acc (t : Option (Tree Item)) =>
       t.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some tr) L = some tr') :
@@ -2262,6 +2298,7 @@ theorem tree_access_many_more_active_helper_2 (C : CallIdSet) (tg : Tag) (L : GM
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_more_active_helper_1]
 theorem tree_access_many_more_active_helper_1 (C : CallIdSet) (E : List (Tag × GMap Int AccessKind))
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : ∀ tg x, (tg, x) ∈ E → TreeContains tg tr) (hp₀ : ParentsMoreActive tr)
     (h : E.foldr (fun (tg, L) (t : Option (Tree Item)) => t.bind fun t₁ =>
       mapFold (fun l acc (t₂ : Option (Tree Item)) =>
@@ -2284,6 +2321,7 @@ theorem tree_access_many_more_active_helper_1 (C : CallIdSet) (E : List (Tag × 
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_protected_not_disabled_helper_2]
 theorem tree_access_many_protected_not_disabled_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap Int AccessKind)
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : TreeContains tg tr)
     (hi : ParentsMoreInit tr) (hp₀ : ProtectedParentsNotDisabled C tr)
     (h : mapFold (fun l acc (t : Option (Tree Item)) =>
@@ -2308,6 +2346,7 @@ theorem tree_access_many_protected_not_disabled_helper_2 (C : CallIdSet) (tg : T
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_protected_not_disabled_helper_1]
 theorem tree_access_many_protected_not_disabled_helper_1 (C : CallIdSet) (E : List (Tag × GMap Int AccessKind))
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : ∀ tg x, (tg, x) ∈ E → TreeContains tg tr)
     (hi : ParentsMoreInit tr) (hp₀ : ProtectedParentsNotDisabled C tr)
     (h : E.foldr (fun (tg, L) (t : Option (Tree Item)) => t.bind fun t₁ =>
@@ -2332,6 +2371,7 @@ theorem tree_access_many_protected_not_disabled_helper_1 (C : CallIdSet) (E : Li
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_no_cousins_helper_2]
 theorem tree_access_many_no_cousins_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap Int AccessKind)
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : TreeContains tg tr) (hp₀ : NoActiveCousins C tr)
     (h : mapFold (fun l acc (t : Option (Tree Item)) =>
       t.bind (memoryAccessNonchildrenOnly acc C tg (l, 1))) (some tr) L = some tr') :
@@ -2351,6 +2391,7 @@ theorem tree_access_many_no_cousins_helper_2 (C : CallIdSet) (tg : Tag) (L : GMa
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_no_cousins_helper_1]
 theorem tree_access_many_no_cousins_helper_1 (C : CallIdSet) (E : List (Tag × GMap Int AccessKind))
+    {tr tr' : Tree Item}
     (hw : WfTree tr) (he : ∀ tg x, (tg, x) ∈ E → TreeContains tg tr) (hp₀ : NoActiveCousins C tr)
     (h : E.foldr (fun (tg, L) (t : Option (Tree Item)) => t.bind fun t₁ =>
       mapFold (fun l acc (t₂ : Option (Tree Item)) =>
@@ -2370,8 +2411,6 @@ theorem tree_access_many_no_cousins_helper_1 (C : CallIdSet) (E : List (Tag × G
       rw [← count_gt0_exists, ← hc _ _ _ ht, count_gt0_exists]
       exact he tg L (.head _)
     exact tree_access_many_no_cousins_helper_2 C tg L hw' he' hm h
-
-end
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.mem_enumerate_sat_elem_of]
 theorem mem_enumerate_sat_elem_of {X Y : Type _} (fn : X → Option Y) (k : Int) (vv : Y)
@@ -2575,7 +2614,7 @@ theorem tree_access_all_protected_initialized_compat_nexts (C : CallIdSet) (cid 
     (FoldCode.enumerate FoldCode.code (treeGetAllProtectedTagsInitializedLocs cid tr).toList) nxtp nxtc tr tr' hw
 
 section
-variable {C : CallIdSet} {trs trs' : Trees} {cid : CallId}
+variable {C : CallIdSet} {trs : Trees} {cid : CallId} {trs' : Trees}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.trees_access_all_protected_initialized_pointwise_1]
 theorem trees_access_all_protected_initialized_pointwise_1
@@ -2689,7 +2728,7 @@ theorem trees_access_all_protected_initialized_same_dom
     | none => rw [ho ht] at ht'; contradiction
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.trees_access_all_protected_initialized_contains]
-theorem trees_access_all_protected_initialized_contains {tg : Tag} {blk : Block}
+theorem trees_access_all_protected_initialized_contains {trs trs' : Trees} {tg : Tag} {blk : Block}
     (he : TreesContain tg trs blk) (h : treesAccessAllProtectedInitialized C cid trs = some trs') :
     TreesContain tg trs' blk := by
   unfold TreesContain TreesAtBlock at he ⊢
@@ -2800,7 +2839,7 @@ theorem insert_child_notfound (tr : Tree Item) (it : Item) (P : Item → Prop) [
     rw [insertChildAt, ite_eq_right h.1, ihs h.2.1, ihc h.2.2]
 
 section
-variable {cids : CallIdSet} {oldt nxtp : Tag} {pk : PointerKind} {im : InteriorMut}
+variable {blk : Block} {cids : CallIdSet} {oldt nxtp : Tag} {pk : PointerKind} {im : InteriorMut}
     {rk : RetagKind} {cid nxtc : CallId} {tro trn : Tree Item}
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.insert_child_wf]
@@ -2904,7 +2943,7 @@ theorem insert_child_parents_more_init
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.apply_within_trees_insert_child_parents_more_init]
 theorem apply_within_trees_insert_child_parents_more_init
-    {blk : Block} {trso trsn : Trees}
+    {trso trsn : Trees}
     (h : applyWithinTrees (createChild cids oldt nxtp pk im rk cid) blk trso = some trsn)
     (hp : EachTreeParentsMoreInit trso) (hwo : WfTrees trso) (hwn : WfTrees trsn)
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
@@ -2991,7 +3030,7 @@ theorem insert_child_parents_more_active
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.apply_within_trees_insert_child_parents_more_active]
 theorem apply_within_trees_insert_child_parents_more_active
-    {blk : Block} {trso trsn : Trees}
+    {trso trsn : Trees}
     (h : applyWithinTrees (createChild cids oldt nxtp pk im rk cid) blk trso = some trsn)
     (hp : EachTreeParentsMoreActive trso) (hwo : WfTrees trso) (hwn : WfTrees trsn)
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
@@ -3083,7 +3122,7 @@ theorem insert_child_protected_parents_not_disabled
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.apply_within_trees_insert_child_protected_parents_not_disabled]
 theorem apply_within_trees_insert_child_protected_parents_not_disabled
-    {blk : Block} {trso trsn : Trees}
+    {trso trsn : Trees}
     (h : applyWithinTrees (createChild cids oldt nxtp pk im rk cid) blk trso = some trsn)
     (hp : EachTreeProtectedParentsNotDisabled cids trso) (hwo : WfTrees trso) (hwn : WfTrees trsn)
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
@@ -3147,7 +3186,7 @@ theorem insert_child_no_active_cousins
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.apply_within_trees_insert_child_no_active_cousins]
 theorem apply_within_trees_insert_child_no_active_cousins
-    {blk : Block} {trso trsn : Trees}
+    {trso trsn : Trees}
     (h : applyWithinTrees (createChild cids oldt nxtp pk im rk cid) blk trso = some trsn)
     (hp : EachTreeNoActiveCousins cids trso) (hwo : WfTrees trso) (hwn : WfTrees trsn)
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
@@ -3260,7 +3299,8 @@ theorem create_child_tree_contains {blk' : Block} {tg : Tag} (he : TreesContain 
       exact he
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.retag_step_wf_inner]
-theorem retag_step_wf_inner {σ : State} {mid : Trees} (hw : StateWf σ)
+theorem retag_step_wf_inner {σ : State} {blk : Block} {ot : Tag} {pk : PointerKind} {im : InteriorMut}
+    {rk : RetagKind} {cid : CallId} {mid : Trees} (hw : StateWf σ)
     (he : TreesContain ot σ.strs blk) (hf : ¬TreesContain σ.snp σ.strs blk) (ha : cid ∈ σ.scs)
     (h : applyWithinTrees (createChild σ.scs ot σ.snp pk im rk cid) blk σ.strs = some mid) :
     StateWf ⟨σ.shp, mid, σ.scs, σ.snp.succ, σ.snc⟩ ∧ TreesContain σ.snp mid blk := by

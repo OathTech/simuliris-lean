@@ -86,7 +86,8 @@ theorem joinNodes_omap_comm (fn : X → Y) (tr : Tree (Option X)) :
     cases x <;> cases joinNodes s <;> cases joinNodes c <;> rfl
 
 @[rocq_alias simuliris.tree_borrows.tree_lemmas.map_nodes_compose]
-theorem mapNodes_compose {W : Type w} (fn : W → X) (fn' : X → Y) (tr : Tree W) :
+theorem mapNodes_compose {W : Type w} {X : Type u} {Y : Type v}
+    (fn : W → X) (fn' : X → Y) (tr : Tree W) :
     mapNodes fn' (mapNodes fn tr) = mapNodes (fn' ∘ fn) tr := by
   induction tr with
   | empty => rfl

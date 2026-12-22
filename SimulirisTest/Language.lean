@@ -37,6 +37,7 @@ section
 variable {SI : Type _} [SIdx SI]
 local stepindex SI
 
+example : @exprEquiv SI _ Λ = @exprO SI _ Λ := rfl
 example (n : SI) (e e' : Λ.expr) : e ≡{n}≡ e' ↔ e = e' := Iff.rfl
 example (n : SI) (i j : ThreadId) : i ≡{n}≡ j ↔ i = j := Iff.rfl
 end

@@ -70,12 +70,11 @@ attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_inG_source] Gen
 attribute [rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_inG_target] GenSimProgGS.genProgInGTarget
 attribute [reducible, instance] GenSimProgGS.genProgInGSource GenSimProgGS.genProgInGTarget
 
-variable {F C : Type} [DecidableEq F] [Pos.Countable F]
-    [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F]
-    {GF : BundledGFunctors}
-
 section Definitions
-variable {genProgName : GName} [hG : GenProgGSNamed F C GF genProgName]
+variable {F : Type} [DecidableEq F] [Pos.Countable F]
+    [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F]
+    {genProgName : GName} {C : Type} {GF : BundledGFunctors}
+    [hG : GenProgGSNamed F C GF genProgName]
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.has_prog]
 def hasProg (p : GMap F C) : IProp GF :=
@@ -87,18 +86,21 @@ def hasFunDef (fname : F) (K : C) : IProp GF :=
   iprop(∃ P : GMap F C, ⌜P[fname]? = some K⌝ ∗ hasProg (hG := hG) P)
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.has_fun_aux]
-opaque hasFunAux : Seal (@hasFunDef) := ⟨_, rfl⟩
+opaque hasFunAux : Seal (hasFunDef (hG := hG)) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.has_fun]
-def hasFun := @Seal.unseal _ _ hasFunAux
+def hasFun := (hasFunAux (hG := hG)).unseal
 
 @[rocq_alias simuliris.base_logic.gen_sim_prog.has_fun_eq]
-theorem hasFun_eq : @hasFun = @hasFunDef := hasFunAux.seal_eq
+theorem hasFun_eq : hasFun (hG := hG) = hasFunDef (hG := hG) :=
+  (hasFunAux (hG := hG)).seal_eq
 
 end Definitions
 
 section GenProg
-variable {genProgName : GName} [hG : GenProgGSNamed F C GF genProgName]
+variable {F C : Type} {genProgName : GName} {GF : BundledGFunctors}
+    [DecidableEq F] [Pos.Countable F] [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F]
+    [hG : GenProgGSNamed F C GF genProgName]
 
 local notation:65 f:66 " @ₚ " K:66 => hasFun (hG := hG) f K
 
@@ -168,8 +170,11 @@ theorem hasProg_all_funs (p : GMap F C) :
 
 end GenProg
 
+variable {F : Type} [DecidableEq F] [Pos.Countable F]
+    [Ord F] [Std.TransOrd F] [Std.LawfulEqOrd F] {GF : BundledGFunctors}
+
 @[rocq_alias simuliris.base_logic.gen_sim_prog.gen_prog_init_names]
-theorem genProg_init_names [pre : GenProgGpreS GF F C] (p : GMap F C) :
+theorem genProg_init_names {C : Type} [pre : GenProgGpreS GF F C] (p : GMap F C) :
     ⊢ |==> ∃ γp : GName, hasProg (hG := (⟨pre⟩ : GenProgGSNamed F C GF γp)) p := by
   imod iOwn_alloc (E := pre.genProgPreInG) (toAgree (GMap.fmap DiscreteO.mk p))
     Agree.toAgree_valid with ⟨%γ, #Hown⟩

@@ -38,11 +38,21 @@ local bi (IProp GF)
 
 example : @heapPointsto = @heapPointstoDef := by
   fail_if_success rfl
-  exact heapPointsto_eq
+  funext gf h names
+  exact @heapPointsto_eq gf h names
 
 example : @heapBlockSize = @heapBlockSizeDef := by
   fail_if_success rfl
-  exact heapBlockSize_eq
+  funext gf h names
+  exact @heapBlockSize_eq gf h names
+
+example : heapGlobals (GF := GF) γ = heapGlobalsDef (GF := GF) γ := by
+  fail_if_success rfl
+  exact heapGlobals_eq γ
+
+example : heapGlobal (GF := GF) γ = heapGlobalDef (GF := GF) γ := by
+  fail_if_success rfl
+  exact heapGlobal_eq γ
 
 -- A caller can split the cell independently of its position in the heap.
 example (l : Loc) (v : Val) (p q : Qp) :

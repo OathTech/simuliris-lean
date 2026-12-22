@@ -638,13 +638,15 @@ def tkmapAuthDef (γ : GName) (q : Qp) (m : GMap K (TagKind × V)) : IProp GF :=
   iOwn (E := TkmapG.tkmapInG (K := K) (V := V)) γ (tkmapViewAuth q (fmap tkmapDiscrete m))
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_auth_aux]
-opaque tkmapAuthAux : Seal (@tkmapAuthDef) := ⟨_, rfl⟩
+opaque tkmapAuthAux : Seal (tkmapAuthDef (GF := GF) (K := K) (V := V)) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_auth]
-def tkmapAuth := @Seal.unseal _ _ tkmapAuthAux
+def tkmapAuth := (tkmapAuthAux (GF := GF) (K := K) (V := V)).unseal
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_auth_eq]
-theorem tkmapAuth_eq : @tkmapAuth = @tkmapAuthDef := tkmapAuthAux.seal_eq
+theorem tkmapAuth_eq :
+    tkmapAuth (GF := GF) (K := K) (V := V) = tkmapAuthDef (GF := GF) (K := K) (V := V) :=
+  (tkmapAuthAux (GF := GF) (K := K) (V := V)).seal_eq
 
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_elem_def]
@@ -652,13 +654,15 @@ def tkmapElemDef (γ : GName) (k : K) (tk : TagKind) (v : V) : IProp GF :=
   iOwn (E := TkmapG.tkmapInG (K := K) (V := V)) γ (tkmapViewFrag k tk (DiscreteO.mk v))
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_elem_aux]
-opaque tkmapElemAux : Seal (@tkmapElemDef) := ⟨_, rfl⟩
+opaque tkmapElemAux : Seal (tkmapElemDef (GF := GF) (K := K) (V := V)) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_elem]
-def tkmapElem := @Seal.unseal _ _ tkmapElemAux
+def tkmapElem := (tkmapElemAux (GF := GF) (K := K) (V := V)).unseal
 
 @[rocq_alias simuliris.tree_borrows.tkmap_view.tkmap_elem_eq]
-theorem tkmapElem_eq : @tkmapElem = @tkmapElemDef := tkmapElemAux.seal_eq
+theorem tkmapElem_eq :
+    tkmapElem (GF := GF) (K := K) (V := V) = tkmapElemDef (GF := GF) (K := K) (V := V) :=
+  (tkmapElemAux (GF := GF) (K := K) (V := V)).seal_eq
 
 end Definitions
 

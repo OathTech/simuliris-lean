@@ -17,6 +17,16 @@ example : TkmapG (GFunctors.bundle (tkmapSig Tag Unit)) Tag Unit := inferInstanc
 variable {GF : BundledGFunctors} [TkmapG GF Tag Unit]
 local bi (IProp GF)
 
+example : tkmapAuth (GF := GF) (K := Tag) (V := Unit) =
+    tkmapAuthDef (GF := GF) (K := Tag) (V := Unit) := by
+  fail_if_success rfl
+  exact tkmapAuth_eq
+
+example : tkmapElem (GF := GF) (K := Tag) (V := Unit) =
+    tkmapElemDef (GF := GF) (K := Tag) (V := Unit) := by
+  fail_if_success rfl
+  exact tkmapElem_eq
+
 -- Empty allocation as in logical_state.v:1519, followed by local insertion and lookup.
 theorem allocateLocalTag (nt : Tag) :
     ⊢ |==> ∃ γ, ∃ m : GMap Tag (TagKind × Unit),

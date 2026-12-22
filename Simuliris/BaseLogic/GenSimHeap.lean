@@ -85,13 +85,14 @@ def pointstoDef (l : L) (dq : DFrac) (v : V) : IProp GF :=
   γh ↪◯MAP[l]{dq} v
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.pointsto_aux]
-opaque pointstoAux : Seal (@pointstoDef) := ⟨_, rfl⟩
+opaque pointstoAux : Seal (pointstoDef (hG := hG)) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.pointsto]
-def pointsto := @Seal.unseal _ _ pointstoAux
+def pointsto := (pointstoAux (hG := hG)).unseal
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.pointsto_unseal]
-theorem pointsto_unseal : @pointsto = @pointstoDef := pointstoAux.seal_eq
+theorem pointsto_unseal : pointsto (hG := hG) = pointstoDef (hG := hG) :=
+  (pointstoAux (hG := hG)).seal_eq
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta_token_def]
 def metaTokenDef (l : L) (E : CoPset) : IProp GF :=
@@ -99,13 +100,14 @@ def metaTokenDef (l : L) (E : CoPset) : IProp GF :=
     iOwn (E := hG.genHeapNamedGpreS.genHeapPreDataG) γ (ReservationMap.mkToken E))
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta_token_aux]
-opaque metaTokenAux : Seal (@metaTokenDef) := ⟨_, rfl⟩
+opaque metaTokenAux : Seal (metaTokenDef (hG := hG)) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta_token]
-def metaToken := @Seal.unseal _ _ metaTokenAux
+def metaToken := (metaTokenAux (hG := hG)).unseal
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta_token_unseal]
-theorem metaToken_unseal : @metaToken = @metaTokenDef := metaTokenAux.seal_eq
+theorem metaToken_unseal : metaToken (hG := hG) = metaTokenDef (hG := hG) :=
+  (metaTokenAux (hG := hG)).seal_eq
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta_def]
 def metaAtDef {A : Type} [DecidableEq A] [Pos.Countable A] (l : L) (N : Namespace) (x : A) : IProp GF :=
@@ -114,13 +116,14 @@ def metaAtDef {A : Type} [DecidableEq A] [Pos.Countable A] (l : L) (N : Namespac
       (.singleton (CoPset.pick (↑N)) (toAgree ⟨Pos.Countable.encode x⟩)))
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta_aux]
-opaque metaAtAux : Seal (@metaAtDef) := ⟨_, rfl⟩
+opaque metaAtAux : Seal (@metaAtDef L _ _ _ _ _ γh γm V GF hG) := ⟨_, rfl⟩
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta]
-def metaAt := @Seal.unseal _ _ metaAtAux
+def metaAt := @Seal.unseal _ _ (metaAtAux (hG := hG))
 
 @[rocq_alias simuliris.base_logic.gen_sim_heap.meta_unseal]
-theorem metaAt_unseal : @metaAt = @metaAtDef := metaAtAux.seal_eq
+theorem metaAt_unseal : @metaAt L _ _ _ _ _ γh γm V GF hG = @metaAtDef L _ _ _ _ _ γh γm V GF hG :=
+  (metaAtAux (hG := hG)).seal_eq
 
 end Definitions
 

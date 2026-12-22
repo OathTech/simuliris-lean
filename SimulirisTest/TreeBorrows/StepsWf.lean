@@ -5,6 +5,15 @@ import Simuliris.TreeBorrows.StepsWf
 namespace Simuliris.TreeBorrows.Test
 open BorLang
 
+-- Full applications also fix the order of inferred arguments.
+example (b : Bool) (t u : Tree Item) (k : AccessKind) (cs : CallIdSet) (tg : Tag) (r : Range') :
+    WfTree t → memoryAccessMaybeNonchildrenOnly b k cs tg r t = some u → WfTree u :=
+  @memory_access_wf b t u k cs tg r
+
+example (ts us : Trees) (blk : Block) (f : Tree Item → Option (Tree Item)) :
+    applyWithinTrees f blk ts = some us → PreserveTreeTagCount f → WfTrees ts → WfTrees us :=
+  @apply_within_trees_wf ts us blk f
+
 private theorem afterTwoSteps {P : Prog} {σ σ' : State} {e e' e'' : Expr} {fs gs : List Expr}
     (h₁ : BaseStep P e initState e' σ fs) (h₂ : BaseStep P e' σ e'' σ' gs) :
     StateWf σ' ∧ ∀ blk, ¬TreesContain σ'.snp σ'.strs blk := by
@@ -17,7 +26,7 @@ private theorem exitLookup {σ : State} {C : CallId} {ts : Trees}
     {b : Block} {tr : Tree Item} (ht : ts[b]? = some tr) :
     TreeRootCompatible tr b σ.shp ∧ ∃ t, σ.strs[b]? = some t ∧
       ∀ tg, treeCountTg tg t = treeCountTg tg tr := by
-  obtain ⟨t, ht₀, ha⟩ := trees_access_all_protected_initialized_backwards h _ _ ht
+  obtain ⟨t, ht₀, ha⟩ := @trees_access_all_protected_initialized_backwards σ.scs σ.strs C ts h _ _ ht
   exact ⟨(endcall_step_wf_inner hc h hw).rootsActive _ _ ht, t, ht₀, fun tg =>
     tree_access_all_protected_initialized_tag_count _ _ _ _ tg ha⟩
 

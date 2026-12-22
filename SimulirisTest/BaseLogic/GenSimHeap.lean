@@ -9,15 +9,18 @@ local stepindex Nat
 
 example : @pointsto = @pointstoDef := by
   fail_if_success rfl
-  exact pointsto_unseal
+  funext L _ _ _ _ _ γh γm V GF hG
+  exact @pointsto_unseal L _ _ _ _ _ γh γm V GF hG
 
 example : @Simuliris.metaToken = @metaTokenDef := by
   fail_if_success rfl
-  exact metaToken_unseal
+  funext L _ _ _ _ _ γh γm V GF hG
+  exact @metaToken_unseal L _ _ _ _ _ γh γm V GF hG
 
 example : @metaAt = @metaAtDef := by
   fail_if_success rfl
-  exact metaAt_unseal
+  funext L _ _ _ _ _ γh γm V GF hG
+  exact @metaAt_unseal L _ _ _ _ _ γh γm V GF hG
 
 section
 variable {GF : BundledGFunctors}

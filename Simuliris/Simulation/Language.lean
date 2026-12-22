@@ -1196,7 +1196,7 @@ local stepindex SI
 abbrev exprO {Λ : Language} : OFE Λ.expr := OFE.ofDiscrete Λ.expr
 
 @[rocq_alias simuliris.simulation.language.expr_equiv]
-instance exprEquiv : OFE Λ.expr := exprO (Λ := Λ)
+instance exprEquiv {Λ : Language} : OFE Λ.expr := exprO (Λ := Λ)
 
 instance exprDiscrete : OFE.Discrete Λ.expr := ⟨fun h => h⟩
 

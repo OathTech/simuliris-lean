@@ -9,11 +9,16 @@ local stepindex Nat
 
 example : @hasFun = @hasFunDef := by
   fail_if_success rfl
-  exact hasFun_eq
+  funext F _ _ _ _ _ name C GF hG
+  exact @hasFun_eq F _ _ _ _ _ name C GF hG
 
 section
 variable {GF : BundledGFunctors}
 local bi (IProp GF)
+
+example (name : GName) [gs : GenProgGSNamed Ident Func GF name] (p : GMap Ident Func) :
+    ⊢ hasProg (hG := gs) p -∗ hasProg (hG := gs) p -∗ ⌜p = p⌝ :=
+  @hasProg_agree Ident Func name GF _ _ _ _ _ gs p p
 
 -- Lookups from primitive_laws.v:560,573 use different names at the same type.
 private theorem twoLookups (gs : GenSimProgGS Ident Func Func GF)

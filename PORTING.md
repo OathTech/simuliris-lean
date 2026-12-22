@@ -8,6 +8,13 @@ include the package and file path to distinguish repeated local names.
 Review the stated assumptions, proof steps and consumer as well as the
 alias. The test modules contain usage checks, separate from port coverage.
 
+To inspect the full binder order, compare `Set Printing All.` followed
+by `Check @name.` in Rocq with `#check @name` in Lean. In particular,
+section variables appear before the local binders, even on opaque
+definitions. Lean uses implicit arguments for terms recovered by
+unification where the source proof uses `eapply` or `iApply`. The
+application with `@` exposes those arguments (exception 2).
+
 ## Coverage
 
 | Rocq file | Lean module under Simuliris | Last declaration |
@@ -280,7 +287,8 @@ All of these are Lean idioms (2).
   with instances on the original carriers. Iris-Lean uses equality for
   OFE equivalence. The instance on the natural-number abbreviation
   `ThreadId` is scoped to `Simuliris` to avoid changing unrelated clients.
-  Tests check both distance relations definitionally.
+  Tests check both distance relations definitionally and apply
+  `@exprEquiv` to the index structure before the language.
 
 ## simulation/fairness.v
 
@@ -870,9 +878,10 @@ program and value arguments are available directly to clients.
   is precisely the functor in `GhostMapG.elem`. The heap fractions
   use Iris-Lean's positive rationals and the ordinary additive CMRA
   of `Algebra/Numbers.lean:52–145`.
-* Lines 47–96 seal the four predicates at their entire type, including
-  the implicit instance parameters. `heapCtx` is transparent to proof
-  mode. The plain vector remains a definition. Lean has no counterpart
+* Lines 47–96 seal the four predicates after fixing the bundle, the
+  heap instance and the heap names. Each equation equates functions
+  on the remaining arguments. `heapCtx` is transparent to proof mode.
+  The plain vector remains a definition. Lean has no counterpart
   of the two Rocq `Params` hints for generalized rewriting. The unseal
   equalities and ordinary congruence serve this role (exception 2).
 * Lines 111–174 use the pointwise finite-map laws, then agreement
@@ -907,7 +916,11 @@ program and value arguments are available directly to clients.
   named class and paired class. In `GenSimProgGS` the names are ordered
   target then source, the memberships source then target. `hasProg` uses
   the whole map. `hasFunDef` hides a program behind an existential, pure
-  lookup and ownership. Only the latter predicate is sealed.
+  lookup and ownership. Only the latter predicate is sealed. The name
+  precedes the body type in the definitions section. In the rule
+  section both types precede the name, as in `Check @has_prog_agree.`
+  The test applies this rule with all arguments exposed and uses
+  `hasFun_eq` for each named membership.
 * Exception 2 at lines 10 and 39–44. Iris-Lean's discrete OFE wraps each
   function body in `DiscreteO`. `GMap.lookup_fmap` proves the pointwise
   lookup law and `GMap.fmap_injective` reflects equality using the
@@ -1040,7 +1053,9 @@ program and value arguments are available directly to clients.
   gives all four names and then the source and target memberships.
   Each heap interpretation existentially quantifies the metadata map
   with domain inclusion. `pointsto`, `metaToken` and `metaAt` retain
-  separate seals. Compare the distinct implicit orders with
+  separate seals at each named membership. The payload type and its
+  countability instance remain inside the function sealed by
+  `metaAtAux`. Compare the distinct implicit orders with
   `Set Printing All.` and `Check @pointsto.`, `Check @gen_heap_valid.`
   and `Check @gen_sim_heap_init.` in Rocq.
 * Exception 2 at lines 22–45 and 80–87. As for the program map, the
@@ -1832,7 +1847,8 @@ program and value arguments are available directly to clients.
   and the functor construction through line 563 is commented out.
   Neither contributes a Lean rule.
 * Lines 566–812 use the same one-slot signature and two sealed
-  predicates. As for Iris-Lean's GhostMap, discrete values use
+  predicates at each key type, value type and ghost instance.
+  As for Iris-Lean's GhostMap, discrete values use
   `DiscreteO` to avoid fixing the OFE of the user's type (exception 2).
   `tkmapDiscrete_injective`, `fmap_injective` and the lookup, insertion,
   deletion, union and big-operator laws transport the results to the
@@ -2182,7 +2198,9 @@ program and value arguments are available directly to clients.
   the input equation and leave the residual computation in `h`.
   The tests recover both intermediate values of a nested bind.
   Joining after mapping uses the two composition laws, the delay
-  equation and the join/map interchange.
+  equation and the join/map interchange. The client applies
+  `@mapNodes_compose` at three different types in domain,
+  intermediate and codomain order.
 * Lines 118–413. Separate inductions characterize success and failure,
   subtree and node quantifiers, insertion and transitivity. The
   branch equations in Lean expose definitional reductions to `rw`
@@ -2358,6 +2376,9 @@ program and value arguments are available directly to clients.
   use set-fold induction with unchanged lookups outside the processed
   set. End call obtains each pre-tree via the backwards lemma, then
   uses the individual preservation results and shrinking laws.
+  The test applies the backwards lemma to the call set and forest
+  before the call ID and resulting forest. It also checks the order
+  of both trees before the access kind in `@memory_access_wf`.
 * Lines 2714–end. Each insertion proof handles the fresh tag at the
   parent and child separately before using old determination and
   ancestry for surviving nodes. `retag_step_wf` invokes the insertion
@@ -2411,6 +2432,8 @@ program and value arguments are available directly to clients.
   no declaration.
 * Lines 572–837 retain separate sealed authority and elements. Each
   of the two updates unseals and applies the view update directly.
+  As for Stacked Borrows the unsealing equations take the type and
+  instance parameters before comparing the functions.
   The client inserts a reservation, activates it and uses
   `tkmap_update_strong` to publish it as at step_laws/steps_opt.v:50,
   then splits the public element.
