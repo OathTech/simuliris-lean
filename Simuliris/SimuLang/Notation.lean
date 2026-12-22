@@ -5,7 +5,7 @@ Port of simuliris/theories/simulang/notation.v at 669e5f6.
 
 The quotation and printing support adapts Iris/HeapLang/Notation.lean at dd3afcc7.
 Copyright (c) The Iris-Lean Contributors. Original author Michael Sammler.
-Released under Apache 2.0 as described in LICENSE.iris-lean.
+Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 The syntax categories, precedence, tuple nesting and constructors here are SimuLang's.
 -/
 module

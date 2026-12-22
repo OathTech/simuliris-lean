@@ -5,7 +5,7 @@ Port of simuliris/theories/tree_borrows/early_proofmode.v at 669e5f6.
 
 Environment handling adapts Iris/HeapLang/ProofMode.lean at dd3afcc7.
 Copyright (c) The Iris-Lean Contributors. Original authors Fernando Leal and Klaus Kraßnitzer.
-Released under Apache 2.0 as described in LICENSE.iris-lean.
+Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 -/
 module
 

@@ -2,7 +2,13 @@ name = "simuliris"
 version = "0.1.0"
 description = "Simuliris in Lean, a separation logic for verifying concurrent program optimizations"
 keywords = ["software-verification", "separation-logic", "concurrency"]
-licenseFiles = ["LICENSE", "LICENSE.iris", "LICENSE.stdpp", "LICENSE.iris-lean", "NOTICE.iris-lean"]
+licenseFiles = [
+  "LICENSE",
+  "third_party/iris/LICENSE",
+  "third_party/stdpp/LICENSE",
+  "third_party/iris-lean/LICENSE",
+  "third_party/iris-lean/NOTICE",
+]
 defaultTargets = ["Simuliris", "SimulirisTest"]
 testDriver = "SimulirisTest"
 

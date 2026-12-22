@@ -20,7 +20,7 @@ source and target. The metadata uses the same reservation map as Iris.
 
 The proof-mode adaptations follow Iris/BI/Lib/GenHeap.lean at dd3afcc7.
 Copyright (c) The Iris-Lean Contributors. Released under Apache 2.0 as
-described in LICENSE.iris-lean. -/
+described in third_party/iris-lean/LICENSE. -/
 
 @[expose] public section
 

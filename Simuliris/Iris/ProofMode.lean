@@ -1,6 +1,6 @@
 /-
 Copyright (c) The Iris-Lean Contributors
-Released under Apache 2.0 as described in LICENSE.iris-lean.
+Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 Adapted from Iris/HeapLang/ProofMode.lean:677–685 at dd3afcc7.
 Authors: Fernando Leal, Klaus Kraßnitzer
 -/

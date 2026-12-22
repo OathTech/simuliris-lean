@@ -1,6 +1,6 @@
 /-
 Copyright (c) Iris developers and contributors
-Released under the BSD 3-Clause license as described in LICENSE.iris.
+Released under the BSD 3-Clause license as described in third_party/iris/LICENSE.
 Adapted from iris/base_logic/lib/iprop.v:43–128 and own.v at 308f469e.
 -/
 module

@@ -1,6 +1,6 @@
 /-
 Copyright (c) std++ developers and contributors
-Released under the BSD 3-Clause license as described in LICENSE.stdpp.
+Released under the BSD 3-Clause license as described in third_party/stdpp/LICENSE.
 Adapted from stdpp/list.v and list_relations.v at 4bfcd9aa.
 -/
 module

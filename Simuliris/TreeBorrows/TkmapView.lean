@@ -26,7 +26,7 @@ development at https://gitlab.mpi-sws.org/iris/iris.
 The big-operator and discrete ownership proofs follow Iris-Lean's
 Algebra/HeapView.lean and Instances/Lib/GhostMap.lean at dd3afcc7.
 Copyright (c) The Iris-Lean Contributors. Released under Apache 2.0
-as described in LICENSE.iris-lean. -/
+as described in third_party/iris-lean/LICENSE. -/
 
 @[expose] public section
 

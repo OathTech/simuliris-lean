@@ -206,10 +206,10 @@ This port uses the [BSD 3-Clause license](LICENSE) of
 [upstream Simuliris](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9).
 Source headers identify code adapted from other projects.
 
-* Adaptations from [Iris](LICENSE.iris) and [std++](LICENSE.stdpp) also
-  use BSD 3-Clause. The upstream Iris license excludes its `docs/` and
-  `tex/` directories.
+* Adaptations from [Iris](third_party/iris/LICENSE) and
+  [std++](third_party/stdpp/LICENSE) also use BSD 3-Clause. The upstream
+  Iris license excludes its `docs/` and `tex/` directories.
 * Adaptations from Iris-Lean, including notation, tactics and proof rules,
-  retain their [Apache 2.0 license](LICENSE.iris-lean). The
-  [`copyright-notices` tag](https://github.com/leanprover-community/iris-lean/tree/copyright-notices)
-  referenced in the [notice](NOTICE.iris-lean) belongs to Iris-Lean.
+  retain their [Apache 2.0 license](third_party/iris-lean/LICENSE). The
+  [notice](third_party/iris-lean/NOTICE) refers to the Iris-Lean
+  [`copyright-notices` tag](https://github.com/leanprover-community/iris-lean/tree/copyright-notices).

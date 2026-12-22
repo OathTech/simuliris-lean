@@ -5,7 +5,7 @@ Port of simuliris/theories/simulang/tactics.v at 669e5f6.
 
 The context search adapts the Qq approach in Iris/HeapLang/Tactic.lean at dd3afcc7.
 Copyright (c) The Iris-Lean Contributors. Original authors Fernando Leal and Klaus Kraßnitzer.
-Released under Apache 2.0 as described in LICENSE.iris-lean.
+Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 -/
 module
 
