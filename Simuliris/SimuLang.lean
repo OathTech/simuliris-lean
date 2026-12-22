@@ -34,3 +34,7 @@ public import Simuliris.SimuLang.NaInv.Examples.DataRaces
 public import Simuliris.SimuLang.NaInv.Examples.RemoveAlloc
 public import Simuliris.SimuLang.NaInv.Examples.ProgramTransformationsInWeakMemoryModels
 public import Simuliris.SimuLang.NaInv.Examples.Derived
+public import Simuliris.SimuLang.SimpleInv.Examples.HeapTest
+public import Simuliris.SimuLang.SimpleInv.Examples.ReorderMalloc
+public import Simuliris.SimuLang.SimpleInv.Examples.While
+public import Simuliris.SimuLang.SimpleInv.Examples.Derived

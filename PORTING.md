@@ -62,9 +62,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/na_inv/examples/remove_alloc.v | SimuLang.NaInv.Examples.RemoveAlloc | remove_alloc_sim |
 | simulang/na_inv/examples/program_transformations_in_weak_memory_models.v | SimuLang.NaInv.Examples.ProgramTransformationsInWeakMemoryModels | R_RW_sim |
 | simulang/na_inv/examples/derived.v | SimuLang.NaInv.Examples.Derived | sim_exploit_release |
+| simulang/simple_inv/examples/heap_test.v | SimuLang.SimpleInv.Examples.HeapTest | bij_test.test_bij_free |
+| simulang/simple_inv/examples/reorder_malloc.v | SimuLang.SimpleInv.Examples.ReorderMalloc | alloc2_reorder_ctx |
+| simulang/simple_inv/examples/while.v | SimuLang.SimpleInv.Examples.While | loop_rec' |
+| simulang/simple_inv/examples/derived.v | SimuLang.SimpleInv.Examples.Derived | sim_free_public |
 
-Fifty files complete. Next is the `fix_bi` invariant in
-`simulang/simple_inv/examples/heap_test.v`.
+Fifty-four files complete. Next is `gen_heap_bijGpreS` in
+`base_logic/gen_heap_bij.v`.
 
 ## logic/satisfiable.v
 
@@ -1395,3 +1399,52 @@ program and value arguments are available directly to clients.
   original-state lookup in each reachability premise and the fraction
   selected by the collection entry on release. The client frames a
   load for an arbitrary collection and spends a size-two freeable token.
+
+## simulang/simple_inv/examples/heap_test.v
+
+* Lines 9–64 and 65–114 keep `FixBI` and `BijTest` distinct, with five
+  tests in the trivial setting and six with `SimpleGS`. Exception 2
+  scopes the trivial instances to `FixBI`, as for the tagged sums.
+  The first free-vector test spends different sizes. The insertion
+  proof supplies both size tokens and the private cells before
+  invoking the paired store. The last three exercise the tactics.
+
+## simulang/simple_inv/examples/reorder_malloc.v
+
+* Lines 11–56 allocate on the source first, use source safety to
+  classify the continuation, then cross the allocations at the two
+  calls to `sim_bij_insert`. The continuation receives a related pair
+  in the original argument order. The contextual corollary uses
+  `logRel_adequacy`. The client binds both initial values in its
+  context, leaving only the continuation parameter.
+
+## simulang/simple_inv/examples/while.v
+
+* Lines 11–105 retain a base literal argument to `loop_test` and
+  natural counters in the results. Both multiplication invariants
+  use integer subtraction after coercion, including when the current
+  counter exceeds the initial one. Each one-sided induction preserves
+  both cells and rewrites the accumulator using distributivity.
+  `mul_sim` matches a primitive multiplication while `mul_sim'`
+  starts from its value. Tests exercise both with seven and eight.
+* Lines 107–166 give the local source discrimination tactic, input loop,
+  recursive function and both coinductive comparisons. The tactic uses
+  the same proof-mode instance search as the general one but leaves
+  the safety fact as a premise. The two proofs use `sim_while_rec` and
+  `sim_rec_while` with the cell on opposite sides, matching external
+  calls before reestablishing the invariant.
+
+## simulang/simple_inv/examples/derived.v
+
+* Lines 24–225 give `safe_div_int_nonzero`, both expression and value
+  versions of binding and framing, coinduction and both families of
+  one-sided rules. The value rules use `sim_bind` and `sim_wand` from
+  the simulation library, the primed rules use their expression analogues.
+* Lines 226–310 preserve the explicit arguments, including the order
+  premise and thread ID in `target_store`, whose conclusion always
+  uses SC. A client applies it with the NA1 parameter and checks SC.
+  The source version concludes at its order parameter.
+* Lines 311–405 give both loop rules, globals, insertion, fork, calls
+  and public operations. As in the non-atomic file, the public store
+  and free postconditions repeat the target equality. A client frames
+  a load at an arbitrary order with the value rule.
