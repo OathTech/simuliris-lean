@@ -662,6 +662,11 @@ program and value arguments are available directly to clients.
   theorem. `SafeImplies` extracts a pure fact after passing from pool
   safety through the filled expression to the hole. `safe_reach_pure`
   inducts on the execution from its first step.
+  In lines 110–116 Rocq infers `Q : Type` in `@pool_safe_implies_app`.
+  The opaque Lean declaration accepts a continuation returning either
+  a proposition or data via `Q : Sort _`. This accounts for Rocq
+  cumulativity (exception 2). The lifting test instantiates it with
+  `Nat` and the non-atomic location proofs use propositions.
 * Lines 143–182 pass from a pure step under a context to the class law.
   As in the Rocq type of `@state_interp_pure_step`, this takes no BI
   update or affinity argument. The source and target induction proofs

@@ -131,8 +131,8 @@ theorem safe_reach_safe_implies (e : Λ.expr) (σ Φ) (P : Prog Λ) (φ : Prop)
   fun hs => h (hi.safeImplies hs) hs
 
 @[rocq_alias simuliris.simulation.lifting.pool_safe_implies_app]
-theorem pool_safe_implies_app (e : Λ.expr) (T : TPool Λ) (π : Nat) (K : Λ.ectx)
-    (σ) (P : Prog Λ) (φ Q : Prop) [hi : SafeImplies φ P e σ]
+opaque pool_safe_implies_app (e : Λ.expr) (T : TPool Λ) (π : Nat) (K : Λ.ectx)
+    (σ) (P : Prog Λ) (φ : Prop) (Q : Sort _) [hi : SafeImplies φ P e σ]
     (ht : T[π]? = some (K e)) (hsafe : PoolSafe P T σ) (h : φ → Q) : Q :=
   h (pool_safe_implies hsafe ht)
 

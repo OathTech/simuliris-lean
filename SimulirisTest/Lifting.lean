@@ -5,6 +5,12 @@ import Simuliris.SimuLang.ClassInstances
 
 open Iris Iris.BI Simuliris Simuliris.SimuLang Simuliris.SimuLang.SimpLang
 
+-- The result of the continuation in lifting.v:110 can be data.
+example {Λ : Language} (e : Λ.expr) (T : TPool Λ) (π : Nat) (K : Λ.ectx)
+    (σ) (P : Prog Λ) (φ : Prop) [SafeImplies φ P e σ]
+    (ht : T[π]? = some (K e)) (hsafe : PoolSafe P T σ) : Nat :=
+  pool_safe_implies_app e T π K σ P φ Nat ht hsafe (fun _ => 7)
+
 private abbrev unroll (c b : Expr) : Expr := .ite c (b ;; .while_ c b) (.val (.lit .unit))
 
 section
@@ -25,6 +31,7 @@ example (π : ThreadId) (bₜ bₛ cₜ cₛ : Expr) (inv : PROP) (Ψ : Expr →
 end
 
 #print axioms pure_step_nsteps_ctx
+#print axioms pool_safe_implies_app
 #print axioms safe_reach_pure
 #print axioms sourceRed_lift_pure
 #print axioms targetRed_lift_pure
