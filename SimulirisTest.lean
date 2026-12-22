@@ -28,3 +28,6 @@ import SimulirisTest.SimuLang.Heapbij
 import SimulirisTest.SimuLang.Globalbij
 import SimulirisTest.SimuLang.SimpleInv.Inv
 import SimulirisTest.SimuLang.Hoare
+import SimulirisTest.SimuLang.GenRefl
+import SimulirisTest.SimuLang.GenAdequacy
+import SimulirisTest.SimuLang.PureRefl

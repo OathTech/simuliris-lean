@@ -589,7 +589,7 @@ def evalExpr (e : Expr) (tac : Syntax) : TacticM (Expr × Expr) := do
 def exprSimp : TacticM (TSyntax `tactic) :=
   `(tactic| simp (config := { failIfUnchanged := false }) only
     [SimpLang.fill, List.foldl_cons, List.foldl_nil, flip, SimpLang.fillItem,
-      SimpLang.ofVal, applyFunc_mk, SimpLang.subst', id_eq, Int.reduceAdd, Int.reduceSub,
+      SimpLang.ofVal, applyFunc_mk, subst'_named, subst'_anon, id_eq, Int.reduceAdd, Int.reduceSub,
       Int.reduceMul, Int.reduceNeg, Int.reduceLT, Int.reduceLE, Int.reduceEq, decide_true,
       decide_false, Bool.not_true, Bool.not_false, Bool.and_true, Bool.and_false, Bool.or_true,
       Bool.or_false])

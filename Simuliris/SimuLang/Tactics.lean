@@ -473,6 +473,13 @@ end W
 theorem applyFunc_mk (x : Ident) (e : Expr) (v : Val) :
     SimpLang.applyFunc (x, e) v = SimpLang.subst x v e := rfl
 
+-- Reduce only a known binder. With a variable binder the head must
+-- stay visible for subst'_substMap in the let and match rules.
+theorem subst'_named (x : Ident) (v : Val) :
+    SimpLang.subst' (.named x) v = SimpLang.subst x v := rfl
+
+theorem subst'_anon (v : Val) : SimpLang.subst' .anon v = id := rfl
+
 theorem singleton_toList (x : Ident) (v : Val) :
     ((∅ : GMap Ident Val).insert x v).toList = [(x, v)] := rfl
 
@@ -512,7 +519,8 @@ private meta def simplifySubstAt (g : MVarId) (goal redex : Lean.Expr) : TacticM
 @[rocq_alias simuliris.simulang.tactics.simpl_subst]
 meta def simplSubst : TacticM Unit := withMainContext do
   let pre ← run (← getMainGoal) do
-    evalTactic (← `(tactic| simp (config := { failIfUnchanged := false }) only [applyFunc_mk, SimpLang.subst', id_eq]))
+    evalTactic (← `(tactic| simp (config := { failIfUnchanged := false }) only
+      [applyFunc_mk, subst'_named, subst'_anon, id_eq]))
   let [g] := pre | replaceMainGoal pre
   let mut g := g
   repeat

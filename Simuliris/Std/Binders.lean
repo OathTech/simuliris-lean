@@ -62,6 +62,12 @@ theorem binderDelete_insert (b : Binder) (s : Ident) (x : A) (m : GMap Ident A)
   | anon => rfl
   | named t => exact GMap.erase_insert_ne m s t x (fun he => h (congrArg Binder.named he.symm))
 
+theorem binderInsert_fmap {B : Type _} (f : A → B) (x : A) (b : Binder) (m : GMap Ident A) :
+    fmap f (binderInsert b x m) = binderInsert b (f x) (fmap f m) := by
+  cases b with
+  | anon => rfl
+  | named s => exact fmap_insert f m s x
+
 theorem binderDelete_erase (b : Binder) (s : Ident) (m : GMap Ident A) :
     binderDelete b (m.erase s) = (binderDelete b m).erase s := by
   cases b with

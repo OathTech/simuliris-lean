@@ -17,3 +17,6 @@ public import Simuliris.SimuLang.Heapbij
 public import Simuliris.SimuLang.Globalbij
 public import Simuliris.SimuLang.SimpleInv.Inv
 public import Simuliris.SimuLang.Hoare
+public import Simuliris.SimuLang.GenRefl
+public import Simuliris.SimuLang.GenAdequacy
+public import Simuliris.SimuLang.PureRefl

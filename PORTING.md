@@ -42,10 +42,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/globalbij.v | SimuLang.Globalbij | log_rel_global_var |
 | simulang/simple_inv/inv.v | SimuLang.SimpleInv.Inv | sim_free |
 | simulang/hoare.v | SimuLang.Hoare | source triple notation |
+| simulang/gen_refl.v | SimuLang.GenRefl | log_rel_val |
+| simulang/gen_adequacy.v | SimuLang.GenAdequacy | simplang_adequacy |
+| simulang/pure_refl.v | SimuLang.PureRefl | pure_log_rel_structural |
 
-Thirty files complete through the simple invariant's rules and Hoare
-notation. The next declaration is `gen_log_rel_func` in `simulang/gen_refl.v`.
-Concrete reflexivity, adequacy and the paper clients remain open.
+Thirty-three files complete through the generic SimuLang adequacy theorem
+and pure structural closure. The next declaration is
+`simple_log_rel_structural` in `simulang/simple_inv/refl.v`.
 
 ## logic/satisfiable.v
 
@@ -1007,3 +1010,52 @@ program and value arguments are available directly to clients.
   input order, direction markers and BI parsing inside both delimiters.
   The tests include the base argument of
   `simple_inv/examples/derived.v:73–77` and both one-sided base rules.
+
+## simulang/gen_refl.v
+
+* Lines 11–67. Function relatedness uses the stated external relation
+  in both directions, `sim_wand` and `genLogRel_singleton`.
+  Well-formed values exclude literal locations. The local non-value
+  lemma unfolds call classification. Unboxedness uses the source
+  discriminators a second time inside either injection.
+* Lines 68–161. `smart_sim_bind` combines `sim_bind` with `sim_wand`.
+  The variable uses lookup and both projections. Let weakens the
+  substitution, relates the bound values and extends the substitution
+  under the binder. The std++ `binder_insert_fmap` counterpart in
+  `Std/Binders.lean` follows the same binder split. Simplification keeps
+  `subst'` intact at an unknown binder so `subst'_substMap` still applies.
+  Calls and binary operations bind the right argument first. Nonzero
+  divisors come from source safety. Equality uses unboxedness, then
+  functionality and injectivity. Offsets use the offset law.
+* Lines 162–297. Conditional and loop tests discriminate the source and
+  then the related target. The loop uses `sim_while_while` with the thread
+  assertion as invariant. Pairs, projections and injections use the
+  corresponding value cases. Each match branch separately performs
+  substitution under its selected binder. The variable, unary operator
+  and two projections drop the persistence hypothesis as upstream.
+* Lines 298–396. Fork and each heap operation take an explicit simulation
+  rule for an arbitrary postcondition. The store premise quantifies the
+  source value first. The final rule lifts related values. See the generic
+  tests for nonpersistent locations, binders and a comparison after a load,
+  and the use of these premises in `simple_inv/refl.v:19–47`.
+
+## simulang/gen_adequacy.v
+
+* Lines 7–15. `genValRel_obs` inducts on the target, splits on the
+  source and combines both observations for a pair. Only the
+  location/location case forgets the literal identity.
+* Lines 17–51. `simpLang_adequacy` uses `slsls_adequacy` at `isat` and
+  `sat_mono`. It opens the common initialization, calls `sheap_init`,
+  then gets the invariant and location relation from the premise.
+  `bigSepM_sep_eq` assembles both heaps' cells and size tokens.
+  Only after the second update does the proof supply the simulation
+  instance and obtain the observation from the external relation.
+  Compare the instantiation in `simple_inv/adequacy.v:22–46`.
+
+## simulang/pure_refl.v
+
+* Lines 16–55. `pureExprHeadWf` and `pure_logRel_structural` cover the
+  same fourteen heads, eliminating unequal heads before splitting the
+  paired list of subproofs. Globals require the containment premise.
+  The test applies `genLogRel_refl` to a pair containing a global and
+  rules out literal locations, loads and calls at the head.
