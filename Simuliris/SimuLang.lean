@@ -20,3 +20,6 @@ public import Simuliris.SimuLang.Hoare
 public import Simuliris.SimuLang.GenRefl
 public import Simuliris.SimuLang.GenAdequacy
 public import Simuliris.SimuLang.PureRefl
+public import Simuliris.SimuLang.SimpleInv.Refl
+public import Simuliris.SimuLang.SimpleInv.Adequacy
+public import Simuliris.SimuLang.SimpleInv.Examples.Paper

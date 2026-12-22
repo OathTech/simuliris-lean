@@ -31,3 +31,6 @@ import SimulirisTest.SimuLang.Hoare
 import SimulirisTest.SimuLang.GenRefl
 import SimulirisTest.SimuLang.GenAdequacy
 import SimulirisTest.SimuLang.PureRefl
+import SimulirisTest.SimuLang.SimpleInv.Refl
+import SimulirisTest.SimuLang.SimpleInv.Adequacy
+import SimulirisTest.SimuLang.SimpleInv.Examples.Paper

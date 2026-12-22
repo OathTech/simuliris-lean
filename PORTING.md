@@ -45,10 +45,15 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/gen_refl.v | SimuLang.GenRefl | log_rel_val |
 | simulang/gen_adequacy.v | SimuLang.GenAdequacy | simplang_adequacy |
 | simulang/pure_refl.v | SimuLang.PureRefl | pure_log_rel_structural |
+| simulang/simple_inv/refl.v | SimuLang.SimpleInv.Refl | log_rel_func |
+| simulang/simple_inv/adequacy.v | SimuLang.SimpleInv.Adequacy | log_rel_adequacy |
+| simulang/simple_inv/examples/paper.v | SimuLang.SimpleInv.Examples.Paper | ex_2_4_ctx |
 
-Thirty-three files complete through the generic SimuLang adequacy theorem
-and pure structural closure. The next declaration is
-`simple_log_rel_structural` in `simulang/simple_inv/refl.v`.
+Thirty-six files complete through `ex_2_4_ctx`. The first paper client
+milestone includes all five quadruples, logical relations and closed
+contextual refinements. The next declaration is `safe_reach_store` in
+`simulang/na_inv/na_locs.v`. The non-atomic invariant, other clients
+and both borrow developments remain open.
 
 ## logic/satisfiable.v
 
@@ -1059,3 +1064,54 @@ program and value arguments are available directly to clients.
   paired list of subproofs. Globals require the containment premise.
   The test applies `genLogRel_refl` to a pair containing a global and
   rules out literal locations, loads and calls at the head.
+
+## simulang/simple_inv/refl.v
+
+* Lines 11–47. Split source and target by head, eliminating unequal
+  heads. Discharge pure cases with `pure_logRel_structural` using
+  the bijection's functionality, injectivity, shift and global laws.
+  Calls use the external relation. Fork uses `sim_fork` and
+  `sim_wand`. Allocation performs both reductions, inserts the two
+  vectors and proves the replicated relation by induction after
+  `bigSepL2_replicate_left`. Free uses the paired tactic. Load and
+  store apply the corresponding rules to the two continuations.
+* Lines 49–73. The reflexivity and context results instantiate the
+  generic structural lemmas. Function compatibility uses
+  `genLogRel_func` with the trivial thread resource. All three are
+  used to handle the caller and its existing table in adequacy.
+
+## simulang/simple_inv/adequacy.v
+
+* Lines 11–46. The pre-instance splits the combined heap and bijection
+  signature. `progRel_adequacy` applies generic SimuLang adequacy at the
+  supplied signature, initializes the empty bijection under the update,
+  then packages the heap and bijection instances. It inserts all globals
+  in the same bijection and retains the two name tokens and pointwise
+  global relation in the invariant.
+* Lines 48–65. `logRel_adequacy` uses `isat_intro` and well-formedness of
+  the initial values. `progRel_refl_insert` separates the new function
+  (context and given relation) from the other bodies (reflexivity).
+  The closure premise is applied to the actual filled expressions.
+  Compare the test at an open variable and every paper example below.
+
+## simulang/simple_inv/examples/paper.v
+
+* Lines 15–122. Keep the quadruple and logical proof separate. Example
+  2.1 forwards a load. Example 2.2.1 retains ownership across a call.
+  In 2.2.2 the locations escape. Both proofs transfer them to the
+  bijection before the call, then use the paired load and source safety
+  for the addition. The Lean `discr_source` tactic applies
+  `sim_safe_implies` here and exposes both operand facts.
+* Lines 124–209. Example 2.3 binds the first projection, obtains a pair
+  by source safety and relates both components. A second use of source
+  safety establishes the nonzero divisor. Both proofs reduce the
+  divisions before removing the unreachable branch.
+* Lines 210–305. Example 2.4 moves the target read outside the loop.
+  `sim_while_while` carries both values and both deallocation tokens.
+  After the condition call, safety forces a Boolean. The true branch
+  performs the body call and restores the invariant.
+* Lines 307–345. Each contextual theorem instantiates `logRel_adequacy`
+  with `GFunctors.bundle simpleSig` and the corresponding logical proof.
+  The external test `secondUnderFork` applies `ex_2_1_ctx` to the second
+  of two identical occurrences. It checks context well-formedness and
+  both closures and obtains `ProgRef` for the caller's extended table.
