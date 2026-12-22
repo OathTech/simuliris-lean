@@ -93,3 +93,8 @@ import SimulirisTest.StackedBorrows.Examples.Opt2
 import SimulirisTest.StackedBorrows.Examples.Opt3Down
 import SimulirisTest.StackedBorrows.Examples.Opt3
 import SimulirisTest.StackedBorrows.Examples.Coinductive
+import SimulirisTest.TreeBorrows.Locations
+import SimulirisTest.TreeBorrows.Tree
+import SimulirisTest.TreeBorrows.LangBase
+import SimulirisTest.TreeBorrows.Notation
+import SimulirisTest.TreeBorrows.ExprSemantics

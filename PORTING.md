@@ -107,9 +107,14 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/examples/opt3.v | StackedBorrows.Examples.Opt3 | sim_opt3_ctx |
 | stacked_borrows/examples/opt3_down.v | StackedBorrows.Examples.Opt3Down | sim_opt3_down_ctx |
 | stacked_borrows/examples/coinductive.v | StackedBorrows.Examples.Coinductive | sim_loop_ctx |
+| tree_borrows/locations.v | TreeBorrows.Locations | shift_loc_block |
+| tree_borrows/tree.v | TreeBorrows.Tree | exists_immediate_child_dec |
+| tree_borrows/lang_base.v | TreeBorrows.LangBase | event |
+| tree_borrows/notation.v | TreeBorrows.Notation | solve_closed |
+| tree_borrows/expr_semantics.v | TreeBorrows.ExprSemantics | mem_expr_step |
 
-Ninety-five files complete, covering the source inventory outside
-Tree Borrows. The next gap is `block` in `tree_borrows/locations.v`.
+One hundred files complete. The next gap is `option_map_compose` in
+`tree_borrows/tree_lemmas.v`.
 
 ## logic/satisfiable.v
 
@@ -2048,3 +2053,45 @@ program and value arguments are available directly to clients.
   condition call. The proof constrains the case index to 0 or 1,
   frees on exit, and restores the invariant after the second call.
   `loopMain` tests the contextual result at argument `p`.
+
+## tree_borrows/locations.v and tree.v
+
+* Locations lines 13–53 reuse the same block and offset representations
+  as Stacked Borrows. `Loc'` gives the offset a parsing name. `Range'`
+  pairs a signed offset with a natural length, and `Range` adds a block.
+  The separate scoped instances and shift laws keep the source order.
+* Tree lines 13–172. `Tree.branch` holds a label, the next sibling and
+  the first child. `TBranch` is left nested, as confirmed by printing
+  `tbranch` in Rocq. Node folds specialize subtree folds. Mapping
+  uses that fold, and joining inspects the label, sibling and child
+  in order. The decision procedures use structural recursion on
+  those same subtrees. Insertion adds a child at every match.
+  The client checks multiple matches and distinguishes a sibling,
+  an immediate child and a grandchild. It also checks the order of
+  `foldImmediateChildrenAt` across both subtrees.
+
+## tree_borrows/lang_base.v, notation.v and expr_semantics.v
+
+* LangBase lines 33–278 use natural tags, distinguish conflicted
+  and activable reservations, and keep initialization separate
+  from permission. All seven countability instances retain the
+  source encodings. A missing offset defaults to a lazy entry with
+  the item's initial permission. The source spelling `immediaity`
+  is an alias for `Immediacy`. Lines 281–443 carry sizes in places
+  and interior mutability in retags. As in Stacked Borrows, mutual
+  structural recursion on expressions and branch lists implements
+  `is_closed`, with `isClosedList_eq_all` proving the list equation.
+* Notation lines 4–94 use `tb(...)` and `tbr(...)` for the two Lean
+  syntax categories (exception 2, as for Stacked Borrows). The size
+  in `*{n} x` is a Lean term. Reversed branches for `if:`, result
+  syntax denoting expressions, and both success and rejection by
+  closure search have client checks.
+* ExprSemantics lines 10–400 preserve the additional retag argument
+  in substitution, both kinds of context, and all three head splits.
+  The pointer comparison rules still permit either outcome at distinct
+  addresses when one is absent. Lines 402–533 read the tail before
+  the current scalar, prove freshness also for the image of the domain,
+  and separate pure steps from memory events. A copy needs a successful
+  read. The failed-copy constructor at lines 491–495 is commented out.
+  Free requires positive size and the exact signed range. Tests invert
+  the step to establish both restrictions.
