@@ -3,6 +3,8 @@
 This optional report helps reviewers navigate the [port](../PORTING.md).
 It reads both compiled libraries, including opaque proofs. Nothing in
 the Lean build depends on these tools or on a Rocq installation.
+The [review brief](DISCUSSION.md) gives the open findings and
+instructions for the paired client examples in this directory.
 
 ## Running the report
 

@@ -29,8 +29,9 @@ encoding required by Lean (2), client requirements (3) and specializations
 due to gaps in Iris-Lean (4). The upstream corrections affect
 [SimuLang application](#simulangproofmodev) and
 [`discr_source` in both borrow models](#stacked_borrowsproofmodev).
-The other exceptions are 2 and 4. The
-step-index restrictions are localized in [Sim and SimE](#simulationsimulationv),
+The other recorded exceptions are 2 and 4. See the
+[review brief](review/DISCUSSION.md) for open differences in the
+following sections. The step-index restrictions are localized in [Sim and SimE](#simulationsimulationv),
 [SimuLang's paired-list laws](#simulangbasev-and-simulanglocationsv)
 and the [Stacked](#stacked_borrowstkmap_viewv) and
 [Tree](#tree_borrowstkmap_viewv) Borrows tag-map algebras.
@@ -1230,7 +1231,10 @@ program and value arguments are available directly to clients.
   A single pure step can leave a premise. Repetition stops before an
   unresolved premise, and unrolling a loop is explicit. Application
   poses a lemma once per attempt and searches evaluation contexts
-  before the smart variant retries after pure steps.
+  before the smart variant retries after pure steps. The three
+  `*_apply_core` aliases lack the upstream success and retry
+  callbacks. This [interface difference](review/DISCUSSION.md#2-tactic-extension-points-medium)
+  remains open.
 * **Upstream correction (1), lines 808–829.** In `sim_apply_core`
   the pattern `sim_expr _ ?e_t ?e_s ?Q` at line 814 selects the
   thread index and the target for context search. With different
@@ -1308,7 +1312,10 @@ program and value arguments are available directly to clients.
   with domain inclusion. `pointsto`, `metaToken` and `metaAt` retain
   separate seals at each named membership. The payload type and its
   countability instance remain inside the function sealed by
-  `metaAtAux`. Compare the distinct implicit orders with
+  `metaAtAux`. With different payload types, the encodings can
+  change which assertions are equal after unsealing. See the
+  [allocated heap counterexample](review/Metadata.lean) and
+  [Rocq equality](review/Metadata.v). Compare the distinct implicit orders with
   `Set Printing All.` and `Check @pointsto.`, `Check @gen_heap_valid.`
   and `Check @gen_sim_heap_init.` in Rocq.
 * Exception 2 at lines 22–45 and 80–87. As for the program map, the
@@ -1661,7 +1668,9 @@ program and value arguments are available directly to clients.
   equivalence, which need not be equality. `IsEquivalence` adds
   instance search to Lean's `Equivalence`. `Mono` requires a known
   function. The bounds of the two-element equivalence classes give the
-  meet and join laws.
+  meet and join laws. The order is an `outParam`. With two orders
+  on the same type, pass the desired lattice explicitly, as in the
+  [competing instances example](review/Clients.lean#L73-L85).
 * Lines 94–224. The greatest construction takes the supremum of
   post-fixed points, the least takes the infimum of pre-fixed points.
   The parameterized rules use `mono_paco` and `mono_copaco`, the
@@ -2371,7 +2380,10 @@ program and value arguments are available directly to clients.
   terms followed by `using`, an Iris proof-mode term, `as` and the
   introduction patterns. Only the final subgoal gets those patterns.
   Tests cover projection, case, result binding, two local copies,
-  and stopping at a negative projection index.
+  and stopping at a negative projection index. In both borrow models
+  `sim_bind_base` requires a global constant with the expected binder
+  names. The upstream term argument is more general. The
+  [client examples](review/Clients.lean) exhibit this open difference.
 * **Upstream correction (1), line 563.** The `source_red` pattern
   has two arguments. It needs three (simulation/slsls.v:900–901).
   This also affects tree_borrows/early_proofmode.v:576. Replacing
