@@ -404,7 +404,8 @@ theorem sim_make_local_public (l : Loc) (t : Tag) (scₛ scₜ : List Scalar)
   imod ghost_map_delete $$ Hs Hps with Hs
   rw [partialMap_delete, partialMap_delete]
   have hag := (htag.1 _ _ htk).2.2.2.2.2
-  ihave %hlen := valueRel_length $$ Hv
+  unfold valueRel
+  ihave %hlen := bigSepL2_length $$ Hv
   imodintro
   isplitr [Hres Htk]
   rotate_left
@@ -447,7 +448,9 @@ theorem sim_make_local_public (l : Loc) (t : Tag) (scₛ scₜ : List Scalar)
   obtain ⟨tk, hk, hh, h⟩ := hp
   rw [htk] at hk
   cases hk
-  iapply publish_loc (l := l) htag htk ht hs hlen hh trivial trivial $$ Hv
+  iapply publish_loc (l := l) htag htk ht hs hlen hh trivial trivial
+  unfold valueRel
+  iexact Hv
 
 end MakePublic
 

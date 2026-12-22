@@ -773,8 +773,12 @@ theorem extend_trees_no_active_cousins {C : CallIdSet} {trs : Trees} (n : Tag) (
   unfold extendTrees at h
   rcases lookup_insert_some.mp h with ⟨rfl, rfl⟩|⟨_, h⟩
   · intro tg1 it1 tg2 it2 off h₁ h₂ hrel
-    have he := (init_tree_contains_only h₁.1).trans (init_tree_contains_only h₂.1).symm
-    exact (cousins_different _ _ hrel he).elim
+    apply (cousins_different _ _ hrel).elim
+    rcases h₁.1 with h₁|h|h
+    · rcases h₂.1 with h₂|h|h
+      · exact h₁.symm.trans h₂
+      all_goals exact False.elim h
+    all_goals exact False.elim h
   · exact hw _ _ h
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.init_perms_lookup]

@@ -316,8 +316,7 @@ private theorem RetagStep.control (hs : RetagStep σ mid ts l ot nt c pk im sz r
   refine loc_controlled_read_preserved_everywhere x sc (retagState σ mid) _ _ _ _ nt t tk false
     hs.read rfl rfl hs.wfMid hs.child ?_
   refine loc_controlled_create_child_preserved_everywhere x sc σ _ _ _ _ _ _ _ _ _ t tk
-    hs.create rfl rfl hs.wf hs.wfMid hs.parent hs.absent hne ?_
-    (loc_controlled_ext _ _ _ _ _ _ rfl rfl rfl hs.wf h)
+    hs.create rfl rfl hs.wf hs.wfMid hs.parent hs.absent hne ?_ h
   rintro rfl
   rw [hpub] at htk
   cases htk
@@ -388,8 +387,12 @@ private theorem retag_empty_dom (hf : Mt[nt]? = none)
 private theorem retag_tags (ht : RetagStep σₜ midₜ tsₜ l ot nt c pk im sz rk)
     (hs : RetagStep σₛ midₛ tsₛ l ot nt c pk im sz rk)
     (htag : TagInterp Mt Mₜ Mₛ σₜ σₛ) (hf : Mt[nt]? = none)
-    (hpub : Mt[ot]? = some (.pub, ())) (htk : pointerKindToTagMaybeProtected pk im rk = some tk)
-    (hrt : readMem l sz σₜ.shp = some vₜ) (hrs : readMem l sz σₛ.shp = some vₛ) :
+    (htk : pointerKindToTagMaybeProtected pk im rk = some tk)
+    (hrt : readMem l sz σₜ.shp = some vₜ) (hrs : readMem l sz σₛ.shp = some vₛ)
+    (holdₜ : ∀ {t tk' x sc}, t ≠ nt → Mt[t]? = some (tk', ()) →
+      LocControlled x t tk' sc σₜ → LocControlled x t tk' sc (retagState σₜ tsₜ))
+    (holdₛ : ∀ {t tk' x sc}, t ≠ nt → Mt[t]? = some (tk', ()) →
+      LocControlled x t tk' sc σₛ → LocControlled x t tk' sc (retagState σₛ tsₛ)) :
     TagInterp (Mt.insert nt (tk, ()))
       (Mₜ.insert (nt, l.1) (listToHeaplet vₜ l.2)) (Mₛ.insert (nt, l.1) (listToHeaplet vₛ l.2))
       (retagState σₜ tsₜ) (retagState σₛ tsₛ) := by
@@ -420,10 +423,10 @@ private theorem retag_tags (ht : RetagStep σₜ midₜ tsₜ l ot nt c pk im sz
     · exact hsl b m hm
   · intro x sc hhl
     rw [retag_heap_ne _ hne] at hhl
-    exact ht.control hne hpub hold (hct x sc hhl)
+    exact holdₜ hne hold (hct x sc hhl)
   · intro x sc hhl
     rw [retag_heap_ne _ hne] at hhl
-    exact hs.control hne hpub hold (hcs x sc hhl)
+    exact holdₛ hne hold (hcs x sc hhl)
 
 end RetagSteps
 
@@ -504,7 +507,8 @@ theorem sim_retag_default (sz : Nat) (lₜ lₛ : Loc) (ot : Tag) (c : CallId) (
   isplit
   · exact pure_intro (ht.calls hf retag_heap_ne hc)
   isplit
-  · exact pure_intro (retag_tags ht hs htag hf hpub htk hrt hrs)
+  · exact pure_intro (retag_tags ht hs htag hf htk hrt hrs
+      (fun hne => ht.control hne hpub) (fun hne => hs.control hne hpub))
   isplit
   · exact pure_intro hs.wfAfter
   · exact pure_intro ht.wfAfter
@@ -728,7 +732,11 @@ theorem sim_retag_fnentry (sz : Nat) (lₜ lₛ : Loc) (ot : Tag) (c : CallId) (
   isplit
   · exact pure_intro (retag_fn_calls ht hc hm hf htk hlt)
   isplit
-  · exact pure_intro (retag_tags ht hs htag hf hpub htk hrt hrs)
+  · refine pure_intro (retag_tags ht hs htag hf htk hrt hrs ?_ ?_)
+    · intro t tk' x sc hne hold h
+      exact ht.control hne hpub hold (loc_controlled_ext _ _ _ _ _ _ rfl rfl rfl hwt h)
+    · intro t tk' x sc hne hold h
+      exact hs.control hne hpub hold (loc_controlled_ext _ _ _ _ _ _ rfl rfl rfl hws h)
   isplit
   · exact pure_intro hs.wfAfter
   · exact pure_intro ht.wfAfter

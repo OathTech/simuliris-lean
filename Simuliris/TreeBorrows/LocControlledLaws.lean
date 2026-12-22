@@ -648,15 +648,25 @@ theorem create_child_rel_dec (tg1 tg2 : Tag) (C : CallIdSet) (par cld : Tag) (pk
   have ht : it.itag = cld := new_item_has_tag _ _ _ _ _ _ hit
   subst cld
   unfold relDec
-  apply if_same_guard_equal (insert_eqv_rel _ _ it tr (IsTag par) hn2.symm hn1.symm)
-  · apply congrArg RelPos.child
-    apply if_same_guard_equal (insert_eqv_rel _ _ it tr (IsTag par) hn1.symm hn2.symm) rfl
-    apply congrArg ChildRelPos.strict
-    exact if_same_guard_equal (insert_eqv_imm_rel _ _ it tr (IsTag par) hn2.symm hn1.symm) rfl rfl
-  · apply congrArg RelPos.foreign
-    apply if_same_guard_equal (insert_eqv_rel _ _ it tr (IsTag par) hn1.symm hn2.symm) _ rfl
-    apply congrArg ForeignRelPos.parent
-    exact if_same_guard_equal (insert_eqv_imm_rel _ _ it tr (IsTag par) hn1.symm hn2.symm) rfl rfl
+  have h₁ := insert_eqv_rel _ _ it tr (IsTag par) hn2.symm hn1.symm
+  have h₂ := insert_eqv_rel _ _ it tr (IsTag par) hn1.symm hn2.symm
+  by_cases h : ParentChildIn tg2 tg1 tr
+  · rw [ite_eq_left h, ite_eq_left (h₁.mp h)]
+    by_cases k : ParentChildIn tg1 tg2 tr
+    · rw [ite_eq_left k, ite_eq_left (h₂.mp k)]
+    rw [ite_eq_right k, ite_eq_right (mt h₂.mpr k)]
+    have hi := insert_eqv_imm_rel _ _ it tr (IsTag par) hn2.symm hn1.symm
+    by_cases h' : ImmediateParentChildIn tg2 tg1 tr
+    · rw [ite_eq_left h', ite_eq_left (hi.mp h')]
+    · rw [ite_eq_right h', ite_eq_right (mt hi.mpr h')]
+  · rw [ite_eq_right h, ite_eq_right (mt h₁.mpr h)]
+    by_cases k : ParentChildIn tg1 tg2 tr
+    · rw [ite_eq_left k, ite_eq_left (h₂.mp k)]
+      have hi := insert_eqv_imm_rel _ _ it tr (IsTag par) hn1.symm hn2.symm
+      by_cases h' : ImmediateParentChildIn tg1 tg2 tr
+      · rw [ite_eq_left h', ite_eq_left (hi.mp h')]
+      · rw [ite_eq_right h', ite_eq_right (mt hi.mpr h')]
+    · rw [ite_eq_right k, ite_eq_right (mt h₂.mpr k)]
 
 @[rocq_alias simuliris.tree_borrows.loc_controlled_laws.create_child_rel_dec_new]
 theorem create_child_rel_dec_new (tg1 tg2 : Tag) (C : CallIdSet) (par cld : Tag) (pk : PointerKind)
@@ -1889,7 +1899,10 @@ theorem tree_access_many_state_wf_helper_3 (σ : State) (trs' : Trees) (blk : Bl
   obtain ⟨it, hit, hitp, hito⟩ := hp _ _ hm
   obtain ⟨hi, hnc, _⟩ := hito _ _ hl
   refine ⟨⟨?_, ?_⟩, apply_within_trees_same_dom ha⟩
-  · exact access_step_wf_inner (trees_contain_trees_lookup_2 _ _ _ _ hit) ha hw
+  · refine access_step_wf_inner ?_ ha hw
+    obtain ⟨tr, htr, hit⟩ := hit
+    rw [TreesContain, TreesAtBlock, htr]
+    exact hit.1
   intro t x hx
   obtain ⟨ita, hita, hpa, hr⟩ := hp _ _ hx
   obtain ⟨it', hit', hprot, hr'⟩ := memory_access_nonchildren_only_on_protected_preserve
@@ -2238,9 +2251,9 @@ private theorem own_read_child (ch : ChildRelPos) (p : LazyPermission) (ip : Boo
     rw [RandomLemmas.most_init_comm]
     simp only [mostInit, if_both_sides_same, Option.bind_some, Option.isSome_some]
 
-private theorem own_read_foreign {σ : State} {blk : Block} {tr : Tree Item} {tg : Tag} {it : Item}
+private theorem own_read_foreign {σ : State} {blk : Block} {tr : Tree Item} {it : Item}
     (off : Int) (f : ForeignRelPos) (hw : StateWf σ) (htr : σ.strs[blk]? = some tr)
-    (hit : TreeLookup tr tg it) (hna : (itemLookup it off).perm ≠ .active) :
+    (hit : TreeLookup tr it.itag it) (hna : (itemLookup it off).perm ≠ .active) :
     (applyAccessPerm .read (.foreign f) (decide (ProtectorIsActive it.iprot σ.scs))
       (itemLookup it off)).isSome := by
   generalize he : itemLookup it off = lp at hna ⊢
@@ -2250,10 +2263,9 @@ private theorem own_read_foreign {σ : State} {blk : Block} {tr : Tree Item} {tg
   all_goals first | contradiction | cases ini <;> cases hb : decide (ProtectorIsActive it.iprot σ.scs) <;> try rfl
   have hwtr := hw.treeUnq.1 _ _ htr
   have hu := hwtr _ hit.1
-  have hd := (every_child_ParentChildIn _ _ _ hwtr hu).mp (hw.treeNotDisabled _ _ htr tg off)
-    it hit.2 tg hu (.inl rfl)
-  have hs := (everyNode_eqv_universal _ _).mp hd it (tree_lookup_to_exists_node _ _ _ hit)
-    (tree_lookup_correct_tag hit)
+  have hd := (every_child_ParentChildIn _ _ _ hwtr hu).mp (hw.treeNotDisabled _ _ htr it.itag off)
+    it hit.2 it.itag hu (.inl rfl)
+  have hs := (everyNode_eqv_universal _ _).mp hd it (tree_lookup_to_exists_node _ _ _ hit) rfl
   specialize hs (by rw [he]) (of_decide_eq_true hb)
   rw [he] at hs
   rcases hs with hn|hn

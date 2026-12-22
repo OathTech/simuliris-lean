@@ -247,7 +247,7 @@ theorem sim_alloc_public (T : Nat) (Φ : Expr → Expr → IProp GF) (π : Threa
       iexists Scalar.poison
       isplit
       · exact pure_intro (initMem_lookup_fresh_poison _ _ _ _ ⟨hlo, hhi⟩)
-      · iapply scRel_source_poison
+      · exact true_intro
     · contradiction
     · icases Hrel with ⟨-, -, -, -, -, Hloc⟩
       have hold : σₜ.shp[(blk', off')]?.isSome := by rw [← hthru]; rfl
