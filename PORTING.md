@@ -36,10 +36,11 @@ alias. The test modules contain usage checks, separate from port coverage.
 | base_logic/gen_sim_prog.v | BaseLogic.GenSimProg | gen_sim_prog_init |
 | simulang/primitive_laws.v | SimuLang.PrimitiveLaws | sim_rec_rec |
 | simulang/proofmode.v | SimuLang.Proofmode | log_rel |
+| simulang/log_rel_structural.v | SimuLang.LogRelStructural | sim_refl |
 
-Twenty-four files complete through the SimuLang proof mode. The next gap
-is `log_rel_structural` in `simulang/log_rel_structural.v`. Both invariant
-developments and the contextual examples remain open.
+Twenty-five files complete through structural closure and both substitution
+corollaries. The next gap is `gen_heapGpreS` in
+`base_logic/gen_sim_heap.v`. Both invariant developments are still open.
 
 ## logic/satisfiable.v
 
@@ -865,3 +866,24 @@ program and value arguments are available directly to clients.
   `simple_inv/examples/paper.v:35–38` also works with abstract
   state-independent support and `genValRel`. The concrete invariant
   and contextual theorem require the later modules.
+
+## simulang/log_rel_structural.v
+
+* Lines 22–78. `LogRelStructural` requires well-formedness of the
+  **source** head, its equality to the target head and a paired list
+  of related immediate children. Expression induction establishes
+  reflexivity. Each of the two context results uses reverse induction,
+  the corresponding snoc law and fill over append. In the item cases
+  the hole carries the induction hypothesis. The unchanged children
+  use `genLogRel_refl`. Only general contexts can put the hole second
+  or third in a ternary expression.
+* Lines 80–117. `sim_refl'` applies `simExpr_wand`, specializes the
+  reflexive relation to `mapZip`, rewrites both projections using the
+  domain equality, weakens the substitution relation and eliminates
+  `liftPost`. The primed form retains the free-variable inclusion as
+  upstream even though only `sim_refl` needs it. The latter weakens
+  the relation from the full domain and applies the primed result.
+  `Std.FiniteMapZip` uses Iris map zip with the two one-way lookup
+  premises of stdpp's projection lemmas. The tests use the second
+  occurrence under fork and the projected substitution maps in
+  `na_inv/examples/paper.v:163–179`, with arbitrary thread ownership.
