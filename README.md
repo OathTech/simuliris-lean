@@ -7,8 +7,8 @@ and Tree Borrows results to their Lean proofs. The [correspondence guide](PORTIN
 source files to modules, follows the proof arguments and records the
 differences. In particular, Iris-Lean's BI uses natural step indices.
 The affected simulation interfaces specialize to that case.
-The [review brief](review/DISCUSSION.md) describes open differences
-in mixed-type heap metadata, tactic extension points and instance inference.
+The [review brief](review/DISCUSSION.md) covers mixed-type heap metadata,
+tactic extension points and instance inference.
 
 ## Using the library
 

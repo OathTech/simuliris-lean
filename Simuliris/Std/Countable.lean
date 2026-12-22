@@ -4,9 +4,9 @@ Released under the BSD 3-Clause license as described in LICENSE.stdpp.
 -/
 module
 
-public import Iris.Std.Positives
+public import Simuliris.Std.StringCode
 
-/-! Countable types used as finite map keys. Use the supplied inverse for
+/-! Countable types used for map keys and heap metadata. Use the supplied inverse for
 decoding, as in stdpp's `inj_countable` and `inj_countable'`. -/
 
 @[expose] public section
@@ -42,11 +42,82 @@ theorem lawfulEqOrd (A : Type) [Countable A] : @Std.LawfulEqOrd A (ord A) :=
 
 end Pos.Countable
 
-namespace Simuliris
-open Pos Pos.Countable
+namespace Simuliris.Stdpp.FoldCode
 
-scoped instance : Countable UInt8 :=
-  .ofLeftInverse UInt8.toNat UInt8.ofNat (fun _ => UInt8.ofNat_toNat)
+-- stdpp/countable.v:176–199, interleaving the two components' bits.
+def prodEncodeFst : Pos → Pos
+  | .xH => .xH
+  | .xO p => .xO (.xO (prodEncodeFst p))
+  | .xI p => .xI (.xO (prodEncodeFst p))
+
+def prodEncodeSnd : Pos → Pos
+  | .xH => .xO .xH
+  | .xO p => .xO (.xO (prodEncodeSnd p))
+  | .xI p => .xO (.xI (prodEncodeSnd p))
+
+def prodEncode : Pos → Pos → Pos
+  | .xH, .xH => .xI .xH
+  | .xO p, .xH => .xO (.xI (prodEncodeFst p))
+  | .xI p, .xH => .xI (.xI (prodEncodeFst p))
+  | .xH, .xO q => .xI (.xO (prodEncodeSnd q))
+  | .xH, .xI q => .xI (.xI (prodEncodeSnd q))
+  | .xO p, .xO q => .xO (.xO (prodEncode p q))
+  | .xO p, .xI q => .xO (.xI (prodEncode p q))
+  | .xI p, .xO q => .xI (.xO (prodEncode p q))
+  | .xI p, .xI q => .xI (.xI (prodEncode p q))
+
+-- The two projections in stdpp/countable.v:200–236, evaluated together.
+def prodDecode : Pos → Option Pos × Option Pos
+  | .xH => (some .xH, none)
+  | .xO .xH => (none, some .xH)
+  | .xI .xH => (some .xH, some .xH)
+  | .xO (.xO p) => ((prodDecode p).1.map .xO, (prodDecode p).2.map .xO)
+  | .xI (.xO p) => (some ((prodDecode p).1.elim .xH .xI), (prodDecode p).2.map .xO)
+  | .xO (.xI p) => ((prodDecode p).1.map .xO, some ((prodDecode p).2.elim .xH .xI))
+  | .xI (.xI p) => (some ((prodDecode p).1.elim .xH .xI), some ((prodDecode p).2.elim .xH .xI))
+
+theorem prodDecode_encode (p q : Pos) :
+    prodDecode (prodEncode p q) = (some p, some q) := by
+  have fst (r : Pos) : prodDecode (prodEncodeFst r) = (some r, none) := by
+    induction r <;> simp [prodEncodeFst, prodDecode, *]
+  have snd (r : Pos) : prodDecode (prodEncodeSnd r) = (none, some r) := by
+    induction r <;> simp [prodEncodeSnd, prodDecode, *]
+  induction p generalizing q <;> cases q <;> simp [prodEncode, prodDecode, *]
+
+end Simuliris.Stdpp.FoldCode
+
+namespace Simuliris
+open Pos Pos.Countable Stdpp.FoldCode
+
+-- The positive code itself is observable via metaAt_unseal. Use the
+-- stdpp instances only in Simuliris scope, including for nested payloads.
+scoped instance : Countable Bool where
+  encode b := if b then .xH else .xO .xH
+  decode p := some (decide (p = .xH))
+  decode_encode b := by cases b <;> rfl
+
+scoped instance : Countable Int where
+  encode
+    | .ofNat 0 => .xH
+    | .ofNat (n + 1) => .xO (Pos.ofNat n)
+    | .negSucc n => .xI (Pos.ofNat n)
+  decode
+    | .xH => some 0
+    | .xO p => some (.ofNat p.toNat)
+    | .xI p => some (.negSucc (p.toNat - 1))
+  decode_encode x := by rcases x with ⟨_ | n⟩ | ⟨n⟩ <;> simp [toNat_ofNat]
+
+scoped instance : Countable UInt8 where
+  encode a := Stdpp.Strings.stringToPos [a]
+  decode p := (Stdpp.Strings.posToString p).head?
+  decode_encode a := by rw [Stdpp.Strings.posToString_stringToPos]; rfl
+
+-- Ident abbreviates List UInt8. The generic list instance is still
+-- available explicitly for a Rocq list of individual ASCII characters.
+scoped instance : Countable (List UInt8) where
+  encode := Stdpp.Strings.stringToPos
+  decode p := some (Stdpp.Strings.posToString p)
+  decode_encode s := congrArg some (Stdpp.Strings.posToString_stringToPos s)
 
 scoped instance : Countable Unit where
   encode _ := .xH
@@ -66,14 +137,32 @@ scoped instance [Countable A] [Countable B] : Countable (A ⊕ B) where
   decode_encode x := by cases x <;> simp [decode_encode]
 
 scoped instance [Countable A] [Countable B] : Countable (A × B) where
-  encode x := flatten [encode x.1, encode x.2]
+  encode x := prodEncode (encode x.1) (encode x.2)
   decode p := do
-    let [a, b] ← unflatten p | none
-    return (← decode a, ← decode b)
-  decode_encode x := by simp [unflatten_flatten, decode_encode]
+    let (a, b) := prodDecode p
+    return (← a.bind decode, ← b.bind decode)
+  decode_encode x := by simp [prodDecode_encode, decode_encode]
 
-scoped instance [Countable A] : Countable (Option A) :=
-  .ofLeftInverse (B := Unit ⊕ A) (fun x => x.elim (.inl ()) .inr)
-    (Sum.elim (fun _ => none) some) (fun x => by cases x <;> rfl)
+/-- Decode the tag used by stdpp/countable.v:154–161. A one denotes
+`none`, and any other positive is the successor of a payload code. -/
+def Stdpp.pred? : Pos → Option Pos
+  | .xH => none
+  | .xI p => some (.xO p)
+  | .xO p => some ((Stdpp.pred? p).elim .xH .xI)
+
+theorem Stdpp.pred?_succ (p : Pos) : Stdpp.pred? p.succ = some p := by
+  induction p <;> simp [Pos.succ, Stdpp.pred?, *]
+
+scoped instance [Countable A] : Countable (Option A) where
+  encode
+    | none => .xH
+    | some x => (encode x).succ
+  decode p := match Stdpp.pred? p with
+    | none => some none
+    | some q => (decode q : Option A).map some
+  decode_encode x := by
+    cases x with
+    | none => rfl
+    | some x => simp [Stdpp.pred?_succ, decode_encode]
 
 end Simuliris

@@ -153,60 +153,8 @@ theorem enumerate_traversal {A : Type _} (key : A → Pos) {xs : List A}
 
 instance : FoldCode Pos := ⟨id, fun {_ _} h => h⟩
 instance : FoldCode Nat := ⟨Pos.ofNat, Pos.Pos_ofNat_inj⟩
-instance : FoldCode Bool where
-  code b := if b then .xH else .xO .xH
-  code_inj := by intro a b; cases a <;> cases b <;> simp
-
-instance : FoldCode Int where
-  code
-    | .ofNat 0 => .xH
-    | .ofNat (n + 1) => .xO (Pos.ofNat n)
-    | .negSucc n => .xI (Pos.ofNat n)
-  code_inj := by
-    rintro (⟨_|_⟩ | ⟨_⟩) (⟨_|_⟩ | ⟨_⟩) <;>
-      simp [Pos.Pos_ofNat_inj.eq_iff]
-    rintro rfl
-    rfl
-
--- stdpp/countable.v:176–199, interleaving the two components' bits.
-def prodEncodeFst : Pos → Pos
-  | .xH => .xH
-  | .xO p => .xO (.xO (prodEncodeFst p))
-  | .xI p => .xI (.xO (prodEncodeFst p))
-
-def prodEncodeSnd : Pos → Pos
-  | .xH => .xO .xH
-  | .xO p => .xO (.xO (prodEncodeSnd p))
-  | .xI p => .xO (.xI (prodEncodeSnd p))
-
-def prodEncode : Pos → Pos → Pos
-  | .xH, .xH => .xI .xH
-  | .xO p, .xH => .xO (.xI (prodEncodeFst p))
-  | .xI p, .xH => .xI (.xI (prodEncodeFst p))
-  | .xH, .xO q => .xI (.xO (prodEncodeSnd q))
-  | .xH, .xI q => .xI (.xI (prodEncodeSnd q))
-  | .xO p, .xO q => .xO (.xO (prodEncode p q))
-  | .xO p, .xI q => .xO (.xI (prodEncode p q))
-  | .xI p, .xO q => .xI (.xO (prodEncode p q))
-  | .xI p, .xI q => .xI (.xI (prodEncode p q))
-
--- The two projections in stdpp/countable.v:200–236, evaluated together.
-private def prodDecode : Pos → Option Pos × Option Pos
-  | .xH => (some .xH, none)
-  | .xO .xH => (none, some .xH)
-  | .xI .xH => (some .xH, some .xH)
-  | .xO (.xO p) => ((prodDecode p).1.map .xO, (prodDecode p).2.map .xO)
-  | .xI (.xO p) => (some ((prodDecode p).1.elim .xH .xI), (prodDecode p).2.map .xO)
-  | .xO (.xI p) => ((prodDecode p).1.map .xO, some ((prodDecode p).2.elim .xH .xI))
-  | .xI (.xI p) => (some ((prodDecode p).1.elim .xH .xI), some ((prodDecode p).2.elim .xH .xI))
-
-private theorem prodDecode_encode (p q : Pos) :
-    prodDecode (prodEncode p q) = (some p, some q) := by
-  have fst (r : Pos) : prodDecode (prodEncodeFst r) = (some r, none) := by
-    induction r <;> simp [prodEncodeFst, prodDecode, *]
-  have snd (r : Pos) : prodDecode (prodEncodeSnd r) = (none, some r) := by
-    induction r <;> simp [prodEncodeSnd, prodDecode, *]
-  induction p generalizing q <;> cases q <;> simp [prodEncode, prodDecode, *]
+instance : FoldCode Bool := ⟨Pos.Countable.encode, Pos.encode_inj⟩
+instance : FoldCode Int := ⟨Pos.Countable.encode, Pos.encode_inj⟩
 
 variable {K V : Type _}
 

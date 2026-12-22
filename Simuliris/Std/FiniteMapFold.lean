@@ -15,15 +15,29 @@ particular visitation order. -/
 @[expose] public section
 
 namespace Simuliris
-open Iris.Std
-
-scoped instance {K V : Type} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
-    [DecidableEq K] [Pos.Countable K] [Pos.Countable V] : Pos.Countable (GMap K V) :=
-  .ofLeftInverse (B := List (K × V)) Std.ExtTreeMap.toList
-    (PartialMap.ofList (M := (Std.ExtTreeMap K ·))) fun m =>
-      LawfulFiniteMap.ofList_toList (m := m)
+open Iris.Std Stdpp Stdpp.FoldCode
 
 variable {K V B : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+
+theorem GMap.ofList_perm [DecidableEq K] (m : GMap K V) {xs : List (K × V)}
+    (hp : xs.Perm m.toList) : (PartialMap.ofList xs : GMap K V) = m := by
+  have hd : NoDupKeys xs :=
+    (hp.symm.map Prod.fst).nodup (LawfulFiniteMap.toList_noDupKeys (m := m))
+  apply GMap.ext
+  intro k
+  apply Option.ext
+  intro v
+  exact (LawfulFiniteMap.mem_ofList (M := (Std.ExtTreeMap K ·)) hd).symm.trans
+    (hp.mem_iff.trans Std.ExtTreeMap.mem_toList_iff_getElem?_eq_some)
+
+-- stdpp/fin_maps.v:106–107,1403–1411. map_to_list uses the trie order of
+-- the encoded keys, which can differ from the order of the storage tree.
+scoped instance {K V : Type} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
+    [DecidableEq K] [Pos.Countable K] [Pos.Countable V] : Pos.Countable (GMap K V) :=
+  .ofLeftInverse (B := List (K × V))
+    (fun m => enumerate (Pos.Countable.encode ∘ Prod.fst) m.toList)
+    (PartialMap.ofList (M := (Std.ExtTreeMap K ·))) fun m =>
+      GMap.ofList_perm m (perm _ _)
 
 namespace GMap
 
@@ -44,7 +58,6 @@ instance (P : K → V → Prop) (m : GMap K V) [∀ k v, Decidable (P k v)] :
 
 end GMap
 
-open Stdpp Stdpp.FoldCode
 variable [FoldCode K]
 
 def mapFold (f : K → V → B → B) (b : B) (m : GMap K V) : B :=
@@ -71,14 +84,7 @@ theorem map_fold_weak_ind [DecidableEq K] (P : B → GMap K V → Prop) (f : K �
   have hp := perm (code ∘ Prod.fst) m.toList
   have hd : NoDupKeys (enumerate (code ∘ Prod.fst) m.toList) :=
     (hp.symm.map Prod.fst).nodup (LawfulFiniteMap.toList_noDupKeys (m := m))
-  have he : (PartialMap.ofList (enumerate (code ∘ Prod.fst) m.toList) : GMap K V) = m := by
-    apply GMap.ext
-    intro k
-    apply Option.ext
-    intro v
-    exact (LawfulFiniteMap.mem_ofList (M := (Std.ExtTreeMap K ·)) hd).symm.trans
-      (hp.mem_iff.trans Std.ExtTreeMap.mem_toList_iff_getElem?_eq_some)
-  conv => rhs; rw [← he]
+  conv => rhs; rw [← GMap.ofList_perm m hp]
   suffices ∀ l : List (K × V), NoDupKeys l →
       P (l.foldr (fun kv => f kv.1 kv.2) b) (PartialMap.ofList l) from
     this _ hd

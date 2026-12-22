@@ -26,6 +26,17 @@ section
 variable {GF : BundledGFunctors}
 local bi (IProp GF)
 
+-- Sealed metadata exposes the same cross-type equalities as stdpp.
+-- The paired Rocq and Lean witnesses in review/Metadata also test allocation.
+theorem metadataCodes {γh γm : GName} [g : GenHeapGSNamed Nat Nat GF γh γm]
+    (l : Nat) (N : Namespace) :
+    metaAt (hG := g) l N true = metaAt (hG := g) l N (0 : Nat) ∧
+    metaAt (hG := g) l N (-1 : Int) = metaAt (hG := g) l N ((0, 0) : Nat × Nat) ∧
+    metaAt (hG := g) l N (some (false, (-2 : Int))) = metaAt (hG := g) l N (38 : Nat) ∧
+    metaAt (hG := g) l N ([0] : Ident) = metaAt (hG := g) l N (0 : UInt8) := by
+  rw [metaAt_unseal]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
 -- Arbitrary discardable fractions use pointsto_combine_as, including
 -- the case where the values have not yet been proved equal.
 example {γh γm : GName} [hG : GenHeapGSNamed Ident Nat GF γh γm]
@@ -116,6 +127,9 @@ end
 #print axioms Simuliris.metaToken_difference
 #print axioms metaAt_agree
 #print axioms metaAt_set
+#print axioms metadataCodes
+#print axioms Stdpp.Strings.posToString_stringToPos
+#print axioms Stdpp.FoldCode.prodDecode_encode
 #print axioms Simuliris.genHeap_alloc_big
 #print axioms Simuliris.genHeap_valid
 #print axioms Simuliris.genHeap_update

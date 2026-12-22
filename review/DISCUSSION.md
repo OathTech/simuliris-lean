@@ -2,46 +2,40 @@
 
 Reviewed 2026-12-22 from `251b786` against
 [Simuliris 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/theories)
-with Iris-Lean `dd3afcc7`. The most important open discrepancy is an
-observable difference in the generic heap interface. The other two
-decisions concern clients that extend tactics or use multiple instances.
-I found no missing premise in the adequacy results I examined. The
-comparison and replay checks below do not establish equivalence of the
-two developments.
+with Iris-Lean `dd3afcc7`. I found no missing premise in the adequacy
+results I examined. The comparison and replay checks below do not
+establish equivalence of the two developments.
 
-## 1. Mixed-type heap metadata (high)
+## 1. Mixed-type heap metadata
 
-**Which encodings should a Simuliris client be able to rely on?**
 At a fixed location and namespace, Rocq proves that metadata for
-`true` equals metadata for natural zero. Lean proves this for `false`.
-[The Lean witness](Metadata.lean) allocates a heap, sets the metadata
-to `true` and proves that the Rocq equality is false for that heap.
-[The Rocq witness](Metadata.v) proves the equality for every named heap.
+`true` equals metadata for natural zero. The initial port instead
+proved this for `false`. [The sealed definition](../Simuliris/BaseLogic/GenSimHeap.lean#L114-L127)
+stores a positive code, as at `base_logic/gen_sim_heap.v:69–74`.
+Unsealing exposes the code, so same-type injectivity alone cannot
+establish the mixed-type equalities.
 
-[`metaAtDef`](../Simuliris/BaseLogic/GenSimHeap.lean#L114-L127) stores
-a positive code, as at `base_logic/gen_sim_heap.v:69–74`. The
-unsealing law makes the code observable. Here are the codes checked
-by the two witnesses.
+The [scoped encoders](../Simuliris/Std/Countable.lean) now give the
+Rocq results. Use `open Simuliris` or `open scoped Simuliris`. This
+also selects the string code for `Ident`. Because `Ident` abbreviates
+`List UInt8`, select `Pos.instCountableList` explicitly to encode a
+list of ASCII characters. Local client encoders still take precedence.
+The global Iris-Lean instances are unchanged.
 
-| Payload | Rocq | Lean |
+| Payload | Initial Lean | Rocq and repaired Lean |
 | --- | ---: | ---: |
-| `true`, `false` | 1, 2 | 2, 1 |
-| signed 1, −1 | 2, 3 | 3, 2 |
-| `none`, `some 0` over naturals | 1, 2 | 2, 3 |
-| pair of natural zeros | 3 | 26 |
-| identifier consisting of one zero byte | 256 | 6 |
+| `true`, `false` | 2, 1 | 1, 2 |
+| signed 1, −1 | 3, 2 | 2, 3 |
+| `none`, `some 0` over naturals | 2, 3 | 1, 2 |
+| pair of natural zeros | 26 | 3 |
+| identifier consisting of one zero byte | 6 | 256 |
 
-Within one type and encoding, injectivity still gives `metaAt_agree`.
-I found no downstream Simuliris proof using the cross-type equality.
-The difference affects clients of the generic interface.
-
-**Recommendation.** Supply scoped stdpp-compatible encoders for the
-standard Simuliris payloads. Keep explicit client encoders and leave
-Iris-Lean's global instances alone. Test composed encodings and the
-allocated-heap witness. [A local Boolean instance](Metadata.lean#L41-L64)
-restores both pinned Boolean lemmas and leaves the other rows open.
-Limiting the contract to same-type agreement would explicitly
-narrow what clients can recover by unsealing.
+[Metadata.v](Metadata.v) and [Metadata.lean](Metadata.lean) also check
+nested encodings and a map with keys 0 and 1. Its code is 25520 because
+stdpp visits key 1 first. The Lean file allocates a heap and proves that
+the `true` assertion equals the natural-zero assertion while `false` differs.
+The default [heap tests](../SimulirisTest/BaseLogic/GenSimHeap.lean)
+check the equalities through the public unsealing law.
 
 ## 2. Tactic extension points (medium)
 

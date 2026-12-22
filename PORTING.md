@@ -508,7 +508,8 @@ program and value arguments are available directly to clients.
   for sums, products and bytes, with explicit decoding inverses.
   Extensional maps order keys by positive codes. `Pos.Countable.lawfulEqOrd`
   uses injectivity to show that this comparison recognizes exactly equal
-  keys. The representation of codes is local to Lean.
+  keys. The [heap metadata](#base_logicgen_sim_heapv) rules also
+  expose the codes themselves.
 * **Lean idiom (2), locations.v:31–38.** Iris-Lean's `InfiniteType`
   supplies an injective enumeration. `Std/Infinite.lean` extends it with
   stdpp's permutation-invariant fresh function, including the original
@@ -1318,10 +1319,11 @@ program and value arguments are available directly to clients.
   with domain inclusion. `pointsto`, `metaToken` and `metaAt` retain
   separate seals at each named membership. The payload type and its
   countability instance remain inside the function sealed by
-  `metaAtAux`. With different payload types, the encodings can
-  change which assertions are equal after unsealing. See the
-  [allocated heap counterexample](review/Metadata.lean) and
-  [Rocq equality](review/Metadata.v). Compare the distinct implicit orders with
+  `metaAtAux`. With different payload types, the encodings determine
+  which assertions become equal after unsealing. For instance, `true`
+  and natural zero both have code 1. See the
+  [allocated heap proof](review/Metadata.lean) and [Rocq equality](review/Metadata.v).
+  Compare the distinct implicit orders with
   `Set Printing All.` and `Check @pointsto.`, `Check @gen_heap_valid.`
   and `Check @gen_sim_heap_init.` in Rocq.
 * Exception 2 at lines 22–45 and 80–87. As for the program map, the
@@ -1329,6 +1331,21 @@ program and value arguments are available directly to clients.
   a key without a built-in order. Iris-Lean's singleton heap uses
   `↦` globally, so these four local forms use `↦ₕ` and the named
   predicates. No second heap is selected by default behind this syntax.
+* **Lean idiom (2), lines 69–76.** Use `open scoped Simuliris` for the
+  stdpp encodings in [Countable](Simuliris/Std/Countable.lean).
+  They implement stdpp/countable.v:142–248,273–306 for the primitive
+  and composite payloads used here. The existing Iris-Lean instances
+  for positives, naturals and lists already have the required code.
+  The string instance for `Ident` (an abbreviation for `List UInt8`)
+  takes precedence over generic lists. `Pos.instCountableList` selects
+  the encoding for a Rocq list of ASCII characters explicitly.
+  `Std/StringCode.lean` packs the bits of a byte in the order of
+  stdpp/strings.v:36–95,131–135. The decoder groups bits eight at a
+  time, with `posToString_stringToPos` proving the inverse law.
+  For maps, `Std/FiniteMapFold.lean` enumerates the encoded keys in
+  trie order before encoding the resulting list of pairs, as in
+  stdpp/fin_maps.v:106–107,1403–1411. `GMap.ofList_perm` proves the
+  inverse for every permutation of the storage order.
 * Lines 99–155 use ghost-map validity, agreement, combination, exclusion
   and fraction updates under the seal. The general combining instance
   at lines 128–134 runs after the fractional rule and before the
@@ -2423,9 +2440,9 @@ program and value arguments are available directly to clients.
 * Lines 554–628 (exception 2). `discr_source` synthesizes a consequence
   independent of state and program and splits the resulting facts.
   The two reach tactics use the selected evaluation context.
-  At line 623, `Std/StringOrder.lean` implements the byte encoding of
-  stdpp/strings.v:36–50,131–135. It proves injectivity on arbitrary
-  byte lists and enumerates free variables in the same trie order
+  At line 623, `Std/StringOrder.lean` uses the byte encoding and
+  injectivity proof from `Std/StringCode.lean` (stdpp/strings.v:36–50,131–135).
+  It enumerates free variables in the same trie order
   as `elements`. Lean tactics cannot unfold `List.mergeSort` across
   module boundaries. `Strings.elements_eq` proves the insertion
   computation equal to `FoldCode.enumerate`. `elements_traversal`
@@ -2595,16 +2612,12 @@ program and value arguments are available directly to clients.
   structural recursion on expressions and branch lists implements
   `is_closed`, with `isClosedList_eq_all` proving the list equation.
 * **Lean idiom (2), LangBase lines 46–77,92–110,122–147,243–278.**
-  The positive numbers behind the injections come from Iris-Lean's
-  `Pos.Countable` (see [locations](#simulangbasev-and-simulanglocationsv)).
-  For example, `AccessRead` maps to `true` and `AccessWrite` to
-  `false` in both libraries. At `Iris/Std/Positives.lean:449–452,469–472`
-  those booleans have codes 2 and 1. At `stdpp/countable.v:147–150`
-  the codes are 1 and 2. The same distinction applies to the Boolean
-  injections for interior mutability, reservation conflicts and
-  protector strength. Where enumeration affects behavior,
-  [end-call folding](#tree_borrowsbor_semanticsv) instead uses
-  `Stdpp.FoldCode`, with codes 1 and 2 in that order.
+  `AccessRead` maps to `true` and `AccessWrite` to `false` in both
+  libraries. In the Simuliris scope their codes are 1 and 2, as at
+  stdpp/countable.v:147–150. The same scoped instance is used for
+  interior mutability, reservation conflicts and protector strength.
+  [End-call folding](#tree_borrowsbor_semanticsv) uses `Stdpp.FoldCode`
+  with the same Boolean and integer encoders.
 * Notation lines 4–94 use `tb(...)` and `tbr(...)` for the two Lean
   syntax categories (exception 2, as for Stacked Borrows). The size
   in `*{n} x` is a Lean term. Chained stores at line 59 follow
