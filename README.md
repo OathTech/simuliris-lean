@@ -1,10 +1,11 @@
 # Simuliris for Lean
 
 This is an independent Lean port of [Simuliris at 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9).
-The goal is to preserve the definitions, interfaces and proof structure of
-all 171 files in the [source inventory](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/_RocqProject).
-The project is in progress. See [correspondence and coverage](PORTING.md)
-for completed modules, differences and the next gap.
+All 171 files in the [source inventory](https://gitlab.mpi-sws.org/iris/simuliris/-/blob/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/_RocqProject)
+have Lean counterparts. The [correspondence guide](PORTING.md) maps
+source files to modules, follows the proof arguments and records the
+differences. In particular, Iris-Lean's BI uses natural step indices.
+The affected simulation interfaces specialize to that case.
 
 ## Using the library
 
@@ -87,6 +88,14 @@ moves a shared-reference read out of a loop. It keeps the deferred
 read in the invariant and resolves it on each iteration. The
 [caller](SimulirisTest/StackedBorrows/Examples/Coinductive.lean)
 checks the variable binding and applies `sim_loop_ctx` at `main`.
+
+For Tree Borrows, open `Simuliris.TreeBorrows` and
+`Simuliris.TreeBorrows.BorLang`. The [unprotected loop proof](Simuliris/TreeBorrows/Examples/Unprotected/SharedDeleteReadEscapedCoinductive.lean)
+uses the first paired read to justify later source-only reads across
+calls. The [adjacent read swap](Simuliris/TreeBorrows/ReadReadReorder/ReadReorder.lean)
+is a separate sequential result. It proves equality of the reachable
+expressions and states after four nonforking steps for distinct binding
+names, even when the two reads overlap.
 
 ## Verification
 

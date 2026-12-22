@@ -166,3 +166,6 @@ import SimulirisTest.TreeBorrows.Examples.Unprotected.MutableDeleteRead
 import SimulirisTest.TreeBorrows.Examples.Unprotected.SharedDeleteReadEscaped
 import SimulirisTest.TreeBorrows.Examples.Unprotected.SharedDeleteReadEscapedCoinductive
 import SimulirisTest.TreeBorrows.Examples.Pure
+import SimulirisTest.TreeBorrows.ReadReadReorder.LowLevel
+import SimulirisTest.TreeBorrows.ReadReadReorder.EquivalenceDef
+import SimulirisTest.TreeBorrows.ReadReadReorder.ReadReorder

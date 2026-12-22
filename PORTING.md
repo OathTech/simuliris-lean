@@ -180,9 +180,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/examples/unprotected/shared_delete_read_escaped.v | TreeBorrows.Examples.Unprotected.SharedDeleteReadEscaped | unprot_shared_delete_read_escaped_ctx |
 | tree_borrows/examples/unprotected/shared_delete_read_escaped_coinductive.v | TreeBorrows.Examples.Unprotected.SharedDeleteReadEscapedCoinductive | unprot_shared_delete_read_escaped_coinductive_ctx |
 | tree_borrows/examples/pure.v | TreeBorrows.Examples.Pure | test1 |
+| tree_borrows/read_read_reorder/low_level.v | TreeBorrows.ReadReadReorder.LowLevel | bor_steps_CopyEvt_commutes |
+| tree_borrows/read_read_reorder/equivalence_def.v | TreeBorrows.ReadReadReorder.EquivalenceDef | eventually_equal |
+| tree_borrows/read_read_reorder/read_reorder.v | TreeBorrows.ReadReadReorder.ReadReorder | read_reorder |
 
-One hundred and sixty-eight files complete. The next gap is
-`tree_borrows/read_read_reorder/low_level.v`.
+All 171 files in `_RocqProject` have counterparts. The sections below
+record the coverage, evidence and differences for each group.
 
 ## logic/satisfiable.v
 
@@ -3095,3 +3098,54 @@ program and value arguments are available directly to clients.
   and returns 42. Check the contextual corollary at a caller.
 * pure.v. `test1` computes the let-bound sum with `sim_pures`
   and closes the relation to 10 with `sim_val`.
+
+## tree_borrows/read_read_reorder
+
+* low_level.v:16–185. Keep separate success-commutation and
+  persistence predicates for ordinary and optional arguments.
+  Case-split on lazy permissions, protection and both relative
+  positions. Only persistence uses `LazyPermWf`. The test exhibits
+  the failure at a lazy active permission. Move an outside insertion
+  through one location and then through a range by size induction.
+  Prove success first, then specify the result by map extensionality.
+* Lines 185–429. For a swap, first establish that the second
+  operation is defined on the original memory. Specify the result
+  of the remaining operation on the overlap, the two differences
+  and the complement. For persistence, use the original well-formed
+  lookup on the overlap. Lift through defaults to permissions and
+  items, discharging default and explicit permission validity separately.
+* Lines 430–645. Use `join_success_condition` on the mapped tree.
+  Induct on trees with both relative positions determined by the
+  same reference tree. Move to that tree using the parent and
+  immediate-parent equivalences. The local
+  `tree_apply_access_only_cares_about_rel` in `ReadReadReorder`
+  takes those two equivalences, distinct from the lemma in
+  `BorLemmas` that takes pointwise equality of relative positions.
+  Keep the second tag-preservation premise of `join_map_persistent`
+  even though its proof only uses the first.
+* Lines 646–891. Split on allocation equality. Use commutation and
+  persistence for the two directions of `read_failure_preserved`.
+  Transport tag presence when both sizes are positive in
+  `copyEvt_commutes`, then invert the two-step list and reassemble
+  it. The test permits overlapping reads from one allocation.
+* equivalence_def.v:6–35. `NSteps` computes on the exact length
+  with empty forks. `IdenticalStatesAfter` is directional.
+  `NoTerminationWithin` permits stuck states. `EventuallyEqual`
+  chooses one length before quantifying over well-formed states.
+* read_reorder.v:6–113. Invert lets using the value test,
+  `prim_base_step` with context induction or `prim_step_inv` with
+  a last-frame decomposition. The copy inversion excludes the
+  commented-out failed read. Exchange distinct value substitutions
+  by structural induction, with a list induction for cases.
+* Lines 115–232. Invert four steps with both possible sizes of
+  each copy. Keep the well-formedness premise of
+  `read_reorder_onesided` even though the proof does not use it.
+  In the two positive-size case, apply `copyEvt_commutes` directly.
+  Reconstruct the other three cases with zero-copy constructors.
+  The private `swapped_steps` factors the four repeated uses of
+  filling, base steps and substitution exchange (Lean idiom 2).
+  Separately exclude termination before the fourth step, then use
+  both lemmas twice with the bindings exchanged. This is a sequential
+  equivalence, with no disjointness condition on the locations.
+  `swappedZeroReads` constructs an actual four-step execution and
+  transports it to the opposite order.
