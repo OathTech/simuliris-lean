@@ -23,10 +23,14 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulation/simulation.v | Simulation.Simulation | SimE |
 | simulation/slsls.v | Simulation.Slsls | target_red_wand and instance hints |
 | simulation/lifting.v | Simulation.Lifting | sim_lift_base_coind' |
+| simulang/notation.v | SimuLang.Notation | both option match orders |
+| simulang/gen_val_rel.v | SimuLang.GenValRel | gen_val_rel_inj |
+| simulang/behavior.v | SimuLang.Behavior | ctx_ref_refl |
 
-Eleven files complete. Generic lifting is available through all five
-coinduction rules. The next file is `simulang/notation.v`, starting
-with literal coercions. Adequacy remains open.
+Fourteen files complete. SimuLang contextual refinement and the
+caller-side composition test are available. The next file is
+`simulation/gen_log_rel.v`, starting with `func_rel`. The connection
+from simulations to whole-program behavior remains open.
 
 ## logic/satisfiable.v
 
@@ -397,3 +401,71 @@ program and value arguments are available directly to clients.
   and `SafeImplies` use Iris proof mode class annotations and semi-output
   parameters for the arguments left open by the hint modes. The known
   expression guides instance search.
+
+## simulang/notation.v
+
+* Lines 4–21 implement the five coercions, four derived forms, literals
+  and function names. Lines 25–57 give left-associated tuples in both
+  scopes, both match orders and the unit literal. Lines 58–120 cover
+  memory access, operators, loops, functions, binding, short-circuit
+  connectives and option syntax. The commented-out CAS is absent.
+  `SimulirisTest/SimuLang/Notation.lean` checks the constructor trees,
+  including the distinct non-atomic and sequentially consistent orders.
+* **Lean idiom (2), lines 4–120.** Lean cannot use the Rocq scope
+  delimiters to distinguish tuple, integer, and program syntax.
+  `sl(...)` and `sv(...)` use the quotation approach of Iris-Lean's
+  `HeapLang/Notation.lean`. Bare names and strings are object names.
+  Use `&` for a host term and `v(...)` to put a quoted value in an
+  expression. `quot` and `rem` are scoped words because Lean rejects
+  backtick-delimited atoms. Shift, quotient and remainder bind more
+  tightly than multiplication (stdpp/numbers.v:505–508). The printing
+  macros use canonical left-first match order. A function prints as
+  the underlying pair because `Func` is a product abbreviation. The
+  formatting and escape syntax differ, the constructors are the same.
+
+## simulang/gen_val_rel.v
+
+* Lines 12–40 take the three location laws separately and recurse
+  structurally on the source. Two locations delegate to `locRel`.
+  Other literal pairs require equality. Pairs use separation and
+  matching injections recurse on their components. Persistence is
+  conditional on persistence at every location pair.
+* Lines 42–118 supply all nine inversion lemmas on each side.
+  Lines 120–175 implement `val_discr_source` and `val_discr_target`
+  as proof mode tactics and use them in both uniqueness proofs. The
+  induction is on the second value with the first and third generalized.
+  Only the location case uses the corresponding location law.
+  The pair and injection cases consume the two opposing inversion
+  lemmas before applying the induction hypotheses. The tactic tests
+  recover a location relation in a pair and in an injection, as needed
+  by the shape analysis in `gen_refl.v:50–61`.
+* **Lean idiom (2), lines 13 and 120–146.** The `iProp` family uses
+  Iris-Lean's `BundledGFunctors` and `IProp` directly. The local
+  `val_rel` binding is a local notation, so the exported statements
+  expose `genValRel`. The tactics accept hypothesis identifiers and
+  rewrite equalities in the proof mode context. Their location arms
+  put the residual resource back under the original name.
+
+## simulang/behavior.v
+
+* Lines 14–36 choose identical initial heaps from a common map of
+  well-formed global values. The observation ignores the identities
+  of two locations, distinguishes all other literals and recurses
+  through pairs and injections. `ProgRef` uses the generic relation
+  with entry name `main` and the unit argument.
+* Lines 38–57 prove reflexivity by induction on the observed value
+  and transitivity by induction on the third value. Both whole-program
+  lemmas use their generic counterparts and equality of initial states.
+* Lines 61–92 exclude administrative second-phase loads and stores
+  from source syntax. `CtxRef` first checks the other function bodies,
+  then the general context, then closure of both filled expressions
+  under the same binder before inserting each body. Compare the exact
+  order of introductions and uses in `simple_inv/adequacy.v:49–65`.
+  `SimulirisTest/SimuLang/Behavior.lean` uses an additional proof for
+  the intermediate body at the caller. No unrestricted transitivity
+  rule for contextual refinement is assumed.
+* **Lean idiom (2), lines 14–15,38–57,70–90.** `GMap.Forall` is the
+  lookup predicate from stdpp/fin_maps.v:135–136. The two observation
+  instances use `Std.Refl` and `Trans`. The specialized well-formedness
+  notations are abbreviations. The source's three ordinary reflexivity
+  or transitivity lemmas remain theorems with explicit binders.

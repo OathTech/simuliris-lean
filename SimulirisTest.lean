@@ -9,3 +9,6 @@ import SimulirisTest.SimuLang.Wf
 import SimulirisTest.Simulation
 import SimulirisTest.Slsls
 import SimulirisTest.Lifting
+import SimulirisTest.SimuLang.Notation
+import SimulirisTest.SimuLang.GenValRel
+import SimulirisTest.SimuLang.Behavior

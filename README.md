@@ -52,6 +52,19 @@ example (e e' : Expr) :
     fillCtx [.pairR e, .fork] e' = .fork (.pair e e') := ⟨rfl, rfl⟩
 ```
 
+For the SimuLang instance, open `Simuliris.SimuLang` and
+`Simuliris.SimuLang.SimpLang`. Write `sl(let: x := #1 in x + #2)` for
+an expression or `sv((#1, #true))` for a value. A splice such as `&body`
+inserts a Lean term. Bare identifiers inside the quotation name object
+variables. The [notation tests](SimulirisTest/SimuLang/Notation.lean)
+give examples with both memory orders.
+
+The [caller composition test](SimulirisTest/SimuLang/Behavior.lean)
+applies two `CtxRef` hypotheses at one context, function name, argument
+and program table. The caller supplies evidence that the intermediate
+body closes under the same argument. Only then can
+`Simuliris.SimuLang.prog_ref_trans` chain the whole-program results.
+
 ## Verification
 
 The correctness checks are a successful build, inspection of
@@ -62,3 +75,5 @@ a diagnostic only. Source correspondence requires separate review.
 
 Upstream copyright and redistribution terms are in [LICENSE](LICENSE).
 The stdpp correspondence lemmas carry the [std++ terms](LICENSE.stdpp).
+For notation support adapted from Iris-Lean, see its
+[license](LICENSE.iris-lean) and [notice](NOTICE.iris-lean).

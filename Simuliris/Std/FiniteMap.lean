@@ -25,6 +25,9 @@ namespace GMap
 
 variable {K V : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K]
 
+/-- The lookup-based predicate of stdpp/fin_maps.v:135–136. -/
+abbrev Forall (P : K → V → Prop) (m : GMap K V) := ∀ k v, m[k]? = some v → P k v
+
 /-- stdpp and Iris map union prefer the left entry on a collision. -/
 abbrev union (xs ys : GMap K V) : GMap K V := Iris.Std.PartialMap.union xs ys
 

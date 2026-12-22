@@ -1,0 +1,48 @@
+module
+
+import Simuliris.SimuLang.Notation
+
+open Simuliris Simuliris.SimuLang Simuliris.SimuLang.SimpLang
+
+example (n : Int) (b : Bool) (l : Loc) :
+    sv((#n, #b, #l)) = .pair (.pair (.lit (.int n)) (.lit (.bool b))) (.lit (.loc l)) := rfl
+
+example (f : Ident) (v : Val) :
+    sl((f#f, &v, #())) = .pair (.pair (.val (.lit (.fn f))) (.val v)) (.val (.lit .unit)) := rfl
+
+example : sv(()) = BaseLit.unit := rfl
+example : sv(f#"main") = .lit (.fn (Ident.ofString "main")) := rfl
+example : sl(#(-2)) = .val (.lit (.int (-2))) := rfl
+example (i : Ident) (body : Expr) : sl(λ: &i, &body) = (i, body) := rfl
+
+example (e : Expr) : sl(match: &e with InjR r => r | InjL l => l end) =
+    sl(match: &e with InjL l => l | InjR r => r end) := rfl
+
+example (e : Expr) : sl(match: &e with SOME x => x | NONE => #() end) =
+    sl(match: &e with NONE => #() | SOME x => x end) := rfl
+
+example : sv(SOMEV NONEV) = .injR (.injL (.lit .unit)) := rfl
+example : sl(SOME NONE) = .injR (.injL (.val (.lit .unit))) := rfl
+
+example (e : Expr) (x : Binder) : sl(let: &x := #true in &e) = .let_ x (.val (.lit (.bool true))) e :=
+  rfl
+
+example (e : Expr) : sl(let: _ := #1 in &e) = Seq(sl(#1), e) := rfl
+example (e : Expr) : SeqEctx(e) = EctxItem.let_ .anon e := rfl
+example (e : Expr) : sl(ref &e) = Alloc(e) := rfl
+example (e : Expr) : Free(e) = Expr.freeN sl(#1) e := rfl
+
+example : sl(a + b * c quot d) = sl(a + (b * (c quot d))) := rfl
+example : sl(a * b rem c +ₗ d ≪ e) = sl((a * (b rem c)) +ₗ (d ≪ e)) := rfl
+example : sl(a - b - c ≫ d) = sl((a - b) - (c ≫ d)) := rfl
+example : sl(a ≠ b) = sl(~(a = b)) := rfl
+example : sl(-x ≤ y && x < z) = sl(if: ((-x) ≤ y) then (x < z) else #false) := rfl
+example : sl(a || b) = sl(if: a then #true else b) := rfl
+
+example (l : Loc) : sl(#l <- !ˢᶜx ;; #l <-ˢᶜ !x ;; #()) =
+    .let_ .anon (.store .na1 sl(#l) (.load .sc sl(x)))
+      (.let_ .anon (.store .sc sl(#l) (.load .na1 sl(x))) sl(#())) := rfl
+
+example : sl(λ: "x", let: y := ref "x" in while: !y < #10 do y <- !y + #1 od) =
+    (Ident.ofString "x", .let_ (.named (Ident.ofString "y")) (Alloc(sl(x)))
+      (.while_ sl(!y < #10) sl(y <- !y + #1))) := rfl
