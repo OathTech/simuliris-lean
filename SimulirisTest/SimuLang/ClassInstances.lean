@@ -50,6 +50,13 @@ example (h : o ≠ .na2) : SafeImplies (Λ := simpLang)
     (∃ l w n, v = .lit (.loc l) ∧ σ.heap[l]? = some (.read n, w)) P (.load o (.val v)) σ := by
   infer_fact
 
+-- Ordinary typeclass search has no proof-mode assumption tactic.
+example (ho : o ≠ .na2) (T : TPool simpLang) (π : Nat) (K : Ectx)
+    (hs : PoolSafe (Λ := simpLang) P T σ) (hl : T[π]? = some (fill K (.load o (.val v)))) :
+    ∃ l w n, v = .lit (.loc l) ∧ σ.heap[l]? = some (.read n, w) := by
+  letI : Stdpp.TCFastDone (o ≠ .na2) := ⟨ho⟩
+  exact pool_safe_implies (Λ := simpLang) (e := .load o (.val v)) (K := K) hs hl
+
 example (h : Order.na2 ≠ o) : SafeImplies (Λ := simpLang)
     (∃ l w, v = .lit (.loc l) ∧ σ.heap[l]? = some (.read 0, w)) P (.store o (.val v) (.val w)) σ := by
   infer_fact

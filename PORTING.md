@@ -1014,6 +1014,12 @@ program and value arguments are available directly to clients.
   `∀ P σ, SafeImplies φ P e σ`, the same `φ` must work for all states.
   Compare `simulang/primitive_laws.v:277–287` (a known state) with
   `simulang/proofmode.v:1093–1106` (a quantified state).
+  Ordinary Lean typeclass search does not run the proof-mode tactic.
+  For example, given `ho : o ≠ .na2`, Rocq infers the reader-count
+  fact at line 206 directly in `pool_safe_implies` (lifting.v:94).
+  In a Lean term supply `letI : Stdpp.TCFastDone (o ≠ .na2) := ⟨ho⟩`
+  before the application. `SimulirisTest/SimuLang/ClassInstances.lean`
+  checks this use as well as proof-mode inference.
 * Lines 236–298 lift a single pure base step using witnesses for
   safety and inversion for determinism. Equality proves the evaluation
   premise from comparison safety and has higher priority. The loop
