@@ -24,3 +24,5 @@ import SimulirisTest.SimuLang.PrimitiveLaws
 import SimulirisTest.SimuLang.Proofmode
 import SimulirisTest.SimuLang.LogRelStructural
 import SimulirisTest.BaseLogic.GenSimHeap
+import SimulirisTest.SimuLang.Heapbij
+import SimulirisTest.SimuLang.Globalbij

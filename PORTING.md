@@ -38,10 +38,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/proofmode.v | SimuLang.Proofmode | log_rel |
 | simulang/log_rel_structural.v | SimuLang.LogRelStructural | sim_refl |
 | base_logic/gen_sim_heap.v | BaseLogic.GenSimHeap | gen_sim_heap_init |
+| simulang/heapbij.v | SimuLang.Heapbij | heapbij_block_size_ne |
+| simulang/globalbij.v | SimuLang.Globalbij | log_rel_global_var |
 
-Twenty-six files complete through paired ghost heap initialization.
-The next gap is `heapbijGS` in `simulang/heapbij.v`. Both invariant
-developments and the examples remain open.
+Twenty-eight files complete through the block and global variable
+relations. Next is `simpleGS` in `simulang/simple_inv/inv.v`.
+Neither concrete invariant development has been completed.
 
 ## logic/satisfiable.v
 
@@ -919,3 +921,50 @@ program and value arguments are available directly to clients.
   named initializer twice. The tests follow `base_logic/gen_heap_bij.v:22–35`
   in selecting each membership explicitly, reject crossed ownership,
   and initialize both heaps from a single concrete signature.
+
+## simulang/heapbij.v
+
+* Lines 16–93. `HeapBijGS` gives a named `SetBijG` over pairs of blocks.
+  `locRel` conjoins element ownership with offset equality, then uses
+  agreement on both blocks to derive functionality and injectivity.
+  Exception 2 at line 17 uses the scoped positive-code order for pairs,
+  via the existing countability instance and its order laws.
+* Lines 95–192. `allocRel` stores the optional size, both lists, the
+  dynamic-block equivalence, and a lock state and optional share per
+  index. Relatedness holds even at absent shares. The predicate on
+  shares is pure. The read and write lemmas use block-size lookup,
+  length and paired-list access. Only the full-share read promises
+  equality of lock states. Write closes the accessor with both list
+  updates. The `fullRead` test follows `simple_inv/inv.v:47–55`.
+* Lines 193–249. Free uses block-size injectivity, `bigSepL2_exist`,
+  `bigSepL2_to_sepL_right`, paired separation, and two calls to
+  `heap_free`. The lists become empty and the size markers stay in
+  the relation. `allocRel_P_holds` needs just the source context.
+* Lines 251–375. Removal checks the source readers, splits the shares
+  or proves that there are no readers, and updates the predicate away
+  from the hole in the prefix and suffix separately. Return uses
+  agreement and `heapPointsto_combine_0` when a share remains.
+  `Iris.BigSepList` packages the repeated take/cons/drop equations via
+  `bigSepL2_app_same_length`, including the offset in the suffix.
+  `lendReturn` checks both cases in one proof.
+* Lines 377–502. Access uses membership, set deletion and bijectivity
+  to change the predicate on other blocks. Insertion first excludes
+  both collisions via the respective full size tokens. It then extends
+  the authoritative set and pairs the value relation with the combined
+  vectors. Global insertion is finite-map induction with singleton
+  vectors. The last result uses access and size exclusion.
+
+## simulang/globalbij.v
+
+* Lines 11–33. The chosen location relation covers source globals.
+  Its persistence gives persistence of the interpretation. Source names
+  need only be a subset of target names. The containment property is
+  quantified over the source table, state and pool. The ordinary
+  semireducible definition stays opaque to instance synthesis as in
+  the final Rocq directive.
+* Lines 34–69. `sourceRed_global'` opens the state interpretation,
+  retains its resources and uses the source token to derive membership,
+  target ownership and the relation at that name. `sim_global_var`
+  reduces the source then the target. `logRel_global_var` invokes it
+  under an arbitrary substitution and uses `liftPost_val`.
+  Compare the global case in `pure_refl.v:42` and the test under fork.
