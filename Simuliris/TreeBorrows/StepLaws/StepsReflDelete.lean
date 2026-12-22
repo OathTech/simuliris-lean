@@ -69,7 +69,7 @@ private theorem free_call_interp {σ : State} {Mc : CallMap} {Mt : TagMap} {Mₜ
   unfold memoryDeallocate at ha
   dsimp only at ha
   rw [apply_within_trees_bind] at ha
-  option step in ha as mid : hwrite
+  obtain ⟨mid, hwrite, ha⟩ := Option.bind_eq_some_iff.mp ha
   have hctrl := (htag.1 _ _ hak).2.2.2.1 _ _ hv
   refine protected_active_loc_does_not_survive_write_access σ
     ⟨σ.shp, mid, σ.scs, σ.snp, σ.snc⟩ Mt Mₜ Mc _ _ _ a t l' _ hwrite rfl rfl hw hb ?_

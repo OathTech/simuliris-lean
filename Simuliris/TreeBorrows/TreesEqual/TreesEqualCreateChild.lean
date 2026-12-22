@@ -37,7 +37,7 @@ theorem create_child_irreversible {tr tr' : Tree Item} {tg old new : Tag}
     (hl : TreeLookup tr tg it) (hne : new ≠ tg)
     (ha : createChild C old new pk im rk cid tr = some tr') : TreeLookup tr' tg it := by
   unfold createChild at ha
-  option step in ha as x : hx
+  obtain ⟨x, hx, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   have ht := new_item_has_tag _ _ _ _ _ _ hx
   refine ⟨insert_preserves_exists x tr (IsTag old) _ hl.1, ?_⟩
@@ -89,8 +89,8 @@ theorem disabled_tag_create_child_irreversible {trs trs' : Trees} {blk : Block} 
     (ha : applyWithinTrees (createChild C old new pk im rk cid) blk trs = some trs') :
     DisabledTag C trs' nxtp tg l := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : hl
-  option step in ha as tr' : hs
+  obtain ⟨tr, hl, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hs, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   obtain ⟨hv, hd⟩ := hd
   refine ⟨hv, ?_⟩
@@ -316,7 +316,7 @@ theorem tree_equal_create_child (d : Direction) (tr₁ tr₂ tr₁' : Tree Item)
     ∃ tr₂', createChild C old new pk im rk cid tr₂ = some tr₂' ∧ TreeEqual C d tr₁' tr₂' := by
   obtain ⟨h₁, h₂, h₃⟩ := he
   unfold createChild at ha
-  option step in ha as x : hx
+  obtain ⟨x, hx, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   have ht : x.itag = new := new_item_has_tag _ _ _ _ _ _ hx
   subst new
@@ -399,12 +399,12 @@ theorem trees_equal_create_child (d : Direction) (trs₁ trs₂ trs₁' : Trees)
     ∃ trs₂', applyWithinTrees (createChild C old new pk im rk cid) blk trs₂ = some trs₂' ∧
       TreesEqual C d trs₁' trs₂' := by
   unfold applyWithinTrees at ha
-  option step in ha as tr₁ : hl₁
-  option step in ha as tr₁' : ha₁
+  obtain ⟨tr₁, hl₁, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr₁', ha₁, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   have hx := ha₁
   unfold createChild at hx
-  option step in hx as x : hx'
+  obtain ⟨x, hx', hx⟩ := Option.bind_eq_some_iff.mp hx
   have he' := he blk
   rw [hl₁] at he'
   generalize hl₂ : trs₂[blk]? = v at he'
@@ -423,7 +423,7 @@ theorem trees_equal_create_child (d : Direction) (trs₁ trs₂ trs₁' : Trees)
   · subst k
     rw [Std.ExtTreeMap.getElem?_insert_self, Std.ExtTreeMap.getElem?_insert_self]
     unfold createChild at ha₂
-    option step in ha₂ as y : hy
+    obtain ⟨y, hy, ha₂⟩ := Option.bind_eq_some_iff.mp ha₂
     cases ha₂
     cases Option.some.inj (hy.symm.trans hx')
     exact .some heq

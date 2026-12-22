@@ -59,7 +59,7 @@ theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
   intro z
   refine ⟨(item_apply_access_preserves_metadata _ _ hs.symm).2.1, ?_⟩
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hs
-  option step in hs as ps : hps
+  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp hs.symm
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
   have htg := tree_determined_specifies_tag _ _ _ hi.1 hi.2

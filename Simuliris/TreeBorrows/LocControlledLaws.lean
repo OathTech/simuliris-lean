@@ -36,8 +36,8 @@ private theorem outside_access_rel {b : Bool} {kind : AccessKind} {cids : CallId
     (htr : σ.strs[k]? = some tr) (htr' : σ'.strs[k]? = some tr') (t t' : Tag) :
     relDec tr' t t' = relDec tr t t' := by
   unfold applyWithinTrees at ha
-  option step in ha as x : hx
-  option step in ha as y : hy
+  obtain ⟨x, hx, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
   rw [← Option.some.inj ha] at htr'
   by_cases hb : k = blk
   · subst blk
@@ -126,13 +126,13 @@ theorem loc_controlled_access_outside (l : Loc) (tk : TagKind) (sc : Scalar) (ci
       by_cases hb : l.1 = blk
       · subst blk
         rw [applyWithinTrees, htr, Option.bind_some] at ha
-        option step in ha as y : hy
+        obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
         rw [← Option.some.inj ha, Std.ExtTreeMap.getElem?_insert_self] at htr'
         cases htr'
         exact memory_access_wf (hw.treeUnq.1 _ _ htr) hy
       · unfold applyWithinTrees at ha
-        option step in ha as x : hx
-        option step in ha as y : hy
+        obtain ⟨x, hx, ha⟩ := Option.bind_eq_some_iff.mp ha
+        obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
         rw [← Option.some.inj ha, lookup_insert_ne hb] at htr'
         exact hw.treeUnq.1 _ _ htr'
     have hu := wf_tree_tree_unique hw' _ hl.1
@@ -140,15 +140,15 @@ theorem loc_controlled_access_outside (l : Loc) (tk : TagKind) (sc : Scalar) (ci
       by_cases hb : l.1 = blk
       · subst blk
         rw [applyWithinTrees, htr, Option.bind_some] at ha
-        option step in ha as y : hy
+        obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
         rw [← Option.some.inj ha, Std.ExtTreeMap.getElem?_insert_self] at htr'
         cases htr'
         unfold TreeUnique
         rw [tree_apply_access_same_count hy]
         exact hu
       · unfold applyWithinTrees at ha
-        option step in ha as x : hx
-        option step in ha as y : hy
+        obtain ⟨x, hx, ha⟩ := Option.bind_eq_some_iff.mp ha
+        obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
         rw [← Option.some.inj ha, lookup_insert_ne hb, htr] at htr'
         cases htr'
         exact hu
@@ -163,8 +163,8 @@ private theorem loc_access_parts {acc : AccessKind} {rel : RelPos} {ip : Bool} {
     q.initialized = mostInit p.initialized (requiresInit rel) ∧
     (q.initialized = .init → ip → q.perm ≠ .disabled) := by
   dsimp only [applyAccessPerm] at h
-  option step in h as x : hx
-  option step in h as y : hy
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   split at hy
   · rename_i hi
@@ -202,8 +202,8 @@ theorem loc_controlled_write_becomes_active (l : Loc) (sc : Scalar) (σ σ' : St
   subst blk
   have ha' := ha
   unfold applyWithinTrees at ha'
-  option step in ha' as tr : htr
-  option step in ha' as tr' : hac
+  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
+  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   have htr' : σ'.strs[l.1]? = some tr' := by
     rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
   rw [TreesContain, TreesAtBlock, htr] at hc
@@ -301,8 +301,8 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
   apply False.elim
   have ha' := ha
   unfold applyWithinTrees at ha'
-  option step in ha' as tr : htr
-  option step in ha' as tr' : hac
+  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
+  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   have htr' : σ'.strs[l.1]? = some tr' := by
     rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
   cases tk with
@@ -493,8 +493,8 @@ theorem loc_controlled_read_after_reborrow_creates (cids : CallIdSet) (l : Loc) 
   refine ⟨?_, hh⟩
   subst blk
   unfold applyWithinTrees at hcreate
-  option step in hcreate as tr : htr
-  option step in hcreate as tr₁ : hnew
+  obtain ⟨tr, htr, hcreate⟩ := Option.bind_eq_some_iff.mp hcreate
+  obtain ⟨tr₁, hnew, hcreate⟩ := Option.bind_eq_some_iff.mp hcreate
   have ht₁ : trs₁[l.1]? = some tr₁ := by
     rw [← Option.some.inj hcreate, Std.ExtTreeMap.getElem?_insert_self]
   rw [TreesContain, TreesAtBlock, htr] at hc hn
@@ -502,7 +502,7 @@ theorem loc_controlled_read_after_reborrow_creates (cids : CallIdSet) (l : Loc) 
   obtain ⟨it', ⟨tr', htr', hlu'⟩, _, hp, hself⟩ :=
     apply_trees_access_lookup_general false _ _ _ _ _ _ _ _ _ _ _ ha hw₁ hin ⟨tr₁, ht₁, hlu⟩
   unfold createNewItem at hit
-  option step in hit as pp : hpp
+  obtain ⟨pp, hpp, hit⟩ := Option.bind_eq_some_iff.mp hit
   cases hit
   rw [trees_rel_dec_refl, ← hp] at hself
   dsimp only [itemLookup, maybeNonChildrenOnly, Bool.false_eq_true, ite_false,
@@ -534,7 +534,7 @@ theorem loc_controlled_read_after_reborrow_creates (cids : CallIdSet) (l : Loc) 
     dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hperm
     have hr : memoryAccess .read cids cld (off1, sz) tr₁ = some tr' := by
       rw [applyWithinTrees, ht₁, Option.bind_some] at ha
-      option step in ha as y : hy
+      obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
       rw [← Option.some.inj ha, Std.ExtTreeMap.getElem?_insert_self] at htr'
       cases htr'
       exact hy
@@ -559,7 +559,7 @@ theorem loc_controlled_read_after_reborrow_creates (cids : CallIdSet) (l : Loc) 
     dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hperm
     have hr : memoryAccess .read cids cld (off1, sz) tr₁ = some tr' := by
       rw [applyWithinTrees, ht₁, Option.bind_some] at ha
-      option step in ha as y : hy
+      obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
       rw [← Option.some.inj ha, Std.ExtTreeMap.getElem?_insert_self] at htr'
       cases htr'
       exact hy
@@ -598,7 +598,7 @@ theorem create_child_tree_lookup (C : CallIdSet) (par cld : Tag) (pk : PointerKi
     (h : createChild C par cld pk im rk cc tr = some tr') :
     TreeLookup tr tg it ↔ TreeLookup tr' tg it := by
   unfold createChild at h
-  option step in h as it' : hit
+  obtain ⟨it', hit, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   have ht := new_item_has_tag _ _ _ _ _ _ hit
   have hn : ¬ IsTag tg it' := fun he => hne (he.symm.trans ht)
@@ -617,7 +617,7 @@ theorem create_child_tree_lookup_new (C : CallIdSet) (par cld : Tag) (pk : Point
     (h : createChild C par cld pk im rk cc tr = some tr') (hl : TreeLookup tr' cld it) :
     some it = createNewItem cld pk im rk cc := by
   unfold createChild at h
-  option step in h as it' : hit
+  obtain ⟨it', hit, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [hit]
   apply congrArg some
@@ -643,7 +643,7 @@ theorem create_child_rel_dec (tg1 tg2 : Tag) (C : CallIdSet) (par cld : Tag) (pk
     (h : createChild C par cld pk im rk cc tr = some tr') :
     relDec tr tg1 tg2 = relDec tr' tg1 tg2 := by
   unfold createChild at h
-  option step in h as it : hit
+  obtain ⟨it, hit, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   have ht : it.itag = cld := new_item_has_tag _ _ _ _ _ _ hit
   subst cld
@@ -671,7 +671,7 @@ theorem create_child_rel_dec_new (tg1 tg2 : Tag) (C : CallIdSet) (par cld : Tag)
     (tg1 = cld ∧ tg2 ≠ par ∧ rr = .foreign .cousin ∧ ∃ f, relDec tr par tg2 = .foreign f) := by
   have hcc := h
   unfold createChild at h
-  option step in h as it : hit
+  obtain ⟨it, hit, h⟩ := Option.bind_eq_some_iff.mp h
   have ht : it.itag = cld := new_item_has_tag _ _ _ _ _ _ hit
   have hnepc : par ≠ cld := fun he => hn (he ▸ hc)
   by_cases he : tg1 = cld
@@ -741,8 +741,8 @@ theorem loc_controlled_create_child_preserved (l : Loc) (sc : Scalar) (σ σ' : 
   subst blk
   have ha' := ha
   unfold applyWithinTrees at ha'
-  option step in ha' as tr : htr
-  option step in ha' as tr' : hac
+  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
+  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   have htr' : σ'.strs[l.1]? = some tr' := by
     rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
   rw [TreesContain, TreesAtBlock, htr] at hc hn
@@ -770,7 +770,7 @@ theorem loc_controlled_create_child_preserved (l : Loc) (sc : Scalar) (σ σ' : 
     all_goals
       have hx := (create_child_tree_lookup_new _ _ _ _ _ _ _ _ _ _ hc hn hac hl).symm
       unfold createNewItem at hx
-      option step in hx as pp : hpp
+      obtain ⟨pp, hpp, hx⟩ := Option.bind_eq_some_iff.mp hx
       cases hx
       change (itemLookup _ l.2).perm ≠ .active
       change pp ≠ .active
@@ -803,7 +803,7 @@ theorem loc_controlled_create_child_preserved (l : Loc) (sc : Scalar) (σ σ' : 
     · left
       have hx := (create_child_tree_lookup_new _ _ _ _ _ _ _ _ _ _ hc hn hac hl).symm
       unfold createNewItem at hx
-      option step in hx as pp : hpp
+      obtain ⟨pp, hpp, hx⟩ := Option.bind_eq_some_iff.mp hx
       cases hx
       rfl
   | local_ =>
@@ -822,8 +822,8 @@ theorem loc_controlled_create_child_preserved_outside (l : Loc) (sc : Scalar) (�
     (hb : l.1 ≠ blk)
     (hlc : LocControlled l tg tk sc σ) : LocControlled l tg tk sc σ' := by
   unfold applyWithinTrees at ha
-  option step in ha as x : hx
-  option step in ha as y : hy
+  obtain ⟨x, hx, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨y, hy, ha⟩ := Option.bind_eq_some_iff.mp ha
   intro hpre
   cases tk with
   | pub =>
@@ -995,8 +995,8 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
   subst blk
   have ha' := ha
   unfold applyWithinTrees at ha'
-  option step in ha' as tr : htr
-  option step in ha' as tr' : hac
+  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
+  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   have htr' : σ'.strs[l.1]? = some tr' := by
     rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
   intro hpre
@@ -1278,8 +1278,8 @@ theorem loc_controlled_write_nonchildren_only_on_active_preserved (l : Loc) (sc 
   have ha'active : (itemLookup itAcc' l.2).perm = .active := by rw [heq]
   have ha' := ha
   unfold applyWithinTrees at ha'
-  option step in ha' as tr : htr
-  option step in ha' as tr' : hac
+  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
+  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   have htr' : σ'.strs[l.1]? = some tr' := by
     rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
   obtain ⟨tr₀, ht₀, hitacc⟩ := hc
@@ -1628,8 +1628,8 @@ theorem loc_controlled_write_invalidates_pub (l : Loc) (cids : CallIdSet) (σ σ
   subst blk
   have ha' := ha
   unfold applyWithinTrees at ha'
-  option step in ha' as tr : htr
-  option step in ha' as tr' : hac
+  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
+  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   have _htr' : σ'.strs[l.1]? = some tr' := by
     rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
   rw [TreesContain, TreesAtBlock, htr] at hc
@@ -1715,8 +1715,8 @@ theorem apply_within_trees_tag_count_preserves_exists (tg : Tag) (blk1 blk2 : Bl
     (fn : Tree Item → Option (Tree Item)) (ha : applyWithinTrees fn blk1 trs = some trs')
     (hp : PreserveTreeTagCount fn) (hc : TreesContain tg trs blk2) : TreesContain tg trs' blk2 := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hacc
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   unfold TreesContain TreesAtBlock at hc ⊢
   cases ht : trs[blk2]? with
@@ -1785,8 +1785,8 @@ theorem memory_access_nonchildren_only_on_protected_preserve (σ σ' : State) (a
   · change applyAccessPerm acc (.child ch) _ _ = some _ at hout
     dsimp only [applyAccessPerm] at hout
     rw [RandomLemmas.most_init_comm] at hout
-    option step in hout as x : hx
-    option step in hout as y : hy
+    obtain ⟨x, hx, hout⟩ := Option.bind_eq_some_iff.mp hout
+    obtain ⟨y, hy, hout⟩ := Option.bind_eq_some_iff.mp hout
     rw [← Option.some.inj hout]
     refine ⟨rfl, ?_, ?_⟩
     · intro hact
@@ -1851,8 +1851,8 @@ theorem preserve_tree_tag_count_trees_contain (trs : Trees) (blk1 blk2 : Block) 
     (ha : applyWithinTrees fn blk1 trs = some trs') (hc : TreesContain tg trs blk2) :
     TreesContain tg trs' blk2 := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hacc
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   unfold TreesContain TreesAtBlock at hc ⊢
   by_cases he : blk2 = blk1
@@ -1913,7 +1913,7 @@ theorem tree_access_many_state_wf_helper_2 (σ : State) (trs' : Trees) (blk : Bl
     cases h
     exact ⟨hps, rfl⟩
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hsub₀ : L ⊆ L' := by
       intro k v hk
       apply hsub k v
@@ -1940,7 +1940,7 @@ theorem tree_access_many_state_wf_helper_1 (σ : State) (trs' : Trees) (blk : Bl
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have htail : E ⊆ FoldCode.enumerate FoldCode.code S.toList :=
       fun _ h => hsub (.tail _ h)
     have hm : (tg, L) ∈ S :=
@@ -1992,7 +1992,7 @@ theorem tree_access_many_loc_controlled_helper_2 (σ : State) (trs' : Trees) (bl
     cases h
     exact hlc
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hsub₀ : L ⊆ L' := by
       intro k v hk
       apply hsub k v
@@ -2022,7 +2022,7 @@ theorem tree_access_many_loc_controlled_helper_1 (σ : State) (trs' : Trees) (bl
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have htail : E ⊆ FoldCode.enumerate FoldCode.code S.toList :=
       fun _ h => hsub (.tail _ h)
     have hm : (tg, L) ∈ S :=
@@ -2062,7 +2062,7 @@ private theorem big_ext (σ : State) (blk : Block) (X : Trees) (E : List (Tag ×
       | nil => cases he; exact hb
       | cons kv E ih =>
         rw [List.foldr_cons] at he
-        option step in he as x : hx
+        obtain ⟨x, hx, he⟩ := Option.bind_eq_some_iff.mp he
         rw [← apply_within_trees_same_dom he]
         exact ih _ hb _ hx
 
@@ -2087,7 +2087,7 @@ theorem loc_controlled_trees_access_all_protected_initialized_1 (l : Loc) (c : C
   | cons blk E ih =>
     obtain ⟨_, hnd⟩ := List.nodup_cons.mp hnodup
     rw [List.foldr_cons] at ha
-    option step in ha as mid : hm
+    obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
     let σ₂ := setStrs σ mid
     have hd' := apply_within_trees_same_dom ha
     have htail : E ⊆ FoldCode.enumerate FoldCode.code (dom σ.strs).toList :=
@@ -2098,7 +2098,7 @@ theorem loc_controlled_trees_access_all_protected_initialized_1 (l : Loc) (c : C
       exact Std.ExtTreeSet.mem_toList.mp ((FoldCode.perm _ _).mem_iff.mp (hsub (.head _)))
     obtain ⟨tr, htr⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hb)
     rw [applyWithinTrees, htr, Option.bind_some] at ha
-    option step in ha as tr' : ht'
+    obtain ⟨tr', ht', ha⟩ := Option.bind_eq_some_iff.mp ha
     cases ha
     have hps : PS σ₂ (treeGetAllProtectedTagsInitializedLocs c tr) blk := by
       refine ⟨hw₂, ?_⟩

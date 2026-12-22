@@ -644,12 +644,13 @@ theorem dom_agree_on_tag_target_insert_same_dom (Mₛ Mₜ : TaggedHeap) (t : Ta
   constructor <;> intro l hx
   · apply h₁ l
     unfold heapletLookup at hx ⊢
-    option step in hx as mo : hm
+    obtain ⟨_, hb⟩ := Option.isSome_iff_exists.mp hx
+    obtain ⟨mo, hm, hval⟩ := Option.bind_eq_some_iff.mp hb
     rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, ho⟩
     · rw [he, hl, Option.bind_some, ← mem_dom, hd, mem_dom]
-      exact Option.isSome_iff_exists.mpr ⟨_, hx⟩
+      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
     · rw [ho, Option.bind_some]
-      exact Option.isSome_iff_exists.mpr ⟨_, hx⟩
+      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
   · unfold heapletLookup
     by_cases he : (t', l.1) = (t, blk)
     · have h := h₂ l hx
@@ -678,12 +679,13 @@ theorem dom_agree_on_tag_source_insert_same_dom (Mₛ Mₜ : TaggedHeap) (t : Ta
       exact h₁ l hx
   · apply h₂ l
     unfold heapletLookup at hx ⊢
-    option step in hx as mo : hm
+    obtain ⟨_, hb⟩ := Option.isSome_iff_exists.mp hx
+    obtain ⟨mo, hm, hval⟩ := Option.bind_eq_some_iff.mp hb
     rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, ho⟩
     · rw [he, hl, Option.bind_some, ← mem_dom, hd, mem_dom]
-      exact Option.isSome_iff_exists.mpr ⟨_, hx⟩
+      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
     · rw [ho, Option.bind_some]
-      exact Option.isSome_iff_exists.mpr ⟨_, hx⟩
+      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
 
 @[rocq_alias simuliris.tree_borrows.logical_state.dom_unique_per_tag]
 def DomUniquePerTag (M : TaggedHeap) : Prop :=
@@ -1115,8 +1117,8 @@ theorem read_range_length (T : Type _) (base : Int) (sz : Nat) (M : GMap Int T) 
   | zero => cases h; rfl
   | succ sz ih =>
     rw [readRange] at h
-    option step in h as v₀ : hv
-    option step in h as vS : hs
+    obtain ⟨v₀, hv, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨vS, hs, h⟩ := Option.bind_eq_some_iff.mp h
     cases h
     rw [List.length_cons, ih _ _ hs]
 
@@ -1135,8 +1137,9 @@ theorem read_range_valid_iff (T : Type _) (base : Int) (sz : Nat) (M : GMap Int 
       rw [hv, Option.bind_some, hs, Option.bind_some]
       rfl
     · intro h i hi
-      option step in h as v₀ : hv
-      option step in h as vS : hs
+      obtain ⟨_, h⟩ := Option.isSome_iff_exists.mp h
+      obtain ⟨v₀, hv, h⟩ := Option.bind_eq_some_iff.mp h
+      obtain ⟨vS, hs, h⟩ := Option.bind_eq_some_iff.mp h
       by_cases he : base = i
       · subst i
         exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hv⟩)
@@ -1156,8 +1159,8 @@ theorem read_range_lookup_nth (T : Type _) (base : Int) (sz : Nat) (M : GMap Int
       | zero => simp [readRange] at h
       | succ sz =>
         rw [readRange] at h
-        option step in h as v' : hv'
-        option step in h as vs' : hs
+        obtain ⟨v', hv', h⟩ := Option.bind_eq_some_iff.mp h
+        obtain ⟨vs', hs, h⟩ := Option.bind_eq_some_iff.mp h
         cases h
         simpa using hv'
   | succ k ih =>
@@ -1169,8 +1172,8 @@ theorem read_range_lookup_nth (T : Type _) (base : Int) (sz : Nat) (M : GMap Int
       | zero => simp [readRange] at h
       | succ sz =>
         rw [readRange] at h
-        option step in h as v' : hv'
-        option step in h as vs' : hs
+        obtain ⟨v', hv', h⟩ := Option.bind_eq_some_iff.mp h
+        obtain ⟨vs', hs, h⟩ := Option.bind_eq_some_iff.mp h
         cases h
         rw [show base + ↑(k + 1) = 1 + base + ↑k by omega]
         exact ih _ _ _ hs hv

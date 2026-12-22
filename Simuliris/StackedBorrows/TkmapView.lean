@@ -324,8 +324,9 @@ set_option synthInstance.checkSynthOrder false in
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_auth_frac_is_op]
 instance tkmapViewAuth_frac_isOp {d : IsOp.Direction} (q q₁ q₂ : Qp)
     (m : GMap K (TagKind × V)) [h : IsOp d q q₁ q₂] :
-    IsOp d (tkmapViewAuth q m) (tkmapViewAuth q₁ m) (tkmapViewAuth q₂ m) where
-  is_op := by rw [h.is_op]; exact tkmapViewAuth_frac_op _ _ _
+    IsOp d (tkmapViewAuth q m) (tkmapViewAuth q₁ m) (tkmapViewAuth q₂ m) := by
+  unfold tkmapViewAuth
+  infer_instance
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_auth_frac_op_invN]
 theorem tkmapViewAuth_frac_op_invN (n : Nat) (p : Qp) (m₁ : GMap K (TagKind × V))

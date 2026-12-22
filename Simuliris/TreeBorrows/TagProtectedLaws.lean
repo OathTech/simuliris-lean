@@ -79,8 +79,8 @@ private theorem protected_access_in_range {tgAcc tgPrs : Tag} {l : Loc} {C : Cal
     contradiction
   rw [(he _ _).1] at ha
   dsimp only [applyAccessPerm] at ha
-  option step in ha as p : hp
-  option step in ha as q : hq
+  obtain ⟨p, hp, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨q, hq, ha⟩ := Option.bind_eq_some_iff.mp ha
   rw [decide_eq_true hactive] at hp hq
   have hi' : mostInit (itemLookup it l.2).initialized (requiresInit (treesRelDec trs l.1 tgAcc tgPrs))
       = .init := by
@@ -206,7 +206,7 @@ theorem tag_protected_preserved_by_delete (tgAcc tgPrs : Tag) (l : Loc) (C : Cal
   unfold memoryDeallocate at ha
   dsimp only at ha
   rw [apply_within_trees_bind] at ha
-  option step in ha as post : hread
+  obtain ⟨post, hread, ha⟩ := Option.bind_eq_some_iff.mp ha
   have hh := tag_protected_preserved_by_access _ _ _ _ _ _ _ _ _ _ _ false _ _ hw hread hcall hold
   by_cases hb : l.1 = blk
   · subst blk
@@ -224,7 +224,7 @@ theorem tag_protected_preserved_by_delete (tgAcc tgPrs : Tag) (l : Loc) (C : Cal
         exact hprotect it' rfl rfl ⟨tr', htr', hlu'⟩ (hw' rfl) hp' (fun _ => hd')
       | strongly =>
         rw [applyWithinTrees, htr, Option.bind_some] at ha
-        option step in ha as ok : hcheck
+        obtain ⟨ok, hcheck, ha⟩ := Option.bind_eq_some_iff.mp ha
         have he := Option.isSome_iff_exists.mpr ⟨ok, hcheck⟩
         rw [join_success_condition, everyNode_map, everyNode_eqv_universal] at he
         rw [← tree_lookup_correct_tag hlu] at hlu
@@ -251,8 +251,8 @@ theorem tag_protected_preserved_by_delete (tgAcc tgPrs : Tag) (l : Loc) (C : Cal
       apply hh it
       rw [lookup_erase_ne hb] at htr
       unfold applyWithinTrees at ha
-      option step in ha as tr₁ : ?
-      option step in ha as tr₂ : ?
+      obtain ⟨tr₁, _, ha⟩ := Option.bind_eq_some_iff.mp ha
+      obtain ⟨tr₂, _, ha⟩ := Option.bind_eq_some_iff.mp ha
       cases ha
       rw [lookup_insert_ne hb] at htr
       exact ⟨tr, htr, hlu⟩
@@ -260,8 +260,8 @@ theorem tag_protected_preserved_by_delete (tgAcc tgPrs : Tag) (l : Loc) (C : Cal
       refine ⟨it, ⟨tr, ?_, hlu⟩, hp⟩
       rw [lookup_erase_ne hb]
       unfold applyWithinTrees at ha
-      option step in ha as tr₁ : ?
-      option step in ha as tr₂ : ?
+      obtain ⟨tr₁, _, ha⟩ := Option.bind_eq_some_iff.mp ha
+      obtain ⟨tr₂, _, ha⟩ := Option.bind_eq_some_iff.mp ha
       cases ha
       rw [lookup_insert_ne hb, htr]
 
@@ -274,8 +274,8 @@ theorem tag_protected_preserved_by_create_strong (tgPar tgCld : Tag)
     (hold : TagProtectedFor P c trs l tgPrs (.ensuringAccess ae)) :
     TagProtectedFor P c trs' l tgPrs (.ensuringAccess ae) := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hnew
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hnew, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   obtain ⟨it, ⟨tt, htt, hit⟩, hp⟩ := hold
   refine ⟨it, ?_, hp⟩
@@ -296,8 +296,8 @@ theorem tag_protected_preserved_by_create_weak (tgPar tgCld : Tag)
     (hold : TagProtectedFor P c trs l tgPrs .deallocable) :
     TagProtectedFor P c trs' l tgPrs .deallocable := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hnew
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hnew, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   rintro it ⟨tt, htt, hit⟩
   apply hold it
@@ -310,7 +310,7 @@ theorem tag_protected_preserved_by_create_weak (tgPar tgCld : Tag)
   cases htt
   refine ⟨tr, htr, insertion_minimal_tags hn hit.1 hnew, ?_⟩
   unfold createChild at hnew
-  option step in hnew as ii : hii
+  obtain ⟨ii, hii, hnew⟩ := Option.bind_eq_some_iff.mp hnew
   cases hnew
   apply (insert_true_preserves_every tr ii (IsTag tgPar) (fun i => IsTag tgPrs i → i = it) ?_).mpr hit.2
   intro he
@@ -380,7 +380,7 @@ theorem tree_access_many_preserve_tag_protected_for_2 (C : CallIdSet) (tg : Tag)
   map_fold_weak_ind L as z acc L _ _ ih in tr'
   · intro h; cases h; exact id
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih _ ht
     have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw ht
     intro hp
@@ -400,7 +400,7 @@ theorem tree_access_many_preserve_tag_protected_for_1 (C : CallIdSet)
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih _ ht
     have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C E) hw ht
     exact tree_access_many_preserve_tag_protected_for_2 C tg L _ _ _ _ _ _ _ hw' hact h hm

@@ -492,7 +492,7 @@ theorem access1_tagFreshStack (stk : Stack) (kind : AccessKind) (bor : Tag) (cid
   rw [access1] at h
   obtain ⟨gip, hg, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨⟨i, it⟩, hf, rfl⟩ := Option.map_eq_some_iff.mp hg
-  obtain ⟨_, _⟩ := (list_find_some_not_earlier _ _ i it).mp hf
+  obtain ⟨_, _⟩ := (list_find_Some _ _ i it).mp hf
   rw [← List.take_append_drop i stk, tagFreshStack_app] at fresh
   cases kind with
   | read =>

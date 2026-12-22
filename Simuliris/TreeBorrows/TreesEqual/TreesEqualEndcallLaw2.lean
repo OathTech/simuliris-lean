@@ -186,7 +186,7 @@ theorem tree_equals_access_many_helper_2 (tg : Tag) (L : GMap Int AccessKind)
   · intro h; cases h
     exact ⟨tr₂, by simp [mapFold, FoldCode.enumerate, Std.ExtTreeMap.toList_eq_nil_iff.mpr rfl], he⟩
   intro ha
-  option step in ha as s : hs
+  obtain ⟨s, hs, ha⟩ := Option.bind_eq_some_iff.mp ha
   obtain ⟨t, ht, he'⟩ := ih _ hs
   rw [hfirst, ht]
   have hu' : TreeUnique tg s := by
@@ -229,7 +229,7 @@ theorem tree_equals_access_many_helper_1 (E : List (Tag × GMap Int AccessKind))
     obtain ⟨tg, A⟩ := ts
     dsimp only [List.foldr_cons]
     intro ha
-    option step in ha as s : hs
+    obtain ⟨s, hs, ha⟩ := Option.bind_eq_some_iff.mp ha
     obtain ⟨t, ht, he'⟩ := ih _ (fun tg L h => hu tg L (.tail _ h)) hs
     rw [ht]
     have h₁ : ∀ tg L, (tg, L) ∈ E → TreeContains tg tr₁ :=
@@ -332,7 +332,7 @@ theorem disabled_tag_at_access_many_helper_2 (L : GMap Int AccessKind)
   map_fold_weak_ind L as off k L hn _ ih in tr'
   · intro hd _ _ h; cases h; exact hd
   intro hd hc hw ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   have h := tree_access_many_helper_2 C acc L
   exact disabled_tag_at_tree_apply_access_irreversible C (b := true) (k := k) (r := (off, 1))
     (ih _ hd hc hw hm) (preserve_tag_count_contains h hc hm) (preserve_tag_count_wf h hw hm) ha
@@ -353,7 +353,7 @@ theorem disabled_tag_at_access_many_helper_1 (E : List (Tag × GMap Int AccessKi
     obtain ⟨acc, A⟩ := ts
     intro hd hw hc ha
     dsimp only [List.foldr_cons] at ha
-    option step in ha as mid : hm
+    obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
     have h := tree_access_many_helper_1 C E
     exact disabled_tag_at_access_many_helper_2 C A mid tr' tg acc l
       (ih _ hd hw (fun t L h => hc t L (.tail _ h)) hm)

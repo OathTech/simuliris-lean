@@ -220,8 +220,8 @@ variable {trs trs' : Trees} {p p' : Tag} {c c' : CallId} {blk : Block}
 theorem apply_within_trees_wf (h : applyWithinTrees fn blk trs = some trs')
     (hf : PreserveTreeTagCount fn) (hw : WfTrees trs) : WfTrees trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   constructor
   · intro b x hx
@@ -242,8 +242,8 @@ theorem apply_within_trees_compat (h : applyWithinTrees fn blk trs = some trs')
     (hf : PreserveTreeCompatNexts fn p p' c c') (hw : TreesCompatNexts trs p c) :
     TreesCompatNexts trs' p' c' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b x hx
   by_cases hb : b = blk
@@ -274,8 +274,8 @@ theorem apply_within_trees_compat_both (h : applyWithinTrees fn blk trs = some t
     (hnew : ∀ t t' tg, fn t = some t' → TreeContains tg t' → TreeContains tg t ∨ tg ≥ p)
     (hw : TreesCompatNexts trs p c ∧ WfTrees trs) : TreesCompatNexts trs' p' c' ∧ WfTrees trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   refine ⟨?_, ?_, ?_⟩
   · intro b x hx
@@ -303,8 +303,8 @@ theorem apply_within_trees_compat_nonempty (hw : WfNonEmpty trs)
     (he : ∀ t t', t ≠ .empty → fn t = some t' → t' ≠ .empty)
     (h : applyWithinTrees fn blk trs = some trs') : WfNonEmpty trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -335,8 +335,8 @@ theorem apply_within_trees_bind (trs : Trees) (blk : Block) (fn1 fn2 : Tree Item
 theorem apply_within_trees_same_dom (h : applyWithinTrees fn blk trs = some trs') :
     dom trs = dom trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [dom_insert]
   apply Iris.Std.LawfulSet.ext
@@ -440,9 +440,9 @@ theorem joinmap_preserve_tree_tag_count_dep {fn : Tree Item → Item → Option 
   | branch it s c ihs ihc =>
     intro t' tg h
     rw [mapNodes_branch, joinNodes] at h
-    option step in h as it' : hi
-    option step in h as s' : hs
-    option step in h as c' : hc
+    obtain ⟨it', hi, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨s', hs, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨c', hc, h⟩ := Option.bind_eq_some_iff.mp h
     cases h
     rw [treeCountTg_branch, treeCountTg_branch, ihs _ _ hs, ihc _ _ hc]
     simp only [hasTag, IsTag, (hf _ _ hi).1]
@@ -457,7 +457,7 @@ theorem deallocate_preserve_tree_tag_count (cids : CallIdSet) (tg : Tag) (r : Ra
     PreserveTreeTagCount (memoryDeallocate cids tg r) := by
   intro t t' u h
   dsimp only [memoryDeallocate, memoryAccess, memoryAccessMaybeNonchildrenOnly, treeApplyAccess] at h
-  option step in h as m : hw
+  obtain ⟨m, hw, h⟩ := Option.bind_eq_some_iff.mp h
   refine Eq.trans (joinmap_preserve_tree_tag_count (fn := fun it =>
     itemApplyAccess (maybeNonChildrenOnly false (applyAccessPerm .write)) cids
       (relDec t tg it.itag) r it) (item_apply_access_preserves_metadata_dep
@@ -477,7 +477,7 @@ theorem create_child_preserve_nonempty {cids : CallIdSet} {oldt newt : Tag}
     (h : createChild cids oldt newt pk im rk cid tr = some tr') (hne : tr ≠ .empty) :
     tr' ≠ .empty := by
   unfold createChild at h
-  option step in h as it : ?
+  obtain ⟨it, _, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   cases tr with
   | empty => contradiction
@@ -534,7 +534,7 @@ theorem tree_apply_access_compat_nexts (hlazy : ∀ rp ip, PreservesLazyPermWf (
     exact hi.defaultPermValid
   all_goals
     dsimp only [itemApplyAccess, permissionsApplyRange'] at ha
-    option step in ha as ps : hf
+    obtain ⟨ps, hf, ha⟩ := Option.bind_eq_some_iff.mp ha
     cases ha
   · intro hs k he
     change (ps[k]?.getD ⟨.lazy, it.initp⟩).perm = .reservedIM at he
@@ -604,10 +604,10 @@ theorem join_map_id_identical_or_fail {fn : Item → Option Item} {tr tr' : Tree
   | empty => cases h; rfl
   | branch it s c ihs ihc =>
     rw [mapNodes_branch, joinNodes] at h
-    option step in h as x : hx
+    obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
     rw [hf it x (.inl rfl) hx] at h
-    option step in h as s' : hs
-    option step in h as c' : hc
+    obtain ⟨s', hs, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨c', hc, h⟩ := Option.bind_eq_some_iff.mp h
     cases h
     rw [ihs (fun y z h => hf y z (.inr (.inl h))) hs, ihc (fun y z h => hf y z (.inr (.inr h))) hc]
 
@@ -629,7 +629,7 @@ variable {b : Bool} {tr tr' : Tree Item} {acc : AccessKind} {cids : CallIdSet} {
 theorem memory_deallocate_wf (hw : WfTree tr) (h : memoryDeallocate cids tg r tr = some tr') :
     WfTree tr' := by
   dsimp only [memoryDeallocate, memoryAccess, memoryAccessMaybeNonchildrenOnly] at h
-  option step in h as t : ht
+  obtain ⟨t, ht, h⟩ := Option.bind_eq_some_iff.mp h
   have hm := tree_apply_access_wf hw ht
   rwa [← join_map_id_isSome_identical h]
 
@@ -637,7 +637,7 @@ theorem memory_deallocate_wf (hw : WfTree tr) (h : memoryDeallocate cids tg r tr
 theorem memory_deallocate_compat_nexts (hw : TreeItemsCompatNexts tr nxtp nxtc)
     (h : memoryDeallocate cids tg r tr = some tr') : TreeItemsCompatNexts tr' nxtp nxtc := by
   dsimp only [memoryDeallocate, memoryAccess, memoryAccessMaybeNonchildrenOnly] at h
-  option step in h as t : ht
+  obtain ⟨t, ht, h⟩ := Option.bind_eq_some_iff.mp h
   have hm := tree_apply_access_compat_nexts (apply_access_perm_maybe_wf false .write)
     (apply_access_perm_maybe_reach false .write) hw ht
   rwa [← join_map_id_isSome_identical h]
@@ -891,8 +891,8 @@ theorem maybe_non_children_only_more_init
     (hi : op.initialized = .init) : np.initialized = .init := by
   rcases maybe_non_children_only_effect_or_nop b1 (applyAccessPerm acc) rd with he|he <;> rw [he] at h
   · dsimp only [applyAccessPerm] at h
-    option step in h as x : ?
-    option step in h as y : ?
+    obtain ⟨x, _, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨y, _, h⟩ := Option.bind_eq_some_iff.mp h
     cases h
     dsimp only
     rw [hi]
@@ -905,8 +905,8 @@ theorem maybe_non_children_only_more_disabled
     (hd : op.perm = .disabled) : np.perm = .disabled := by
   rcases maybe_non_children_only_effect_or_nop b1 (applyAccessPerm acc) rd with he|he <;> rw [he] at h
   · dsimp only [applyAccessPerm] at h
-    option step in h as x : hx
-    option step in h as y : hy
+    obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
     cases h
     rw [hd] at hx
     cases acc <;> cases rd <;> cases hx
@@ -930,8 +930,8 @@ private theorem access_perm_parts {rel : RelPos} {ip : Bool} {p q : LazyPermissi
     q.initialized = mostInit p.initialized (requiresInit rel) ∧
     (q.initialized = .init → ip → q.perm ≠ .disabled) := by
   dsimp only [applyAccessPerm] at h
-  option step in h as x : hx
-  option step in h as y : hy
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   split at hy
   · rename_i hi
@@ -981,8 +981,8 @@ theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContai
   have hold := (everyNode_eqv_universal _ _).mp hpred ic
     (exists_determined_exists _ _ _ (unique_exists huc) hdc) htc
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hjp hjc
-  option step in hjp as pp : hmP
-  option step in hjc as pc : hmC
+  obtain ⟨pp, hmP, hjp⟩ := Option.bind_eq_some_iff.mp hjp.symm
+  obtain ⟨pc, hmC, hjc⟩ := Option.bind_eq_some_iff.mp hjc.symm
   cases hjp
   cases hjc
   intro l
@@ -1010,8 +1010,8 @@ theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContai
   · obtain ⟨hef, hf⟩ := heff (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l)
     rw [hef] at hac
     dsimp only [applyAccessPerm] at hac
-    option step in hac as x : ?
-    option step in hac as y : ?
+    obtain ⟨x, _, hac⟩ := Option.bind_eq_some_iff.mp hac
+    obtain ⟨y, _, hac⟩ := Option.bind_eq_some_iff.mp hac
     cases hac
     intro hi
     rcases (most_init_is_init _ _).mp hi with hpre|hchild
@@ -1024,8 +1024,8 @@ theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContai
     cases b with
     | false =>
       dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false, applyAccessPerm] at hap
-      option step in hap as xp : ?
-      option step in hap as yp : ?
+      obtain ⟨xp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
+      obtain ⟨yp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
       cases hap
       apply (most_init_is_init _ _).mpr
       right
@@ -1036,8 +1036,8 @@ theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContai
       · exact (hf rfl).elim
       rw [relDec, ite_eq_left hpt] at hap
       dsimp only [maybeNonChildrenOnly, nonchildrenOnly, ite_true, applyAccessPerm] at hap
-      option step in hap as xp : ?
-      option step in hap as yp : ?
+      obtain ⟨xp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
+      obtain ⟨yp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
       cases hap
       dsimp only
       rw [most_init_comm]
@@ -1113,8 +1113,8 @@ theorem memory_access_compat_parents_more_active (hw : WfTree tr) (ha : TreeCont
   have hold := (everyNode_eqv_universal _ _).mp hpred ic
     (exists_determined_exists _ _ _ (unique_exists huc) hdc) htc
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hjp hjc
-  option step in hjp as pp : hmP
-  option step in hjc as pc : hmC
+  obtain ⟨pp, hmP, hjp⟩ := Option.bind_eq_some_iff.mp hjp.symm
+  obtain ⟨pc, hmC, hjc⟩ := Option.bind_eq_some_iff.mp hjc.symm
   cases hjp
   cases hjc
   intro l
@@ -1244,8 +1244,8 @@ theorem memory_access_compat_parents_not_disabled (hw : WfTree tr) (ha : TreeCon
   have hold := (everyNode_eqv_universal _ _).mp hpred ic
     (exists_determined_exists _ _ _ (unique_exists huc) hdc) htc
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hjp hjc
-  option step in hjp as pp : hmP
-  option step in hjc as pc : hmC
+  obtain ⟨pp, hmP, hjp⟩ := Option.bind_eq_some_iff.mp hjp.symm
+  obtain ⟨pc, hmC, hjc⟩ := Option.bind_eq_some_iff.mp hjc.symm
   cases hjp
   cases hjc
   unfold ItemProtectedAllParentsNotDisabled at hold ⊢
@@ -1422,8 +1422,8 @@ theorem memory_access_compat_no_active_cousins (hw : WfTree tr) (ha : TreeContai
   have he₂ := tree_lookup_unique _ _ _ _ hd₂ hl₂'
   subst j₂
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hj₁ hj₂
-  option step in hj₁ as m₁ : hm₁
-  option step in hj₂ as m₂ : hm₂
+  obtain ⟨m₁, hm₁, hj₁⟩ := Option.bind_eq_some_iff.mp hj₁.symm
+  obtain ⟨m₂, hm₂, hj₂⟩ := Option.bind_eq_some_iff.mp hj₂.symm
   cases hj₁
   cases hj₂
   have hs₁ := mem_apply_range'_spec _ _ l _ _ hm₁
@@ -1507,7 +1507,7 @@ theorem memory_deallocate_compat_parents_more_init (hw : WfTree tr)
     (ha : TreeContains tg tr) (hp : ParentsMoreInit tr)
     (h : memoryDeallocate cids tg r tr = some tr') : ParentsMoreInit tr' := by
   dsimp only [memoryDeallocate, memoryAccess] at h
-  option step in h as x : hx
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
   have he := join_map_id_isSome_identical h
   subst x
   exact memory_access_compat_parents_more_init hw ha hp hx
@@ -1517,7 +1517,7 @@ theorem memory_deallocate_compat_parents_more_active (hw : WfTree tr)
     (ha : TreeContains tg tr) (hp : ParentsMoreActive tr)
     (h : memoryDeallocate cids tg r tr = some tr') : ParentsMoreActive tr' := by
   dsimp only [memoryDeallocate, memoryAccess] at h
-  option step in h as x : hx
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
   have he := join_map_id_isSome_identical h
   subst x
   exact memory_access_compat_parents_more_active hw ha hp hx
@@ -1527,7 +1527,7 @@ theorem memory_deallocate_compat_protected_parents_not_disabled (hw : WfTree tr)
     (ha : TreeContains tg tr) (hp : ProtectedParentsNotDisabled cids tr) (hi : ParentsMoreInit tr')
     (h : memoryDeallocate cids tg r tr = some tr') : ProtectedParentsNotDisabled cids tr' := by
   dsimp only [memoryDeallocate, memoryAccess] at h
-  option step in h as x : hx
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
   have he := join_map_id_isSome_identical h
   subst x
   exact memory_access_compat_parents_not_disabled hw ha hi hp hx
@@ -1537,7 +1537,7 @@ theorem memory_deallocate_compat_no_active_cousins (hw : WfTree tr)
     (ha : TreeContains tg tr) (hp : NoActiveCousins cids tr)
     (h : memoryDeallocate cids tg r tr = some tr') : NoActiveCousins cids tr' := by
   dsimp only [memoryDeallocate, memoryAccess] at h
-  option step in h as x : hx
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
   have he := join_map_id_isSome_identical h
   subst x
   exact memory_access_compat_no_active_cousins hw ha hp hx
@@ -1572,8 +1572,8 @@ theorem apply_within_trees_access_compat_parents_more_init
     (h : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b acc cids tg r) blk trs = some trs') :
     EachTreeParentsMoreInit trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1588,8 +1588,8 @@ theorem apply_within_trees_access_compat_parents_more_active
     (h : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b acc cids tg r) blk trs = some trs') :
     EachTreeParentsMoreActive trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1604,8 +1604,8 @@ theorem apply_within_trees_access_compat_protected_parents_not_disabled
     (h : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b acc cids tg r) blk trs = some trs') :
     EachTreeProtectedParentsNotDisabled cids trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1621,8 +1621,8 @@ theorem apply_within_trees_access_compat_no_active_cousins
     (h : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b acc cids tg r) blk trs = some trs') :
     EachTreeNoActiveCousins cids trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1637,8 +1637,8 @@ theorem apply_within_trees_deallocate_compat_parents_more_init
     (h : applyWithinTrees (memoryDeallocate cids tg r) blk trs = some trs') :
     EachTreeParentsMoreInit trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1653,8 +1653,8 @@ theorem apply_within_trees_deallocate_compat_parents_more_active
     (h : applyWithinTrees (memoryDeallocate cids tg r) blk trs = some trs') :
     EachTreeParentsMoreActive trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1669,8 +1669,8 @@ theorem apply_within_trees_deallocate_compat_protected_parents_not_disabled
     (h : applyWithinTrees (memoryDeallocate cids tg r) blk trs = some trs') :
     EachTreeProtectedParentsNotDisabled cids trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1686,8 +1686,8 @@ theorem apply_within_trees_deallocate_compat_no_active_cousins
     (h : applyWithinTrees (memoryDeallocate cids tg r) blk trs = some trs') :
     EachTreeNoActiveCousins cids trs' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   intro b' x hx
   rcases lookup_insert_some.mp hx with ⟨rfl, rfl⟩|⟨_, hx⟩
@@ -1723,13 +1723,13 @@ theorem memory_access_root_unaffected (hw : WfTree tr)
     subst s
     dsimp only [memoryAccessMaybeNonchildrenOnly, treeApplyAccess] at h
     rw [mapNodes_branch, joinNodes] at h
-    option step in h as it' : hi
+    obtain ⟨it', hi, h⟩ := Option.bind_eq_some_iff.mp h
     rw [show ∀ f : Item → Option Item, joinNodes (mapNodes f .empty) = some .empty from fun _ => rfl,
       Option.bind_some] at h
-    option step in h as c' : ?
+    obtain ⟨c', _, h⟩ := Option.bind_eq_some_iff.mp h
     cases h
     dsimp only [itemApplyAccess, permissionsApplyRange'] at hi
-    option step in hi as m : hm
+    obtain ⟨m, hm, hi⟩ := Option.bind_eq_some_iff.mp hi
     cases hi
     refine ⟨⟨hprot, hdis, ?_⟩, rfl⟩
     rw [hprot, relDec, ite_eq_left (root_node_IsParentChild hw ha)] at hm
@@ -1761,8 +1761,8 @@ theorem memory_access_roots_unaffected (hw : WfTrees trs)
     (h : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b acc cids tg (off, sz)) blk trs = some trs')
     (ha : TreesContain tg trs blk) (hr : TreeRootsCompatible trs hp) : TreeRootsCompatible trs' hp := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [TreesContain, TreesAtBlock, hl] at ha
   intro b' x hx
@@ -1879,8 +1879,8 @@ theorem dealloc_step_wf {σ σ' : State} {e e' : Expr} {l : Block} {bor : Tag} {
   · intro b tr hx
     obtain ⟨hne, hx⟩ := lookup_erase_some.mp hx
     unfold applyWithinTrees at hacc
-    option step in hacc as t₁ : ?
-    option step in hacc as t₂ : ?
+    obtain ⟨t₁, _, hacc⟩ := Option.bind_eq_some_iff.mp hacc
+    obtain ⟨t₂, _, hacc⟩ := Option.bind_eq_some_iff.mp hacc
     cases hacc
     rw [lookup_insert_ne hne] at hx
     have hr' := hw.rootsActive _ _ hx
@@ -2166,7 +2166,7 @@ theorem tree_access_many_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap Int Acces
   map_fold_weak_ind L as z a L hn _ ih in tr'
   · intro h; cases h; rfl
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     rw [ih _ ht]
     exact memory_access_tag_count true a C tg _ _ _ _ h
 
@@ -2182,7 +2182,7 @@ theorem tree_access_many_helper_1 (C : CallIdSet) (E : List (Tag × GMap Int Acc
     obtain ⟨tg', L⟩ := kv
     dsimp only [List.foldr_cons]
     intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     rw [ih _ ht]
     exact tree_access_many_helper_2 C tg' L _ _ _ h
 
@@ -2205,7 +2205,7 @@ theorem tree_access_many_root_compat_helper_2 (C : CallIdSet) (tg : Tag) (L : GM
   map_fold_weak_ind L as z acc L hn _ ih in tr'
   · intro h; cases h; exact hp₀
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih ht
     have hc := tree_access_many_helper_2 C tg L
     have hw' := preserve_tag_count_wf hc hw ht
@@ -2225,7 +2225,7 @@ theorem tree_access_many_root_compat_helper_1 (C : CallIdSet) (E : List (Tag × 
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have htail : ∀ t x, (t, x) ∈ E → TreeContains t tr := fun t x h => he _ _ (.tail _ h)
     have hm := ih htail hw hp₀ ht
     have hc := tree_access_many_helper_1 C E
@@ -2244,7 +2244,7 @@ theorem tree_access_many_more_init_helper_2 (C : CallIdSet) (tg : Tag) (L : GMap
   map_fold_weak_ind L as z acc L hn _ ih in tr'
   · intro h; cases h; exact hp₀
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih ht
     have hc := tree_access_many_helper_2 C tg L
     have hw' := preserve_tag_count_wf hc hw ht
@@ -2266,7 +2266,7 @@ theorem tree_access_many_more_init_helper_1 (C : CallIdSet) (E : List (Tag × GM
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have htail : ∀ t x, (t, x) ∈ E → TreeContains t tr := fun t x h => he _ _ (.tail _ h)
     have hm := ih htail ht
     have hc := tree_access_many_helper_1 C E
@@ -2287,7 +2287,7 @@ theorem tree_access_many_more_active_helper_2 (C : CallIdSet) (tg : Tag) (L : GM
   map_fold_weak_ind L as z acc L hn _ ih in tr'
   · intro h; cases h; exact hp₀
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih ht
     have hc := tree_access_many_helper_2 C tg L
     have hw' := preserve_tag_count_wf hc hw ht
@@ -2309,7 +2309,7 @@ theorem tree_access_many_more_active_helper_1 (C : CallIdSet) (E : List (Tag × 
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have htail : ∀ t x, (t, x) ∈ E → TreeContains t tr := fun t x h => he _ _ (.tail _ h)
     have hm := ih htail ht
     have hc := tree_access_many_helper_1 C E
@@ -2331,7 +2331,7 @@ theorem tree_access_many_protected_not_disabled_helper_2 (C : CallIdSet) (tg : T
   map_fold_weak_ind L as z acc L hn hfirst ih in tr'
   · intro h; cases h; exact hp₀
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih ht
     have hc := tree_access_many_helper_2 C tg L
     have hw' := preserve_tag_count_wf hc hw ht
@@ -2358,7 +2358,7 @@ theorem tree_access_many_protected_not_disabled_helper_1 (C : CallIdSet) (E : Li
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have htail : ∀ t x, (t, x) ∈ E → TreeContains t tr := fun t x h => he _ _ (.tail _ h)
     have hm := ih htail ht
     have hc := tree_access_many_helper_1 C E
@@ -2380,7 +2380,7 @@ theorem tree_access_many_no_cousins_helper_2 (C : CallIdSet) (tg : Tag) (L : GMa
   map_fold_weak_ind L as z acc L hn _ ih in tr'
   · intro h; cases h; exact hp₀
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have hm := ih ht
     have hc := tree_access_many_helper_2 C tg L
     have hw' := preserve_tag_count_wf hc hw ht
@@ -2402,7 +2402,7 @@ theorem tree_access_many_no_cousins_helper_1 (C : CallIdSet) (E : List (Tag × G
   | cons kv E ih =>
     obtain ⟨tg, L⟩ := kv
     rw [List.foldr_cons] at h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     have htail : ∀ t x, (t, x) ∈ E → TreeContains t tr := fun t x h => he _ _ (.tail _ h)
     have hm := ih htail ht
     have hc := tree_access_many_helper_1 C E
@@ -2586,7 +2586,7 @@ theorem tree_access_many_compat_nexts_helper_2 (C : CallIdSet) (tg : Tag)
   map_fold_weak_ind L as z acc L hn _ ih in tr'
   · intro h; cases h; exact hw
   · intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     exact memory_access_compat_nexts (ih _ ht) h
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_many_compat_nexts_helper_1]
@@ -2602,7 +2602,7 @@ theorem tree_access_many_compat_nexts_helper_1 (C : CallIdSet)
     obtain ⟨tg, L⟩ := kv
     dsimp only [List.foldr_cons]
     intro h
-    option step in h as mid : ht
+    obtain ⟨mid, ht, h⟩ := Option.bind_eq_some_iff.mp h
     exact tree_access_many_compat_nexts_helper_2 C tg L a b _ _ (ih _ ht) h
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.tree_access_all_protected_initialized_compat_nexts]
@@ -2652,12 +2652,12 @@ theorem trees_access_all_protected_initialized_pointwise_1
         refine ⟨?_, fun h => (h (mem_union.mpr (.inl (mem_singleton.mpr rfl)))).elim⟩
         intro _ t ht
         rw [ht, Option.bind_some] at he
-        option step in he as t' : ht'
+        obtain ⟨t', ht', he⟩ := Option.bind_eq_some_iff.mp he
         cases he
         exact ⟨t', Std.ExtTreeMap.getElem?_insert_self, ht'⟩
       · obtain ⟨hi, ho⟩ := hs x
-        option step in he as t : ?
-        option step in he as t' : ?
+        obtain ⟨t, _, he⟩ := Option.bind_eq_some_iff.mp he
+        obtain ⟨t', _, he⟩ := Option.bind_eq_some_iff.mp he
         cases he
         constructor
         · intro hx' tr htr
@@ -2912,7 +2912,7 @@ theorem insert_child_parents_more_init
     have heq := (everyNode_eqv_universal _ _).mp hd _ hic htc
     subst ic
     unfold createNewItem at hit
-    option step in hit as p : hperm
+    obtain ⟨p, hperm, hit⟩ := Option.bind_eq_some_iff.mp hit
     cases hit
     intro l hi
     simp [itemLookup] at hi
@@ -2925,7 +2925,7 @@ theorem insert_child_parents_more_init
       · exact .inl heq
       right
       unfold createChild at h
-      option step in h as it : hit
+      obtain ⟨it, hit, h⟩ := Option.bind_eq_some_iff.mp h
       have ht := new_item_has_tag _ _ _ _ _ _ hit
       cases h
       exact (insert_eqv_strict_rel _ _ _ _ _
@@ -2952,8 +2952,8 @@ theorem apply_within_trees_insert_child_parents_more_init
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
     EachTreeParentsMoreInit trsn := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [TreesContain, TreesAtBlock, hl] at he hf
   intro b x hx
@@ -2997,7 +2997,7 @@ theorem insert_child_parents_more_active
     have heq := (everyNode_eqv_universal _ _).mp hd _ hic htc
     subst ic
     unfold createNewItem at hit
-    option step in hit as p : hperm
+    obtain ⟨p, hperm, hit⟩ := Option.bind_eq_some_iff.mp hit
     cases hit
     intro l ha
     simp only [itemLookup, Std.ExtTreeMap.getElem?_empty, Option.getD_none] at ha
@@ -3012,7 +3012,7 @@ theorem insert_child_parents_more_active
       · exact .inl heq
       right
       unfold createChild at h
-      option step in h as it : hit
+      obtain ⟨it, hit, h⟩ := Option.bind_eq_some_iff.mp h
       have ht := new_item_has_tag _ _ _ _ _ _ hit
       cases h
       exact (insert_eqv_strict_rel _ _ _ _ _
@@ -3039,8 +3039,8 @@ theorem apply_within_trees_insert_child_parents_more_active
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
     EachTreeParentsMoreActive trsn := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [TreesContain, TreesAtBlock, hl] at he hf
   intro b x hx
@@ -3074,7 +3074,7 @@ theorem insert_child_protected_parents_not_disabled
     subst ic
     subst ip
     unfold createNewItem at hit
-    option step in hit as p : ?
+    obtain ⟨p, _, hit⟩ := Option.bind_eq_some_iff.mp hit
     cases hit
     intro hi
     simp [itemLookup] at hi
@@ -3091,7 +3091,7 @@ theorem insert_child_protected_parents_not_disabled
     have heq := (everyNode_eqv_universal _ _).mp hd _ hic htc
     subst ic
     unfold createNewItem at hit
-    option step in hit as p : hperm
+    obtain ⟨p, hperm, hit⟩ := Option.bind_eq_some_iff.mp hit
     cases hit
     intro hi
     simp [itemLookup] at hi
@@ -3104,7 +3104,7 @@ theorem insert_child_protected_parents_not_disabled
       · exact .inl heq
       right
       unfold createChild at h
-      option step in h as it : hit
+      obtain ⟨it, hit, h⟩ := Option.bind_eq_some_iff.mp h
       have ht := new_item_has_tag _ _ _ _ _ _ hit
       cases h
       exact (insert_eqv_strict_rel _ _ _ _ _
@@ -3131,8 +3131,8 @@ theorem apply_within_trees_insert_child_protected_parents_not_disabled
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
     EachTreeProtectedParentsNotDisabled cids trsn := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [TreesContain, TreesAtBlock, hl] at he hf
   intro b x hx
@@ -3156,7 +3156,7 @@ theorem insert_child_no_active_cousins
     have heq := tree_lookup_unique _ _ _ _ h₁ hl
     subst it₁
     unfold createNewItem at hit
-    option step in hit as p : hperm
+    obtain ⟨p, hperm, hit⟩ := Option.bind_eq_some_iff.mp hit
     cases hit
     simp only [ActiveOrProtInit, itemLookup, Std.ExtTreeMap.getElem?_empty, Option.getD_none] at ha₁
     rcases ha₁ with ha|⟨_, hi⟩
@@ -3169,7 +3169,7 @@ theorem insert_child_no_active_cousins
     have heq := tree_lookup_unique _ _ _ _ h₂ hl
     subst it₂
     unfold createNewItem at hit
-    option step in hit as p : hperm
+    obtain ⟨p, hperm, hit⟩ := Option.bind_eq_some_iff.mp hit
     cases hit
     simp only [itemLookup, Std.ExtTreeMap.getElem?_empty, Option.getD_none] at ha₂
     subst p
@@ -3195,8 +3195,8 @@ theorem apply_within_trees_insert_child_no_active_cousins
     (he : TreesContain oldt trso blk) (hf : ¬TreesContain nxtp trso blk) :
     EachTreeNoActiveCousins cids trsn := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [TreesContain, TreesAtBlock, hl] at he hf
   intro b x hx
@@ -3224,7 +3224,7 @@ theorem create_new_item_wf {it : Item} {nt : Tag} {pk : PointerKind} {im : Inter
     {rk : RetagKind} {cid nxtc' : CallId} (hc : cid < nxtc') (h : createNewItem nt pk im rk cid = some it) :
     ItemWf it nt.succ nxtc' := by
   unfold createNewItem at h
-  option step in h as p : hp
+  obtain ⟨p, hp, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   constructor
   · intro tg ht
@@ -3271,11 +3271,11 @@ theorem create_child_roots_compat {hp : Mem} (hr : TreeRootsCompatible trs hp)
     (h : applyWithinTrees (createChild C ot nt pk im rk cid) blk trs = some trs') :
     TreeRootsCompatible trs' hp := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   unfold createChild at hf'
-  option step in hf' as x : ?
+  obtain ⟨x, _, hf'⟩ := Option.bind_eq_some_iff.mp hf'
   intro b tr ht
   rcases lookup_insert_some.mp ht with ⟨rfl, rfl⟩|⟨_, ht⟩
   · exact create_child_root_compat x (IsTag ot) (hr _ _ hl) (Option.some.inj hf')
@@ -3286,8 +3286,8 @@ theorem create_child_tree_contains {blk' : Block} {tg : Tag} (he : TreesContain 
     (h : applyWithinTrees (createChild C ot nt pk im rk cid) blk trs = some trs') :
     TreesContain tg trs' blk' := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   unfold TreesContain TreesAtBlock at he ⊢
   cases hx : trs[blk']? with
@@ -3313,7 +3313,7 @@ theorem retag_step_wf_inner {σ : State} {blk : Block} {ot : Tag} {pk : PointerK
     · intro tr tr' hx hco hwo
       have hcr := hx
       unfold createChild at hx
-      option step in hx as it : hit
+      obtain ⟨it, hit, hx⟩ := Option.bind_eq_some_iff.mp hx
       exact insert_child_wf (create_new_item_wf (hw.cidAgree _ ha) hit) hit hcr hco hwo
     · intro tr tr' tg hx ht
       by_cases hne : tg = σ.snp
@@ -3327,8 +3327,8 @@ theorem retag_step_wf_inner {σ : State} {blk : Block} {ot : Tag} {pk : PointerK
       apply_within_trees_insert_child_no_active_cousins h hw.treeNoActiveCousins hw.treeUnq hwm he hf,
       hcm, create_child_roots_compat hw.rootsActive h, hw.cidAgree⟩
   · unfold applyWithinTrees at h
-    option step in h as t : hl
-    option step in h as t' : hf'
+    obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
     cases h
     rw [TreesContain, TreesAtBlock, Std.ExtTreeMap.getElem?_insert_self]
     rw [TreesContain, TreesAtBlock, hl] at he

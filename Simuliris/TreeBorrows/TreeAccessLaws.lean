@@ -81,8 +81,8 @@ theorem apply_trees_access_lookup_inout (b : Bool) (cids : CallIdSet) (trs : Tre
       (¬ (off1 ≤ offi ∧ offi < off1 + sz) → itemLookup itold offi = itemLookup itnew offi) := by
   obtain ⟨_, _⟩ := hw
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hacc
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   have he := trees_at_block_projection _ _ _ _
     (trees_contain_trees_lookup_2 _ _ _ _ hl) htr
@@ -95,7 +95,7 @@ theorem apply_trees_access_lookup_inout (b : Bool) (cids : CallIdSet) (trs : Tre
   intro offi
   replace hit := hit.symm
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hit
-  option step in hit as ps : hf
+  obtain ⟨ps, hf, hit⟩ := Option.bind_eq_some_iff.mp hit
   cases hit
   have hs := mem_apply_range'_spec _ _ offi _ _ hf
   constructor
@@ -124,8 +124,8 @@ theorem apply_trees_access_lookup_general (b : Bool) (offi : Int) (cids : CallId
           some (itemLookup itnew offi) := by
   obtain ⟨_, _⟩ := hw
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hacc
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   have he := trees_at_block_projection _ _ _ _
     (trees_contain_trees_lookup_2 _ _ _ _ hl) htr
@@ -137,7 +137,7 @@ theorem apply_trees_access_lookup_general (b : Bool) (offi : Int) (cids : CallId
   refine ⟨itnew, ⟨tr', Std.ExtTreeMap.getElem?_insert_self, he', hd'⟩, hi, hp, ?_⟩
   replace hit := hit.symm
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hit
-  option step in hit as ps : hf
+  obtain ⟨ps, hf, hit⟩ := Option.bind_eq_some_iff.mp hit
   cases hit
   have hs := mem_apply_range'_spec _ _ offi _ _ hf
   rw [ite_eq_left (show Range'Contains (off1, sz) offi from hin)] at hs
@@ -159,8 +159,8 @@ theorem apply_trees_access_lookup_outside (blki : Block) (offi : Int)
       itold.iprot = itnew.iprot ∧ itemLookup itold offi = itemLookup itnew offi := by
   obtain ⟨_, _⟩ := hw
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hacc
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   by_cases hb : blki = blk
   case neg =>
@@ -176,7 +176,7 @@ theorem apply_trees_access_lookup_outside (blki : Block) (offi : Int)
   refine ⟨itnew, ⟨tr', Std.ExtTreeMap.getElem?_insert_self, he', hd'⟩, ?_⟩
   replace hit := hit.symm
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hit
-  option step in hit as ps : hf
+  obtain ⟨ps, hf, hit⟩ := Option.bind_eq_some_iff.mp hit
   cases hit
   have hs := mem_apply_range'_spec _ _ offi _ _ hf
   refine ⟨rfl, rfl, ?_⟩
@@ -215,8 +215,8 @@ theorem apply_trees_access_lookup_general_rev (offi : Int)
   have hw' := apply_within_trees_wf ha (memory_access_tag_count _ _ _ _ _) hw
   have ha' := ha
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hacc
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   obtain ⟨tr₀, htr₀, hl⟩ := hl
   rw [Std.ExtTreeMap.getElem?_insert_self] at htr₀
@@ -248,8 +248,8 @@ theorem apply_trees_access_lookup_outside_rev (blki : Block) (offi : Int)
   have hw' := apply_within_trees_wf ha (memory_access_tag_count _ _ _ _ _) hw
   have ha' := ha
   unfold applyWithinTrees at ha
-  option step in ha as tr : htr
-  option step in ha as tr' : hacc
+  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   by_cases hb : blki = blk
   case neg =>
@@ -387,8 +387,8 @@ private theorem validated_access {acc : AccessKind} {rel : RelPos} {isprot : Boo
     applyAccessPermInner acc rel isprot itmo.perm = some itmn.perm ∧
     itmn.initialized = mostInit itmo.initialized (requiresInit rel) := by
   dsimp only [applyAccessPerm] at h
-  option step in h as x : hx
-  option step in h as y : hy
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   split at hy
   · cases isprot
@@ -605,8 +605,8 @@ theorem priv_loc_access_must_use_same_tag (Mcall : CallMap) (Mₜ Mₛ : TaggedH
     rfl
   rw [hia] at hpr
   dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false, applyAccessPerm] at hpr
-  option step in hpr as p : hperm
-  option step in hpr as q : hval
+  obtain ⟨p, hperm, hpr⟩ := Option.bind_eq_some_iff.mp hpr
+  obtain ⟨q, hval, hpr⟩ := Option.bind_eq_some_iff.mp hpr
   cases hr : relDec tr tacc tprv with
   | foreign f =>
     rw [hr] at hperm
@@ -644,8 +644,8 @@ theorem priv_loc_access_must_use_same_tag (Mcall : CallMap) (Mₜ Mₛ : TaggedH
         fun h => strict_parent_self_impossible hsw (ParentChild_StrictParentChild h hs)
       rw [relDec, ite_eq_left (show ParentChildIn tprv tsw tr from .inr hs), ite_eq_right hn,
         ite_eq_left hs1] at ho
-      option step in hasw as psw : hpsw
-      option step in hasw as qsw : hqsw
+      obtain ⟨psw, hpsw, hasw⟩ := Option.bind_eq_some_iff.mp hasw
+      obtain ⟨qsw, hqsw, hasw⟩ := Option.bind_eq_some_iff.mp hasw
       change (itemLookup isw l.2).perm = .disabled at ho
       rw [ho] at hpsw
       cases ak <;> cases hpsw
@@ -680,13 +680,14 @@ theorem create_then_access_implies_earlier_access (tr : Tree Item)
   apply (mem_apply_range'_success_condition _ _ _).mp
   intro offi hin
   unfold createChild at hchild
-  option step in hchild as itnew : hnew
+  obtain ⟨itnew, hnew, hchild⟩ := Option.bind_eq_some_iff.mp hchild
   cases hchild
   have hall := (apply_access_success_condition _ _ _ _ (applyAccessPerm ak)).mpr
     (Option.isSome_iff_exists.mpr ⟨_, hread⟩)
   have hnode := (everyNode_eqv_universal _ _).mp hall it (insert_preserves_exists _ _ _ _ hit)
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hnode
-  option step in hnode as ps : hps
+  obtain ⟨_, hnode⟩ := Option.isSome_iff_exists.mp hnode
+  obtain ⟨ps, hps, hnode⟩ := Option.bind_eq_some_iff.mp hnode
   have hp := (mem_apply_range'_success_condition _ _ _).mpr
     (Option.isSome_iff_exists.mpr ⟨_, hps⟩) offi hin
   change (applyAccessPerm ak (relDec tr par it.itag) (decide (ProtectorIsActive it.iprot cids))
@@ -725,11 +726,11 @@ theorem create_then_access_implies_earlier_access_trees (trs : Trees) (blk : Blo
     (hread : applyWithinTrees (memoryAccess ak cids cld (off, sz)) blk trs' = some trs'') :
     (applyWithinTrees (memoryAccess ak cids par (off, sz)) blk trs).isSome := by
   unfold applyWithinTrees at hchild
-  option step in hchild as tr : htr
-  option step in hchild as tr' : hnew
+  obtain ⟨tr, htr, hchild⟩ := Option.bind_eq_some_iff.mp hchild
+  obtain ⟨tr', hnew, hchild⟩ := Option.bind_eq_some_iff.mp hchild
   cases hchild
   rw [applyWithinTrees, Std.ExtTreeMap.getElem?_insert_self, Option.bind_some] at hread
-  option step in hread as tr'' : hr
+  obtain ⟨tr'', hr, hread⟩ := Option.bind_eq_some_iff.mp hread
   rw [applyWithinTrees, htr, Option.bind_some]
   refine option_bind_always_some _ _ ?_ (fun _ => rfl)
   rw [TreesContain, TreesAtBlock, htr] at hc hn

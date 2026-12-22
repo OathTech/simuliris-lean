@@ -665,7 +665,7 @@ theorem findGranting_write (stk : Stack) (bor : Tag) (i : Nat) (pi : Permission)
     (h : findGranting stk .write bor = some (i, pi)) : pi ≠ .disabled ∧ pi ≠ .sharedReadOnly := by
   obtain ⟨⟨j, it⟩, hf, eq⟩ := Option.map_eq_some_iff.mp h
   cases eq
-  obtain ⟨_, ⟨gr, _⟩, _⟩ := (list_find_some_not_earlier _ _ j it).mp hf
+  obtain ⟨_, ⟨gr, _⟩, _⟩ := (list_find_Some _ _ j it).mp hf
   cases e : it.perm <;> simp_all [grants]
 
 /-- As in the source, the access premise is stronger than needed for a shared

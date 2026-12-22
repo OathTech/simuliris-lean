@@ -77,18 +77,18 @@ theorem mem_apply_range'_success_condition {X : Type _} (m : GMap Int X) (fn : O
       obtain ⟨m', hm⟩ := Option.isSome_iff_exists.mp h
       dsimp only [memApplyRange'] at hm
       rw [memApplyLocs] at hm
-      option step in hm as m₂ : hloc
+      obtain ⟨m₂, hloc, hm⟩ := Option.bind_eq_some_iff.mp hm
       by_cases he : l = z
       · subst l
         unfold memApplyLoc at hloc
-        option step in hloc as x : hx
+        obtain ⟨x, hx, hloc⟩ := Option.bind_eq_some_iff.mp hloc
         exact Option.isSome_iff_exists.mpr ⟨x, hx⟩
       · have hsub : Range'Contains (z + 1, sz) l := by
           dsimp [Range'Contains, Loc'] at hl ⊢
           omega
         have heq : m₂[l]? = m[l]? := by
           unfold memApplyLoc at hloc
-          option step in hloc as x : ?
+          obtain ⟨x, _, hloc⟩ := Option.bind_eq_some_iff.mp hloc
           cases hloc
           exact lookup_insert_ne he
         rw [← heq]
@@ -122,7 +122,7 @@ theorem mem_apply_range'_fail_condition {X : Type _} (m : GMap Int X) (fn : Opti
         obtain ⟨l, hl, he⟩ := (ih x (z + 1)).mp h
         refine ⟨l, by omega, ?_⟩
         unfold memApplyLoc at hx
-        option step in hx as v : ?
+        obtain ⟨v, _, hx⟩ := Option.bind_eq_some_iff.mp hx
         cases hx
         rwa [lookup_insert_ne (by omega)] at he
     · rintro ⟨l, hl, he⟩
@@ -137,7 +137,7 @@ theorem mem_apply_range'_fail_condition {X : Type _} (m : GMap Int X) (fn : Opti
         apply (ih _ _).mpr
         refine ⟨l, by omega, ?_⟩
         unfold memApplyLoc at hx
-        option step in hx as v : ?
+        obtain ⟨v, _, hx⟩ := Option.bind_eq_some_iff.mp hx
         cases hx
         rwa [lookup_insert_ne hne]
 
@@ -296,8 +296,8 @@ theorem apply_within_trees_unchanged {fn : Tree Item → Option (Tree Item)} {bl
     {trs trs' : Trees} (hs : ∀ tr, trs[blk]? = some tr → fn tr = some tr)
     (h : applyWithinTrees fn blk trs = some trs') : trs' = trs := by
   unfold applyWithinTrees at h
-  option step in h as t : hl
-  option step in h as t' : hf'
+  obtain ⟨t, hl, h⟩ := Option.bind_eq_some_iff.mp h
+  obtain ⟨t', hf', h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rw [hs _ hl] at hf'
   cases hf'

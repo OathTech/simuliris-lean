@@ -290,7 +290,7 @@ private theorem activate_outside_private {x : Loc} (htag : TagInterp Mt Mₜ M�
     rintro rfl
     obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp hh
     dsimp only [heapletLookup] at ha
-    option step in ha as m : hm
+    obtain ⟨m, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
     have hb := htag.2.2.2.1 _ _ _ (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, ht⟩))
       (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hm⟩))
     rw [← hb, ht] at hm
@@ -438,7 +438,7 @@ private theorem activate_same (hw : StateWf σ) (hc : TreesContain t σ.strs l.1
     (hx : heapletLookup (H.insert (t, l.1) (listToHeaplet v' l.2)) (t, x) = some sc) :
     LocControlled x t (.unq .act) sc (activatedState σ ts l v') := by
   dsimp only [heapletLookup] at hx
-  option step in hx as m : hm
+  obtain ⟨m, hm, hx⟩ := Option.bind_eq_some_iff.mp hx
   rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨hne, hold⟩
   · have hb := (Prod.mk.inj he).2
     have ho : ∃ old, heapletLookup H (t, x) = some old := by

@@ -1621,7 +1621,10 @@ program and value arguments are available directly to clients.
   both possible cons cases. The recursive indexed search in
   `Std/ListMisc.lean` keeps the successful element with the first index.
   The iff at line 130 supplies both directions used by `steps_progress.v`
-  line 323 and `steps_retag.v` lines 546 and 607.
+  line 323 and `steps_retag.v` lines 546 and 607. Keep it distinct
+  from `Stdpp.list_find_Some` at stdpp/list_misc.v:111–127, used
+  for example at steps_access.v:12 and steps_progress.v:604. The
+  latter takes the earlier lookup before the bound.
 * Type lines 11–182 distinguish one-cell references from recursion into
   the referent. Product sizes use a left fold, unions use a maximum and
   sums add the leading tag. `type_elim` recurses by `tnodeSize` with
@@ -1847,7 +1850,9 @@ program and value arguments are available directly to clients.
   in place of Rocq's Params and Proper machinery (exception 2). All
   OFE equivalences are equality in Iris-Lean, including for the
   separate `_L` statements. The direction-dependent `IsOp` instance
-  uses the scoped synthesis-order setting of Iris.HeapView. Lines
+  uses the scoped synthesis-order setting of Iris.HeapView.
+  As at line 256, unfolding the authority lets instance search
+  find the view and owned-fraction instances. Lines
   361–478 use the three frame-preserving view rules and disjoint
   map induction for bulk allocation. Deletion and replacement require
   an exclusive kind. `tkmap_view_make_public` is aborted at line 450
@@ -2203,6 +2208,10 @@ program and value arguments are available directly to clients.
 * Lines 7–117. The four forms of `option step in h as x : C` accept
   an equality in either direction or a successful option. They name
   the input equation and leave the residual computation in `h`.
+  Use these forms at the calls to `option step`. The ordinary
+  stdpp `bind_Some` eliminations instead use
+  `Option.bind_eq_some_iff`, with `Option.isSome_iff_exists`
+  where the result was existential.
   The tests recover both intermediate values of a nested bind.
   Joining after mapping uses the two composition laws, the delay
   equation and the join/map interchange. The client applies

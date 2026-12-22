@@ -86,7 +86,7 @@ theorem mem_apply_range'_insert_outside {fn : Option X → Option X} {z : Int} {
     rfl
   | succ sz ih =>
     rw [memApplyLocs] at hs ⊢
-    option step in hs as m'' : hf
+    obtain ⟨m'', hf, hs⟩ := Option.bind_eq_some_iff.mp hs
     dsimp [Range'Contains, Loc'] at hout
     rw [mem_apply_loc_insert_ne (z₀ := z₀) (by omega) hf, Option.bind_some]
     exact ih (by dsimp [Range'Contains, Loc']; omega) hs
@@ -456,11 +456,11 @@ theorem apply_within_trees_commutes {fn₁ fn₂ : Tree Item → Option (Tree It
     Commutes (applyWithinTrees fn₁ a₁) (applyWithinTrees fn₂ a₂) := by
   intro trs₀ trs₁ trs₂ h₁ h₂
   unfold applyWithinTrees at h₁ h₂ ⊢
-  option step in h₁ as tr₀ : hl₀
-  option step in h₁ as tr₁ : hf₁
+  obtain ⟨tr₀, hl₀, h₁⟩ := Option.bind_eq_some_iff.mp h₁
+  obtain ⟨tr₁, hf₁, h₁⟩ := Option.bind_eq_some_iff.mp h₁
   cases h₁
-  option step in h₂ as tr₁b : hl₁
-  option step in h₂ as tr₂ : hf₂
+  obtain ⟨tr₁b, hl₁, h₂⟩ := Option.bind_eq_some_iff.mp h₂
+  obtain ⟨tr₂, hf₂, h₂⟩ := Option.bind_eq_some_iff.mp h₂
   cases h₂
   by_cases he : a₁ = a₂
   · subst a₂
@@ -486,11 +486,11 @@ theorem apply_within_trees_persistent {fn₁ fn₂ : Tree Item → Option (Tree 
       (applyWithinTrees fn₁ a₁) (applyWithinTrees fn₂ a₂) := by
   rintro trs₀ trs₁ trs₂ ⟨nxtp, nxtc, hw⟩ h₁ h₂
   unfold applyWithinTrees at h₁ h₂ ⊢
-  option step in h₁ as tr₀ : hl₀
-  option step in h₁ as tr₁ : hf₁
+  obtain ⟨tr₀, hl₀, h₁⟩ := Option.bind_eq_some_iff.mp h₁
+  obtain ⟨tr₁, hf₁, h₁⟩ := Option.bind_eq_some_iff.mp h₁
   cases h₁
-  option step in h₂ as tr₁b : hl₁
-  option step in h₂ as tr₂ : hf₂
+  obtain ⟨tr₁b, hl₁, h₂⟩ := Option.bind_eq_some_iff.mp h₂
+  obtain ⟨tr₂, hf₂, h₂⟩ := Option.bind_eq_some_iff.mp h₂
   cases h₂
   have hw₀ := hw a₁ tr₀ hl₀
   by_cases he : a₁ = a₂
@@ -547,8 +547,8 @@ theorem apply_read_within_trees_same_tags {tg : Tag} {trs trs' : Trees} {cids : 
     (ha : applyWithinTrees (memoryAccess .read cids tg' r) blk' trs = some trs') :
     TreesContain tg trs blk ↔ TreesContain tg trs' blk := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : hl
-  option step in ha as tr' : hf
+  obtain ⟨tr, hl, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hf, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   unfold TreesContain TreesAtBlock
   by_cases he : blk = blk'

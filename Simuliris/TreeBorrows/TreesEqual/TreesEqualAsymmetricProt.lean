@@ -77,7 +77,7 @@ private theorem asymmetric_disabled {tr tr' : Tree Item} {acc tg w : Tag} {r : R
   refine ⟨.parent _ _ hpos hw (dis _ _ _ hd),
     .parent _ _ ((access_same_rel_dec ha tg w).symm.trans hpos) hw' (dis _ _ _ ?_)⟩
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hs
-  option step in hs as ps : hps
+  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp hs.symm
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
   rw [ite_eq_left hz] at spec
@@ -106,7 +106,7 @@ private theorem asymmetric_frozen {tr tr' : Tree Item} {acc tg : Tag} {r : Range
     FrozenInPractice (match d with | .forwards => tr | _ => tr') tg acc z := by
   obtain ⟨it', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hs
-  option step in hs as ps : hps
+  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp hs.symm
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
   rw [ite_eq_left hz] at spec
@@ -145,7 +145,7 @@ theorem tree_equal_asymmetric_read_protected {d : Direction} {tr tr' : Tree Item
   intro z
   refine ⟨(item_apply_access_preserves_metadata _ _ hs.symm).2.1, ?_⟩
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hs
-  option step in hs as ps : hps
+  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp hs.symm
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
   have htg := tree_determined_specifies_tag _ _ _ hi.1 hi.2
@@ -252,7 +252,7 @@ theorem tree_equal_asymmetric_write_protected {d : Direction} {tr tr' : Tree Ite
   intro z
   refine ⟨(item_apply_access_preserves_metadata _ _ hs.symm).2.1, ?_⟩
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hs
-  option step in hs as ps : hps
+  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp hs.symm
   cases hs
   have spec := mem_apply_range'_spec _ _ z _ _ hps
   have htg := tree_determined_specifies_tag _ _ _ hi.1 hi.2

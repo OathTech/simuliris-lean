@@ -70,7 +70,7 @@ theorem tree_access_many_pseudo_confl_helper_2_pers (C : CallIdSet) (tg : Tag)
   map_fold_weak_ind L as off v L hn _ ih in tr'
   · intro he; cases he; exact hold
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   rintro t it p ⟨tc, A, hA, hl, hp, hr, ic, l, hm', hlc, hv⟩
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
@@ -149,7 +149,7 @@ theorem tree_access_many_pseudo_dis_helper_2_pers (C : CallIdSet) (tg : Tag)
   map_fold_weak_ind L as off v L hn _ ih in tr'
   · intro he; cases he; exact hold
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   rintro t it p ⟨tc, A, hA, hl, hr, ic, l, hm', hlc, hpc, hac, hv, him, hcell⟩
   have hu' : TreeUnique tg mid := by
@@ -232,7 +232,7 @@ theorem tree_access_many_pseudo_confl_helper_2_news (C : CallIdSet) (tg : Tag)
   · rintro ha t it p ⟨_, _, _, _, l, hm, _⟩
     rw [mem_dom] at hm; simp at hm
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   rintro t it p ⟨hl, hp, hr, ic, l, hm', hlc, hv⟩
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
@@ -273,7 +273,7 @@ theorem tree_access_many_pseudo_dis_helper_2_news (C : CallIdSet) (tg : Tag)
   · rintro ha t it p ⟨_, _, _, l, hm, _⟩
     simp at hm
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   rintro t it p ⟨hl, hr, ic, l, hm', hlc, hpc, hac, hv, him, hcell⟩
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
@@ -351,7 +351,7 @@ theorem tree_access_many_pseudo_confl_helper_1 (C : CallIdSet)
   | cons ts L ih =>
     obtain ⟨tg, S⟩ := ts
     dsimp only [fn, List.foldr_cons] at ha
-    option step in ha as mid : hm
+    obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
     specialize ih _ (fun t A ht => hu t A (.tail _ ht)) hm
     have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
     have hu' : TreeUnique tg mid := by
@@ -382,7 +382,7 @@ theorem tree_access_many_pseudo_dis_helper_1 (C : CallIdSet)
   | cons ts L ih =>
     obtain ⟨tg, S⟩ := ts
     dsimp only [fn, List.foldr_cons] at ha
-    option step in ha as mid : hm
+    obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
     specialize ih _ (fun t A ht => hu t A (.tail _ ht)) hm
     have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
     have hu' : TreeUnique tg mid := by
@@ -459,7 +459,7 @@ theorem tree_access_many_preserve_protector_2 (C : CallIdSet) (tg : Tag) (L : GM
     rw [RandomLemmas.tree_lookup_unique _ _ _ _ hl hl']
 
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   intro t it it' hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
@@ -493,7 +493,7 @@ theorem tree_access_many_preserve_protector_1 (C : CallIdSet) (L : List (Tag × 
   obtain ⟨tg, A⟩ := ts
   rw [List.foldr_cons]
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   intro t it it' hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
@@ -534,8 +534,8 @@ theorem tree_access_initialzed_equally_initialized (b : Bool) (k : AccessKind) (
     rw [Option.some.inj hs]
   rw [(he _ _).1] at hs
   dsimp only [applyAccessPerm] at hs
-  option step in hs as pn : hn
-  option step in hs as pp : hp
+  obtain ⟨pn, hn, hs⟩ := Option.bind_eq_some_iff.mp hs
+  obtain ⟨pp, hp, hs⟩ := Option.bind_eq_some_iff.mp hs
   rw [← Option.some.inj hs]
   dsimp only
   rw [RandomLemmas.most_init_comm]
@@ -581,8 +581,8 @@ theorem tree_access_protected_active_initialized_equally (k : AccessKind) (C : C
     rw [Option.some.inj hs]
   rw [(he _ _).1] at hs
   dsimp only [applyAccessPerm] at hs
-  option step in hs as pn : hn
-  option step in hs as pp : hp
+  obtain ⟨pn, hn, hs⟩ := Option.bind_eq_some_iff.mp hs
+  obtain ⟨pp, hp, hs⟩ := Option.bind_eq_some_iff.mp hs
   have hne := (he false ⟨.init, .active⟩).2.resolve_left (by simp)
   have hpn := validate_eq _ _ _ _ hp
   subst pp
@@ -651,8 +651,8 @@ theorem tree_access_equally_cell (k : AccessKind) (C : CallIdSet)
     rw [Option.some.inj hs]
   rw [(he _ _).1] at hs
   dsimp only [applyAccessPerm] at hs
-  option step in hs as pn : hn
-  option step in hs as pp : hp
+  obtain ⟨pn, hn, hs⟩ := Option.bind_eq_some_iff.mp hs
+  obtain ⟨pp, hp, hs⟩ := Option.bind_eq_some_iff.mp hs
   rw [← Option.some.inj hs]
   dsimp only
   rw [← validate_eq _ _ _ _ hp]
@@ -687,7 +687,7 @@ theorem tree_access_many_more_initialized_2 (C : CallIdSet) (tg : Tag) (L : GMap
     exact fun h => h
 
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
@@ -700,8 +700,8 @@ theorem tree_access_many_more_initialized_2 (C : CallIdSet) (tg : Tag) (L : GMap
     rcases maybe_non_children_only_effect_or_nop true (applyAccessPerm k) (relDec mid tg t) with hf|hf
     · rw [hf] at hs
       dsimp only [applyAccessPerm] at hs
-      option step in hs as pn : ?
-      option step in hs as pp : ?
+      obtain ⟨pn, _, hs⟩ := Option.bind_eq_some_iff.mp hs
+      obtain ⟨pp, _, hs⟩ := Option.bind_eq_some_iff.mp hs
       rw [← Option.some.inj hs]
       simp [hi', mostInit]
     · rw [hf] at hs
@@ -732,7 +732,7 @@ theorem tree_access_many_more_active_initialized_2 (C : CallIdSet) (tg : Tag) (L
     exact fun _ h => h
 
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
@@ -777,7 +777,7 @@ theorem tree_access_many_equally_initialized_2 (C : CallIdSet) (tg : Tag) (L : G
     rw [RandomLemmas.tree_lookup_unique _ _ _ _ hl hl']
 
   intro hi ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
   have hmi' := tree_access_many_more_init_helper_2 C tg L hw hcont hmi hm
@@ -819,7 +819,7 @@ theorem tree_access_many_equally_cell_2 (C : CallIdSet) (tg : Tag) (a : Item) (L
     rw [RandomLemmas.tree_lookup_unique _ _ _ _ hl hl']
 
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
@@ -857,7 +857,7 @@ theorem tree_access_many_equally_active_initialized_2 (C : CallIdSet) (tg : Tag)
     rw [RandomLemmas.tree_lookup_unique _ _ _ _ hl hl']
 
   intro hi ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_2 C tg L) hw hm
   have hcont := hla.1
@@ -920,7 +920,7 @@ theorem tree_access_many_more_initialized_1 (C : CallIdSet) (L : List (Tag × GM
   obtain ⟨tg, A⟩ := ts
   rw [List.foldr_cons]
   intro ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ hm
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
@@ -952,7 +952,7 @@ theorem tree_access_many_equally_cell_1 (C : CallIdSet) (L : List (Tag × GMap I
   obtain ⟨tg, A⟩ := ts
   rw [List.foldr_cons]
   intro hi ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ (fun t A h => hi t A (.tail _ h)) hm
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
@@ -991,7 +991,7 @@ theorem tree_access_many_more_active_initialized_1 (C : CallIdSet) (L : List (Ta
   obtain ⟨tg, A⟩ := ts
   rw [List.foldr_cons]
   intro hi ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
   -- As at lines 841–852, carry initialization and the two accessed-tag
@@ -1037,7 +1037,7 @@ theorem tree_access_many_equally_initialized_1 (C : CallIdSet) (L : List (Tag ×
   obtain ⟨tg, A⟩ := ts
   rw [List.foldr_cons]
   intro hi ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ (fun t A h => hi t A (.tail _ h)) hm
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
@@ -1084,7 +1084,7 @@ theorem tree_access_many_equally_active_initialized_1 (C : CallIdSet) (L : List 
   obtain ⟨tg, A⟩ := ts
   rw [List.foldr_cons]
   intro hi ha
-  option step in ha as mid : hm
+  obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize ih _ (fun t A h => hi t A (.tail _ h)) hm
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm

@@ -516,14 +516,14 @@ theorem create_child_isSome (tr : Tree Item) (tgp tgc : Tag) (pk : PointerKind) 
     (h : createChild cids tgp tgc pk im rk cid tr = some tr') :
     ∃ x, createNewItem tgc pk im rk cid = some x ∧ tr' = insertChildAt tr x (IsTag tgp) := by
   unfold createChild at h
-  option step in h as x : hx
+  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨x, hx, (Option.some.inj h).symm⟩
 
 @[rocq_alias simuliris.tree_borrows.bor_lemmas.new_item_has_tag]
 theorem new_item_has_tag (tg : Tag) (pk : PointerKind) (im : InteriorMut) (rk : RetagKind)
     (cid : CallId) (it : Item) (h : createNewItem tg pk im rk cid = some it) : IsTag tg it := by
   unfold createNewItem at h
-  option step in h as ? : ?
+  obtain ⟨_, _, h⟩ := Option.bind_eq_some_iff.mp h
   cases h
   rfl
 

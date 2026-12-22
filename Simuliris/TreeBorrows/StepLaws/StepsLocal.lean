@@ -210,10 +210,10 @@ private theorem LocalWrite.control (h : LocalWrite σ lhl lrd v vwr v' t)
     (hk : Mt[tg]? = some (tk, ())) (hh : H[(t, lhl.1)]? = some (listToHeaplet v lhl.2))
     (hctl : ∀ x sc, heapletLookup H (tg, x) = some sc → LocControlled x tg tk sc σ)
     (x : Loc) (sc : Scalar)
-    (hx : heapletLookup (H.insert (t, lhl.1) (listToHeaplet v' lhl.2)) (tg, x) = some sc) :
+    (hbind : heapletLookup (H.insert (t, lhl.1) (listToHeaplet v' lhl.2)) (tg, x) = some sc) :
     LocControlled x tg tk sc (writtenState σ lrd vwr) := by
-  dsimp only [heapletLookup] at hx
-  option step in hx as m : hm
+  dsimp only [heapletLookup] at hbind
+  obtain ⟨m, hm, hx⟩ := Option.bind_eq_some_iff.mp hbind
   rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨hne, hm'⟩
   · obtain ⟨rfl, hb⟩ := Prod.mk.inj he
     rw [ht] at hk
@@ -654,7 +654,7 @@ private theorem local_alloc_control (σ : State) (hw : StateWf σ)
     LocControlled x nt .local_ sc
       ⟨initMem (blk, 0) n σ.shp, extendTrees σ.snp blk 0 n σ.strs, σ.scs, σ.snp.succ, σ.snc⟩ := by
   dsimp only [heapletLookup] at hh
-  option step in hh as m : hm
+  obtain ⟨m, hm, hh⟩ := Option.bind_eq_some_iff.mp hh
   rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, h⟩
   · have hb := (Prod.mk.inj he).2
     have hbound := list_to_heaplet_lookup_Some _ _ _ _ hh
@@ -932,7 +932,7 @@ private theorem local_free_tags (hwt : StateWf σₜ) (hws : StateWf σₛ)
       fun b m hm => hl₂ b m (lookup_erase_some.mp hm).2⟩
   · intro x sc hx
     dsimp only [heapletLookup] at hx
-    option step in hx as m : hm
+    obtain ⟨m, hm, hx⟩ := Option.bind_eq_some_iff.mp hx
     obtain ⟨hne, hm⟩ := lookup_erase_some.mp hm
     refine loc_controlled_dealloc_update _ _ _ _ _ _ _ _ _ hat hwt hct
       (fun ht hb _ => hne (Prod.ext ht.symm hb.symm)) (hct' x sc ?_)
@@ -941,7 +941,7 @@ private theorem local_free_tags (hwt : StateWf σₜ) (hws : StateWf σₛ)
     exact hx
   · intro x sc hx
     dsimp only [heapletLookup] at hx
-    option step in hx as m : hm
+    obtain ⟨m, hm, hx⟩ := Option.bind_eq_some_iff.mp hx
     obtain ⟨hne, hm⟩ := lookup_erase_some.mp hm
     refine loc_controlled_dealloc_update _ _ _ _ _ _ _ _ _ has hws hcs
       (fun ht hb _ => hne (Prod.ext ht.symm hb.symm)) (hcs' x sc ?_)

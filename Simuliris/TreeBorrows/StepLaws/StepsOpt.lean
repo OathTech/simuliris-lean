@@ -135,7 +135,7 @@ private theorem publish_loc (htag : TagInterp Mt Mₜ Mₛ σₜ σₛ) (htk : M
   obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp hh
   have hlu := ha
   dsimp only [heapletLookup] at ha
-  option step in ha as m : hm
+  obtain ⟨m, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   have hb := htag.2.2.2.1 t l.1 x.1
     (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, ht⟩))
     (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hm⟩))
@@ -470,7 +470,7 @@ private theorem unprotect_loc (hwt : StateWf σₜ) (hws : StateWf σₛ)
   iintro Hv %v %hv
   obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp hh
   dsimp only [heapletLookup] at ha
-  option step in ha as m : h₁
+  obtain ⟨m, h₁, ha⟩ := Option.bind_eq_some_iff.mp ha
   have hb := htag.2.2.2.1 t l.1 x.1
     (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, ht⟩))
     (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, h₁⟩))

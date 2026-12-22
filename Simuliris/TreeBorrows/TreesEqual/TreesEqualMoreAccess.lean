@@ -377,8 +377,9 @@ theorem trees_equal_allows_more_access (d : Direction) (trs₁ trs₂ : Trees) (
     (ha : (applyWithinTrees (memoryAccess k C acc r) blk trs₁).isSome) :
     (applyWithinTrees (memoryAccess k C acc r) blk trs₂).isSome := by
   unfold applyWithinTrees at ha ⊢
-  option step in ha as tr₁ : h₁
-  option step in ha as tr₁' : ha₁
+  obtain ⟨_, ha⟩ := Option.isSome_iff_exists.mp ha
+  obtain ⟨tr₁, h₁, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr₁', ha₁, ha⟩ := Option.bind_eq_some_iff.mp ha
   specialize he blk
   rw [h₁] at he
   generalize h₂ : trs₂[blk]? = y at he

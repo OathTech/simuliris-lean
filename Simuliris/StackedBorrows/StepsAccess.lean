@@ -27,7 +27,7 @@ theorem access1_in_stack (stk : Stack) (kind : AccessKind) (t : Tag) (cids : Cal
   rw [access1] at h
   obtain ⟨gip, hg, _⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨⟨i, it⟩, hf, _⟩ := Option.map_eq_some_iff.mp hg
-  obtain ⟨hi, ⟨gr, eq⟩, _⟩ := (list_find_some_not_earlier _ _ i it).mp hf
+  obtain ⟨hi, ⟨gr, eq⟩, _⟩ := (list_find_Some _ _ i it).mp hf
   refine ⟨it, List.mem_of_getElem? hi, eq, fun hd => ?_⟩
   rw [hd, grants] at gr
   contradiction
@@ -60,7 +60,7 @@ theorem access1_non_empty (stk : Stack) (kind : AccessKind) (bor : Tag) (cids : 
   rw [access1] at h
   obtain ⟨gip, hg, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨⟨i, it⟩, hf, rfl⟩ := Option.map_eq_some_iff.mp hg
-  have hi := ((list_find_some_not_earlier _ _ i it).mp hf).1
+  have hi := ((list_find_Some _ _ i it).mp hf).1
   have ne : stk.drop i ≠ [] := by
     intro he
     have h₀ : (stk.drop i)[0]? = some it := by rw [List.getElem?_drop, Nat.add_zero, hi]
@@ -126,7 +126,7 @@ theorem access1_stackItemTaggedNoDup (stk : Stack) (kind : AccessKind) (bor : Ta
   rw [access1] at h
   obtain ⟨gip, hg, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨⟨i, it⟩, hf, rfl⟩ := Option.map_eq_some_iff.mp hg
-  obtain ⟨_, _⟩ := (list_find_some_not_earlier _ _ i it).mp hf
+  obtain ⟨_, _⟩ := (list_find_Some _ _ i it).mp hf
   rw [← List.take_append_drop i stk] at nd
   cases kind with
   | read =>
@@ -310,7 +310,7 @@ theorem dealloc1_Some (stk : Stack) (t : Tag) (cids : CallIdSet) (h : (dealloc1 
   rw [dealloc1] at h
   obtain ⟨gip, hg, h⟩ := Option.bind_eq_some_iff.mp h
   obtain ⟨⟨i, it⟩, hf, _⟩ := Option.map_eq_some_iff.mp hg
-  obtain ⟨hi, ⟨gr, eq⟩, _⟩ := (list_find_some_not_earlier _ _ i it).mp hf
+  obtain ⟨hi, ⟨gr, eq⟩, _⟩ := (list_find_Some _ _ i it).mp hf
   split at h
   · contradiction
   · rename_i hn

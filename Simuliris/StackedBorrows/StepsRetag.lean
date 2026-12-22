@@ -418,7 +418,7 @@ theorem findFirstWriteIncompatible_head (stk : Stack) (pm : Permission) (idx : N
     rw [findFirstWriteIncompatible, List.reverse_cons, he] at h
     cases h
     have lt := (List.getElem?_eq_some_iff.mp
-      ((list_find_some_not_earlier _ _ i found).mp he).1).choose
+      ((list_find_Some _ _ i found).mp he).1).choose
     simp only [List.length_append, List.length_reverse, List.length_singleton] at lt
     rw [List.length_cons]
     omega
@@ -1422,7 +1422,7 @@ theorem findGranting_lt (stk : Stack) (kind : AccessKind) (t : Tag) (n : Nat) (p
     (h : findGranting stk kind t = some (n, p)) : n < stk.length := by
   obtain ⟨⟨i, it⟩, hf, he⟩ := Option.map_eq_some_iff.mp h
   cases he
-  exact (List.getElem?_eq_some_iff.mp ((list_find_some_not_earlier _ _ _ _).mp hf).1).choose
+  exact (List.getElem?_eq_some_iff.mp ((list_find_Some _ _ _ _).mp hf).1).choose
 
 @[rocq_alias simuliris.stacked_borrows.steps_retag.grant_active_SRO_SRW]
 theorem grant_activeSRO_SRW (stk : Stack) (old : Tag) (it : Item) (cids : CallIdSet)

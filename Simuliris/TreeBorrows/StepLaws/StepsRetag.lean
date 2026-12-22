@@ -52,8 +52,8 @@ theorem tree_access_succeeds_heap_value (σ : State) (b : Bool) (ak : AccessKind
     (readMem (blk, off) sz σ.shp).isSome := by
   obtain ⟨ts, ha⟩ := Option.isSome_iff_exists.mp ha
   unfold applyWithinTrees at ha
-  option step in ha as tr : hl
-  option step in ha as tr' : hs
+  obtain ⟨tr, hl, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hs, ha⟩ := Option.bind_eq_some_iff.mp ha
   apply readMem_is_Some
   intro m hm
   have hroot := hw.rootsActive _ _ hl
@@ -77,11 +77,11 @@ theorem tree_access_succeeds_heap_value (σ : State) (b : Bool) (ak : AccessKind
     · exact hx
     unfold memoryAccessMaybeNonchildrenOnly treeApplyAccess at hs
     dsimp only [mapNodes_branch, joinNodes] at hs
-    option step in hs as it' : hi
+    obtain ⟨it', hi, hs⟩ := Option.bind_eq_some_iff.mp hs
     unfold TreesContain TreesAtBlock at hc
     rw [hl] at hc
     dsimp only [itemApplyAccess, permissionsApplyRange'] at hi
-    option step in hi as ps : hp
+    obtain ⟨ps, hp, hi⟩ := Option.bind_eq_some_iff.mp hi
     have hh := (mem_apply_range'_success_condition _ _ _).mpr
       (Option.isSome_iff_exists.mpr ⟨_, hp⟩) (off + m)
       (by dsimp [Range'Contains, Loc']; omega)
@@ -354,7 +354,7 @@ private theorem RetagStep.new_control (hs : RetagStep σ mid ts l ot nt c pk im 
   obtain ⟨hlen, hval⟩ := readMem_values _ _ _ _ hr
   unfold heapletLookup at hh
   dsimp only at hh
-  option step in hh as m : hm
+  obtain ⟨m, hm, hh⟩ := Option.bind_eq_some_iff.mp hh
   rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, h⟩
   · have hb := (Prod.mk.inj he).2
     have hbound := list_to_heaplet_lookup_Some _ _ _ _ hh
@@ -569,15 +569,15 @@ private theorem retag_new_protected (ht : RetagStep σ mid ts l ot nt c pk im sz
   have ho := ht.parent
   have hn := ht.absent
   unfold applyWithinTrees at ha
-  option step in ha as tr : hl
-  option step in ha as tr' : hc
+  obtain ⟨tr, hl, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hc, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   unfold TreesContain TreesAtBlock at ho hn
   rw [hl] at ho hn
   obtain ⟨it, hit, hlook⟩ := create_child_determined tr ot pk im .fnEntry c nt ho hn _ _ hc
   refine ⟨it, ⟨tr', Std.ExtTreeMap.getElem?_insert_self .., hlook⟩, ?_⟩
   unfold createNewItem at hit
-  option step in hit as p : hp
+  obtain ⟨p, hp, hit⟩ := Option.bind_eq_some_iff.mp hit
   cases hit
   refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
   · cases pk <;> rfl

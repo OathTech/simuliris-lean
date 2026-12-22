@@ -38,7 +38,7 @@ private theorem item_effect {it it' : Item} {f rel r} (l : Int)
       f rel (decide (ProtectorIsActive it.iprot C)) (itemLookup it l) = some (itemLookup it' l)
     else itemLookup it' l = itemLookup it l := by
   dsimp only [itemApplyAccess, permissionsApplyRange'] at ha
-  option step in ha as ps : hps
+  obtain ⟨ps, hps, ha⟩ := Option.bind_eq_some_iff.mp ha.symm
   cases ha
   refine ⟨rfl, ?_⟩
   have h := mem_apply_range'_spec _ _ l _ _ hps
@@ -327,8 +327,8 @@ theorem parent_has_perm_similarly_disabled_after_access {pp tr tr' tg acc k r l 
     unfold applyAccessPerm at he
     rw [hf, hi] at he
     constructor
-    · option step in he as new : ?
-      option step in he as validated : ?
+    · obtain ⟨new, _, he⟩ := Option.bind_eq_some_iff.mp he
+      obtain ⟨validated, _, he⟩ := Option.bind_eq_some_iff.mp he
       rw [← Option.some.inj he]
       cases requiresInit (relDec tr acc it.itag) <;> rfl
     · rintro ⟨rfl, f, hrel, _⟩
@@ -364,8 +364,8 @@ theorem disabled_tag_tree_apply_access_irreversible {trs trs' tg acc k r blk l b
       blk trs = some trs') :
     DisabledTag C trs' nxtp tg l := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : ht
-  option step in ha as tr' : ha'
+  obtain ⟨tr, ht, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', ha', ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   by_cases he : l.1 = blk
   case neg =>

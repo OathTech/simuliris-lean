@@ -307,10 +307,10 @@ private theorem ProtectedWrite.control (h : ProtectedWrite σ ts lhl lrd v vwr v
     (hh : H[(t, lhl.1)]? = some (listToHeaplet v lhl.2))
     (hctrl : ∀ x sc, heapletLookup H (tg, x) = some sc → LocControlled x tg tk sc σ)
     (x : Loc) (sc : Scalar)
-    (hx : heapletLookup (H.insert (t, lhl.1) (listToHeaplet v' lhl.2)) (tg, x) = some sc) :
+    (hbind : heapletLookup (H.insert (t, lhl.1) (listToHeaplet v' lhl.2)) (tg, x) = some sc) :
     LocControlled x tg tk sc (afterWrite σ ts lrd vwr) := by
-  dsimp only [heapletLookup] at hx
-  option step in hx as m : hm
+  dsimp only [heapletLookup] at hbind
+  obtain ⟨m, hm, hx⟩ := Option.bind_eq_some_iff.mp hbind
   rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨hne, hold⟩
   · obtain ⟨rfl, hb⟩ := Prod.mk.inj he
     have htk := (Prod.mk.inj (Option.some.inj (hk.symm.trans ht))).1

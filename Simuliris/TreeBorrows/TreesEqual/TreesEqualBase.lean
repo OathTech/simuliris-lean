@@ -265,7 +265,7 @@ theorem apply_within_trees_equal (d : Direction) (fn : Tree Item → Option (Tre
   | none => contradiction
   | some ht =>
     rw [Option.bind_some] at ha
-    option step in ha as ttr₁' : h
+    obtain ⟨ttr₁', h, ha⟩ := Option.bind_eq_some_iff.mp ha
     cases ha
     obtain ⟨ttr₂', h', he'⟩ := hf _ ttr₁' _ h ht h₁ Std.ExtTreeMap.getElem?_insert_self h₂
     rw [Option.bind_some, h', Option.bind_some]
@@ -295,8 +295,8 @@ theorem apply_within_trees_lift (d : Direction) (trs : Trees) (fn : Tree Item �
     (he : ∀ tr tr', trs[blk]? = some tr → trs'[blk]? = some tr' → fn tr = some tr' →
       TreeEqual C d tr tr') : TreesEqual C d trs trs' := by
   unfold applyWithinTrees at ha
-  option step in ha as tr : hl
-  option step in ha as tr' : hf
+  obtain ⟨tr, hl, ha⟩ := Option.bind_eq_some_iff.mp ha
+  obtain ⟨tr', hf, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   intro b
   by_cases h : b = blk

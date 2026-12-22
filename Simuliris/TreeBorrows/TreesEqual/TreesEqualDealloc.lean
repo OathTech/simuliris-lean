@@ -106,7 +106,8 @@ theorem tree_equal_allows_more_deallocation {tr₁ tr₂ acc r}
     (hd : (memoryDeallocate C acc r tr₁).isSome) :
     (memoryDeallocate C acc r tr₂).isSome := by
   dsimp only [memoryDeallocate] at hd ⊢
-  option step in hd as pw₁ : hw₁
+  obtain ⟨_, hd⟩ := Option.isSome_iff_exists.mp hd
+  obtain ⟨pw₁, hw₁, hd⟩ := Option.bind_eq_some_iff.mp hd
   have hj := Option.isSome_iff_exists.mpr ⟨_, hd⟩
   obtain ⟨pw₂, hw₂⟩ := Option.isSome_iff_exists.mp
     (tree_equal_allows_more_access C hu₁ hu₂ hp hi (fun _ => rfl) he hu

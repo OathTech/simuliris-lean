@@ -624,8 +624,8 @@ theorem bor_interp_readN_source_after_accesss (b : Bool) (σₜ σₛ : State)
   change Mₛ[(t, lhl.1)]? = some (listToHeaplet scshl lhl.2) at hh
   obtain ⟨trs', htrs⟩ := Option.isSome_iff_exists.mp ha
   unfold applyWithinTrees at htrs
-  option step in htrs as tr : htr
-  option step in htrs as tr₁ : htr₁
+  obtain ⟨tr, htr, htrs⟩ := Option.bind_eq_some_iff.mp htrs
+  obtain ⟨tr₁, htr₁, htrs⟩ := Option.bind_eq_some_iff.mp htrs
   cases htrs
   rw [TreesContain, TreesAtBlock, htr] at hcontains
   obtain ⟨it, hit⟩ := unique_implies_lookup (hws.treeUnq.1 _ _ htr t hcontains)
@@ -665,7 +665,8 @@ theorem bor_interp_readN_source_after_accesss (b : Bool) (σₜ σₛ : State)
   rw [tree_lookup_correct_tag hit, rel_dec_refl, maybe_non_children_only_no_effect _ _ (.child .this) _ _
     (by intro x h; cases h)] at ha'
   dsimp only [applyAccessPerm] at ha'
-  option step in ha' as p : hperm
+  obtain ⟨_, ha'⟩ := Option.isSome_iff_exists.mp ha'
+  obtain ⟨p, hperm, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   intro hd
   unfold itemLookup at hd
   rw [hd] at hperm
@@ -695,8 +696,8 @@ theorem bor_interp_readN_target_after_accesss (b : Bool) (σₜ σₛ : State)
   change Mₜ[(t, lhl.1)]? = some (listToHeaplet scshl lhl.2) at hh
   obtain ⟨trs', htrs⟩ := Option.isSome_iff_exists.mp ha
   unfold applyWithinTrees at htrs
-  option step in htrs as tr : htr
-  option step in htrs as tr₁ : htr₁
+  obtain ⟨tr, htr, htrs⟩ := Option.bind_eq_some_iff.mp htrs
+  obtain ⟨tr₁, htr₁, htrs⟩ := Option.bind_eq_some_iff.mp htrs
   cases htrs
   rw [TreesContain, TreesAtBlock, htr] at hcontains
   obtain ⟨it, hit⟩ := unique_implies_lookup (hwt.treeUnq.1 _ _ htr t hcontains)
@@ -736,7 +737,8 @@ theorem bor_interp_readN_target_after_accesss (b : Bool) (σₜ σₛ : State)
   rw [tree_lookup_correct_tag hit, rel_dec_refl, maybe_non_children_only_no_effect _ _ (.child .this) _ _
     (by intro x h; cases h)] at ha'
   dsimp only [applyAccessPerm] at ha'
-  option step in ha' as p : hperm
+  obtain ⟨_, ha'⟩ := Option.isSome_iff_exists.mp ha'
+  obtain ⟨p, hperm, ha'⟩ := Option.bind_eq_some_iff.mp ha'
   intro hd
   unfold itemLookup at hd
   rw [hd] at hperm
@@ -755,8 +757,8 @@ theorem loc_controlled_dealloc_update (σ : State) (l l' : Loc) (sz : Nat) (α' 
   | pub | unq =>
     obtain ⟨it', ⟨tr', htr', hit'⟩, hn⟩ := hpre
     unfold applyWithinTrees at hd
-    option step in hd as trl : htrl
-    option step in hd as trl' : htrl'
+    obtain ⟨trl, htrl, hd⟩ := Option.bind_eq_some_iff.mp hd
+    obtain ⟨trl', htrl', hd⟩ := Option.bind_eq_some_iff.mp hd
     cases hd
     dsimp only at htr' ⊢
     rw [erase_insert] at htr'
@@ -776,8 +778,8 @@ theorem loc_controlled_dealloc_update (σ : State) (l l' : Loc) (sz : Nat) (α' 
       exact False.elim (hp (hothers _ _ hl₂).symm he rfl)
     · refine ⟨⟨it, tr, hit, ?_, hi, ha, hn, hothers⟩, ?_⟩
       · unfold applyWithinTrees at hd
-        option step in hd as trl : htrl
-        option step in hd as trl' : htrl'
+        obtain ⟨trl, htrl, hd⟩ := Option.bind_eq_some_iff.mp hd
+        obtain ⟨trl', htrl', hd⟩ := Option.bind_eq_some_iff.mp hd
         cases hd
         dsimp only
         rw [erase_insert, lookup_erase_ne (Ne.symm he)]

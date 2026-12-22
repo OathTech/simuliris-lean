@@ -37,7 +37,7 @@ private theorem access_at_offset {it it' : Item} {f rel r} (l : Int)
       f rel (decide (ProtectorIsActive it.iprot C)) (itemLookup it l) = some (itemLookup it' l)
     else itemLookup it' l = itemLookup it l := by
   dsimp only [itemApplyAccess, permissionsApplyRange'] at ha
-  option step in ha as ps : hps
+  obtain ⟨ps, hps, ha⟩ := Option.bind_eq_some_iff.mp ha
   cases ha
   have h := mem_apply_range'_spec _ _ l _ _ hps
   dsimp only [itemLookup]
@@ -70,8 +70,8 @@ theorem access_preserves_pseudo_conflicted_activable (b : Bool) {tr tg l k acc r
       rw [hf, decide_eq_true hp] at he
       unfold applyAccessPerm at he
       rw [hi] at he
-      option step in he as p : hinner
-      option step in he as p' : hcheck
+      obtain ⟨p, hinner, he⟩ := Option.bind_eq_some_iff.mp he
+      obtain ⟨p', hcheck, he⟩ := Option.bind_eq_some_iff.mp he
       rw [← Option.some.inj he]
       rw [RandomLemmas.most_init_comm, most_init_absorb] at hcheck ⊢
       have hpp : p = p' ∧ p' ≠ .disabled := by
@@ -227,7 +227,7 @@ private theorem pseudo_disabled_foreign {tr tr' tg acc k r l b p prot ip q fr}
     (hs : applyAccessPerm k (.foreign fr) ip ⟨.lazy, p⟩ = some q) :
     ∃ p', q = ⟨.lazy, p'⟩ ∧ PseudoDisabled C tr' tg l p' prot := by
   unfold applyAccessPerm at hs
-  option step in hs as new : he
+  obtain ⟨new, he, hs⟩ := Option.bind_eq_some_iff.mp hs
   refine ⟨new, (Option.some.inj hs).symm, access_preserves_pseudo_disabled C _ _ b ?_ ha⟩
   cases hd with
   | disabled =>
@@ -488,8 +488,8 @@ theorem tree_equal_memory_deallocate {d tr₁ tr₂ tr₁' tr₂' acc r}
     (ha₂ : memoryDeallocate C acc r tr₂ = some tr₂') :
     TreeEqual C d tr₁' tr₂' := by
   dsimp only [memoryDeallocate] at ha₁ ha₂
-  option step in ha₁ as pw₁ : hw₁
-  option step in ha₂ as pw₂ : hw₂
+  obtain ⟨pw₁, hw₁, ha₁⟩ := Option.bind_eq_some_iff.mp ha₁
+  obtain ⟨pw₂, hw₂, ha₂⟩ := Option.bind_eq_some_iff.mp ha₂
   rw [← join_map_id_isSome_identical ha₁, ← join_map_id_isSome_identical ha₂]
   exact tree_equal_preserved_by_memory_access C hu₁ hu₂ hm₁ hn₁ hm₂ hn₂ he hc hw₁ hw₂
 
