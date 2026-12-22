@@ -13,7 +13,25 @@ local notation "simE" => simExpr (Λ := borLang)
 local notation "simV" => sim (Λ := borLang)
 open scoped SimProof
 
-private def projHelper : Expr := .proj (.val [.int 0, .int 1]) (.val [.int 1])
+private def indexScalar : Scalar := .int 1
+private def indexValue : Value := [indexScalar]
+private def indexExpr : borLang.expr := Expr.val indexValue
+private def projHelper : Expr := .proj (.val [.int 0, .int 1]) indexExpr
+
+private def seqBinder : Binder := .anon
+private def wrappedResult (r : Result) : Expr := ofResult r
+private def sumOp : BinOp := .add
+
+theorem namedSteps (r : Result) (Ψ : Expr → IProp GF) :
+    ⊢ Ψ (.val [.int 1]) -∗ targetRed (Λ := borLang)
+      (.let_ seqBinder (wrappedResult r)
+        (.case_ indexExpr [.val [], .binOp sumOp (.val [.int 0]) indexExpr])) Ψ := by
+  iintro H
+  target_seq
+  target_case
+  target_pure _
+  imodintro
+  iexact H
 
 theorem selectIndex (π : ThreadId) : ⊢ simV rrel π
     projHelper

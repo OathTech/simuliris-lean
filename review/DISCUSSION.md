@@ -50,14 +50,14 @@ ordinary tactic forms work in the translated examples. Two extension
 interfaces are narrower.
 
 * At `simulang/proofmode.v:758–829`, the three `*_apply_core` tactics
-  take success and retry callbacks. The [Lean cores](../Simuliris/SimuLang/Proofmode.lean#L935-L991)
+  take success and retry callbacks. The [Lean cores](../Simuliris/SimuLang/Proofmode.lean#L944-L1000)
   take a lemma and a Boolean. The Rocq client steps through an `if`
   on failure, then invokes the supplied continuation. A Lean client
   cannot supply that policy through the corresponding core.
 * At `stacked_borrows/proofmode.v:473–493` and
   `tree_borrows/early_proofmode.v:486–506`, `sim_bind_base` accepts
-  a rule term and applies it positionally. [Stacked Borrows](../Simuliris/StackedBorrows/Proofmode.lean#L603-L622)
-  and [Tree Borrows](../Simuliris/TreeBorrows/EarlyProofmode.lean#L639-L658)
+  a rule term and applies it positionally. [Stacked Borrows](../Simuliris/StackedBorrows/Proofmode.lean#L632-L651)
+  and [Tree Borrows](../Simuliris/TreeBorrows/EarlyProofmode.lean#L668-L687)
   resolve a global identifier and match binder names. Passing the
   standard rule via a local binding fails. Renaming only `Kₜ` also
   prevents a global rule from applying.
@@ -91,8 +91,9 @@ and location-only uses in trial builds.
   It previously returned `#false`. The printer retains parentheses
   around a conditional or binding followed by an operator.
 * [Read-only cells](../SimulirisTest/SimuLang/NaInv/ReadonlyRefl.lean)
-  have the fraction as the outer second projection. Fresh locations
-  advance the offset in all three languages.
+  have the fraction as the outer second projection. All three
+  `locInfinite` instances choose the default block and a fresh offset.
+  Allocation still uses a fresh block.
 * Qualified access was restored for 36 declarations. Other changes
   cover the range of `pool_safe_implies_app`, instance selection,
   tactic scope, closure checks and named operations. The porting guide

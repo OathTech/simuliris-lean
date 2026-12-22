@@ -82,8 +82,20 @@ example (Ψ : Expr → IProp GF) (e : Expr) :
   iexact H
 
 
+private def branch : Bool := true
+private def sequencing : Binder := .anon
+private def equality : BinOp := .eq
+
+example (Ψ : Expr → IProp GF) :
+    ⊢ Ψ sl(#2) -∗ tred (.let_ sequencing sl(#1) sl(if: #branch then #2 else #3)) Ψ := by
+  iintro H
+  target_seq
+  target_if_true
+  imodintro
+  iexact H
+
 example (v w : Val) (Ψ : Expr → IProp GF) (h : True → ValsCompareSafe v w) :
-    ⊢ Ψ (.val (.lit (.bool (decide (v = w))))) -∗ tred (.binOp .eq (.val v) (.val w)) Ψ := by
+    ⊢ Ψ (.val (.lit (.bool (decide (v = w))))) -∗ tred (.binOp equality (.val v) (.val w)) Ψ := by
   iintro H
   target_pures
   target_binop

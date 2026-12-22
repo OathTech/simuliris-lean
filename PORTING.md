@@ -523,6 +523,10 @@ program and value arguments are available directly to clients.
   `max (i + 1)` from zero over **all** offsets. This differs from
   choosing a fresh block for allocation. The location tests check
   both a single offset and offsets from distinct blocks by reduction.
+  In both borrow models `Loc` abbreviates a product. Outside the
+  corresponding namespace use `open scoped Simuliris.StackedBorrows`
+  or `open scoped Simuliris.TreeBorrows` to select `locInfinite`.
+  Otherwise the generic product instance chooses a fresh block.
 * **Lean idiom (2), locations.v:70–71.** For an arbitrary integer `i`,
   Rocq closes `Loc b 0 +ₗ i = Loc b i` by reflexivity. Lean cannot
   reduce `0 + i` until it knows the constructor of `i`. The corresponding
@@ -1225,9 +1229,11 @@ program and value arguments are available directly to clients.
   terms and allocation names are identifiers or `_`. The elaborators
   use `reshapeExpr`, IPM instance search and the corresponding rules.
   Qq patterns and instance search do not unfold ordinary definitions
-  as far as Rocq conversion. `exposeStep` reveals the operation and
-  direct value operands for pure steps and one-sided commands. See
-  the named loop and `targetWriteRead` in the proof-mode test.
+  as far as Rocq conversion. `exposeStep` reveals the operation, binder,
+  operator and direct value operands for pure steps and one-sided
+  commands. This includes a named Boolean guard and the equality tag,
+  which selects the `ValsCompareSafe` premise. See the named loop,
+  `branch`, `equality` and `targetWriteRead` in the proof-mode test.
   A single pure step can leave a premise. Repetition stops before an
   unresolved premise, and unrolling a loop is explicit. Application
   poses a lemma once per attempt and searches evaluation contexts
@@ -2373,8 +2379,11 @@ program and value arguments are available directly to clients.
   elsewhere. The switch, finish and bind tactics use the matching
   lemma with a checked assignment. Unknown `ofResult` expressions
   remain intact in simplification. A single pure step can leave a
-  condition. The step exposes a named operation before `PureExec`
-  search, as checked by the named projection in `selectIndex`.
+  condition. Before `PureExec` search, `exposeStep` reveals operation
+  and binder constructors, including a singleton scalar in a projection
+  index, case, dereference or binary operation. A let can bind a named
+  `ofResult r` even when `r` is abstract. See `selectIndex` and
+  `namedSteps` in both borrow models.
   Repetition requires all conditions discharged, and while
   unrolling is explicit. The application forms take focus
   terms followed by `using`, an Iris proof-mode term, `as` and the

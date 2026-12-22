@@ -710,16 +710,25 @@ def simplifySide (k : Judgment) : TacticM Unit :=
 the chosen operation and its value operands as Rocq conversion does.
 Leave non-value subexpressions and suspended bodies alone. -/
 def exposeStep (e : Q(SimpLang.Expr)) : MetaM Q(SimpLang.Expr) := do
+  let constructorOf (a : Expr) : MetaM Expr := do
+    let v ← whnf a
+    return if ← isConstructorApp v then v else a
   let op ← whnf e
   unless ← isConstructorApp op do return e
   let args ← op.getAppArgs.mapM fun a => do
-    unless (← whnf (← inferType a)).isConstOf ``SimpLang.Expr do return a
+    let ty ← whnf (← inferType a)
+    -- Equality has a different side condition from ordinary binary operations.
+    if ty.isConstOf ``SimpLang.BinOp || ty.isConstOf ``Simuliris.Binder then
+      return ← constructorOf a
+    unless ty.isConstOf ``SimpLang.Expr do return a
     let arg ← whnf a
     unless arg.isAppOf ``SimpLang.Expr.val do return a
-    let v ← whnf arg.appArg!
-    if v.isAppOf ``SimpLang.Val.lit then
-      return mkApp arg.appFn! (mkApp v.appFn! (← whnf v.appArg!))
-    return mkApp arg.appFn! v
+    let v ← constructorOf arg.appArg!
+    unless v.isAppOf ``SimpLang.Val.lit do return mkApp arg.appFn! v
+    let mut lit ← constructorOf v.appArg!
+    if op.isAppOf ``SimpLang.Expr.ite && lit.isAppOf ``SimpLang.BaseLit.bool then
+      lit := mkApp lit.appFn! (← constructorOf lit.appArg!)
+    return mkApp arg.appFn! (mkApp v.appFn! lit)
   return mkAppN op.getAppFn args
 
 /-- A single step can leave a pure side condition. Iterated stepping

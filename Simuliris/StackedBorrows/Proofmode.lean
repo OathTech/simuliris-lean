@@ -483,6 +483,36 @@ def finishSide (k : Judgment) : TacticM Unit :=
 def simplifySide (k : Judgment) : TacticM Unit :=
   if k == .target then targetExprSimpl else sourceExprSimpl
 
+/-- Expose the constructors used by PureExec. Only look inside singleton
+scalars where the rule matches one. Preserve a symbolic `ofResult r` at a let
+and leave the body suspended. -/
+def exposeStep (e : Q(StackedBorrows.Expr)) : MetaM Q(StackedBorrows.Expr) := do
+  let op ← whnf e
+  unless ← isConstructorApp op do return e
+  let isLet := op.isAppOf ``StackedBorrows.Expr.let_
+  let args ← op.getAppArgs.mapIdxM fun j a => do
+    if isLet && j == 2 then return a
+    let ty ← whnf (← inferType a)
+    if ty.isConstOf ``Simuliris.Binder || ty.isConstOf ``StackedBorrows.BinOp then
+      let tag ← whnf a
+      return if ← isConstructorApp tag then tag else a
+    unless ty.isConstOf ``StackedBorrows.Expr do return a
+    let arg ← whnf a
+    if arg.isAppOf ``StackedBorrows.Expr.place then return arg
+    unless arg.isAppOf ``StackedBorrows.Expr.val do
+      if isLet then return (← whnfUntil a ``ofResult).getD a
+      return a
+    unless op.isAppOf ``StackedBorrows.Expr.binOp || op.isAppOf ``StackedBorrows.Expr.case_ ||
+        op.isAppOf ``StackedBorrows.Expr.deref || (op.isAppOf ``StackedBorrows.Expr.proj && j == 1) do
+      return arg
+    let v ← whnf arg.appArg!
+    unless v.isAppOf ``List.cons do return arg
+    let tail ← whnf v.appArg!
+    unless tail.isAppOf ``List.nil do return arg
+    let head ← whnf v.appFn!.appArg!
+    return mkApp arg.appFn! (mkApp2 v.appFn!.appFn! head tail)
+  return mkAppN op.getAppFn args
+
 /-- A single step can leave a pure side condition. Iterated stepping
 only succeeds when this condition was discharged. -/
 def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false) :
@@ -494,8 +524,7 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
   let focus ← focusExpr pat
   let some _ ← reshapeExpr (m := TacticM) e fun K t => do
     guard (← withAssignableSyntheticOpaque (isDefEq focus t))
-    -- PureExec search needs the constructor even for a named expression.
-    let t : Q(StackedBorrows.Expr) ← whnf t
+    let t ← exposeStep t
     let (hp, pending) ← if unroll then do
         let ~q(StackedBorrows.Expr.while_ $c $b) := t | failure
         pure (q(pure_while $c $b), [])
