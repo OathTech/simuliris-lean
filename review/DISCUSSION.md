@@ -1,6 +1,6 @@
 # Simuliris port review
 
-Reviewed 2026-12-22 from `251b786` against
+Reviewed 2026-12-22 from `251b7863a330` against
 [Simuliris 669e5f6](https://gitlab.mpi-sws.org/iris/simuliris/-/tree/669e5f660909ab8e676708bc67cdea4c8d5d1ce9/theories)
 with Iris-Lean `dd3afcc7`. I found no missing premise in the adequacy
 results I examined. The comparison and replay checks below do not

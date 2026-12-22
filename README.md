@@ -35,7 +35,7 @@ contains this README.
 ```toml
 [[require]]
 name = "simuliris"
-path = "../simuliris"
+path = "../simuliris-lean"
 ```
 
 Use `import Simuliris` or import the individual module, then
