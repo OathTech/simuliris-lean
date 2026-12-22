@@ -70,10 +70,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/helpers.v | StackedBorrows.Helpers | repeat_lookup_lt_length |
 | stacked_borrows/type.v | StackedBorrows.Type | sub_ref_types_sum_further |
 | stacked_borrows/locations.v | StackedBorrows.Locations | shift_loc_block |
+| stacked_borrows/lang_base.v | StackedBorrows.LangBase | event |
+| stacked_borrows/notation.v | StackedBorrows.Notation | solve_closed |
+| stacked_borrows/expr_semantics.v | StackedBorrows.ExprSemantics | mem_expr_step |
 
-Fifty-eight files complete. The next gap is `call_id_set` and the tag
-and permission types in `stacked_borrows/lang_base.v`. All later borrow
-semantics, rules, proofs and examples remain open.
+Sixty-one files complete. The next gap is `access_kind` in
+`stacked_borrows/bor_semantics.v`. Matching events to stack transitions,
+the language instance and downstream borrow proofs remain open.
 
 ## logic/satisfiable.v
 
@@ -1508,3 +1511,38 @@ program and value arguments are available directly to clients.
   Both variants of associativity and zero are available, including the
   natural offsets used in `steps_progress.v`. The instances are scoped
   to this language since the pair is a type abbreviation (exception 2).
+
+## stacked_borrows/lang_base.v, notation.v and expr_semantics.v
+
+* Lines 21–193 of the base define call and pointer identifiers through
+  the 20 expression constructors. Lines 194–300 distinguish scalar lists,
+  places, singleton function pointers and calls. In particular `toCall`
+  accepts either form of result. Nested recursive list operations are
+  named separately in Lean (exception 2). See `isClosedList_eq_all`
+  and, for expression substitution at lines 14–45, `substList_eq_map`.
+* Notation lines 8–113 use Lean lists, coercions and quotations
+  `sb(...)`, `sbt(...)` and `sbr(...)` with `~` splices (exception 2).
+  The result-scope sequencing forms produce expressions, and the
+  array-style value notation also produces an expression. The expansion
+  of `Box<T>` really is a mutable **raw** pointer at line 54, while
+  `PointerKind.boxPtr` remains a distinct constructor. The case branches
+  for a conditional are ordered false, true. Lean cannot run a tactic as a
+  type class hint. `solve_closed` handles computation and membership facts.
+  Structural instances propagate `Closed` for inference on syntax. A
+  symbolic membership hypothesis can be passed through the tactic
+  explicitly, as in `closesKnown`. No claim of identical hint search.
+* Expression semantics lines 14–332 keep substitution distinct from
+  sequential binder-list application. Only general contexts reach
+  through fork, while and case branches. The case branch context retains
+  both sides of the chosen occurrence. All three head decompositions
+  follow the source child order. See their consumer in `lang.v`.
+* Lines 333–474 preserve non-complementary scalar comparisons, separate
+  decisions, field traversal, the optional read accumulator and freshness
+  by permutation of domain elements. Lines 475–558 keep pure steps with
+  a function table separate from memory steps with an emitted event.
+  The allocation constructor expands the local binding of the fresh pair
+  inline because a Lean constructor must end in the inductive application
+  (exception 2). The expression layer permits a failed copy without an
+  access premise. `bor_semantics.v` lines 408–415 supply the respective
+  success and failure checks on the stack. See `successfulAndFailedCopies`
+  and `danglingComparison` for both kinds of nondeterminism.

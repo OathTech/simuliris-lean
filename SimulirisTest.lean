@@ -56,3 +56,6 @@ import SimulirisTest.BaseLogic.GenHeapBij
 import SimulirisTest.StackedBorrows.Helpers
 import SimulirisTest.StackedBorrows.Type
 import SimulirisTest.StackedBorrows.Locations
+import SimulirisTest.StackedBorrows.LangBase
+import SimulirisTest.StackedBorrows.Notation
+import SimulirisTest.StackedBorrows.ExprSemantics
