@@ -67,9 +67,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | simulang/simple_inv/examples/while.v | SimuLang.SimpleInv.Examples.While | loop_rec' |
 | simulang/simple_inv/examples/derived.v | SimuLang.SimpleInv.Examples.Derived | sim_free_public |
 | base_logic/gen_heap_bij.v | BaseLogic.GenHeapBij | gen_heap_bij_init |
+| stacked_borrows/helpers.v | StackedBorrows.Helpers | repeat_lookup_lt_length |
+| stacked_borrows/type.v | StackedBorrows.Type | sub_ref_types_sum_further |
+| stacked_borrows/locations.v | StackedBorrows.Locations | shift_loc_block |
 
-Fifty-five files complete. The next gap is `foldr_gmap_insert_dom` in
-`stacked_borrows/helpers.v`.
+Fifty-eight files complete. The next gap is `call_id_set` and the tag
+and permission types in `stacked_borrows/lang_base.v`. All later borrow
+semantics, rules, proofs and examples remain open.
 
 ## logic/satisfiable.v
 
@@ -1470,3 +1474,37 @@ program and value arguments are available directly to clients.
   the instance. No other module at the pin imports this file. The
   client uses byte-string and natural keys, Boolean and natural
   values, inserts into a fresh bijection and re-closes the accessor.
+
+## stacked_borrows/helpers.v, type.v and locations.v
+
+* Helpers lines 10–85 retain the domain and lookup inductions and the
+  two different fold laws. Lines 86–123 keep the optional order separate
+  from comparison of map keys. `Stdpp.sqLE` supplies that relation as an
+  explicit parameter to the preorder and partial order classes. At lines
+  111–250 the Rocq `Proper` instances become implication lemmas (exception
+  2, as for the simulation library). The `List.Sublist` inductions follow
+  both possible cons cases. The recursive indexed search in
+  `Std/ListMisc.lean` keeps the successful element with the first index.
+  The iff at line 130 supplies both directions used by `steps_progress.v`
+  line 323 and `steps_retag.v` lines 546 and 607.
+* Type lines 11–182 distinguish one-cell references from recursion into
+  the referent. Product sizes use a left fold, unions use a maximum and
+  sums add the leading tag. `type_elim` recurses by `tnodeSize` with
+  three membership bounds. For lines 184–266, Lean mutual recursion
+  names the local list equality and its proof and the inner induction
+  on encoded children (exception 2). `type_beq_correct` decides equality,
+  while `typeOfTree_toTree` justifies the six original tree codes.
+* Type lines 268–627 preserve separate traversals and shift proofs for sums
+  and references. In each product case `foldl_fmap_shift_init` transports
+  the offset and the entire result list. Sum entries include the outer
+  sum at zero. Reference entries stop at the pointer. Lean elaborates
+  recursion under a list fold by well-founded recursion (exception 2).
+  Imported clients can rewrite by constructor equations such as
+  `tsize.eq_2` or `tsize.eq_def` where Rocq reduces by computation.
+  The test takes a reference through both a sum and a product. Compare
+  the product and freeze inversions in `steps_progress.v` lines 538–544
+  and 687–688.
+* Locations lines 13–49 retain positive blocks paired with signed offsets.
+  Both variants of associativity and zero are available, including the
+  natural offsets used in `steps_progress.v`. The instances are scoped
+  to this language since the pair is a type abbreviation (exception 2).

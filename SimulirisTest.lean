@@ -53,3 +53,6 @@ import SimulirisTest.SimuLang.SimpleInv.Examples.ReorderMalloc
 import SimulirisTest.SimuLang.SimpleInv.Examples.While
 import SimulirisTest.SimuLang.SimpleInv.Examples.Derived
 import SimulirisTest.BaseLogic.GenHeapBij
+import SimulirisTest.StackedBorrows.Helpers
+import SimulirisTest.StackedBorrows.Type
+import SimulirisTest.StackedBorrows.Locations

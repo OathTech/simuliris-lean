@@ -28,4 +28,14 @@ theorem dom_insert (m : GMap K V) (k : K) (v : V) :
   · simp [h]
   · simp [lookup_insert_ne h, h]
 
+theorem dom_erase (m : GMap K V) (k : K) :
+    dom (m.erase k) = dom m \ {k} := by
+  apply LawfulSet.ext
+  intro j
+  rw [LawfulSet.mem_diff, LawfulSet.mem_singleton, mem_dom, mem_dom]
+  by_cases h : j = k
+  · simp [h]
+  · rw [lookup_erase_ne h]
+    simp [h]
+
 end Simuliris.GMap

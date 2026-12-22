@@ -5,3 +5,4 @@ public import Simuliris.Simulation
 public import Simuliris.SimuLang
 public import Simuliris.BaseLogic
 public import Simuliris.Playground
+public import Simuliris.StackedBorrows
