@@ -148,9 +148,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/step_laws/steps_refl_endcall.v | TreeBorrows.StepLaws.StepsReflEndcall | sim_endcall |
 | tree_borrows/early_proofmode.v | TreeBorrows.EarlyProofmode | log_rel |
 | tree_borrows/step_laws/steps_read_write_simple.v | TreeBorrows.StepLaws.StepsReadWriteSimple | sim_write_public |
+| tree_borrows/trees_equal/trees_equal_create_child.v | TreeBorrows.TreesEqual.TreesEqualCreateChild | trees_equal_create_child |
+| tree_borrows/step_laws/steps_retag.v | TreeBorrows.StepLaws.StepsRetag | sim_retag_public |
+| tree_borrows/step_laws/steps_opt.v | TreeBorrows.StepLaws.StepsOpt | source_red_call |
 
-One hundred and thirty-six files complete. The next gap is
-`create_child_irreversible` in `tree_borrows/trees_equal/trees_equal_create_child.v`.
+One hundred and thirty-nine files complete. The next gap is
+`target_copy_local` in `tree_borrows/step_laws/steps_local.v`.
 
 ## logic/satisfiable.v
 
@@ -2712,3 +2715,64 @@ program and value arguments are available directly to clients.
   The clients apply `rrel_place` and discharge the two value
   continuations from refl.v:322–351. Exception 2 at import 9
   exposes LogicalState for the rule signatures.
+
+## tree_borrows/trees_equal/trees_equal_create_child.v and step_laws/steps_retag.v
+
+* Creation lines 17–110 preserve existing lookups, disabled
+  witnesses and frozen witnesses. At 58 and 72 the Rocq Definitions
+  ending in Qed have proof types and translate to opaque theorems
+  (exception 2). Lines 111–161 recover both forms of ancestry
+  from the relative position, including the vacuous predicates
+  when a tag is absent.
+* Lines 162–390. Compare old and new tags separately for parent,
+  immediate parent and cousin relationships. Transport the conflict
+  and disabling witnesses, split on all seven permission cases
+  and lift to blocks. The private lemmas from `parent_after_insert`
+  through `fresh_witness` name these subproofs. The `retagChild`
+  test and the next module use the resulting intermediate trees.
+* Retags lines 25–65 recover a readable heap via the root and the
+  successful permission transition. Lines 67–279, 304–577 and
+  578–749 share the same construction. `retag_pair` creates the
+  target child, establishes both intermediate states, transfers the
+  read and proves preservation. `RetagStep` groups these facts.
+  `retag_values` traces the read back to a virtual parent access,
+  then excludes a private location with that public tag. Retain
+  this step even in the public case where the continuation only
+  needs the new pointers.
+* Match the actual target step by inversion. Preserve disabled tags
+  through creation then access. Preserve protection and old controls
+  in the same order. Default and function entry insert two heaplets
+  and derive control of their contents from reborrowing. At 281–303
+  the location map includes exactly the offsets strictly below the
+  size. Function entry updates call ownership, checks disjointness,
+  finds the newly created item and initializes protection by reading.
+  The public rule leaves the two heaplet maps unchanged. As at
+  578–582, its input relates tags `ot` and `os` but both retag
+  expressions use `ot`. Tests exercise this interface at refl.v:367
+  and the singleton function entry at examples/protected/mutable_reorder_read_up.v:74.
+* Exception 2 at creation import 11 and retag imports 8–9. Lean
+  exports TreesEqualBase, Wishlist and LogicalState respectively
+  for public statement types. There are no new hypotheses.
+
+## tree_borrows/step_laws/steps_opt.v
+
+* Lines 24–309. Publishing a unique tag filters weak no-children
+  protection to deallocable. Publishing a local tag leaves the
+  call map intact. Both update the tag authority and delete the two
+  heaplets. For a private location on that tag, recover the unique
+  block and index and use the two control proofs, then
+  `bigSepL2_lookup_acc`. In the unique case get the preconditions
+  from the protecting call and the tree equality witness. The
+  local case uses the trivial precondition. `publish_tags` shares
+  the domain and control argument with separate same-tag deletion
+  lemmas at the two call sites.
+* Lines 310–465. Keep the range premise even though the proof
+  uses the protected entry directly. Removing the tag from the
+  call set publishes the locations of an active unique tag via
+  `protected_tags_bor_state_pre` and `tag_protected_for_trees_equal`.
+  The public and reserved instances supply empty arrays and the
+  active instance returns both arrays. `publishReserved` composes
+  publication with removal as at mutable_reorder_read_up.v:107–109.
+  Lines 467–492 match Stacked Borrows, with the same target
+  inversion and source construction. Exception 2 at import 9
+  exposes LogicalState in Lean as required by these signatures.
