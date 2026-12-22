@@ -73,11 +73,15 @@ git = "https://github.com/OathTech/simuliris-lean"
 rev = "main"
 ```
 
-Run `lake update simuliris` and `lake --no-cache build` in the client project.
-Keep its `lake-manifest.json` to reproduce the resolved revision or
-replace `main` with a specific commit. For a sibling checkout, replace
-the `git` and `rev` lines with `path = "../simuliris-lean"`.
-Use `import Simuliris` for the whole library or import an individual module.
+For a sibling checkout, replace the `git` and `rev` lines with
+`path = "../simuliris-lean"`. Run `lake update simuliris` in the client
+project. For a Git dependency, keep the client's `lake-manifest.json`
+to reproduce the resolved revision or replace `main` with a specific commit.
+
+Add `import Simuliris` or an individual module import to a file in your
+client's build targets, then run `lake --no-cache build`. Lake builds the
+modules your client imports. To try the whole library in a standalone
+file, run `lake --no-cache build Simuliris` before `lake env lean File.lean`.
 
 The port pins
 [Iris-Lean at dd3afcc7](https://github.com/leanprover-community/iris-lean/tree/dd3afcc7bf8f47737f92249b08ecbc0cf254c9aa/Iris)
@@ -175,10 +179,13 @@ The checker rejects nonstandard axioms in the export. Replay with the
 sandbox disabled is a diagnostic only.
 
 Lean 4.36 starts replay at noninternal names and follows their
-dependencies. The test modules expose five client proofs for this
+dependencies. The test modules expose six client proofs for this
 purpose, covering adequacy, caller composition, the two invariant
-proofs, a looping program and the read swap. Private regression
-tests are checked at build time. For an additional diagnostic,
+proofs, a looping program, the read swap and a
+[negative example](SimulirisTest/SimuLang/Behavior.lean). In that example,
+calling `main` in an empty context shows that returning `0` cannot
+refine returning `1`. Private regression tests are checked at build time.
+For an additional diagnostic,
 `lake env leanchecker --fresh SimulirisTest` replays the imported
 environment including private declarations. The single-module
 form `lake env leanchecker SimulirisTest.SimuLang.Notation`
