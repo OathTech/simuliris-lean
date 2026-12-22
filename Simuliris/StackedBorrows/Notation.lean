@@ -12,7 +12,7 @@ https://gitlab.mpi-sws.org/FP/stacked-borrows -/
 
 
 /-! Use `sb(...)` for expressions, `sbr(...)` for results and `sbt(...)` for types.
-A dollar sign splices a Lean term. Identifiers and strings name object variables. -/
+A tilde splices a Lean term. Identifiers and strings name object variables. -/
 
 @[expose] public section
 

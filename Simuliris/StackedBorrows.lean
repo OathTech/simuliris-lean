@@ -25,3 +25,7 @@ public import Simuliris.StackedBorrows.InvAccessors
 public import Simuliris.StackedBorrows.StepsRefl
 public import Simuliris.StackedBorrows.StepsOpt
 public import Simuliris.StackedBorrows.PrimitiveLaws
+public import Simuliris.StackedBorrows.Proofmode
+public import Simuliris.StackedBorrows.Wf
+public import Simuliris.StackedBorrows.LogRelStructural
+public import Simuliris.StackedBorrows.Behavior

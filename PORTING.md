@@ -92,9 +92,13 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/steps_refl.v | StackedBorrows.StepsRefl | sim_fork |
 | stacked_borrows/steps_opt.v | StackedBorrows.StepsOpt | source_red_call |
 | stacked_borrows/primitive_laws.v | StackedBorrows.PrimitiveLaws | exports |
+| stacked_borrows/proofmode.v | StackedBorrows.Proofmode | log_rel |
+| stacked_borrows/wf.v | StackedBorrows.Wf | expr_gen_ctx_wf_fill |
+| stacked_borrows/log_rel_structural.v | StackedBorrows.LogRelStructural | sim_refl |
+| stacked_borrows/behavior.v | StackedBorrows.Behavior | ctx_ref |
 
-Eighty files complete. The next gap is `tac_sim_expr_eval` in
-`stacked_borrows/proofmode.v`.
+Eighty-four files complete. The next gap is `log_rel_func` in
+`stacked_borrows/refl.v`.
 
 ## logic/satisfiable.v
 
@@ -1891,3 +1895,59 @@ program and value arguments are available directly to clients.
   `SBorGS` and `scRel`) to be public dependencies. Rocq uses
   `Require Import` there. Thus LogicalState is also visible on importing
   either step module directly. Both keep InvAccessors private.
+
+## stacked_borrows/proofmode.v
+
+* Lines 13–180 retain the 25 evaluation, pure-step, base, bind and
+  conversion lemmas. Exception 2 for `envs_entails` as in SimuLang's
+  proof mode. The interpretation of the IPM environment is `Δ`. No
+  hypothesis splitting is needed in these rules. The value, place
+  and general-result heads have separate proofs with and without a
+  basic update. The two simulation binds use `sim_bind` on results
+  and `simExpr_bind` on expressions respectively.
+* Lines 185–546 (exception 2 for Ltac). Use `open scoped SimProof`
+  inside StackedBorrows or open `Simuliris.StackedBorrows.SimProof`
+  elsewhere. The switch, finish and bind tactics use the matching
+  lemma with a checked assignment. Unknown `ofResult` expressions
+  remain intact in simplification. A single pure step can leave a
+  condition. Repetition requires all conditions discharged, and
+  while unrolling is explicit. The application forms take focus
+  terms followed by `using`, an Iris proof-mode term, `as` and the
+  introduction patterns. Only the final subgoal gets those patterns.
+  Tests cover projection, case, result binding, two local copies,
+  and stopping at a negative projection index.
+* Lines 554–628 (exception 2). `discr_source` synthesizes a consequence
+  independent of state and program and splits the resulting facts.
+  The two reach tactics use the selected evaluation context. Lean
+  enumerates the union of free variables by finite-set order, so
+  binder order for multiple variables can differ from stdpp's
+  `elements`. The tactic applies `genLogRel_subst` with poison for
+  each variable, rewrites singleton substitutions, and proves the
+  premises of `genLogRel_closed` by simplifying free variables before
+  reverting the introduced names. The `variableGoal` client exercises
+  the opening sequence from examples/opt1.v:56–57.
+
+## stacked_borrows/wf.v, log_rel_structural.v and behavior.v
+
+* Wf lines 8–101 reject literal pointers and call IDs in values.
+  The generic expression predicate still leaves head restrictions
+  to its parameter. Case branches retain the mapped list of
+  propositions. As in SimuLang, `Forall` uses universal quantification
+  over members. Both fill proofs induct on the context and split its
+  head. A test selects the middle branch under a fork.
+* LogRelStructural lines 16–113 keep the source head premise and
+  source-to-target head equality. The generic theorems are qualified
+  by `LogRelStructural` to distinguish the three identically named
+  corollaries in refl.v (exception 2 for namespace resolution).
+  Expression reflexivity uses `expr_ind`, packages branch hypotheses
+  under a separating conjunction and uses `bigSepL2_forall` with
+  `bigSepL_lookup`. Both context proofs use reverse induction,
+  the snoc lemma and reflexivity on unaffected expressions.
+  `sim_refl` specializes reflexivity at the zipped maps, rewrites
+  both projections, then weakens the substitution relation.
+* Behavior lines 8–57 use the fixed initial state on both sides.
+  Scalar observations ignore pointer details and allow any target
+  for source poison. Distinct call IDs remain observable. Places
+  match any place, values use `List.Forall₂`, and the entry argument
+  is a singleton poison value. The test instantiates `CtxRef` with
+  an empty context and empty program, and checks poison asymmetry.
