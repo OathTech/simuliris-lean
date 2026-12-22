@@ -3,8 +3,9 @@ Released under the BSD 3-Clause license as described in LICENSE.
 -/
 import Lean
 import Simuliris
+import SimulirisTest
 
-/-! Follow the logical bodies of the paired declarations, including private
+/-! Follow the logical bodies of the selected declarations, including private
 proofs and imported definitions. Report runtime overrides separately. -/
 
 open Lean
@@ -30,22 +31,50 @@ private def audit (env : Environment) (roots : Array Name) : IO Unit := do
   IO.println s!"Lean declarations including roots = {seen.size}, roots = {roots.size}"
   for line in findings.qsort (· < ·) do IO.println line
 
-run_meta do
-  let names ← match ← IO.getEnv "SIMULIRIS_REVIEW_ROOTS" with
-    | none => pure ["Simuliris.slsls_adequacy"]
-    | some file => pure ((← IO.FS.readFile file).trimAscii.toString.splitOn "\n")
+private def namedRoots (env : Environment) (file : String) : CoreM (Array Name) := do
+  let lines := (← IO.FS.readFile file).trimAscii
+  if lines.isEmpty then throwError "no Lean names in {file}"
+  let names := (lines.toString.splitOn "\n").map (·.trimAscii.toString)
   let mut wanted := Std.HashSet.ofList names
-  let env ← getEnv
+  unless wanted.size == names.length do throwError "duplicate Lean name in {file}"
   let mut roots := #[]
-  let mut stats : Std.TreeMap String Nat := {}
   for (n, _) in env.constants do
     if wanted.contains (n.toString false) then
       wanted := wanted.erase (n.toString false)
       roots := roots.push n
-      let key := toString (← collectAxioms n).toList
-      stats := stats.insert key (stats.getD key 0 + 1)
-  unless !roots.isEmpty && roots.size == names.length && wanted.isEmpty do
+  unless wanted.isEmpty do
     throwError "found {roots.size} of {names.length} declarations, missing {wanted.toList}"
+  return roots
+
+-- Use the defining module so private proofs and proofs in other namespaces count.
+private def projectProofs (env : Environment) : CoreM (Array Name) := do
+  let mut roots := #[]
+  let mut clients := 0
+  for (n, ci) in env.constants do
+    if let .thmInfo _ := ci then
+      let some idx := env.getModuleIdxFor? n | continue
+      let mod := env.header.moduleNames[idx.toNat]!
+      let isClient := (`SimulirisTest).isPrefixOf mod
+      if isClient || (`Simuliris).isPrefixOf mod then
+        roots := roots.push n
+        if isClient then clients := clients + 1
+  unless clients > 0 && clients < roots.size do
+    throwError "expected both library and client theorems"
+  IO.println s!"Library theorems = {roots.size - clients}, client theorems = {clients}"
+  return roots
+
+run_meta do
+  let env ← getEnv
+  let file? ← IO.getEnv "SIMULIRIS_REVIEW_ROOTS"
+  let roots ← match file?, ← IO.getEnv "SIMULIRIS_REVIEW_ALL_PROOFS" with
+    | none, none => pure #[``Simuliris.slsls_adequacy]
+    | some file, none => namedRoots env file
+    | none, some "1" => projectProofs env
+    | _, _ => throwError "use either SIMULIRIS_REVIEW_ROOTS=<file> or SIMULIRIS_REVIEW_ALL_PROOFS=1"
+  let mut stats : Std.TreeMap String Nat := {}
+  for n in roots do
+    let key := toString (← collectAxioms n).toList
+    stats := stats.insert key (stats.getD key 0 + 1)
   for (axs, count) in stats do
     IO.println s!"Axioms {axs}, count = {count}"
   audit env roots

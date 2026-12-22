@@ -91,12 +91,24 @@ share all 506 references with no additional ones.
 
 ## Inspecting Lean dependencies
 
-To see which axioms and runtime annotations occur in the dependencies of
-`Simuliris.slsls_adequacy`, run `lake env lean review/Trust.lean` from the
-package directory. This needs only the Lean build. For all paired
-declarations, use `python3 review/compare.py "$src" --trust`. To inspect
-another subset, set `SIMULIRIS_REVIEW_ROOTS` to a text file with one
-fully qualified Lean name per line when running `Trust.lean`.
+After the [default Lean build](../README.md#build-and-check), run the
+following from the package directory. Both commands use only Lean.
+
+```sh
+lake env lean review/Trust.lean
+SIMULIRIS_REVIEW_ALL_PROOFS=1 lake env lean review/Trust.lean
+```
+
+The first starts at `Simuliris.slsls_adequacy`. The second selects all
+compiled theorems in the `Simuliris` and `SimulirisTest` module trees.
+Selecting by defining module includes private proofs, generated theorems
+and proofs in other namespaces. For a custom selection, set
+`SIMULIRIS_REVIEW_ROOTS` to a file with one fully qualified Lean name
+per line. Use only one selector at a time.
+
+The comparison command `python3 review/compare.py "$src" --trust` selects
+the paired declarations instead. This includes definitions and instances
+and requires the Rocq build.
 
 The report calls Lean's `collectAxioms` for each root. It also walks types,
 logical bodies and inductive constructors with `getUsedConstantsAsSet`,
@@ -112,15 +124,21 @@ logical constant and a separate runtime implementation. Also run
 They are confined to tactic code. See `Lean/Elab/PreDefinition/Main.lean`
 in the pinned toolchain.
 
-At the pinned versions the 5,295 paired declarations use only
-`propext`, `Classical.choice` and `Quot.sound`. There are no reachable
-unsafe or partial logical definitions. All 65 `extern` annotations are
-in Lean's `Init`. Of 77 `implemented_by` annotations, 72 belong to
-compiler-generated `ctorIdx` definitions, including all 55 Simuliris
-overrides reachable from the paired roots.
+At the pinned versions, the paired declarations and the full set of
+Lean theorems use only `propext`, `Classical.choice` and `Quot.sound`.
+Neither selection reaches unsafe or partial logical definitions.
+The theorem count includes 9,700 library and 1,954 client declarations.
+
+| Starting set | `extern` (all in `Init`) | `implemented_by` | Generated `ctorIdx` | Simuliris `ctorIdx` |
+| --- | ---: | ---: | ---: | ---: |
+| 5,295 paired declarations | 65 | 77 | 72 | 55 |
+| 11,654 Lean theorems | 65 | 84 | 79 | 62 |
+
+All the project overrides are compiler-generated `ctorIdx` definitions.
 See `Lean/Meta/Constructions/CtorIdx.lean` in the toolchain for the
-case analysis and separate runtime implementation. The other five are
-Lean's three name constructors, `List.attachWith` and `Nat.repr`.
+case analysis and separate runtime implementation. The five remaining
+overrides are Lean's three name constructors, `List.attachWith` and
+`Nat.repr`.
 Lean 4.36's `native_decide` would introduce an axiom, as described in
 `Lean/Meta/Native.lean`. The report does not check native execution,
 tactic code or the elaborator.

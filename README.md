@@ -185,6 +185,13 @@ form `lake env leanchecker SimulirisTest.SimuLang.Notation`
 checks that module against its imports. Neither command enforces
 an axiom allowlist.
 
+To inspect axioms and runtime annotations for the library and test
+theorems, including private proofs, run the [Lean-only report](review/README.md#inspecting-lean-dependencies).
+
+```sh
+SIMULIRIS_REVIEW_ALL_PROOFS=1 lake env lean review/Trust.lean
+```
+
 For source review, the optional [comparison tool](review/README.md)
 pairs declarations, compares imports, declaration order and opacity, and lists
 lemma references in both compiled proofs. Its `--programs` option
