@@ -57,9 +57,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | playground/fixpoints.v | Playground.Fixpoints | gfp_mono |
 | playground/language.v | Playground.Language | fair_div_iff |
 | playground/pure_threadpool_sim.v | Playground.PureThreadpoolSim | sim_expr_all_preserves_fair_termination |
+| simulang/examples/sum.v | SimuLang.Examples.Sum | client_sim |
+| simulang/na_inv/examples/data_races.v | SimuLang.NaInv.Examples.DataRaces | hoist_load_unknown_ctx |
+| simulang/na_inv/examples/remove_alloc.v | SimuLang.NaInv.Examples.RemoveAlloc | remove_alloc_sim |
 
-Forty-five files complete through the playground's fair termination
-proof. Next is `val_rel_pure` in `simulang/examples/sum.v`.
+Forty-eight files complete. The next declaration is `E_RaR_s` in
+`simulang/na_inv/examples/program_transformations_in_weak_memory_models.v`.
 
 ## logic/satisfiable.v
 
@@ -1298,3 +1301,54 @@ program and value arguments are available directly to clients.
   `simExpr_to_pool`, pool-level preservation, coinduction on rounds
   and the previous file's fairness equivalence. The client supplies a
   self-loop with an actual divergence witness.
+
+## simulang/examples/sum.v
+
+* Lines 14–31 give the four constructors of `ValRelPure`, the lifted
+  relation, trivial invariant and state independence. Both instances
+  have only the functor bundle parameter. Exception 2 uses scoped
+  instances because Lean's shared package imports multiple incompatible
+  choices of the heap invariant. Open `Simuliris.SimuLang.Examples.Sum`
+  to select this one.
+* Lines 35–99 keep the tags, function bodies and both tables. In
+  particular the expression `"diverge"` in both calls is a variable.
+  `mul2_sim` uses source safety for the injection and the integer, then
+  inverts the relation for each. `client_sim` takes two target calls,
+  one source call, then `sim_call` on related arguments and
+  `liftPost_val`. As at the pin, the target binding for `inj1_enc` is
+  an independent premise. Only the source table lists it. Tests check
+  both lookups, tag discrimination and the right branch of `mul2_sim`.
+  No program adequacy claim follows from these tables here.
+
+## simulang/na_inv/examples/data_races.v
+
+* Lines 16–68 reach the write by passing both reads and addition using
+  source safety, `safe_reach_load` and `safe_reach_pure`. The paired
+  execution uses exclusive ownership through the final source load.
+* Lines 70–382 retain both alias cases of hoisting two reads, then
+  hoisting one. The two-reader case obtains the second read from the
+  unrolled guard. Each `sim_while_while` invariant carries all four
+  freeable resources through another iteration and spends them on exit.
+* Lines 384–565 keep the one-iteration unrolling with the unknown
+  guard restricted to `n` and `i`. Both `sim_refl` applications use
+  read-only structurality with the same zipped substitution proof.
+  The first uses an empty collection. Only after the true branch
+  reads `m` does the loop carry a singleton. The proof uses
+  `sim_bij_freeable_ne_val` before insertion and returns the borrowed
+  permissions after both frees. Each of the three contextual results
+  uses `logRel_adequacy`. Tests instantiate a two-variable guard
+  and reject a writing guard.
+* `simulang/tactics.v:135,246–303` is exercised when a binder is
+  crossed after closing the guard. In `simpl_subst`, use the existing
+  key membership and `W.toExpr_addSubstMap` laws to simplify maps
+  with multiple entries without unfolding an unknown list to a stuck
+  match. The regression is in `SimulirisTest/SimuLang/Tactics.lean`.
+
+## simulang/na_inv/examples/remove_alloc.v
+
+* Lines 11–71 give both open expressions and `remove_alloc_sim`.
+  Keep the three `ExprWf` and three free-variable bounds. Each of the
+  three `sim_refl` steps uses `na_logRel_structural` and the same
+  singleton map argument. The middle step retains the value relation
+  across the third expression and the final source load and free.
+  The client writes through `n` in the last expression.

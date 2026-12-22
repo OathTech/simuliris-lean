@@ -43,3 +43,6 @@ import SimulirisTest.SimuLang.NaInv.Examples.Paper
 import SimulirisTest.Playground.Fixpoints
 import SimulirisTest.Playground.Language
 import SimulirisTest.Playground.PureThreadpoolSim
+import SimulirisTest.SimuLang.Examples.Sum
+import SimulirisTest.SimuLang.NaInv.Examples.DataRaces
+import SimulirisTest.SimuLang.NaInv.Examples.RemoveAlloc

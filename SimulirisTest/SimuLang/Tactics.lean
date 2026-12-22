@@ -120,6 +120,15 @@ example (e : Expr) (v : Val) (x : Ident)
     SimpLang.freeVars (SimpLang.substMap ((∅ : GMap Ident Val).insert x v) e) = ∅ := by
   solve_is_closed
 
+-- Entering an unrelated binder after closing a loop guard with two names.
+example (e : Expr) (n i r : Val)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [Ident.ofString "n", Ident.ofString "i"]) :
+    SimpLang.subst (Ident.ofString "r") r (SimpLang.substMap
+      (((∅ : GMap Ident Val).insert (Ident.ofString "n") n).insert (Ident.ofString "i") i) e) =
+    SimpLang.substMap
+      (((∅ : GMap Ident Val).insert (Ident.ofString "n") n).insert (Ident.ofString "i") i) e := by
+  simpl_subst
+
 example (v : Val) : SimpLang.freeVars (.val v) = ∅ := by
   fail_if_success
     have bad : SimpLang.freeVars (.val v) = {Ident.ofString "x"} := by solve_is_closed

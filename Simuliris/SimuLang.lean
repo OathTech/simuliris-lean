@@ -29,3 +29,6 @@ public import Simuliris.SimuLang.NaInv.Refl
 public import Simuliris.SimuLang.NaInv.Adequacy
 public import Simuliris.SimuLang.NaInv.ReadonlyRefl
 public import Simuliris.SimuLang.NaInv.Examples.Paper
+public import Simuliris.SimuLang.Examples.Sum
+public import Simuliris.SimuLang.NaInv.Examples.DataRaces
+public import Simuliris.SimuLang.NaInv.Examples.RemoveAlloc
