@@ -62,3 +62,8 @@ import SimulirisTest.StackedBorrows.ExprSemantics
 import SimulirisTest.StackedBorrows.BorSemantics
 import SimulirisTest.StackedBorrows.ParallelSubst
 import SimulirisTest.StackedBorrows.Lang
+import SimulirisTest.StackedBorrows.Tactics
+import SimulirisTest.StackedBorrows.Defs
+import SimulirisTest.StackedBorrows.StepsForeach
+import SimulirisTest.StackedBorrows.StepsList
+import SimulirisTest.StackedBorrows.StepsAccess

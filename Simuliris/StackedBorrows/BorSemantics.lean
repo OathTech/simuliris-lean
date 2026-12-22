@@ -172,7 +172,7 @@ variable {A : Type _}
 mutual
 
 /-- Traverse a non-frozen product left to right. The last offset and distance
-    delimit the frozen interval pending the next unsafe cell. -/
+    delimit the frozen interval pending the next UnsafeCell. -/
 def visitFreezeSensitive' (l : Loc) (f : A → Loc → Nat → Bool → Option A)
     (a : A) (last curDist : Nat) : Ty → Option (A × Nat × Nat)
   | .fixedSize n => some (a, last, curDist + n)

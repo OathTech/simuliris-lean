@@ -9,3 +9,8 @@ public import Simuliris.StackedBorrows.ExprSemantics
 public import Simuliris.StackedBorrows.BorSemantics
 public import Simuliris.StackedBorrows.ParallelSubst
 public import Simuliris.StackedBorrows.Lang
+public import Simuliris.StackedBorrows.Tactics
+public import Simuliris.StackedBorrows.Defs
+public import Simuliris.StackedBorrows.StepsForeach
+public import Simuliris.StackedBorrows.StepsList
+public import Simuliris.StackedBorrows.StepsAccess

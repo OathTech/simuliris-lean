@@ -16,4 +16,11 @@ def listFind {A : Type _} (P : A → Prop) [DecidablePred P] : List A → Option
   | [] => none
   | x :: xs => if P x then some (0, x) else (listFind P xs).map (Prod.map Nat.succ id)
 
+theorem list_find_None {A : Type _} (P : A → Prop) [DecidablePred P] (l : List A) :
+    listFind P l = none ↔ ∀ x ∈ l, ¬ P x := by
+  induction l with
+  | nil => simp [listFind]
+  | cons x xs ih =>
+    by_cases hx : P x <;> simp [listFind, hx, ih]
+
 end Simuliris.Stdpp

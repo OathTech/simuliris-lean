@@ -76,11 +76,15 @@ alias. The test modules contain usage checks, separate from port coverage.
 | stacked_borrows/bor_semantics.v | StackedBorrows.BorSemantics | bor_step |
 | stacked_borrows/parallel_subst.v | StackedBorrows.ParallelSubst | free_vars_subst_map |
 | stacked_borrows/lang.v | StackedBorrows.Lang | bor_lang |
+| stacked_borrows/tactics.v | StackedBorrows.Tactics | base_step |
+| stacked_borrows/defs.v | StackedBorrows.Defs | state_upd_calls |
+| stacked_borrows/steps_foreach.v | StackedBorrows.StepsForeach | for_each_dom |
+| stacked_borrows/steps_list.v | StackedBorrows.StepsList | stack_item_tagged_NoDup_eq |
+| stacked_borrows/steps_access.v | StackedBorrows.StepsAccess | dealloc1_singleton_Some |
 
-Sixty-four files complete. The next gap is `reshape_expr` in
-`stacked_borrows/tactics.v`, imported by `defs.v`. The language is
-available. State preservation, simulation rules, examples and all Tree
-Borrows files remain open.
+Sixty-nine files complete. The next gap is `wf_init_state` in
+`stacked_borrows/steps_wf.v`. State preservation, the remaining borrow
+semantics lemmas, the logic and examples, and Tree Borrows remain open.
 
 ## logic/satisfiable.v
 
@@ -1589,3 +1593,34 @@ program and value arguments are available directly to clients.
   lift a fork and derive a denied copy with a poison list of the right
   length. The last test consumes the failure premise checked separately
   by `failureExcluded`.
+
+## stacked_borrows/tactics.v, defs.v, steps_foreach.v, steps_list.v and steps_access.v
+
+* Tactics lines 5–73 use scoped Lean tactics, with Qq context search,
+  inversion by constructor cases and `solve_base_step` for the two hint
+  entries (exception 2). Search first tries the whole term, respects the
+  right-to-left evaluation order and keeps the repeated type constraint
+  in the retag pattern. Tests import both languages, check a nested
+  place, reject descent into a fork and invert a call-initialization step.
+* Definitions lines 9–78 keep the four active fields of `StateWf`.
+  Extensional set equivalence is Lean equality via `LawfulSet.ext`
+  (exception 2). The separate memory tag and duplicate item predicates
+  are absent from those fields in the pin as well. The initial state
+  has one active call and next call number one.
+* The range lemmas in steps_foreach lines 7–269 use `List.range'` for
+  `seq`. The proofs process the highest index first for `forEach` and
+  shift the base address for initialization. Steps_list lines 7–202
+  use an explicit preorder on `TaggedSublist` and Lean's `Trans`
+  instance (exception 2). A disabled entry still needs matching tag
+  and protector. The uniqueness proof uses the filtered list of tags
+  and permutation of the first matching item to the head.
+* Steps_access lines 7–266 retain the search witness, separate read and
+  write prefixes, unchanged suffix and range lookup cases. The proof of
+  `memoryDeallocated_delete'` has a second induction relating the end
+  deletion to the right fold. The list search failure rule in
+  `Std.ListMisc` translates std++'s `list_find_None` with universal
+  quantification over members for `Forall` (exception 2). Compare
+  `readPreserves` with steps_wf lines 82–100, where the same two range
+  lemmas supply stack and nonemptiness fields. `deallocBlocked` uses
+  the full-stack condition even when a protected item lies below the
+  write grant.
