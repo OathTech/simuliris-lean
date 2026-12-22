@@ -151,9 +151,12 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/trees_equal/trees_equal_create_child.v | TreeBorrows.TreesEqual.TreesEqualCreateChild | trees_equal_create_child |
 | tree_borrows/step_laws/steps_retag.v | TreeBorrows.StepLaws.StepsRetag | sim_retag_public |
 | tree_borrows/step_laws/steps_opt.v | TreeBorrows.StepLaws.StepsOpt | source_red_call |
+| tree_borrows/step_laws/steps_local.v | TreeBorrows.StepLaws.StepsLocal | sim_free_local |
+| tree_borrows/trees_equal/disabled_tag_rejects_read_precisely.v | TreeBorrows.TreesEqual.DisabledTagRejectsReadPrecisely | read_fails_disabled_tag_or_prot_act_child |
+| tree_borrows/step_laws/steps_unique.v | TreeBorrows.StepLaws.StepsUnique | sim_write_activate_protected |
 
-One hundred and thirty-nine files complete. The next gap is
-`target_copy_local` in `tree_borrows/step_laws/steps_local.v`.
+One hundred and forty-two files complete. The next gap is
+`tree_equal_asymmetric_read_protected` in `tree_borrows/trees_equal/trees_equal_asymmetric_prot.v`.
 
 ## logic/satisfiable.v
 
@@ -2776,3 +2779,75 @@ program and value arguments are available directly to clients.
   Lines 467–492 match Stacked Borrows, with the same target
   inversion and source construction. Exception 2 at import 9
   exposes LogicalState in Lean as required by these signatures.
+
+## tree_borrows/step_laws/steps_local.v
+
+* Lines 27–103 derive the full heap read and singleton tree shape
+  from the array and tag, apply the range bounds at both endpoints,
+  then use `local_access_preserves_unchanged`. Target inversion
+  includes the zero-sized alternative. The source constructs a step.
+* Lines 104–319. The target assumes the write size. The source
+  obtains it from `safe_implies_write_weak`. `LocalWrite` names
+  their common bounds, write specification, tree and domain facts.
+  Keep the target zero case before updating the ghost array.
+  For each array update, transport nonemptiness by length, recover
+  the old control for offsets in the heaplet and exclude surviving
+  controls at other tags by write invalidation. On source writes
+  use the old domain agreement to recover target privacy.
+* Lines 322–511 allocate a fresh local tag with two nonempty
+  poison arrays. Establish the relation by distinguishing fresh
+  from existing blocks, preserve old controls and use
+  `loc_controlled_alloc_creates_local` in both memories. Lines
+  515–651 retain the length premises, transfer the deallocation
+  through tree equality, use the one-node tree to exclude
+  protected unique tags in the freed block, delete both heaplets
+  and keep the tag. `allocateAndFree` passes these resources
+  between the two rules used at examples/lib.v:48 and
+  examples/protected/mutable_reorder_read_up.v:106. Exception 2
+  at import 9 exposes LogicalState for the signatures. For
+  unchanged call data after a write Iris-Lean needs the identity
+  case of `pubCidInterp_preserve_sub`.
+
+## tree_borrows/trees_equal/disabled_tag_rejects_read_precisely.v
+
+* Lines 19–114 turn a successful access into a successful
+  transition at the witness or its protected active cousin.
+  Exclude both using the relative position and the permission
+  table. Lift to a disabled parent, a disabled-in-practice
+  witness and any disabled tag at a location.
+* Lines 116–182 start from the failing node and offset. Use the
+  protected-parent property at the node itself. A foreign failure
+  requires a protected active item. The parent case yields an
+  active child, the cousin case uses the absence of active cousins
+  to construct a disabled witness. A child failure identifies
+  a disabled permission directly. Keep both interior-mutability
+  exclusions. The uses in steps_unique.v:72 and
+  steps_source_only.v:54,182 are inside comments. The separate
+  `readFailsIff` test combines both directions for a read
+  excluding children. Exception 2 at import 11 exposes
+  DisabledInPractice in the public interface.
+
+## tree_borrows/step_laws/steps_unique.v
+
+* Lines 28–241 take a successful, nonempty source copy, transfer
+  the read to the target and get the per-offset values by the
+  two after-access accessors. Use the strict read specification
+  to prove the source then target result equalities. Preserve
+  both result adapters, including their local size bindings.
+  The poison alternatives are commented out at the pin.
+  `copyWitness` exercises the conversion used at
+  examples/unprotected/shared_delete_read_escaped.v:117.
+* Lines 244–561. A zero write updates just the tag. Domain
+  uniqueness and the empty heaplets exclude private entries.
+  Otherwise transfer the access, derive ownership by inspecting
+  the transition of the accessed tag, update both ghost arrays
+  and activate the tag. The Boolean still chooses between
+  related new values and a call protecting every written
+  location. The former establishes public lookup by index, the
+  latter witnesses privacy. `activate_same` derives active
+  control, `activate_other` excludes other controls in range
+  and uses outside preservation elsewhere. Lines 563–600
+  instantiate both branches. `writeDifferent` checks the
+  protected application from mutable_reorder_write_up_activated.v:93
+  with unequal integers. Exception 2 at import 9 exposes
+  LogicalState for the rule signatures.

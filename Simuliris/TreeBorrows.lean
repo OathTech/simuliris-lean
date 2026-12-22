@@ -44,3 +44,6 @@ public import Simuliris.TreeBorrows.StepLaws.StepsReadWriteSimple
 public import Simuliris.TreeBorrows.TreesEqual.TreesEqualCreateChild
 public import Simuliris.TreeBorrows.StepLaws.StepsRetag
 public import Simuliris.TreeBorrows.StepLaws.StepsOpt
+public import Simuliris.TreeBorrows.StepLaws.StepsLocal
+public import Simuliris.TreeBorrows.TreesEqual.DisabledTagRejectsReadPrecisely
+public import Simuliris.TreeBorrows.StepLaws.StepsUnique
