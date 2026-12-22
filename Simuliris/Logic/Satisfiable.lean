@@ -70,7 +70,7 @@ theorem sat_and [BIAffine PROP] {sat : PROP → Prop} [Satisfiable sat]
 theorem sat_or [BIAffine PROP] {sat : PROP → Prop} [Satisfiable sat]
     (P Q : PROP) (h : sat iprop(P ∨ Q)) : sat P ∨ sat Q := by
   obtain ⟨b, hb⟩ := sat_exists (fun b : Bool => if b then P else Q)
-    (sat_mono _ _ or_exists_ite.mp h)
+    ((sat_equiv or_exists_ite.to_eq).mp h)
   cases b
   · exact .inr hb
   · exact .inl hb

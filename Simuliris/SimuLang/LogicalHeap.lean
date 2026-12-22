@@ -472,9 +472,9 @@ theorem heapPointstoVec_op (l : Loc) (q₁ q₂ : Qp) (vl₁ vl₂ : List Val)
       · ipureintro
         rfl
       · iframe Hvs Hv₁ Hv₂
-  · iintro ⟨%he, H⟩
+  · iintro ⟨%he, ⟨$, H₂⟩⟩
     subst vl₂
-    iapply (heapPointstoVec_fractional γ l vl₁ |>.fractional q₁ q₂).mp $$ H
+    iexact H₂
 
 @[rocq_alias simuliris.simulang.logical_heap.heap_pointsto_vec_st_length]
 theorem heapPointstoVecSt_length (l : Loc) (q : Qp) (vl : List Val) (sts : List LockState) :

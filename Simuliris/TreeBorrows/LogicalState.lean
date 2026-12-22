@@ -116,9 +116,9 @@ def borStateSig : List GFunctor.{0,0,0} :=
     tkmapSig Tag Unit
 
 @[rocq_alias simuliris.tree_borrows.logical_state.«subG_bor_stateΣ»]
-instance subG_borStateSig (GF : BundledGFunctors) [SubG borStateSig GF] : BorStateGpreS GF where
+instance subG_borStateSig (GF : BundledGFunctors) [h : SubG borStateSig GF] : BorStateGpreS GF where
   callPreInG := ⟨SubG.elem (fs := borStateSig) 0⟩
-  tagPreInG := ⟨SubG.elem (fs := borStateSig) 4⟩
+  tagPreInG := @subG_tkmapSig GF Tag Unit _ _ _ _ _ h.right
   heapViewPreInG := ⟨SubG.elem (fs := borStateSig) 1⟩
   pubCallPreInG := ⟨SubG.elem (fs := borStateSig) 2⟩
   taintedTagPreCollection := ⟨SubG.elem (fs := borStateSig) 3⟩

@@ -912,8 +912,10 @@ theorem naLocsWf_alloc (cols : Cols) (P : SimpLang.Prog) (σ : State) (n : Int)
     dsimp only [stateUpdUsedDynBlocks, stateInitHeap, stateUpdHeap] at hy
     rcases lookup_union_some_raw.mp hx with hx | ⟨hnx, hx⟩ <;>
       rcases lookup_union_some_raw.mp hy with hy | ⟨hny, hy⟩
-    · obtain ⟨i, w, hi, rfl, hval, hw⟩ := (heapArray_lookup ..).mp hx
-      exact Option.some.inj (hx.symm.trans hy)
+    · obtain ⟨i, w, _, rfl, rfl, hw⟩ := (heapArray_lookup ..).mp hx
+      obtain ⟨j, z, _, hij, rfl, hz⟩ := (heapArray_lookup ..).mp hy
+      obtain rfl := locAdd_inj _ hij
+      rw [Option.some.inj (hw.symm.trans hz)]
     · exact (Option.not_mem_none x (hny ▸ hx)).elim
     · exact (Option.not_mem_none y (hnx ▸ hy)).elim
     · exact hh l x y hl hx hy

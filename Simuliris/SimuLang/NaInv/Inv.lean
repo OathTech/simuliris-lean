@@ -448,7 +448,7 @@ theorem sim_bij_store_na (π : ThreadId) (lₜ lₛ : Loc) (vₜ vₛ : Val) (Φ
   iapply sim_bij_exploit_store π lₜ lₛ Φ _ _ col (by
     intro P σ
     refine safe_reach_safe_implies (Λ := simpLang) _ σ _ P _
-      (hi := @safe_implies_storeScNa1 .na1 σ _ P vₛ ⟨by decide⟩) ?_
+      (hi := safe_implies_storeNa1 σ _ P vₛ) ?_
     rintro ⟨l, v, he, hv⟩
     simp only [Val.lit.injEq, BaseLit.loc.injEq] at he
     subst l

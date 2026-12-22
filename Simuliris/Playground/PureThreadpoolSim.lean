@@ -51,12 +51,12 @@ theorem simExprInner_strong_mono (outer outer' inner inner' : Rel)
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_expr_inner_mono]
 instance simExprInner_mono (outer : Rel) : Mono (SimExprInner outer) where
-  mono _ _ h := simExprInner_strong_mono _ _ _ _ (fun _ _ => id) h
+  mono _ _ h := simExprInner_strong_mono _ _ _ _ ((pointwisePreorder _ _ _).le_refl outer) h
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_expr_body_mono]
 instance simExprBody_mono : Mono (SimExprBody (Λ := Λ)) where
   mono f g h := lfp_mono (SimExprInner f) (SimExprInner g)
-    (fun inner => simExprInner_strong_mono f g inner inner h (fun _ _ => id))
+    (fun inner => simExprInner_strong_mono f g inner inner h ((pointwisePreorder _ _ _).le_refl inner))
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_expr_body_unfold]
 theorem simExprBody_unfold (sim : Rel) (eₜ eₛ : Λ.expr) :
@@ -70,10 +70,11 @@ theorem simExpr_unfold (eₜ eₛ : Λ.expr) : SimExpr eₜ eₛ ↔ SimExprBody
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_expr_fixpoint]
 theorem simExpr_fixpoint (eₜ eₛ : Λ.expr) : SimExpr eₜ eₛ ↔ SimExprInner SimExpr SimExpr eₜ eₛ := by
   rw [simExpr_unfold, simExprBody_unfold]
+  have hrefl : SimExpr (Λ := Λ) ⪯ SimExpr := (pointwisePreorder _ _ _).le_refl _
   have h : SimExprInner (Λ := Λ) SimExpr (SimExprBody SimExpr) ≈ SimExprInner SimExpr SimExpr :=
     (Lattice.lattice_anti_symm (L := Rel)).antiSymm _ _
-      (simExprInner_strong_mono _ _ _ _ (fun _ _ => id) (fun t s => (simExpr_unfold t s).mpr))
-      (simExprInner_strong_mono _ _ _ _ (fun _ _ => id) (fun t s => (simExpr_unfold t s).mp))
+      (simExprInner_strong_mono _ _ _ _ hrefl (fun t s => (simExpr_unfold t s).mpr))
+      (simExprInner_strong_mono _ _ _ _ hrefl (fun t s => (simExpr_unfold t s).mp))
   exact h eₜ eₛ
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_expr_inv_val]
@@ -176,12 +177,15 @@ theorem mustStep_strong_mono (post post' : Pool Λ → Prop)
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.must_step_mono]
 instance mustStep_mono (Φ : Pool Λ → Prop) : Mono (MustStep Φ) where
-  mono _ _ h := mustStep_strong_mono _ _ _ _ (fun _ => id) h
+  mono _ _ h := mustStep_strong_mono _ _ _ _ ((pointwisePreorder _ _ _).le_refl Φ) h
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_pool_mono]
 instance simPool_mono : Mono (SimPoolBody (Λ := Λ)) where
-  mono f g h P hlfp D := lfp_mono (MustStep f) (MustStep g)
-    (fun r => mustStep_strong_mono f g r r h (fun _ _ _ => id)) P (threads P.tgt) D (hlfp D)
+  mono f g h P hlfp D := by
+    suffices lfp (MustStep f) ⪯ lfp (MustStep g) from this P (threads P.tgt) D (hlfp D)
+    apply lfp_mono
+    intro r
+    exact mustStep_strong_mono f g r r h ((pointwisePreorder _ _ _).le_refl r)
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.sim_expr_all]
 def SimExprAll (P : Pool Λ) := ∀ t s, (t, s) ∈ P → SimExpr t s

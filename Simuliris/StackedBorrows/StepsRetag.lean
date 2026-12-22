@@ -203,7 +203,7 @@ theorem sublist_head_preserving (t : PtrId) (it it' : Item) (stk stk' : Stack)
   | cons x sub _ =>
     obtain ⟨_, he⟩ := hd
     cases he
-    exact (tagged_not_in_tail nd ht ht' (sub.subset hi)).elim
+    exact (tagged_not_in_tail nd ht ht' (elem_of_list_sublist_proper _ sub hi)).elim
 
 private theorem disabled_nodup {acc stk stk₀ : Stack} {it : Item}
     (nd : StackItemTaggedNoDup (acc ++ ((it :: stk) ++ stk₀))) :
@@ -308,7 +308,7 @@ theorem sublist_activeSRO_preserving (t : PtrId) (it : Item) (stk stk' : Stack)
   | cons x sub ih =>
     obtain ⟨_, he⟩ := (activeSRO_cons_elem_of _ _ _).mp act
     rcases he with eq | hin
-    · exact (tagged_not_in_tail nd eq ht (sub.subset hi)).elim
+    · exact (tagged_not_in_tail nd eq ht (elem_of_list_sublist_proper _ sub hi)).elim
     · exact ih hi (stackItemTaggedNoDup_cons_1 _ _ nd) hin
 
 @[rocq_alias simuliris.stacked_borrows.steps_retag.active_SRO_tag_eq_elem_of]
@@ -442,7 +442,7 @@ theorem removeCheck_incompatible_items (cids : CallIdSet) (stk stk' stk₀ : Sta
       | zero =>
         cases hi
         have sub := (removeCheck_sublist _ _ _ _ h).append_right stk₀
-        exact fun _ ht' hin => tagged_not_in_tail nd ht ht' (sub.subset hin)
+        exact fun _ ht' hin => tagged_not_in_tail nd ht ht' (elem_of_list_sublist_proper _ sub hin)
       | succ i =>
         exact ih stk stk₀ i (stackItemTaggedNoDup_cons_1 _ _ nd) hi (by omega) h
 

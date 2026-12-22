@@ -276,7 +276,8 @@ instance tkmapViewAuth_ne (q : Qp) : NonExpansive (tkmapViewAuth (K := K) (V := 
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_auth_proper]
 theorem tkmapViewAuth_proper (q : Qp) {m₁ m₂ : GMap K (TagKind × V)} (h : m₁ = m₂) :
-    tkmapViewAuth q m₁ = tkmapViewAuth q m₂ := congrArg _ h
+    tkmapViewAuth q m₁ = tkmapViewAuth q m₂ :=
+  OFE.eq_dist.mpr fun n => (tkmapViewAuth_ne q).ne (n := n) h.dist
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_frag_ne]
 instance tkmapViewFrag_ne (k : K) (tk : TagKind) : NonExpansive (tkmapViewFrag (V := V) k tk) where
@@ -289,7 +290,8 @@ instance tkmapViewFrag_ne (k : K) (tk : TagKind) : NonExpansive (tkmapViewFrag (
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_frag_proper]
 theorem tkmapViewFrag_proper (k : K) (tk : TagKind) {v₁ v₂ : V} (h : v₁ = v₂) :
-    tkmapViewFrag k tk v₁ = tkmapViewFrag k tk v₂ := congrArg _ h
+    tkmapViewFrag k tk v₁ = tkmapViewFrag k tk v₂ :=
+  OFE.eq_dist.mpr fun n => (tkmapViewFrag_ne k tk).ne (n := n) h.dist
 
 @[rocq_alias simuliris.stacked_borrows.tkmap_view.tkmap_view_rel_lookup]
 private theorem tkmapViewRel_lookup (n : Nat) (m : GMap K (TagKind × V))

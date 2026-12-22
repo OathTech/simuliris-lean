@@ -389,10 +389,12 @@ theorem greatestDef_fixpoint (Φ : ExprRel PROP Λ) (π eₜ eₛ) :
     greatestDef Φ π eₜ eₛ = simExprInner greatestDef greatestDef Φ π eₜ eₛ := by
   rw [greatestDef_unfold, leastDef_unfold _ _ _ _ _ greatestDef_ne]
   apply simExprInner_proper _ _ rfl rfl rfl rfl
-  · rintro Φ Ψ rfl π π' rfl
-    rfl
-  · rintro Φ Ψ rfl π π' rfl
-    exact funext fun _ => funext fun _ => (greatestDef_unfold ..).symm
+  · intro Φ Ψ hΦ π π' hπ
+    exact funext fun _ => funext fun _ => greatestDef_proper hΦ hπ rfl rfl
+  · intro Φ Ψ hΦ π π' hπ
+    funext t u
+    rw [← greatestDef_unfold]
+    exact greatestDef_proper hΦ hπ rfl rfl
 
 end SimDef
 
@@ -545,7 +547,9 @@ theorem simExpr_coind (F : SimFunc PROP Λ) (hF : NonExpansive F) :
   ihave Hleast := Hpre $$ HF
   have hne : NonExpansive (fun (Φ : ExprRel PROP Λ) π t u =>
       iprop(F Φ π t u ∨ simExpr Φ π t u)) :=
-    ⟨fun n Φ Ψ h i t u => or_ne.ne (hF.ne h i t u) (simExpr_ne n h rfl rfl rfl)⟩
+    ⟨fun n Φ Ψ h i t u => or_ne.ne
+      ((exprRelFunc_ne F).ne h (.refl i) (.refl t) (.refl u))
+      (simExpr_ne n h rfl rfl rfl)⟩
   iapply leastDef_mono _ _ _ _ _ _ hne $$ [] Hleast
   iintro !> %_ %_ %_ %_ HF
   ileft
@@ -600,7 +604,9 @@ theorem leastDef_strong_mono (R : SimFunc PROP Λ) (Φ Φ' : ExprRel PROP Λ)
   have hr : NonExpansive₂ R' := by
     constructor
     intro n Φ Ψ h Φ' Ψ' h' i t u
-    refine or_ne.ne (sep_ne.ne (hne.ne h i t u) ?_) (hne.ne h' i t u)
+    have hr := exprRelFunc_ne R
+    refine or_ne.ne (sep_ne.ne (hr.ne h (.refl i) (.refl t) (.refl u)) ?_)
+      (hr.ne h' .rfl .rfl .rfl)
     refine forall_ne fun t => forall_ne fun u => ?_
     exact wand_ne.ne (h t u) (bupd_ne.ne (h' t u))
   have hf : NonExpansive F := by
@@ -980,7 +986,8 @@ theorem simExpr_decompose (eₜ eₛ : Λ.expr) (Φ Ψ : ExprRel PROP Λ) (π : 
     iintro %t %u
     rw [fill_empty, fill_empty]
     iapply H₂
-  rw [fill_empty, fill_empty]
+  rw [← simExpr_proper (Φ := Φ) (Ψ := Φ) (fun _ _ => rfl) (rfl : π = π)
+    (fill_empty eₜ) (fill_empty eₛ)]
   iexact H
 
 @[rocq_alias simuliris.simulation.slsls.join_expr]
@@ -990,7 +997,8 @@ def joinExpr (F : SimFunc PROP Λ) : SimFunc PROP Λ :=
 @[rocq_alias simuliris.simulation.slsls.join_expr_ne]
 instance joinExpr_ne (F : SimFunc PROP Λ) [hne : NonExpansive F] : NonExpansive (joinExpr F) where
   ne n _ _ h π _ _ :=
-    simExpr_ne n (fun t u => or_ne.ne (hne.ne h π t u) (h t u)) rfl rfl rfl
+    simExpr_ne n (fun t u =>
+      or_ne.ne ((exprRelFunc_ne F).ne h (.refl π) .rfl .rfl) (h t u)) rfl rfl rfl
 
 @[rocq_alias simuliris.simulation.slsls.lock_step]
 def lockStep (Φ : ExprRel PROP Λ) (π : ThreadId) (eₜ eₛ : Λ.expr) : PROP :=
@@ -1022,7 +1030,8 @@ theorem simExpr_paco (F : SimFunc PROP Λ) (Φ π eₜ eₛ) (hne : NonExpansive
   let R : SimFunc PROP Λ := fun Φ i t u => iprop(joinExpr F Φ i t u ∨ greatestDef Φ i t u)
   have hr : NonExpansive R :=
     ⟨fun n _ _ h i t u =>
-      or_ne.ne ((joinExpr_ne F).ne h i t u) (greatestDef_ne.ne (n := n) h i t u)⟩
+      or_ne.ne ((exprRelFunc_ne (joinExpr F)).ne h (.refl i) (.refl t) (.refl u))
+        (greatestDef_ne.ne (n := n) h i t u)⟩
   let Rec : SimFunc PROP Λ := fun Ψ i t u => iprop(
     ∀ Φ, (∀ t u, Ψ t u -∗ F Φ i t u ∨ Φ t u) -∗ leastDef R Φ i t u)
   have hc : NonExpansive Rec := by

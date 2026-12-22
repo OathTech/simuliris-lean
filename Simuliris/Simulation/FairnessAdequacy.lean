@@ -970,7 +970,7 @@ theorem simPool_sat_unfold (pₛ pₜ : Prog Λ) (P : PairPool Λ) (D σₛ σ�
       sat iprop(stateInterp pₜ σₜ' pₛ σₛ' P'.src ∗ simPool P') ∧
       FairDivDelay pₜ P'.tgt D' σₜ' ∧ PoolSteps pₛ P.src σₛ I P'.src σₛ' ∧
       ∅ ⊂ activeThreads P.src ∧ activeThreads P.src ⊆ LawfulSet.ofList I := by
-  rw [simPool_unfold] at hsat
+  have hsat := (sat_equiv (sep_congr_right (simPool_unfold P).to_bi).to_eq).mp hsat
   have hm : sat iprop(stateInterp pₜ σₜ pₛ σₛ P.src ∗ mustStep simPool P (threads P.tgt) D) := by
     refine sat_mono _ _ ?_ hsat
     iintro ⟨Hsi, Hmust⟩

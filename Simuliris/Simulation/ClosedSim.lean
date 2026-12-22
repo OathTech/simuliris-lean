@@ -328,10 +328,12 @@ theorem closedGreatestDef_fixpoint {PROP : Type _} [BI PROP] [BIUpdate PROP] [BI
     closedGreatestDef Φ π eₜ eₛ = csimExprInner closedGreatestDef closedGreatestDef Φ π eₜ eₛ := by
   rw [closedGreatestDef_unfold, closedLeastDef_unfold _ _ _ _ _ closedGreatestDef_ne]
   apply csimExprInner_proper _ _ rfl rfl rfl rfl
-  · rintro Φ Ψ rfl π π' rfl
-    rfl
-  · rintro Φ Ψ rfl π π' rfl
-    exact funext fun _ => funext fun _ => (closedGreatestDef_unfold ..).symm
+  · intro Φ Ψ hΦ π π' hπ
+    exact funext fun _ => funext fun _ => closedGreatestDef_proper hΦ hπ rfl rfl
+  · intro Φ Ψ hΦ π π' hπ
+    funext t u
+    rw [← closedGreatestDef_unfold]
+    exact closedGreatestDef_proper hΦ hπ rfl rfl
 
 end SimDef
 
@@ -424,7 +426,9 @@ theorem csimExpr_coind (F : SimFunc PROP Λ) (hF : NonExpansive F) :
   ihave Hleast := Hpre $$ HF
   have hne : NonExpansive (fun (Φ : ExprRel PROP Λ) π t u =>
       iprop(F Φ π t u ∨ csimExpr Φ π t u)) :=
-    ⟨fun n Φ Ψ h i t u => or_ne.ne (hF.ne h i t u) (csimExpr_ne.ne (n := n) h .rfl .rfl .rfl)⟩
+    ⟨fun n Φ Ψ h i t u => or_ne.ne
+      ((closedExprRelFunc_ne F).ne h (.refl i) (.refl t) (.refl u))
+      (csimExpr_ne.ne (n := n) h .rfl .rfl .rfl)⟩
   iapply closedLeastDef_mono _ _ _ _ _ _ hne $$ [] Hleast
   iintro !> %_ %_ %_ %_ HF
   ileft
@@ -479,7 +483,9 @@ theorem closedLeastDef_strong_mono (R : SimFunc PROP Λ) (Φ Φ' : ExprRel PROP 
   have hr : NonExpansive₂ R' := by
     constructor
     intro n Φ Ψ h Φ' Ψ' h' i t u
-    refine or_ne.ne (sep_ne.ne (hne.ne h i t u) ?_) (hne.ne h' i t u)
+    have hr := closedExprRelFunc_ne R
+    refine or_ne.ne (sep_ne.ne (hr.ne h (.refl i) (.refl t) (.refl u)) ?_)
+      (hr.ne h' .rfl .rfl .rfl)
     refine forall_ne fun t => forall_ne fun u => ?_
     exact wand_ne.ne (h t u) (bupd_ne.ne (h' t u))
   have hf : NonExpansive F := by
@@ -817,7 +823,8 @@ def cjoinExpr (F : SimFunc PROP Λ) : SimFunc PROP Λ :=
 @[rocq_alias simuliris.simulation.closed_sim.cjoin_expr_ne]
 instance cjoinExpr_ne (F : SimFunc PROP Λ) [hne : NonExpansive F] : NonExpansive (cjoinExpr F) where
   ne n _ _ h π _ _ :=
-    csimExpr_ne.ne (n := n) (fun t u => or_ne.ne (hne.ne h π t u) (h t u)) .rfl .rfl .rfl
+    csimExpr_ne.ne (n := n) (fun t u =>
+      or_ne.ne ((closedExprRelFunc_ne F).ne h (.refl π) .rfl .rfl) (h t u)) .rfl .rfl .rfl
 
 @[rocq_alias simuliris.simulation.closed_sim.csim_expr_paco]
 theorem csimExpr_paco (F : SimFunc PROP Λ) (Φ π eₜ eₛ) (hne : NonExpansive F) :
@@ -840,7 +847,8 @@ theorem csimExpr_paco (F : SimFunc PROP Λ) (Φ π eₜ eₛ) (hne : NonExpansiv
   let R : SimFunc PROP Λ := fun Φ i t u => iprop(cjoinExpr F Φ i t u ∨ closedGreatestDef Φ i t u)
   have hr : NonExpansive R :=
     ⟨fun n _ _ h i t u =>
-      or_ne.ne ((cjoinExpr_ne F).ne h i t u) (closedGreatestDef_ne.ne (n := n) h i t u)⟩
+      or_ne.ne ((closedExprRelFunc_ne (cjoinExpr F)).ne h (.refl i) (.refl t) (.refl u))
+        (closedGreatestDef_ne.ne (n := n) h i t u)⟩
   let Rec : SimFunc PROP Λ := fun Ψ i t u => iprop(
     ∀ Φ, (∀ t u, Ψ t u -∗ F Φ i t u ∨ Φ t u) -∗ closedLeastDef R Φ i t u)
   have hc : NonExpansive Rec := by
