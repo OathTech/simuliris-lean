@@ -65,15 +65,16 @@ theorem variableGoal : ⊢ logRel (GF := GF) sb(let: x := y in x) sb(y) := by
   iframe H
 
 -- Keep the substitution on an unknown result until the client rewrites it.
-theorem twoVariableGoal : ⊢ logRel (GF := GF) sb(let: x := y in z) sb(z) := by
+-- stdpp enumerates y before x. Reverting those binders introduces x first.
+theorem twoVariableGoal : ⊢ logRel (GF := GF) sb(let: a := y in x) sb(x) := by
   log_rel
-  iintro %zt %zs #Hz %yt %ys #Hy !> %π -
+  iintro %xt %xs #Hx %yt %ys #Hy !> %π -
   simp only [subst_result]
   sim_pures
   simp only [subst_result]
   sim_val
   imodintro
-  iframe Hz
+  iframe Hx
 
 theorem impossibleFree (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp GF) :
     ⊢ simE Φ π e (.free (ofResult (.val []))) := by

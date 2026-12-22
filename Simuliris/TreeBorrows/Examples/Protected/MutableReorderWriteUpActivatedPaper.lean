@@ -53,7 +53,7 @@ def protMutableReorderWriteUpActivatedPaperOpt : Expr :=
 theorem protMutableReorderWriteUpActivatedPaper : ⊢ logRel protMutableReorderWriteUpActivatedPaperOpt protMutableReorderWriteUpActivatedPaperUnopt := by
   unfold protMutableReorderWriteUpActivatedPaperOpt protMutableReorderWriteUpActivatedPaperUnopt newPlace retagPlace sizeofScalar
   log_rel
-  iintro %rt %rs #Hrel %gt %gs #Hg %ft %fs #Hf !> %π -
+  iintro %ft %fs #Hf %rt %rs #Hrel %gt %gs #Hg !> %π -
   sim_pures
   simp only [subst_result]
   sim_apply .initCall .initCall using sim_init_call as %c Hcall

@@ -13,6 +13,7 @@ public import Iris.ProofMode
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.Simulation.Language
+public import Simuliris.Std.StringOrder
 public import Simuliris.TreeBorrows.Tactics
 public import Simuliris.TreeBorrows.Notation
 public import Simuliris.BaseLogic.GenSimHeap
@@ -775,10 +776,10 @@ theorem empty_union {t u : TreeBorrows.Expr}
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-/-- Enumerate the finite union computed by the language's free variable function. -/
+/-- Enumerate the free variable union in stdpp string-trie order. -/
 def freeNames (t u : Q(TreeBorrows.Expr)) : MetaM (List Lean.Expr) := do
   let mut xs : Q(List Simuliris.Ident) :=
-    q(_root_.Std.ExtTreeSet.toList (TreeBorrows.freeVars $t ∪ TreeBorrows.freeVars $u))
+    q(Stdpp.Strings.elements (TreeBorrows.freeVars $t ∪ TreeBorrows.freeVars $u))
   let mut rev := []
   repeat
     let red : Q(List Simuliris.Ident) ← withTransparency .all (whnf xs)

@@ -48,7 +48,7 @@ def unprotSharedDeleteReadEscapedOpt : Expr :=
 theorem unprotSharedDeleteReadEscaped : ⊢ logRel unprotSharedDeleteReadEscapedOpt unprotSharedDeleteReadEscapedUnopt := by
   unfold unprotSharedDeleteReadEscapedOpt unprotSharedDeleteReadEscapedUnopt newPlace retagPlace sizeofScalar
   log_rel
-  iintro %rt %rs #Hrel %ft %fs #Henv !> %π -
+  iintro %ft %fs #Henv %rt %rs #Hrel !> %π -
   sim_pures
   simp only [subst_result]
   source_bind (newPlace _ _)

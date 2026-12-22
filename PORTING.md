@@ -2203,10 +2203,19 @@ program and value arguments are available directly to clients.
   and stopping at a negative projection index.
 * Lines 554–628 (exception 2). `discr_source` synthesizes a consequence
   independent of state and program and splits the resulting facts.
-  The two reach tactics use the selected evaluation context. Lean
-  enumerates the union of free variables by finite-set order, so
-  binder order for multiple variables can differ from stdpp's
-  `elements`. The tactic applies `genLogRel_subst` with poison for
+  The two reach tactics use the selected evaluation context.
+  At line 623, `Std/StringOrder.lean` implements the byte encoding of
+  stdpp/strings.v:36–50,131–135. It proves injectivity on arbitrary
+  byte lists and enumerates free variables in the same trie order
+  as `elements`. Lean tactics cannot unfold `List.mergeSort` across
+  module boundaries. `Strings.elements_eq` proves the insertion
+  computation equal to `FoldCode.enumerate`. `elements_traversal`
+  and `enumerate_eq_of_traversal` characterize the result uniquely.
+  `SimulirisTest/Std/StringOrder.lean` checks the empty identifier,
+  shared prefixes and bytes outside UTF-8. In `twoVariableGoal` the
+  traversal visits `y` before `x`, so reverting the variables makes
+  `x` the first one introduced by the client.
+  The tactic applies `genLogRel_subst` with poison for
   each variable, rewrites singleton substitutions, and proves the
   premises of `genLogRel_closed` by simplifying free variables before
   reverting the introduced names. For each unknown result the proof
@@ -3006,8 +3015,9 @@ program and value arguments are available directly to clients.
   apart from a comment. The 25 remaining rules, 24 named Ltac
   helpers and tactic forms use the same translation, with natural
   sizes in place expressions. The same exception 2 applies to
-  environment interpretation, tactic syntax and free-variable
-  enumeration. The closure proof uses the corresponding two cases
+  environment interpretation and tactic syntax. Line 636 uses
+  the same string enumeration as Stacked Borrows line 623. The
+  closure proof uses the corresponding two cases
   of `freeVars_result` (parallel_subst.v:203–205). At
   examples/protected/shared_insert_read_coinductive.v:103–106, splitting
   the source result lets the proof compute the substitution on a place
@@ -3378,18 +3388,19 @@ program and value arguments are available directly to clients.
   activates with 0 and 10 after the first call, writes 0 on the
   source after the second and returns the empty value. The test
   `paperWithClosures` binds both environments at the caller.
-  Exception 2 at lines 53–56 and in the escaped example below.
-  Lean's free-variable set enumeration introduces `i` before
-  the closure arguments. The substitutions still assign the
-  corresponding values to the same variables.
+  At lines 53–56, `log_rel` computes the order `g_closure_arg`,
+  `i`, `f_closure_arg` before reversion. The proof introduces the
+  related arguments for `f`, then `i`, then those for `g`.
 * unprotected/mutable_delete_read.v:8–133. A default mutable
   retag gives the reserved unique tag. Activate with related
   writes of 42 between the calls. Use the integer relation for
   the source-only read against the target constant. In
   shared_delete_read_escaped.v:8–137 the initial paired read
   precedes the call with an environment and a public pointer
-  (`irred_conc` and `valueRel_app`). Convert evidence from the
-  read for use by `source_copy_in_simulation`. The caller test
+  (`irred_conc` and `valueRel_app`). As at lines 47–48 the related
+  environments are introduced before the two inputs for `i`.
+  Convert evidence from the read for use by
+  `source_copy_in_simulation`. The caller test
   supplies an arbitrary well-formed environment.
 * unprotected/shared_delete_read_escaped_coinductive.v:38–321.
   Project five arguments and use the default retag. Unroll the

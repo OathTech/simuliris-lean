@@ -78,6 +78,7 @@ import SimulirisTest.StackedBorrows.InvAccessors
 import SimulirisTest.StackedBorrows.StepsRefl
 import SimulirisTest.StackedBorrows.StepsOpt
 import SimulirisTest.StackedBorrows.PrimitiveLaws
+import SimulirisTest.Std.StringOrder
 import SimulirisTest.StackedBorrows.Proofmode
 import SimulirisTest.StackedBorrows.Wf
 import SimulirisTest.StackedBorrows.LogRelStructural
