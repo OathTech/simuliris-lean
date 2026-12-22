@@ -173,9 +173,16 @@ alias. The test modules contain usage checks, separate from port coverage.
 | tree_borrows/examples/protected/shared_reorder_read_up_escaped.v | TreeBorrows.Examples.Protected.SharedReorderReadUpEscaped | prot_shared_reorder_read_up_escaped_ctx |
 | tree_borrows/examples/protected/shared_insert_read.v | TreeBorrows.Examples.Protected.SharedInsertRead | prot_shared_insert_read_ctx |
 | tree_borrows/examples/protected/shared_insert_read_coinductive.v | TreeBorrows.Examples.Protected.SharedInsertReadCoinductive | unprot_shared_insert_read_coinductive_ctx |
+| tree_borrows/examples/protected/mutable_reorder_write_down_activated.v | TreeBorrows.Examples.Protected.MutableReorderWriteDownActivated | prot_mutable_reorder_write_down_activated_ctx |
+| tree_borrows/examples/protected/mutable_reorder_write_up_activated.v | TreeBorrows.Examples.Protected.MutableReorderWriteUpActivated | prot_mutable_reorder_write_up_activated_ctx |
+| tree_borrows/examples/protected/mutable_reorder_write_up_activated_paper.v | TreeBorrows.Examples.Protected.MutableReorderWriteUpActivatedPaper | prot_mutable_reorder_write_up_activated_paper_ctx |
+| tree_borrows/examples/unprotected/mutable_delete_read.v | TreeBorrows.Examples.Unprotected.MutableDeleteRead | unprot_mutable_delete_read_ctx |
+| tree_borrows/examples/unprotected/shared_delete_read_escaped.v | TreeBorrows.Examples.Unprotected.SharedDeleteReadEscaped | unprot_shared_delete_read_escaped_ctx |
+| tree_borrows/examples/unprotected/shared_delete_read_escaped_coinductive.v | TreeBorrows.Examples.Unprotected.SharedDeleteReadEscapedCoinductive | unprot_shared_delete_read_escaped_coinductive_ctx |
+| tree_borrows/examples/pure.v | TreeBorrows.Examples.Pure | test1 |
 
-One hundred and sixty-one files complete. The next gap is
-`tree_borrows/examples/protected/mutable_reorder_write_down_activated.v`.
+One hundred and sixty-eight files complete. The next gap is
+`tree_borrows/read_read_reorder/low_level.v`.
 
 ## logic/satisfiable.v
 
@@ -3044,3 +3051,47 @@ program and value arguments are available directly to clients.
   the call. The proof term contains both protected read rules,
   the loop rule and `sim_call`. Clients close the examples as
   functions in an arbitrary well-formed program.
+
+## tree_borrows/examples — protected stores, unprotected reads and pure steps
+
+* protected/mutable_reorder_write_down_activated.v:9–174. Activate
+  both sides by writing 0. The source alone writes 42. After the
+  common call, use `safe_implies_write_place_result` on the source
+  binding and `valueRel_length` to get singleton results. Keep
+  `source_write_protected_active` and `target_write_protected_active`
+  separate. Free the local, publish the active tag using the result
+  relation and end the call. Return the related first results.
+* protected/mutable_reorder_write_up_activated.v:8–132. Activate
+  with 13 on target and 42 on source before the call. The later
+  source-only write of 13 permits publication. The paper variant
+  (lines 8–145) calls two unknown functions with related environments,
+  activates with 0 and 10 after the first call, writes 0 on the
+  source after the second and returns the empty value. The test
+  `paperWithClosures` binds both environments at the caller.
+  Exception 2 at lines 53–56 and in the escaped example below.
+  Lean's free-variable set enumeration introduces `i` before
+  the closure arguments. The substitutions still assign the
+  corresponding values to the same variables.
+* unprotected/mutable_delete_read.v:8–133. A default mutable
+  retag gives the reserved unique tag. Activate with related
+  writes of 42 between the calls. Use the integer relation for
+  the source-only read against the target constant. In
+  shared_delete_read_escaped.v:8–137 the initial paired read
+  precedes the call with an environment and a public pointer
+  (`irred_conc` and `valueRel_app`). Convert evidence from the
+  read for use by `source_copy_in_simulation`. The caller test
+  supplies an arbitrary well-formed environment.
+* unprotected/shared_delete_read_escaped_coinductive.v:38–321.
+  Project five arguments and use the default retag. Unroll the
+  source before `sim_copy`. Obtain both future read evidence and
+  the current value relation, then unroll the target. A local
+  `Persistent` instance unfolds `willReadInSimulation` for Lean
+  synthesis (exception 2). Use source safety to distinguish
+  the two outcomes of the first test call. In the continuing
+  branch, do the first body call before invoking `sim_while_while`
+  with the local heaplets, tag and public heaplets. The first
+  body, repeated test and repeated body each use the saved
+  evidence for a source-only read. The exit frees the local
+  and returns 42. Check the contextual corollary at a caller.
+* pure.v. `test1` computes the let-bound sum with `sim_pures`
+  and closes the relation to 10 with `sim_val`.

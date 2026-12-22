@@ -66,3 +66,10 @@ public import Simuliris.TreeBorrows.Examples.Protected.SharedReorderReadDownEsca
 public import Simuliris.TreeBorrows.Examples.Protected.SharedReorderReadUpEscaped
 public import Simuliris.TreeBorrows.Examples.Protected.SharedInsertRead
 public import Simuliris.TreeBorrows.Examples.Protected.SharedInsertReadCoinductive
+public import Simuliris.TreeBorrows.Examples.Protected.MutableReorderWriteDownActivated
+public import Simuliris.TreeBorrows.Examples.Protected.MutableReorderWriteUpActivated
+public import Simuliris.TreeBorrows.Examples.Protected.MutableReorderWriteUpActivatedPaper
+public import Simuliris.TreeBorrows.Examples.Unprotected.MutableDeleteRead
+public import Simuliris.TreeBorrows.Examples.Unprotected.SharedDeleteReadEscaped
+public import Simuliris.TreeBorrows.Examples.Unprotected.SharedDeleteReadEscapedCoinductive
+public import Simuliris.TreeBorrows.Examples.Pure
