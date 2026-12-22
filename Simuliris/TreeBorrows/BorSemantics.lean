@@ -723,6 +723,10 @@ def treeGetAllProtectedTagsInitializedLocs (cid : Nat) (tr : Tree Item) :
 -- The Rocq access-kind countability instance sends reads to true.
 instance : Stdpp.FoldCode AccessKind where
   code k := Stdpp.FoldCode.code (match k with | .read => true | .write => false)
+  code_inj := by
+    intro a b h
+    have he := Stdpp.FoldCode.code_inj h
+    cases a <;> cases b <;> first | rfl | contradiction
 
 @[rocq_alias simuliris.tree_borrows.bor_semantics.tree_access_all_protected_initialized]
 def treeAccessAllProtectedInitialized (cids : CallIdSet) (cid : Nat) (tr : Tree Item) :

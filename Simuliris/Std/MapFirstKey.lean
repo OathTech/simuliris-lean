@@ -16,42 +16,6 @@ open Iris.Std Stdpp Stdpp.FoldCode GMap
 
 variable {K V : Type _} [Ord K] [Std.TransOrd K] [Std.LawfulEqOrd K] [FoldCode K]
 
-private def firstOrder (a b : K × V) :=
-  before (code a.1) (code b.1) = true ∧
-    (before (code b.1) (code a.1) = true → compare a.1 b.1 = .lt)
-
--- Stability preserves key order on ties, even without assuming code injectivity.
-omit [Std.LawfulEqOrd K] in
-private theorem entries_ordered (m : GMap K V) :
-    (enumerate (code ∘ Prod.fst) m.toList).Pairwise firstOrder := by
-  let le := fun a b : K × V => before (code a.1) (code b.1)
-  have ht : ∀ a b c, le a b → le b c → le a c := fun _ _ _ => before_trans _ _ _
-  have ho : ∀ a b, (le a b || le b a) = true := fun _ _ => before_total _ _
-  have hc := Std.ExtTreeMap.ordered_keys_toList (t := m)
-  change (m.toList.mergeSort le).Pairwise firstOrder
-  generalize m.toList = l at *
-  induction l with
-  | nil => simp
-  | cons x l ih =>
-    have hs := List.pairwise_mergeSort ht ho (x :: l)
-    obtain ⟨l₁, l₂, h, h', hn⟩ := List.mergeSort_cons ht ho x l
-    obtain ⟨hx, hl⟩ := List.pairwise_cons.mp hc
-    have hi := ih hl
-    rw [h, List.pairwise_append, List.pairwise_cons] at hs ⊢
-    rw [h', List.pairwise_append] at hi
-    refine ⟨hi.1, ⟨?_, hi.2.1⟩, ?_⟩
-    · intro y hy
-      refine ⟨hs.2.1.1 y hy, fun _ => hx y ?_⟩
-      rw [← List.mem_mergeSort (le := le), h']
-      exact List.mem_append_right _ hy
-    · intro a ha b hb
-      rcases List.mem_cons.mp hb with rfl | hb
-      · exact ⟨hs.2.2 a ha _ (by simp), fun he => by
-          have hn' := hn a ha
-          change le _ _ = true at he
-          simp [he] at hn'⟩
-      · exact hi.2.2 a ha b hb
-
 def MapFirstKey (k : K) (v : V) (m : GMap K V) : Prop :=
   enumerate (code ∘ Prod.fst) (m.insert k v).toList =
     (k, v) :: enumerate (code ∘ Prod.fst) m.toList
@@ -80,7 +44,7 @@ theorem map_first_key_ind [DecidableEq K] (P : GMap K V → Prop) (hemp : P ∅)
     intro n hn
     obtain ⟨k, v⟩ := kv
     have hp := perm (code ∘ Prod.fst) n.toList
-    have hs := entries_ordered n
+    have hs := List.pairwise_map.mp (map_entries_traversal n).ordered
     have hd : NoDupKeys (enumerate (code ∘ Prod.fst) n.toList) :=
       (hp.symm.map Prod.fst).nodup (LawfulFiniteMap.toList_noDupKeys (m := n))
     rw [hn] at hp hs hd
@@ -99,7 +63,7 @@ theorem map_first_key_ind [DecidableEq K] (P : GMap K V → Prop) (hemp : P ∅)
         intro p h
         exact decide_eq_true fun heq => (List.nodup_cons.mp hd).1
           (List.mem_map.mpr ⟨p, h, heq⟩)
-      have hs' := entries_ordered (n.erase k)
+      have hs' := List.pairwise_map.mp (map_entries_traversal (n.erase k)).ordered
       apply List.Perm.eq_of_pairwise _ hs' (List.pairwise_cons.mp hs).2
       · apply (perm (code ∘ Prod.fst) (n.erase k).toList).trans
         rw [← hf]
@@ -117,9 +81,7 @@ theorem map_first_key_ind [DecidableEq K] (P : GMap K V → Prop) (hemp : P ∅)
         · rw [lookup_erase_ne ha]
           simp [ha]
       · intro a b _ _ hab hba
-        have hh := hab.2 hba.1
-        rw [Std.OrientedOrd.eq_swap, hba.2 hab.1] at hh
-        contradiction
+        exact Bool.noConfusion (hab.2.symm.trans hba.1)
     rw [← he]
     apply hins k v _ Std.ExtTreeMap.getElem?_erase_self _ (ih _ hl)
     unfold MapFirstKey

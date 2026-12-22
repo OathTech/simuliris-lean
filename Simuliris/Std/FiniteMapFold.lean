@@ -50,6 +50,20 @@ variable [FoldCode K]
 def mapFold (f : K → V → B → B) (b : B) (m : GMap K V) : B :=
   (enumerate (code ∘ Prod.fst) m.toList).foldr (fun kv => f kv.1 kv.2) b
 
+/-- Every key in the ordered map occurs once, at its path in the positive trie. -/
+theorem map_entries_traversal (m : GMap K V) :
+    Traversal ((enumerate (code ∘ Prod.fst) m.toList).map (code ∘ Prod.fst)) := by
+  apply enumerate_traversal
+  rw [← List.map_map, List.nodup_iff_pairwise_ne, List.pairwise_map]
+  have hd : (m.toList.map Prod.fst).Nodup := LawfulFiniteMap.toList_noDupKeys (m := m)
+  exact (List.nodup_iff_pairwise_ne.mp hd).imp fun h e => h (code_inj e)
+
+omit [Std.LawfulEqOrd K] in
+theorem mapFold_eq_of_traversal (f : K → V → B → B) (b : B) (m : GMap K V)
+    {xs : List (K × V)} (hp : m.toList.Perm xs) (ht : Traversal (xs.map (code ∘ Prod.fst))) :
+    mapFold f b m = xs.foldr (fun kv => f kv.1 kv.2) b := by
+  rw [mapFold, enumerate_eq_of_traversal _ hp ht]
+
 theorem map_fold_weak_ind [DecidableEq K] (P : B → GMap K V → Prop) (f : K → V → B → B) (b : B)
     (hemp : P b ∅) (hins : ∀ i x (m : GMap K V) r, m[i]? = none → P r m → P (f i x r) (m.insert i x))
     (m : GMap K V) : P (mapFold f b m) m := by
@@ -81,6 +95,18 @@ theorem map_fold_weak_ind [DecidableEq K] (P : B → GMap K V → Prop) (f : K �
 
 def setFold (f : K → B → B) (b : B) (s : GSet K) : B :=
   (enumerate code s.toList).foldr f b
+
+theorem set_entries_traversal (s : GSet K) : Traversal ((enumerate code s.toList).map code) := by
+  apply enumerate_traversal
+  rw [List.nodup_iff_pairwise_ne, List.pairwise_map]
+  have hd : s.toList.Nodup := FiniteSet.toList_nodup (m := s)
+  exact (List.nodup_iff_pairwise_ne.mp hd).imp fun h e => h (code_inj e)
+
+omit [Std.LawfulEqOrd K] in
+theorem setFold_eq_of_traversal (f : K → B → B) (b : B) (s : GSet K)
+    {xs : List K} (hp : s.toList.Perm xs) (ht : Traversal (xs.map code)) :
+    setFold f b s = xs.foldr f b := by
+  rw [setFold, enumerate_eq_of_traversal _ hp ht]
 
 theorem set_fold_ind (P : B → GSet K → Prop) (f : K → B → B) (b : B)
     (hemp : P b ∅) (hins : ∀ i (s : GSet K) r, i ∉ s → P r s → P (f i r) ({i} ∪ s))

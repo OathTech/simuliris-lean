@@ -25,6 +25,20 @@ private def actions : GSet (Tag × GMap Int AccessKind) :=
 #guard setFold (fun x xs => (x.1, positions x.2) :: xs) [] actions ==
     [(2, [-2, 3]), (5, [-2, 3, 1, 0]), (1, [-2, 3]), (1, [-2, 3, 1, 0]), (3, [-2, 3])]
 
+-- Nested map codes are injective, even for several actions on the same tag.
+theorem actionCode_injective :
+    Function.Injective (Stdpp.FoldCode.code (K := Tag × GMap Int AccessKind)) :=
+  Stdpp.FoldCode.code_inj
+
+open Stdpp.FoldCode in
+theorem endCallOrder (s : GSet (Tag × GMap Int AccessKind)) :
+    ∃ xs, s.toList.Perm xs ∧ Traversal (xs.map code) ∧
+      ∀ (f : Tag × GMap Int AccessKind → Option (Tree Item) → Option (Tree Item)) b,
+        setFold f b s = xs.foldr f b := by
+  have hp := (perm code s.toList).symm
+  have ht := set_entries_traversal s
+  exact ⟨_, hp, ht, fun f b => setFold_eq_of_traversal f b s hp ht⟩
+
 theorem rangeOutside (m : Permissions) (fn : Option LazyPermission → LazyPermission)
     (z : Int) (sz : Nat) :
     (memApplyRange'Defined fn (z, sz) m)[z + sz]? = m[z + sz]? := by
@@ -55,7 +69,13 @@ theorem emptyCopyWrite (blk : Block) (tg : Tag) (z : Int) (v : Value) :
   .more _ _ _ _ _ _ _ _ _ _ (.zeroCopy _ _ _ _ rfl)
     (.more _ _ _ _ _ _ _ _ _ _ (.zeroWrite _ _ _ _ rfl) .done)
 
+#print axioms Stdpp.FoldCode.fold_node
 #print axioms Stdpp.FoldCode.enumerate_eq_of_traversal
+#print axioms Stdpp.FoldCode.enumerate_traversal
+#print axioms map_entries_traversal
+#print axioms mapFold_eq_of_traversal
+#print axioms actionCode_injective
+#print axioms endCallOrder
 #print axioms map_fold_weak_ind
 #print axioms set_fold_ind
 #print axioms mem_apply_range'_spec

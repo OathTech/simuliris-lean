@@ -2357,9 +2357,20 @@ program and value arguments are available directly to clients.
   `countable.v`, `fin_maps.v:map_countable` and `list_misc.v` using
   Iris-Lean's matching `Pos.flatten`. `Traversal` records the order of
   consing entries in `gmap.v:261–277`, also used by `mapset.v:35–36`.
-  `enumerate_eq_of_traversal` proves that any permutation of these
-  entries gives that exact list after sorting by the codes. Thus the
-  right folds require no commutation premise. The test's two `#guard`
+  `fold_node` gives the recurrence for a right fold at any trie path,
+  including the reversal of the path before decoding the key.
+  The codes must be injective, as they are for every stdpp countable
+  type. The pair instance uses both projections of `prod_encode`. For
+  nested maps, equality of codes gives equal ordered entry lists, hence
+  pointwise equal lookups. `enumerate_traversal` proves existence by
+  inserting each fresh code into a traversal. `enumerate_eq_of_traversal`
+  proves uniqueness for any permutation of the entries. These give
+  `map_entries_traversal`, `set_entries_traversal`,
+  `mapFold_eq_of_traversal` and `setFold_eq_of_traversal` for
+  arbitrary accumulators. In particular,
+  `endCallOrder` checks the nested tag and location-map instance with a
+  fallible tree operation. No commutation premise is needed.
+  The test's two `#guard`
   checks compare evaluation with Rocq `Eval vm_compute` on
   `map_to_list` and `elements` for the indicated inputs. To compute
   through the opaque `access_kind_countable`, repeat that instance
@@ -2458,8 +2469,8 @@ program and value arguments are available directly to clients.
   with the existence and determination of the post item.
 * StepsWf lines 9–26. The general first-key laws in
   `Std/MapFirstKey` prove the insertion equation for every accumulator.
-  They use stability on ties in the code order and induction over the
-  enumeration, matching stdpp's first-key induction. The Lean tactic
+  They use the strict order of a trie traversal and induction over
+  the enumeration, matching stdpp's first-key induction. The Lean tactic
   `map_fold_weak_ind M as k v m hn firstKey ih in xs` abstracts the fold
   and map together after reverting the named variables (exception 2).
   The code uses the accumulator universe for the tactic's second fold.
