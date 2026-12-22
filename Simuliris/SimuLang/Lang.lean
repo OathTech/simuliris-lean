@@ -950,7 +950,7 @@ theorem lookup_freeMem_3 (l l' : Loc) (n : Nat) (σ : Heap) (hb : l.block = l'.b
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.lookup_free_mem_4]
 theorem lookup_freeMem_4 (l l' : Loc) (n : Nat) (σ : Heap) (hb : l.block = l'.block)
-    (hi : l.idx + n ≤ l'.idx) : (freeMem l n σ)[l']? = σ[l']? := by
+    (hi : l'.idx ≥ l.idx + n) : (freeMem l n σ)[l']? = σ[l']? := by
   induction n generalizing l with
   | zero => rfl
   | succ n ih =>
@@ -975,7 +975,7 @@ theorem lookup_freeMem_some (l l' : Loc) (n : Nat) (σ : Heap) (v : LockState ×
     simp [hb]
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.delete_free_mem]
-theorem delete_freeMem (σ : Heap) (l : Loc) (n : Nat) (o : Int) (ho : 0 < o) :
+theorem delete_freeMem (σ : Heap) (l : Loc) (n : Nat) (o : Int) (ho : o > 0) :
     (freeMem (l +ₗ o) n σ).erase l = freeMem (l +ₗ o) n (σ.erase l) := by
   induction n generalizing o with
   | zero => rfl

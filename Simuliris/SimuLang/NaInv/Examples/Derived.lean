@@ -302,7 +302,7 @@ theorem source_store_na (l : Loc) (v v' : Val) (_P : IProp GF) (π : ThreadId) :
   rfl
 
 @[rocq_alias simuliris.simulang.na_inv.examples.derived.source_alloc]
-theorem source_alloc (v : Val) (n : Int) (π : ThreadId) (hn : 0 < n) :
+theorem source_alloc (v : Val) (n : Int) (π : ThreadId) (hn : n > 0) :
     ⊢ [{{ True }}] (.allocN sl(#n) (.val v)) @ π
       [{{ fun u => iprop(∃ l : Loc, ⌜u = sl(#l)⌝ ∗ l ↦s∗ List.replicate n.toNat v ∗
         † l …s n.toNat) }}]s := by
@@ -369,7 +369,7 @@ theorem target_store_na (l : Loc) (v v' : Val) (_P : IProp GF) :
   rfl
 
 @[rocq_alias simuliris.simulang.na_inv.examples.derived.target_alloc]
-theorem target_alloc (v : Val) (n : Int) (hn : 0 < n) :
+theorem target_alloc (v : Val) (n : Int) (hn : n > 0) :
     ⊢ [{{ True }}] (.allocN sl(#n) (.val v))
       [{{ fun u => iprop(∃ l : Loc, ⌜u = sl(#l)⌝ ∗ l ↦t∗ List.replicate n.toNat v ∗
         † l …t n.toNat) }}]t := by
