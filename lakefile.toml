@@ -1,5 +1,5 @@
 name = "simuliris"
-version = "0.0.1"
+version = "0.0.2"
 description = "Simuliris in Lean, a separation logic for verifying concurrent program optimizations"
 keywords = ["software-verification", "separation-logic", "concurrency"]
 license = "BSD-3-Clause"

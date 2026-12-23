@@ -73,6 +73,9 @@ uses the result to replace just the second of two reads under a fork.
 
 ## Using the library
 
+If you use 0.0.1, see the [0.0.2 release notes](releases/v0.0.2.md) for
+breaking changes and upgrade instructions.
+
 Add this dependency to the `lakefile.toml` of a Lean 4.36.0 project.
 
 ```toml
