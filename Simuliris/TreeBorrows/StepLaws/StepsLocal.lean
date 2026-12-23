@@ -990,8 +990,6 @@ theorem sim_free_local (l₀ : Loc) (t : Tag) (sz : Nat) (vₜ vₛ : Value)
   icases Hbor with ⟨⟨Hc, Hta, Ht, Hs⟩, Htaint, Hpub, #Hrel, %hc, %htag, -, -⟩
   dsimp only [tagToken, arrayTagTarget, arrayTagSource, arrayTag, tkToFrac]
   ihave %htk := tkmap_lookup $$ Hta Htag
-  ihave %hhₜ := ghost_map_lookup $$ Ht Hpt
-  ihave %hhₛ := ghost_map_lookup $$ Hs Hps
   imod ghost_map_delete $$ Ht Hpt with Ht
   imod ghost_map_delete $$ Hs Hps with Hs
   rw [partialMap_delete, partialMap_delete]

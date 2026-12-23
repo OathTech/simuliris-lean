@@ -93,10 +93,6 @@ theorem target_copy_protected (vₜ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t :
       (asymmetric_read_prot_pre_from_bor_state_own _ _ _ _ _ _ _ hwt htr hl hrange) ha'
   unfold borInterpInner borAuth
   icases Hbor with ⟨⟨Hc, Hta, Ht, Hs⟩, Htaint, Hpub, #Hrel, %hc, %htag, -, -⟩
-  dsimp only [tagToken, arrayTagTarget, arrayTag, callSetToken, callSetIs]
-  ihave %hkind := tkmap_lookup $$ Hta Htk
-  ihave %hh := ghost_map_lookup $$ Ht Hp
-  ihave %hcall := ghost_map_lookup $$ Hc Hcall
   imodintro
   isplitr
   · exact pure_intro rfl
@@ -193,10 +189,6 @@ theorem source_copy_protected (vₛ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t :
       (asymmetric_read_prot_pre_from_bor_state_own _ _ _ _ _ _ _ hws htr hl hrange) ha'
   unfold borInterpInner borAuth
   icases Hbor with ⟨⟨Hc, Hta, Ht, Hs⟩, Htaint, Hpub, #Hrel, %hc, %htag, -, -⟩
-  dsimp only [tagToken, arrayTagSource, arrayTag, callSetToken, callSetIs]
-  ihave %hkind := tkmap_lookup $$ Hta Htk
-  ihave %hh := ghost_map_lookup $$ Hs Hp
-  ihave %hcall := ghost_map_lookup $$ Hc Hcall
   imodintro
   isplitr [Hp Htk Hcall Hsim]
   rotate_left

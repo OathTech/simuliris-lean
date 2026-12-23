@@ -788,8 +788,6 @@ theorem sim_retag_public (sz : Nat) (lₜ lₛ : Loc) (ot os : Tag) (c : CallId)
   ihave %hp := borInterp_get_pure $$ Hbor
   obtain ⟨htrees, hsnp, hsnc, hscs, hws, hwt, _⟩ := hp
   obtain ⟨midₜ, tsₜ, hs, ht, he⟩ := retag_pair lₛ hws hwt hscs hsnp hsnc htrees hin ho hx ha hr
-  obtain ⟨vₛ, hrs⟩ := hs.readMem_exists
-  obtain ⟨vₜ, hrt⟩ := ht.readMem_exists
   unfold borInterp borInterpInner borAuth
   icases Hbor with ⟨%Mc, %Mt, %Mₜ, %Mₛ, ⟨Hc, Hta, Ht, Hs⟩, Htaint, Hpub, #Hrel, %hc, %htag, -, -⟩
   dsimp only [tagToken]
@@ -801,7 +799,6 @@ theorem sim_retag_public (sz : Nat) (lₜ lₛ : Loc) (ot os : Tag) (c : CallId)
     dsimp only [scRel, tagToken]
     iframe Htk
     isplit <;> exact pure_intro rfl
-  ihave Hval := retag_values ht hws hc htag hpub hrt hrs $$ Hrel
   imodintro
   isplitr
   · exact pure_intro ⟨_, _, _, ht.base Pₜ⟩

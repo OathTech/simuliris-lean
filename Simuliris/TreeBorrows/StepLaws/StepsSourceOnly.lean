@@ -94,9 +94,6 @@ theorem source_copy_any (vₛ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t : Tag)
       (source_only_read_pre_from_bor_state_own _ _ _ _ _ _ _ hws htr hl hrange) ha'
   unfold borInterpInner borAuth
   icases Hbor with ⟨⟨Hc, Hta, Ht, Hs⟩, Htaint, Hpub, #Hrel, %hc, %htag, -, -⟩
-  dsimp only [tagToken, arrayTagSource, arrayTag]
-  ihave %hkind := tkmap_lookup $$ Hta Htk
-  ihave %hh := ghost_map_lookup $$ Hs Hp
   imodintro
   isplitr [Hp Htk Hsim]
   rotate_left

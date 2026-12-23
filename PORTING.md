@@ -3441,9 +3441,10 @@ program and value arguments are available directly to clients.
   `retag_values` traces the read back to a virtual parent access.
   It opens the state relation at the offset being read, identifies
   the source scalar by the two lookups in the public case and
-  excludes a private location with that public tag. The public rule
-  still proves this even though its continuation only needs the new
-  pointers. At 249–252, 543–546 and 733–735, `retag_empty_dom`
+  excludes a private location with that public tag. Default and
+  function-entry retags pass those values to their continuations.
+  The public rule needs only the new pointers and skips the heap
+  reads. At 249–252, 543–546 and 733–735, `retag_empty_dom`
   uses both heaplet domain inclusions to contradict freshness.
 * Match the actual target step by inversion. Preserve disabled tags
   through creation then access. Preserve protection and old controls

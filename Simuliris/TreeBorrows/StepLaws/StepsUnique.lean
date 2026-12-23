@@ -109,10 +109,6 @@ theorem sim_copy (vₜ vₛ vrdₜ vrdₛ : Value) (sz : Nat) (lhl lrd : Loc) (t
     exact pure_intro (fun i hi => (ho.2.2 i hi).2)
   unfold borInterpInner borAuth
   icases Hbor with ⟨⟨Hc, Hta, Ht, Hs⟩, Htaint, Hpub, #Hrel, %hc, %htag, -, -⟩
-  dsimp only [tagToken, arrayTagTarget, arrayTagSource, arrayTag]
-  ihave %hkind := tkmap_lookup $$ Hta Htk
-  ihave %hht := ghost_map_lookup $$ Ht Hpt
-  ihave %hhs := ghost_map_lookup $$ Hs Hps
   isplitr [Hsim Hpt Hps Htk]
   · iexists Mc, Mt, Mₜ, Mₛ
     iframe Hc Hta Ht Hs
@@ -183,7 +179,6 @@ theorem sim_into_read_for_simulation (vrₜ vrₛ vrdₜ vrdₛ : Value) (lrd : 
     ⊢ valueRel vrdₜ vrdₛ -∗ ⌜vrₛ = vrdₛ ∧ vrₜ = vrdₜ⌝ -∗ willReadInSimulation vrdₛ vrₜ lrd t := by
   intro sz
   iintro Hv %he
-  ihave %hlen := valueRel_length $$ Hv
   obtain ⟨rfl, rfl⟩ := he
   unfold willReadInSimulation
   iexact Hv
@@ -194,7 +189,6 @@ theorem sim_read_result_value_rel (vrₜ vrₛ vrdₜ vrdₛ : Value) :
     ⊢ valueRel vrdₜ vrdₛ -∗ ⌜vrₛ = vrdₛ ∧ vrₜ = vrdₜ⌝ -∗ valueRel vrₜ vrₛ := by
   intro sz
   iintro Hv %he
-  ihave %hlen := valueRel_length $$ Hv
   obtain ⟨rfl, rfl⟩ := he
   iexact Hv
 

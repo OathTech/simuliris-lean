@@ -53,7 +53,6 @@ theorem target_copy_zero (l : Loc) (t : Tag) (Ψ : Expr → IProp GF) :
   iapply targetRed_lift_base_step (Λ := borLang)
   dsimp only [stateInterp, sborGS_simulirisGS]
   iintro %Pₜ %σₜ %Pₛ %σₛ %pool ⟨HPt, HPs, Hbor⟩
-  ihave %hw := borInterp_get_stateWf $$ Hbor
   imodintro
   obtain ⟨b, z⟩ := l
   isplitr
@@ -95,7 +94,6 @@ theorem target_write_zero (l : Loc) (t : Tag) (Ψ : Expr → IProp GF) :
   iapply targetRed_lift_base_step (Λ := borLang)
   dsimp only [stateInterp, sborGS_simulirisGS]
   iintro %Pₜ %σₜ %Pₛ %σₛ %pool ⟨HPt, HPs, Hbor⟩
-  ihave %hw := borInterp_get_stateWf $$ Hbor
   imodintro
   obtain ⟨b, z⟩ := l
   isplitr

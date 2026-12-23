@@ -425,8 +425,6 @@ theorem hoist_load_sim : ⊢ log_rel hoist_load_t hoist_load_s := by
     subst l
     exact safe_reach_refl _ _ _ _ (post_in_ectx_intro _ _ _ ⟨rfl, n, v, hv⟩)
   iintro %q %vt %vs Ht Hs #Hv Hc
-  ihave %hne₁ := heapPointsto_ne (sheapG_heapSource GF) lrs lₛ q _ _ $$ Hlrs Hs
-  ihave %hne₂ := heapPointsto_ne (sheapG_heapSource GF) lis lₛ q _ _ $$ Hlis Hs
   target_load
   sim_pures
   sim_bind (.while_ _ _) (.while_ _ _)

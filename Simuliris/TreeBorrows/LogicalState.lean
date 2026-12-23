@@ -1809,10 +1809,7 @@ theorem rrel_place (l : Loc) (tg : Tag) (T : Nat) :
 @[rocq_alias simuliris.tree_borrows.logical_state.value_rel_app]
 theorem valueRel_app (vₜ₁ vₛ₁ vₜ₂ vₛ₂ : Value) :
     ⊢ valueRel vₜ₁ vₛ₁ -∗ valueRel vₜ₂ vₛ₂ -∗ valueRel (vₜ₁ ++ vₜ₂) (vₛ₁ ++ vₛ₂) := by
-  iintro Hv₁ Hv₂
-  ihave %hlen := valueRel_length $$ Hv₁
-  unfold valueRel
-  iapply bigSepL2_app_wand $$ Hv₁ Hv₂
+  exact entails_wand (bigSepL2_app_wand (Φ := fun _ x y => scRel (GF := GF) x y))
 
 @[rocq_alias simuliris.tree_borrows.logical_state.will_read_in_simulation]
 def willReadInSimulation (vsrc vtgt : Value) (_lrd : Loc) (_t : Tag) : IProp GF :=

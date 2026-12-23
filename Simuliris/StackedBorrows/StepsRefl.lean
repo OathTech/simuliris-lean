@@ -1269,14 +1269,12 @@ theorem borInterp_end_call (c : CallId) (σₜ σₛ : State) (hin : c ∈ σₛ
   unfold borInterp borAuth
   iintro ⟨%Mc, %Mt, %Mₜ, %Mₛ, ⟨Hc, Hta, Ht, Hs⟩, Htaint, Hpub, #Hrel, %hc, %htag, %hws, %hwt⟩ Hcall
   have hlt := hws.cidAgree c hin
-  ihave %hscs := stateRel_calls_eq $$ Hrel
   ihave %hsnc := stateRel_snc_eq $$ Hrel
   icases pubCid_endCall σₛ σₜ c hin hlt (hsnc ▸ hlt) $$ Hcall Hpub with ⟨Hcall, Hpub⟩
   dsimp only [callSetToken, callSetIs]
   ihave %hlook := ghost_map_lookup $$ Hc Hcall
   imod ghost_map_delete $$ Hc Hcall with Hc
   imodintro
-  ihave %hcs := stateRel_calls_eq $$ Hrel
   isplitr
   · have ht := (hc _ _ hlook).1
     exact pure_intro ht

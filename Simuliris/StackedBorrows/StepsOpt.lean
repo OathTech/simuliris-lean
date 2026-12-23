@@ -143,9 +143,7 @@ theorem borInterp_retag_default (σₜ σₛ : State) (c : CallId) (l : Loc) (ot
       exact (List.getElem?_eq_some_iff.mp hit).choose
     have hsome : σₜ.shp[l +ₗ i]?.isSome := by rw [hst _ hi, hit]; rfl
     ihave Hpl := stateRel_pub_if_not_priv scRel Mt Mₜ Mc σₜ σₛ (l +ₗ i) $$ %hsome Hrel []
-    · ihave %hcall := stateRel_calls_eq $$ Hrel
-      ihave %hstack := stateRel_stacks_eq $$ Hrel
-      ipureintro
+    · ipureintro
       intro t hp
       exact privLoc_UB_retag_access_eq σₛ σₜ _ _ _ _ mutab T .default _ _ _ _ _ _ hf
         (by decide) hret i t hi hp ⟨htag', htd, hsd⟩ hc hwt hpublic
@@ -498,9 +496,7 @@ theorem borInterp_retag_fnentry (σₜ σₛ : State) (l : Loc) (ot : Tag) (c : 
       exact (List.getElem?_eq_some_iff.mp hit).choose
     have hsome : σₜ.shp[l +ₗ i]?.isSome := by rw [hst _ hi, hit]; rfl
     ihave Hpl := stateRel_pub_if_not_priv scRel Mt Mₜ Mc σₜ σₛ (l +ₗ i) $$ %hsome Hrel []
-    · ihave %hcall := stateRel_calls_eq $$ Hrel
-      ihave %hstack := stateRel_stacks_eq $$ Hrel
-      ipureintro
+    · ipureintro
       intro t hp
       exact privLoc_UB_retag_access_eq σₛ σₜ _ _ _ _ mutab T .fnEntry _ _ _ _ _ _ hf
         (by decide) hret i t hi hp ⟨htag', htd, hsd⟩ hc hwt hpublic
@@ -994,7 +990,6 @@ theorem sim_write_unique_unprotected (π : ThreadId) (l : Loc) (t : PtrId) (T : 
   iapply sim_lift_base_step_both (Λ := borLang)
   dsimp only [stateInterp, sborGS_simulirisGS]
   iintro %Pₜ %Pₛ %σₜ %σₛ %pool %K ⟨⟨HPt, HPs, Hbor⟩, %hsafe⟩
-  ihave %hct := borInterp_readN_target $$ Hbor Ht Htag
   ihave %hcs := borInterp_readN_source $$ Hbor Hs Htag
   imodintro
   obtain ⟨hpool, hsafe⟩ := hsafe
@@ -1185,7 +1180,6 @@ theorem target_write_local (vₜ vₜ' : Value) (T : Ty) (l : Loc) (t : PtrId)
     Hbor Ht Htag %(hlen'.trans hlen.symm) with ⟨Hbor, Ht, Htag⟩
   imodintro
   rw [hlen] at hd ho
-  ihave %hw := borInterp_get_stateWf $$ Hbor
   have heq : memoryWritten σₜ.sst σₜ.scs l (.tagged t) (tsize T) = some σₜ.sst := by
     apply memoryWritten_access1
     intro i hi
@@ -1230,7 +1224,6 @@ theorem source_write_local (vₛ vₛ' : Value) (T : Ty) (l : Loc) (t : PtrId)
     Hbor Hs Htag %(hlen'.trans hlen.symm) with ⟨Hbor, Hs, Htag⟩
   imodintro
   rw [hlen] at hd ho
-  ihave %hw := borInterp_get_stateWf $$ Hbor
   have heq : memoryWritten σₛ.sst σₛ.scs l (.tagged t) (tsize T) = some σₛ.sst := by
     apply memoryWritten_access1
     intro i hi
@@ -1270,7 +1263,6 @@ theorem target_write_protected (vₜ vₜ' : Value) (T : Ty) (l : Loc) (t : PtrI
     Hbor Ht Htag Hc %(hlen'.trans hlen.symm) with ⟨Hbor, Ht, Hc, Htag⟩
   imodintro
   rw [hlen] at hd ho
-  ihave %hw := borInterp_get_stateWf $$ Hbor
   have heq : memoryWritten σₜ.sst σₜ.scs l (.tagged t) (tsize T) = some σₜ.sst := by
     apply memoryWritten_access1
     intro i hi
@@ -1317,7 +1309,6 @@ theorem source_write_protected (vₛ vₛ' : Value) (T : Ty) (l : Loc) (t : PtrI
     Hbor Hs Htag Hc %(hlen'.trans hlen.symm) with ⟨Hbor, Hs, Hc, Htag⟩
   imodintro
   rw [hlen] at hd ho
-  ihave %hw := borInterp_get_stateWf $$ Hbor
   have heq : memoryWritten σₛ.sst σₛ.scs l (.tagged t) (tsize T) = some σₛ.sst := by
     apply memoryWritten_access1
     intro i hi

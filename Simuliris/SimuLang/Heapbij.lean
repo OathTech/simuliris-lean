@@ -276,7 +276,6 @@ theorem allocRel_write (bₜ bₛ : Block) (σₛ σₜ : State) (o : Int) (v : 
   subst q
   icases Hl with ⟨Hlₜ, Hlₛ⟩
   ihave %hlₛ := heap_read_st_1 gs.sheapG_heapSource $$ Hσₛ Hlₛ
-  ihave %hlₜ := heap_read_st_1 gs.sheapG_heapTarget $$ Hσₜ Hlₜ
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj (hlₛ.symm.trans hl))
   imod heap_write gs.sheapG_heapSource _ _ s vₛ' _ st' $$ Hσₛ Hlₛ with ⟨Hσₛ, Hlₛ⟩
   imod heap_write gs.sheapG_heapTarget _ _ t vₜ' _ st' $$ Hσₜ Hlₜ with ⟨Hσₜ, Hlₜ⟩
