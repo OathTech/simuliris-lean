@@ -9,6 +9,31 @@ open scoped Simuliris.Test
 
 variable (P : Prog) (σ : State) (r r' : Result) (v : Value) (l : Loc) (t : Tag) (T : Nat)
 
+-- Solving the first goal needs evidence for the left operand. Leave its sibling alone.
+example (a : Expr) (R : Prop) (hr : R) (ha : Simuliris.toVal (Λ := borLang) a = some r) :
+    SubRedexesAreValues (Λ := borLang) (.write a (ofResult r')) ∧ R := by
+  constructor
+  fail_if_success (clear ha; solve_sub_redexes_are_values)
+  solve_sub_redexes_are_values
+  exact hr
+
+example (a : Expr) (ha : toResult a = some r) :
+    SubRedexesAreValues (Λ := borLang) (.write a (ofResult r')) := by
+  solve_sub_redexes_are_values
+
+-- A fact about a different expression may not be used to choose the missing operand.
+open Lean Meta Elab Tactic Qq in
+example (a : TreeBorrows.Expr) (r : Result) (ha : toResult a = some r) : toResult a = some r := by
+  run_tac withMainContext do
+    let e ← mkFreshExprMVarQ q(TreeBorrows.Expr)
+    let redex := q(TreeBorrows.Expr.write $e (.val []))
+    let expected := q(SubRedexesAreValues (Λ := borLang) $redex)
+    let g ← mkFreshExprSyntheticOpaqueMVar expected
+    let gs ← observing? (withoutRecover <| Tactic.run g.mvarId! solveSubRedexesAreValues)
+    if gs.isSome then
+      throwError "inferred a missing operand as {← instantiateMVars e}"
+  exact ha
+
 example (R : Prop) (h : R) :
     SafeImplies (Λ := borLang) False P (.case_ (.place l t T) []) σ ∧ R := by
   constructor

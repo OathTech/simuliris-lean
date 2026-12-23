@@ -157,38 +157,32 @@ theorem to_val_of_result (r : Result) :
     Simuliris.toVal (Λ := borLang) (ofResult r) = some r := by
   simp only [Simuliris.toVal, toClass, to_of_result]
 
+/-- The root is the only possible non-value redex if all strict operands are values. -/
+theorem subRedexes_of_strictOperands {e : Expr}
+    (h : StrictOperands (fun a => (Simuliris.toVal (Λ := borLang) a).isSome) e) :
+    SubRedexesAreValues (Λ := borLang) e := by
+  refine subRedexes_of_fillItem (Simuliris.toVal (Λ := borLang)) fillItem ?_ ?_
+  · intro k x hx
+    rw [language_to_val_eq] at hx ⊢
+    exact fillItem_no_result k x hx
+  · rintro k x rfl
+    exact h.fillItem k x
+
 @[rocq_alias simuliris.stacked_borrows.class_instances.solve_sub_redexes_are_values]
 meta def solveSubRedexesAreValues : Lean.Elab.Tactic.TacticM Unit := do
-  Lean.Elab.Tactic.evalTactic (← `(tactic| (
-    intro K e' he hv
-    change Ectx at K
-    change _ = fill K e' at he
-    cases K with
-    | nil => rfl
-    | cons ki K =>
-      exfalso
-      induction K generalizing ki e' with
-      | nil =>
-        cases ki <;> simp only [fill, List.foldl_cons, List.foldl_nil,
-          flip, fillItem] at he <;> injection he <;> subst_vars <;>
-          first | rw [to_val_of_result] at hv; contradiction | contradiction
-      | cons ki' K ih =>
-        refine ih (fillItem ki e') ?_ ki' he
-        rw [language_to_val_eq]
-        exact fillItem_no_result _ _ (by rw [← language_to_val_eq]; exact hv))))
+  let reduce ← `(tactic| (
+    apply subRedexes_of_strictOperands
+    simp only [StrictOperands, to_val_of_result, Option.isSome_some, true_and, and_true]))
+  SimTactic.solveStrictOperands reduce (← `(language_to_val_eq))
 
 scoped elab (priority := high) "solve_sub_redexes_are_values" : tactic => solveSubRedexesAreValues
 
 @[rocq_alias simuliris.stacked_borrows.class_instances.prove_safe_implies]
 meta def proveSafeImplies : Lean.Elab.Tactic.TacticM Unit := Lean.Elab.Tactic.focus do
   Lean.Elab.Tactic.evalTactic (← `(tactic| (
-    constructor
-    intro hs
-    obtain hv | ⟨e', σ', efs, h⟩ := hs _ _ _ (.refl ..) _ 0 rfl
-    · rw [language_to_val_eq] at hv
-      contradiction
-    have hh := prim_base_step _ _ _ _ _ _ h (by solve_sub_redexes_are_values)
-    clear h hs
+    refine SafeImplies.of_base_step (by rw [language_to_val_eq]; rfl)
+      (by solve_sub_redexes_are_values) ?_
+    intro e' σ' efs hh
     inv_base_step
     all_goals try solve_by_elim (maxDepth := 10)
       [Exists.intro, And.intro, Or.inl, Or.inr, of_result_value, of_result_place])))

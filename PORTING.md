@@ -386,6 +386,11 @@ then `Check @Satisfiable.` and `Check @isat.` to expose
   retains composition with the empty context. No unit law for context
   composition is required. Compare `simulation/lifting.v:26–35` with the
   decomposition using `fill_reducible_prim_step` in the language tests.
+  For list contexts, `subRedexes_of_fillItem` reduces the proof of
+  `SubRedexesAreValues` to immediate holes. SimuLang and both borrow
+  models describe the operands evaluated before the head step with
+  `StrictOperands`. Each language proves that every `fillItem` hole is
+  such an operand. The same fact handles base steps and safety proofs.
 * Lines 500–835 keep the pool split into prefix, scheduled thread and
   suffix. Children go last. `pool_step_iff` proves the indexed update
   characterization in both directions. The context lifting proof
@@ -710,8 +715,11 @@ program and value arguments are available directly to clients.
 * Lines 7–129 use separate `PureStep` and `PureBaseStep` records.
   Pure execution permits zero steps. `pure_exec_ctx` remains an explicit
   theorem. `SafeImplies` extracts a pure fact after passing from pool
-  safety through the filled expression to the hole. `safe_reach_pure`
-  inducts on the execution from its first step.
+  safety through the filled expression to the hole.
+  `SafeImplies.of_base_step` shares the singleton-pool argument of the
+  three safety tactics. Each tactic still inverts its own language's
+  base step. `safe_reach_pure` inducts on the execution from its first
+  step.
   In lines 110–116 Rocq infers `Q : Type` in `@pool_safe_implies_app`.
   The opaque Lean declaration accepts a continuation returning either
   a proposition or data via `Q : Sort _`. This accounts for Rocq
@@ -1047,8 +1055,10 @@ program and value arguments are available directly to clients.
 * Lines 6–58 prove the two value tests agree by case analysis on
   `toVal` and `toClass`. For the safety instances, specialize to the
   initial singleton pool and thread zero, exclude values, then apply
-  `prim_base_step`. The side proof inducts on the remaining context
-  with an arbitrary first item and uses `fillItem_val_none`.
+  `prim_base_step`. The [context induction](#simulationlanguagev)
+  uses `fillItem_val_none`. The operand checks take evidence from
+  either value classifier. They run in a fresh metavariable scope
+  so evidence about one expression cannot choose another.
 * Lines 60–201 split on the operator evaluation branches. Both quotient
   and remainder require a nonzero second integer. Lean calls the strict
   less-than instance `safe_implies_lt`. Its Rocq alias retains
@@ -2227,9 +2237,9 @@ program and value arguments are available directly to clients.
   exception as SimuLang's operators (exception 2). Both are tested.
   Equality has no pure rule and `pure_while` requires explicit use.
   The safety tactic uses the reflexive pool trace, context induction
-  and `prim_base_step` before inversion. In a singleton context it
-  rewrites with `to_val_of_result`. For longer contexts it uses
-  `language_to_val_eq` and `fillItem_no_result`. All three low-priority
+  and `prim_base_step` before inversion. It uses `to_val_of_result`
+  for a symbolic operand and `language_to_val_eq` and
+  `fillItem_no_result` in the context induction. All three low-priority
   weakenings use `safe_implies_weaken`. As at steps_opt line 205,
   `retagInThread` obtains the strong conjunction via instance search
   and `pool_safe_implies` under a context.
@@ -3161,9 +3171,10 @@ program and value arguments are available directly to clients.
   `protected_unique_exclusion` shares the two exclusion proofs
   with the disjunction of activation and a write.
 * Lines 1441–1870 use the split lookup for the protected access.
-  In the child case both binds are inverted. An active permission
-  survives the validation check by `if_both_sides_same`. In the other
-  direction a validated Cell must already have been Cell.
+  In the child case, `applyAccessPerm_eq_some_iff` gives the inner
+  transition directly. This removes the conditional simplification by
+  `if_both_sides_same` at line 1508. `applyAccessPerm_cell_iff` shows
+  that a validated Cell must already have been Cell.
   The two chains of helper lemmas lift well-formedness and control
   over offsets, tag lists and blocks. The proof before call
   removal uses both chains, `big_ext` and
@@ -3805,7 +3816,9 @@ program and value arguments are available directly to clients.
   chooses one length before quantifying over well-formed states.
 * read_reorder.v:6–113. Invert lets using the value test,
   `prim_base_step` with context induction or `prim_step_inv` with
-  a last-frame decomposition. The copy inversion excludes the
+  a last-frame decomposition. The two Rocq tactics named
+  `solve_sub_redexes_are_values` in Tree Borrows map to one Lean
+  implementation. The copy inversion excludes the
   commented-out failed read. Exchange distinct value substitutions
   by structural induction, with a list induction for cases.
 * Lines 115–232. Invert four steps with both possible sizes of

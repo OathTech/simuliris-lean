@@ -118,9 +118,10 @@ with two orders and two heaps. These witnesses are optional and stay
 outside the library.
 
 The report pairs 5,295 declarations across 171 modules. It matched
-all 117 selected program bodies and all 8,917 upstream lemma references
-in proofs. [The report](README.md#additional-lemma-references) explains
-the 73 additional Lean references. Read the
+all 117 selected program bodies and 8,916 of 8,917 upstream lemma
+references in proofs. [The report](README.md#proof-references) explains
+the omitted conditional rewrite and the 73 additional Lean references.
+Read the
 [porting guide](../PORTING.md#reading-rocq-names) for private imports
 and the [safety instances](../PORTING.md#simulangclass_instancesv)
 for the explicit order hypothesis needed outside proof mode.

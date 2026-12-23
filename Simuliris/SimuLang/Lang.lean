@@ -1245,10 +1245,24 @@ theorem val_base_stuck (P : Prog) (e₁ σ₁ e₂ σ₂ efs) (hs : BaseStep P e
     toVal e₁ = none := by
   cases hs <;> rfl
 
+/-- The operands evaluated by an immediate context must satisfy `P`. -/
+def StrictOperands (P : Expr → Prop) : Expr → Prop
+  | .call a b | .binOp _ a b | .pair a b | .allocN a b | .freeN a b | .store _ a b => P a ∧ P b
+  | .let_ _ a _ | .unOp _ a | .ite a .. | .fst a | .snd a | .injL a | .injR a
+  | .match_ a .. | .load _ a => P a
+  | _ => True
+
+theorem StrictOperands.fillItem {P : Expr → Prop} (ki : EctxItem) (e : Expr)
+    (h : StrictOperands P (fillItem ki e)) : P e := by
+  cases ki <;> first | exact h | exact h.1 | exact h.2
+
 @[rocq_alias simuliris.simulang.lang.simp_lang.base_ctx_step_val]
 theorem base_ctx_step_val (P : Prog) (Ki : EctxItem) (e σ₁ e₂ σ₂ efs)
     (hs : BaseStep P (fillItem Ki e) σ₁ e₂ σ₂ efs) : (toVal e).isSome := by
-  cases Ki <;> cases hs <;> rfl
+  suffices h : StrictOperands (fun a => (toVal a).isSome) (fillItem Ki e) from
+    h.fillItem Ki e
+  generalize fillItem Ki e = redex at hs ⊢
+  cases hs <;> first | exact ⟨rfl, rfl⟩ | rfl | exact True.intro
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.base_step_fill_val]
 theorem base_step_fill_val (P : Prog) (Ki : EctxItem) (K : Ectx) (e σ₁ e₂ σ₂ efs)

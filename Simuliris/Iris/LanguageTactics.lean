@@ -63,6 +63,29 @@ def evalReshape (term item : Q(Type))
     withoutRecover <| evalTactic tac
   unless result.isSome do throwError "reshape_expr: no decomposition succeeded"
 
+/-- Focus on one redex. Its operands may be concrete, or the caller may
+know a value through either the language interface or its native classifier. -/
+def solveStrictOperands (reduce : TSyntax `tactic) (valueEq : Term) : TacticM Unit := withMainContext do
+  let operand ← `(tactic| first
+    | rfl
+    | assumption
+    | exact Option.isSome_of_eq_some (by assumption)
+    | exact Option.isSome_iff_ne_none.mpr (by assumption))
+  let solve ← `(tactic| (
+    $reduce:tactic
+    all_goals (try apply And.intro) <;> first
+      | $operand:tactic
+      | rw [($valueEq)]; $operand:tactic))
+  -- Evidence about another expression must never fill a caller's hole.
+  let main ← getMainGoal
+  let proof ← withNewMCtxDepth do
+    let g ← mkFreshExprSyntheticOpaqueMVar (← main.getType)
+    let goals ← run g.mvarId! (withoutRecover (evalTactic solve))
+    unless goals.isEmpty do throwError "could not establish all strict operands are values"
+    instantiateMVars g
+  main.assign proof
+  replaceMainGoal []
+
 /-- Simplify each branch, then invert the next known redex. An opaque
 step or an unrelated hypothesis is left for the client. -/
 partial def invertSteps

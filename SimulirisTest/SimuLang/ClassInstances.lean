@@ -7,6 +7,18 @@ namespace Simuliris.SimuLang.Test
 open SimpLang
 open scoped Simuliris.Test
 
+-- Solving the first goal needs evidence for the left operand. Leave its sibling alone.
+example (a : Expr) (v : Val) (R : Prop) (hr : R) (ha : Simuliris.toVal (Λ := simpLang) a = some v) :
+    SubRedexesAreValues (Λ := simpLang) (.pair a (.val v)) ∧ R := by
+  constructor
+  fail_if_success (clear ha; solve_sub_redexes_are_values)
+  solve_sub_redexes_are_values
+  exact hr
+
+example (a : Expr) (v : Val) (ha : SimpLang.toVal a = some v) :
+    SubRedexesAreValues (Λ := simpLang) (.pair a (.val v)) := by
+  solve_sub_redexes_are_values
+
 -- An unrelated concrete order must not be inferred for a caller's hole.
 open Lean Meta Elab Tactic Qq in
 example (h : Order.sc ≠ Order.na2) : Order.sc ≠ Order.na2 := by

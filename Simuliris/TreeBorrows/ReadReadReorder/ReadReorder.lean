@@ -39,29 +39,9 @@ def target (x₁ x₂ : Ident) (l₁ : Loc) (tg₁ : Tag) (sz₁ : Nat)
   .let_ (.named x₂) (.copy (.place l₂ tg₂ sz₂))
     (.let_ (.named x₁) (.copy (.place l₁ tg₁ sz₁)) rest)
 
--- The source repeats the context induction from class_instances.v verbatim.
-@[rocq_alias simuliris.tree_borrows.read_read_reorder.read_reorder.solve_sub_redexes_are_values]
-meta def solveSubRedexesAreValues : Lean.Elab.Tactic.TacticM Unit := do
-  Lean.Elab.Tactic.evalTactic (← `(tactic| (
-    intro K e' he hv
-    change Ectx at K
-    change _ = fill K e' at he
-    cases K with
-    | nil => rfl
-    | cons ki K =>
-      exfalso
-      induction K generalizing ki e' with
-      | nil =>
-        rw [language_to_val_eq] at hv
-        cases ki <;> simp only [fill, List.foldl_cons, List.foldl_nil,
-          flip, fillItem] at he <;> injection he <;> subst_vars <;>
-          first | rw [to_of_result] at hv; contradiction | contradiction | grind only
-      | cons ki' K ih =>
-        refine ih (fillItem ki e') ?_ ki' he
-        rw [language_to_val_eq]
-        exact fillItem_no_result _ _ (by rw [← language_to_val_eq]; exact hv))))
-
-scoped elab (priority := high + 1) "solve_sub_redexes_are_values" : tactic => solveSubRedexesAreValues
+-- Both upstream tactics check exactly the same immediate operands.
+attribute [rocq_alias simuliris.tree_borrows.read_read_reorder.read_reorder.solve_sub_redexes_are_values]
+  Simuliris.TreeBorrows.solveSubRedexesAreValues
 
 @[rocq_alias simuliris.tree_borrows.read_read_reorder.read_reorder.list_destruct_snoc]
 theorem list_destruct_snoc {A : Type _} (l : List A) :
@@ -80,7 +60,6 @@ theorem prim_step_let_inv (x : Binder) (e es e' : Expr) (P : Prog) (σ σ' : Sta
   cases hev : toVal (Λ := borLang) e with
   | some ev =>
     have hb : BaseStep P (.let_ x e es) σ e' σ' tt := prim_base_step _ _ _ _ _ _ hs (by
-      rw [language_to_val_eq] at hev
       solve_sub_redexes_are_values)
     cases hb with
     | headPure _ _ _ _ hp =>

@@ -104,6 +104,16 @@ class SafeImplies (φ : semiOutParamIPM .out Prop) (P : Iris.ProofMode.unchecked
 attribute [rocq_alias simuliris.simulation.lifting.safe_implies] SafeImplies.safeImplies
 export SafeImplies (safeImplies)
 
+/-- Invert the initial step of a safe redex when its strict operands are values. -/
+theorem SafeImplies.of_base_step {φ : Prop} {P : Prog Λ} {e : Λ.expr} {σ : Λ.state}
+    (hv : toVal e = none) (hsub : SubRedexesAreValues e)
+    (step : ∀ e' σ' efs, Λ.baseStep P e σ e' σ' efs → φ) : SafeImplies φ P e σ := by
+  constructor
+  intro hs
+  obtain hval | ⟨e', σ', efs, h⟩ := hs _ _ _ (.refl ..) _ 0 rfl
+  · exact (Option.not_isSome_iff_eq_none.mpr hv hval).elim
+  exact step e' σ' efs (prim_base_step _ _ _ _ _ _ h hsub)
+
 @[rocq_alias simuliris.simulation.lifting.safe_implies_weaken]
 theorem safe_implies_weaken (P : Prog Λ) (e σ) (φ ψ : Prop) (hw : φ → ψ)
     (hi : SafeImplies φ P e σ) : SafeImplies ψ P e σ :=

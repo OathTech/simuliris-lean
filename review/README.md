@@ -73,10 +73,16 @@ Lean aliases. Rebuild after edits so all proof bodies are current.
   definition `sat_frame` and the class projection `sat_mono` fall outside
   the lemma counts.
 
-### Additional lemma references
+### Proof references
 
-At the pin, the comparison finds all 8,917 upstream references in 2,848
-proofs. `--extra` lists another 73 references in Lean. The table groups
+At the pin, the comparison finds 8,916 of 8,917 upstream references
+in 2,848 proofs. The single `Missing use` is the conditional rewrite
+`if_both_sides_same` in `memory_access_nonchildren_only_on_protected_preserve`.
+The [Tree Borrows proof](../Simuliris/TreeBorrows/LocControlledLaws.lean)
+obtains the permission transition from `applyAccessPerm_eq_some_iff`,
+which accounts for validation. Both upstream theorems are still present.
+
+`--extra` lists another 73 references in Lean. The table groups
 these by callee, combining the same rule across languages. Each entry counts
 distinct caller and callee pairs. The 1,396 definitions and instances
 share all 506 references with no additional ones.

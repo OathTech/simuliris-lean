@@ -310,6 +310,19 @@ def BaseStuck (p : Prog Λ) (e : Λ.expr) (σ : Λ.state) : Prop :=
 def SubRedexesAreValues (e : Λ.expr) : Prop :=
   ∀ K e', e = Λ.fill K e' → toVal e' = none → K = Λ.emptyEctx
 
+/-- For list contexts, it suffices to check the immediate holes. A non-value
+remains a non-value while the inner context is filled. -/
+theorem subRedexes_of_fillItem {E V I : Type _} (value : E → Option V) (item : I → E → E)
+    (hfill : ∀ k x, value x = none → value (item k x) = none)
+    {e : E} (h : ∀ k x, e = item k x → (value x).isSome) :
+    ∀ (K : List I) x, e = K.foldl (flip item) x → value x = none → K = [] := by
+  rintro (_ | ⟨k, K⟩) x he hx
+  · rfl
+  exfalso
+  induction K generalizing k x with
+  | nil => exact Option.not_isSome_iff_eq_none.mpr hx (h k x he)
+  | cons k' K ih => exact ih k' _ he (hfill k x hx)
+
 @[rocq_alias simuliris.simulation.language.prim_step]
 inductive PrimStep (p : Prog Λ) : Λ.expr → Λ.state → Λ.expr → Λ.state → List Λ.expr → Prop where
   | step (K e₁ e₂ σ₁ σ₂ e₁' e₂' efs) :

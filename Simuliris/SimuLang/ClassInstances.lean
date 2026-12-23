@@ -33,38 +33,32 @@ theorem language_to_val_eq (e : Expr) :
       | exprVal v => rw [to_class_val e v hc] at hv; contradiction
       | exprCall => rfl
 
+/-- The root is the only possible non-value redex if all strict operands are values. -/
+theorem subRedexes_of_strictOperands {e : Expr}
+    (h : StrictOperands (fun a => (Simuliris.toVal (Λ := simpLang) a).isSome) e) :
+    SubRedexesAreValues (Λ := simpLang) e := by
+  refine subRedexes_of_fillItem (Simuliris.toVal (Λ := simpLang)) fillItem ?_ ?_
+  · intro k x hx
+    rw [language_to_val_eq] at hx ⊢
+    exact fillItem_val_none k x hx
+  · rintro k x rfl
+    exact h.fillItem k x
+
 @[rocq_alias simuliris.simulang.class_instances.solve_sub_redexes_are_values]
 meta def solveSubRedexesAreValues : Lean.Elab.Tactic.TacticM Unit := do
-  Lean.Elab.Tactic.evalTactic (← `(tactic| (
-    intro K e' he hv
-    change Ectx at K
-    change _ = SimpLang.fill K e' at he
-    cases K with
-    | nil => rfl
-    | cons ki K =>
-      exfalso
-      induction K generalizing ki e' with
-      | nil =>
-        rw [language_to_val_eq] at hv
-        cases ki <;> simp only [SimpLang.fill, List.foldl_cons, List.foldl_nil,
-          flip, fillItem] at he <;> cases he <;> contradiction
-      | cons ki' K ih =>
-        refine ih (fillItem ki e') ?_ ki' he
-        rw [language_to_val_eq]
-        exact fillItem_val_none _ _ (by rw [← language_to_val_eq]; exact hv))))
+  let reduce ← `(tactic| (
+    apply subRedexes_of_strictOperands
+    simp only [StrictOperands]))
+  SimTactic.solveStrictOperands reduce (← `(language_to_val_eq))
 
 elab "solve_sub_redexes_are_values" : tactic => solveSubRedexesAreValues
 
 @[rocq_alias simuliris.simulang.class_instances.prove_safe_implies]
 meta def proveSafeImplies : Lean.Elab.Tactic.TacticM Unit := do
   Lean.Elab.Tactic.evalTactic (← `(tactic| (
-    constructor
-    intro hs
-    obtain hv | ⟨e', σ', efs, h⟩ := hs _ _ _ (.refl ..) _ 0 rfl
-    · rw [language_to_val_eq] at hv
-      contradiction
-    have hh := prim_base_step _ _ _ _ _ _ h (by solve_sub_redexes_are_values)
-    clear h hs
+    refine SafeImplies.of_base_step (by rw [language_to_val_eq]; rfl)
+      (by solve_sub_redexes_are_values) ?_
+    intro e' σ' efs hh
     cases hh)))
 
 elab "prove_safe_implies" : tactic => proveSafeImplies

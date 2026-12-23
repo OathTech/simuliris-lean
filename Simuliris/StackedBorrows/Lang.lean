@@ -440,16 +440,29 @@ theorem result_base_stuck (P : Prog) (e₁ σ₁ e₂ σ₂ efs)
   | headPure _ _ _ _ h => cases h <;> rfl
   | headImpure _ _ _ _ _ _ _ _ _ _ h _ => cases h <;> rfl
 
+/-- The operands evaluated by an immediate context must satisfy `P`. -/
+def StrictOperands (P : Expr → Prop) : Expr → Prop
+  | .call a b | .proj a b | .conc a b | .binOp _ a b | .write a b | .retag a b .. => P a ∧ P b
+  | .endCall a | .deref a _ | .ref a | .copy a | .free a | .let_ _ a _ | .case_ a _ => P a
+  | _ => True
+
+theorem StrictOperands.fillItem {P : Expr → Prop} (ki : EctxItem) (e : Expr)
+    (h : StrictOperands P (fillItem ki e)) : P e := by
+  cases ki <;> first | exact h | exact h.1 | exact h.2
+
 @[rocq_alias simuliris.stacked_borrows.lang.bor_lang.base_ctx_step_result]
 theorem base_ctx_step_result (P : Prog) (ki : EctxItem) (e σ₁ e₂ σ₂ efs)
     (hs : BaseStep P (fillItem ki e) σ₁ e₂ σ₂ efs) : (toResult e).isSome := by
-  cases ki <;> (try cases ‹Result›) <;> cases hs with
-  | headPure _ _ _ _ h =>
-    cases h <;> first | rfl | assumption | apply Option.isSome_iff_exists.mpr; exact ⟨_, by assumption⟩
-  | headImpure _ _ _ _ _ _ _ _ _ _ h _ =>
-    cases h <;> first
-      | rfl
-      | apply isSome_toValue_result; apply Option.isSome_iff_exists.mpr; exact ⟨_, by assumption⟩
+  suffices h : StrictOperands (fun a => (toResult a).isSome) (fillItem ki e) from
+    h.fillItem ki e
+  generalize fillItem ki e = redex at hs ⊢
+  cases hs
+  case' headPure => cases ‹PureExprStep ..›
+  case' headImpure => cases ‹MemExprStep ..›
+  case call he => exact ⟨rfl, Option.isSome_of_eq_some he⟩
+  case let_ he _ => exact he
+  case endCall he _ => exact isSome_toValue_result _ (Option.isSome_of_eq_some he)
+  all_goals first | exact ⟨rfl, rfl⟩ | rfl | exact True.intro
 
 @[rocq_alias simuliris.stacked_borrows.lang.bor_lang.base_step_fill_result]
 theorem base_step_fill_result (P : Prog) (ki : EctxItem) (k : Ectx) (e σ₁ e₂ σ₂ efs)
