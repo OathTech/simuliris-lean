@@ -13,6 +13,20 @@ local notation "sred" => sourceRed (Λ := simpLang)
 local notation "simE" => simExpr (Λ := simpLang)
 local notation "simV" => sim (Λ := simpLang)
 
+section
+-- A zero-step witness is valid explicitly. Repetition must skip it,
+-- reduce the inner projection, and then stop at the load.
+local instance zeroSteps (e : Expr) :
+    PureExec (Λ := simpLang) True 0 (.load .sc e) (.load .sc e) := ⟨fun _ => .rfl _⟩
+
+example (v w : Val) (Ψ : Expr → IProp GF) :
+    ⊢ tred (.load .sc (.val v)) Ψ -∗ tred (.load .sc (.fst (.val (.pair v w)))) Ψ := by
+  iintro H
+  target_pure (.load _ _)
+  target_pures
+  iexact H
+end
+
 -- Repeating zero steps is valid only on a simulation or reduction goal.
 example (P : IProp GF) : P ⊢ P := by
   fail_if_success sim_pures

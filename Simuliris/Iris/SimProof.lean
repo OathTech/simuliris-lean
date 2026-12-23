@@ -316,14 +316,18 @@ An explicit step can instead leave that obligation with the caller. -/
 def applyPure (rule : Name) (context : Name × Expr) (step : Expr × List MVarId)
     (automatic : Bool) (finish : TacticM Unit) : TacticM Unit := do
   let (hp, pending) := step
-  let_expr PureExec _ φ _ _ _ := ← instantiateMVars (← inferType hp)
+  let_expr PureExec _ φ _ before after := ← instantiateMVars (← inferType hp)
     | throwError "expected a pure step, got {hp}"
   let cond ← mkFreshExprSyntheticOpaqueMVar φ
   let solved ← observing? do
     let gs ← run cond.mvarId! (withoutRecover solvePureSidecond)
     guard gs.isEmpty
   let extras ← pending.filterM (fun m => return !(← m.isAssigned))
-  guard (!automatic || (solved.isSome && extras.isEmpty))
+  if automatic then
+    guard (solved.isSome && extras.isEmpty)
+    -- PureExec permits a reflexive step. Let context search try a
+    -- smaller redex instead of repeating the same step indefinitely.
+    guard !(← withNewMCtxDepth (isDefEq before after))
   applyRule rule [context, (`hp, hp), (`hφ, cond)]
   finish
   let rest ← getGoals

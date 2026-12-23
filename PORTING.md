@@ -1267,11 +1267,11 @@ program and value arguments are available directly to clients.
   includes the role of `solve_vals_compare_safe` at line 483. It tries
   Lean's `trivial` on the premise and then on either side of a
   disjunction. A single pure step can leave a premise. Repetition stops
-  before an unresolved premise, and unrolling a loop is explicit.
-  Both `sim_pures` forms accept a blocked simulation or reduction and
-  reject unrelated goals. Application poses a lemma once per attempt
-  and searches evaluation contexts
-  before the smart variant retries after pure steps. Each of
+  before an unresolved premise and skips steps that return the same
+  expression. Unrolling a loop is explicit. Both `sim_pures` forms
+  accept a blocked simulation or reduction and reject unrelated goals.
+  Application poses a lemma once per attempt and searches evaluation
+  contexts before the smart variant retries after pure steps. Each of
   `targetApplyCore`, `sourceApplyCore` and `simApplyCore` takes a
   proof-mode term and two callbacks, as at lines 758–829. The success
   callback receives the temporary hypothesis and can call `applyHyp`.
