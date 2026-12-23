@@ -80,12 +80,8 @@ theorem tree_access_succeeds_heap_value (σ : State) (b : Bool) (ak : AccessKind
     obtain ⟨it', hi, hs⟩ := Option.bind_eq_some_iff.mp hs
     unfold TreesContain TreesAtBlock at hc
     rw [hl] at hc
-    dsimp only [itemApplyAccess, permissionsApplyRange'] at hi
-    obtain ⟨ps, hp, hi⟩ := Option.bind_eq_some_iff.mp hi
-    have hh := (mem_apply_range'_success_condition _ _ _).mpr
-      (Option.isSome_of_eq_some hp) (off + m)
+    have hh := itemApplyAccess_isSome_iff.mp (Option.isSome_of_eq_some hi) (off + m)
       (by dsimp [Range'Contains, Loc']; omega)
-    unfold itemLookup at hx
     have hpc := root_node_IsParentChild (hw.treeUnq.1 _ _ hl) hc
     rw [hx, relDec, ite_eq_left hpc] at hh
     generalize (if ParentChildIn tg it.itag (.branch it .empty child) then ChildRelPos.this else

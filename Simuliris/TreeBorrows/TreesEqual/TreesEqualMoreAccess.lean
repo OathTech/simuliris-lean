@@ -28,28 +28,6 @@ namespace Simuliris.TreeBorrows
 
 variable (C : CallIdSet)
 
--- Project a successful node update to one offset. The protected-cousin
--- cases discard the wrapper, the ancestor cases unpack the bind.
-private theorem item_access_at {f tr acc r it l}
-    (h : (itemApplyAccess f C (relDec tr acc (Item.itag it)) r it).isSome)
-    (hin : Range'Contains r l) :
-    (f (relDec tr acc it.itag) (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)).isSome := by
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at h
-  rw [is_Some_ignore_bind] at h
-  exact (mem_apply_range'_success_condition _ _ _).mpr h l hin
-
-private theorem item_access_at_bind {f tr acc r it l}
-    (h : (itemApplyAccess f C (relDec tr acc (Item.itag it)) r it).isSome)
-    (hin : Range'Contains r l) :
-    (f (relDec tr acc it.itag) (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)).isSome := by
-  obtain ⟨_, h⟩ := Option.isSome_iff_exists.mp h
-  dsimp only [itemApplyAccess] at h
-  obtain ⟨ps, hps, he⟩ := Option.bind_eq_some_iff.mp h
-  cases he
-  unfold permissionsApplyRange' at hps
-  exact (mem_apply_range'_success_condition _ _ _).mpr
-    (Option.isSome_of_eq_some hps) l hin
-
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_more_access.cousin_write_for_initialized_protected_nondisabled_is_ub]
 theorem cousin_write_for_initialized_protected_nondisabled_is_ub {it l acc tr r tg b}
     (hl : TreeLookup tr tg it) (hp : ProtectorIsActive it.iprot C)
@@ -60,7 +38,7 @@ theorem cousin_write_for_initialized_protected_nondisabled_is_ub {it l acc tr r 
   intro h
   have ha := (everyNode_eqv_universal _ _).mp ((apply_access_success_condition ..).mpr h)
     it (exists_determined_exists _ _ _ hl.1 hl.2)
-  have hs := item_access_at C ha hin
+  have hs := itemApplyAccess_isSome_iff.mp ha _ hin
   rw [tree_determined_specifies_tag _ _ _ hl.1 hl.2, hr, decide_eq_true hp,
     maybe_non_children_only_no_effect _ _ _ _ _ (by intro i h; cases h)] at hs
   generalize itemLookup it l = lp at hi hc hs
@@ -135,7 +113,7 @@ theorem pseudo_disabled_allows_more_access {tr₁ tr₂ tg l p₁ p₂ k rel ip 
       exfalso
       have hnode := (everyNode_eqv_universal _ _).mp ((apply_access_success_condition ..).mpr hg)
         itc (tree_lookup_to_exists_node _ _ _ hl)
-      have hs := item_access_at C hnode hin
+      have hs := itemApplyAccess_isSome_iff.mp hnode _ hin
       rw [tree_lookup_correct_tag hl, child_cousin_rel hu ht (hw _ hl.1) hr.symm hcs,
         decide_eq_true hp, ha, maybe_non_children_only_no_effect _ _ _ _ _ (by intro i h; cases h)] at hs
       cases k <;> contradiction
@@ -154,7 +132,7 @@ theorem frozen_in_practice_rejects_child_write {tr tg w l b acc r}
     ((apply_access_success_condition ..).mpr ha) _ _ hl
   obtain ⟨_, hr⟩ := hr
   obtain ⟨x, hx⟩ := rel_dec_child_transitive hr hr'
-  have hs := item_access_at_bind C hnode hin
+  have hs := itemApplyAccess_isSome_iff.mp hnode _ hin
   rw [tree_determined_specifies_tag _ _ _ hl.1 hl.2, hx, maybeNonChildrenOnly,
     if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args] at hs
   dsimp only [nonchildrenOnly] at hs
@@ -182,7 +160,7 @@ private theorem disabled_parent_rejects_child {tr tg w l b k acc r ch}
     exact ⟨_, rfl⟩
   obtain ⟨_, hrel⟩ := hchild
   by_cases hd : (itemLookup iw l).perm = .disabled
-  · have hs := item_access_at_bind C (hev _ _ hlw) hin
+  · have hs := itemApplyAccess_isSome_iff.mp (hev _ _ hlw) _ hin
     rw [tree_determined_specifies_tag _ _ _ hlw.1 hlw.2, hrel, maybeNonChildrenOnly,
       if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args, if_fun_absorb_args] at hs
     dsimp only [nonchildrenOnly] at hs
@@ -199,7 +177,7 @@ private theorem disabled_parent_rejects_child {tr tg w l b k acc r ch}
     cases h with
     | disabled => exact hd rfl
     | cousinActive tc ic _ _ hcs hl hp ha _ _ =>
-      have hs := item_access_at C (hev _ _ hl) hin
+      have hs := itemApplyAccess_isSome_iff.mp (hev _ _ hl) _ hin
       have hr' := child_cousin_rel hu (hw _ hlw.1) (hw _ hl.1) hrel hcs
       rw [tree_determined_specifies_tag _ _ _ hl.1 hl.2, hr',
         maybe_non_children_only_no_effect _ _ _ _ _ (by intro i h; cases h), ha, decide_eq_true hp] at hs
@@ -341,8 +319,7 @@ theorem item_eq_up_to_C_allows_more_access (b : Bool) {d tr₁ tr₂ tg it₁ it
       (relDec tr₁ acc it₁.itag) r it₁).isSome) :
     (itemApplyAccess (maybeNonChildrenOnly b (applyAccessPerm k)) C
       (relDec tr₂ acc it₂.itag) r it₂).isSome := by
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at ha ⊢
-  rw [is_Some_ignore_bind, ← mem_apply_range'_success_condition] at ha ⊢
+  rw [itemApplyAccess_isSome_iff] at ha ⊢
   intro l hin
   exact loc_eq_up_to_C_allows_more_access C htg₁ htg₂ hu hu₂ ht hl₂ hsame hnd hmi hg hw₁ hw₂
     hin hdir (he l) (ha l hin)

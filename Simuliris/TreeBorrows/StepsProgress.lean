@@ -161,7 +161,14 @@ theorem option_bind_always_some {X Y : Type _} (o : Option X) (fn : X → Option
 @[rocq_alias simuliris.tree_borrows.steps_progress.option_bind_assoc]
 theorem option_bind_assoc {X Y Z : Type _} (o : Option X) (f : X → Option Y) (g : Y → Option Z) :
     (o.bind fun i => f i).bind (fun i => g i) = o.bind (fun i => (f i).bind fun j => g j) := by
-  cases o <;> rfl
+  exact Option.bind_assoc o f g
+
+theorem itemApplyAccess_isSome_iff {f C rel r it} :
+    (itemApplyAccess f C rel r it).isSome ↔
+    ∀ l, Range'Contains r l →
+      (f rel (decide (ProtectorIsActive it.iprot C)) (itemLookup it l)).isSome := by
+  simp only [itemApplyAccess, permissionsApplyRange', Option.isSome_bind, Option.isSome_some,
+    Option.any_true, ← mem_apply_range'_success_condition, itemLookup]
 
 @[rocq_alias simuliris.tree_borrows.steps_progress.all_access_compatible_implies_access_success]
 theorem all_access_compatible_implies_access_success (kind : AccessKind) (tr : Tree Item)
@@ -171,28 +178,14 @@ theorem all_access_compatible_implies_access_success (kind : AccessKind) (tr : T
   apply everyNode_increasing _ _ _ hc
   rw [everyNode_eqv_universal]
   intro it _ h
-  dsimp only [itemApplyAccess, permissionsApplyRange']
-  refine option_bind_always_some _ _ ?_ (fun _ => rfl)
-  apply (mem_apply_range'_success_condition _ _ _).mp
+  apply itemApplyAccess_isSome_iff.mpr
   intro l hl
   obtain ⟨post, he, hd⟩ := h l hl
-  change (applyAccessPerm kind (relDec tr tg it.itag) (decide (ProtectorIsActive it.iprot cids))
-    (itemLookup it l)).isSome
-  dsimp only [applyAccessPerm]
-  rw [← option_bind_assoc]
-  refine option_bind_always_some _ _ ?_ (fun _ => rfl)
-  rw [he, Option.bind_some]
-  cases hi : mostInit (itemLookup it l).initialized (requiresInit (relDec tr tg it.itag)) with
-  | lazy => rfl
-  | init =>
-    cases hp : decide (ProtectorIsActive it.iprot cids) with
-    | false => rfl
-    | true =>
-      by_cases hpost : post = .disabled
-      · rcases hd hpost with h|h
-        · rw [hi] at h; contradiction
-        · rw [hp] at h; contradiction
-      · cases post <;> first | rfl | exact (hpost rfl).elim
+  refine Option.isSome_iff_exists.mpr ⟨⟨_, post⟩, applyAccessPerm_eq_some_iff.mpr ⟨he, rfl, ?_⟩⟩
+  intro hi hp hdis
+  rcases hd hdis with h|h
+  · cases h.symm.trans hi
+  · cases h.symm.trans hp
 
 @[rocq_alias simuliris.tree_borrows.steps_progress.item_deallocateable_protector]
 def ItemDeallocateableProtector (cids : CallIdSet) (it : Item) : Prop :=

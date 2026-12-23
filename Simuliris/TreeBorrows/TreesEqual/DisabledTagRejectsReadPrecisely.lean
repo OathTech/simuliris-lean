@@ -38,9 +38,7 @@ private theorem child_access_succeeds_at {tr tr' : Tree Item} {acc : AccessKind}
   obtain ⟨it', hi, _⟩ := apply_access_spec_per_node
     (fn := maybeNonChildrenOnly b (applyAccessPerm acc)) (cids := C) (r := r) (accessTag := tg)
     hl.1 hl.2 ha
-  have h := Option.isSome_of_eq_some hi.symm
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at h
-  exact (mem_apply_range'_success_condition _ _ _).mpr (is_Some_ignore_bind.mp h) _ hr
+  exact itemApplyAccess_isSome_iff.mp (Option.isSome_of_eq_some hi.symm) _ hr
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.disabled_tag_rejects_read_precisely.pseudo_disabled_no_child_access]
 theorem pseudo_disabled_no_child_access (tr : Tree Item) (acc : AccessKind) (tg : Tag)

@@ -671,11 +671,8 @@ theorem create_then_access_implies_earlier_access (tr : Tree Item)
   apply (apply_access_success_condition _ _ _ _ (applyAccessPerm ak)).mp
   rw [everyNode_eqv_universal]
   intro it hit
-  have he : TreeContains it.itag tr := (existsNode_eqv_existential _ _).mpr ⟨it, hit, rfl⟩
-  have _hlu := exists_node_to_tree_lookup tr it hw hit
-  dsimp only [itemApplyAccess, permissionsApplyRange']
-  refine option_bind_always_some _ _ ?_ (fun _ => rfl)
-  apply (mem_apply_range'_success_condition _ _ _).mp
+  have he := (exists_node_to_tree_lookup tr it hw hit).1
+  apply itemApplyAccess_isSome_iff.mpr
   intro offi hin
   unfold createChild at hchild
   obtain ⟨itnew, hnew, hchild⟩ := Option.bind_eq_some_iff.mp hchild
@@ -683,13 +680,7 @@ theorem create_then_access_implies_earlier_access (tr : Tree Item)
   have hall := (apply_access_success_condition _ _ _ _ (applyAccessPerm ak)).mpr
     (Option.isSome_of_eq_some hread)
   have hnode := (everyNode_eqv_universal _ _).mp hall it (insert_preserves_exists _ _ _ _ hit)
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hnode
-  obtain ⟨_, hnode⟩ := Option.isSome_iff_exists.mp hnode
-  obtain ⟨ps, hps, hnode⟩ := Option.bind_eq_some_iff.mp hnode
-  have hp := (mem_apply_range'_success_condition _ _ _).mpr
-    (Option.isSome_of_eq_some hps) offi hin
-  change (applyAccessPerm ak (relDec tr par it.itag) (decide (ProtectorIsActive it.iprot cids))
-    (itemLookup it offi)).isSome
+  have hp := itemApplyAccess_isSome_iff.mp hnode offi hin
   rw [apply_access_perm_shallow ak _ (relDec (insertChildAt tr itnew (IsTag par)) cld it.itag)]
   · exact hp
   have ht : itnew.itag = cld := new_item_has_tag _ _ _ _ _ _ hnew

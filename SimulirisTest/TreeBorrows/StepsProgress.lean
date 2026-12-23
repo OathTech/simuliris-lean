@@ -27,6 +27,7 @@ private theorem sameRead {l : Loc} {n : Nat} {h h' : Mem} {v : Value}
 #print axioms alloc_base_step
 #print axioms apply_access_fail_condition
 #print axioms mem_apply_range'_fail_condition
+#print axioms itemApplyAccess_isSome_iff
 #print axioms all_access_compatible_implies_access_success
 #print axioms dealloc_base_step'
 #print axioms readMem_values'

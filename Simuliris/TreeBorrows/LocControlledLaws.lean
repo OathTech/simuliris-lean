@@ -2253,15 +2253,11 @@ theorem bor_state_own_enables_read (b : Bool) (range : Range') (σ : State) (blk
   intro it he
   have hwtr := hw.treeUnq.1 _ _ htr
   have hit := exists_node_to_tree_lookup _ _ hwtr he
-  dsimp only [itemApplyAccess, permissionsApplyRange']
-  apply is_Some_ignore_bind.mpr
-  apply (mem_apply_range'_success_condition _ _ _).mp
+  apply itemApplyAccess_isSome_iff.mpr
   intro off hin
   obtain ⟨ittg, tr', hitg, htr', _, htk⟩ := hhl _ hin
   have het := Option.some.inj (htr.symm.trans htr')
   subst tr'
-  change (maybeNonChildrenOnly b (applyAccessPerm .read) (relDec tr tg it.itag)
-    (decide (ProtectorIsActive it.iprot σ.scs)) (itemLookup it off)).isSome
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm .read) (relDec tr tg it.itag)
     with heq|heq <;> rw [heq]
   case inr => rfl
@@ -2483,17 +2479,13 @@ theorem bor_state_own_unq_act_enables_write (b : Bool) (range : Range') (σ : St
   intro it he
   have hwtr := hw.treeUnq.1 _ _ htr
   have hit := exists_node_to_tree_lookup _ _ hwtr he
-  dsimp only [itemApplyAccess, permissionsApplyRange']
-  apply is_Some_ignore_bind.mpr
-  apply (mem_apply_range'_success_condition _ _ _).mp
+  apply itemApplyAccess_isSome_iff.mpr
   intro off hin
   obtain ⟨ittg, tr', hitg, htr', hi, htk⟩ := hhl _ hin
   have het := Option.some.inj (htr.symm.trans htr')
   subst tr'
   have heit := RandomLemmas.tree_lookup_unique _ _ _ _ hitacc hitg
   subst ittg
-  change (maybeNonChildrenOnly b (applyAccessPerm .write) (relDec tr tg it.itag)
-    (decide (ProtectorIsActive it.iprot σ.scs)) (itemLookup it off)).isSome
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm .write) (relDec tr tg it.itag)
     with heq|heq <;> rw [heq]
   case inr => rfl

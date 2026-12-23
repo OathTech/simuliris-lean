@@ -2954,8 +2954,10 @@ program and value arguments are available directly to clients.
 ## tree_borrows/steps_progress.v and steps_inv.v
 
 * Progress lines 7–180 pair the access success and failure tests with
-  join and range induction. Per-node compatibility supplies each
-  successful bind. Lines 181–325 keep the domain condition on positive
+  join and range induction. `itemApplyAccess_isSome_iff` reduces node
+  success to per-offset success. Compatibility then gives the new
+  permission by `applyAccessPerm_eq_some_iff`. Lines 181–325 keep
+  the domain condition on positive
   deallocation, tail-first heap reads, both directions of the value
   characterization and the unchanged forest proof on zero-sized
   copies and writes. Ending a call requires the protected read result.
@@ -3107,8 +3109,10 @@ program and value arguments are available directly to clients.
   read invokes the corresponding shape proof. Protected reads
   keep a single item across offsets. The source side transfers
   protection through tree equality, using the Cell and disabled
-  cases. The two post-access proofs project the node action at
-  each offset. Clients recover concrete target and source reads.
+  cases. The two post-access proofs share `read_after_access`.
+  A successful read gives the heaplet lookup directly at each
+  offset. Both statements retain the nonempty premise from Rocq,
+  marked `_hn` because the argument also works for an empty read.
 
 ## tree_borrows/tree_access_laws.v and tag_protected_laws.v
 
