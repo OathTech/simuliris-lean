@@ -2094,8 +2094,12 @@ program and value arguments are available directly to clients.
   inversion by constructor cases and `solve_base_step` for the two hint
   entries (exception 2). Search first tries the whole term, respects the
   right-to-left evaluation order and backtracks on a failed match.
-  Tests import both languages, check a nested place, reject descent into
-  a fork and invert a call-initialization step.
+  In both borrow models, `ClassInstances` publicly imports `Tactics`
+  so `prove_safe_implies` can invoke `inv_base_step` in a client.
+  Both `solve_base_step` and `prove_safe_implies` operate only on the
+  focused goal. Tests check this with sibling goals, as well as a
+  nested place, rejection of descent into a fork and inversion of a
+  call-initialization step.
 * At line 39 of both borrow tactics files the Ltac pattern repeats
   `?T` for the type of a place and the type of the retag (the two sizes
   in Tree Borrows). This excludes a valid left context. The preceding

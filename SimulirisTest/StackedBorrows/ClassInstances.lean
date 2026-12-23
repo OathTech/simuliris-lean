@@ -29,6 +29,12 @@ local elab "infer_fact" : tactic => withMainContext do
 
 variable (P : Prog) (σ : State) (r r' : Result) (v : Value) (l : Loc) (t : Tag) (T : Ty)
 
+example (R : Prop) (h : R) :
+    SafeImplies (Λ := borLang) False P (.case_ (.place l t T) []) σ ∧ R := by
+  constructor
+  prove_safe_implies
+  exact h
+
 example (x : Binder) (e : Expr) : PureExec (Λ := borLang) True 1
     (.let_ x (ofResult r) e) (subst' x (ofResult r) e) := inferInstance
 

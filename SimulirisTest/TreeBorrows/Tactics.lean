@@ -36,8 +36,10 @@ example (P : Prog) (σ σ' : State) (t : Expr) (ts : List Expr)
   inv_base_step
 
 example (P : Prog) (σ : State) (a b : Int) :
-    BaseReducible (Λ := borLang) P (.binOp .add tb(#[a]) tb(#[b])) σ := by
+    BaseReducible (Λ := borLang) P (.binOp .add tb(#[a]) tb(#[b])) σ ∧ True := by
+  constructor
   solve_base_step
+  trivial
 
 -- Inversion computes the coercion on constructors and retains it on variables.
 example (l : Loc) (t : Tag) (sz : Nat) (v : Value)

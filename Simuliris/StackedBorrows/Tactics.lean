@@ -142,7 +142,7 @@ end Inversion
 /-- The base-step hint database introduces the three witnesses of reducibility
     and chooses a step constructor. -/
 scoped macro (priority := high) "solve_base_step" : tactic =>
-  `(tactic| (
+  `(tactic| focus
     try (apply Exists.intro; apply Exists.intro; apply Exists.intro)
     first
     | apply BaseStep.headPure; constructor
@@ -152,6 +152,6 @@ scoped macro (priority := high) "solve_base_step" : tactic =>
       | assumption
       | rfl
       | constructor <;> first | assumption | rfl | simp_all
-      | simp_all))
+      | simp_all)
 
 end Simuliris.StackedBorrows

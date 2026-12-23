@@ -9,8 +9,7 @@ public import Simuliris.Simulation.Language
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.StackedBorrows.Lang
-
-import Simuliris.StackedBorrows.Tactics
+public import Simuliris.StackedBorrows.Tactics
 
 /-! Pure execution and consequences of safety. -/
 
@@ -181,7 +180,7 @@ meta def solveSubRedexesAreValues : Lean.Elab.Tactic.TacticM Unit := do
 scoped elab (priority := high) "solve_sub_redexes_are_values" : tactic => solveSubRedexesAreValues
 
 @[rocq_alias simuliris.stacked_borrows.class_instances.prove_safe_implies]
-meta def proveSafeImplies : Lean.Elab.Tactic.TacticM Unit := do
+meta def proveSafeImplies : Lean.Elab.Tactic.TacticM Unit := Lean.Elab.Tactic.focus do
   Lean.Elab.Tactic.evalTactic (← `(tactic| (
     constructor
     intro hs
