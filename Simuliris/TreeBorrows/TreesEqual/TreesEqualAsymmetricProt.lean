@@ -76,25 +76,11 @@ private theorem asymmetric_disabled {tr tr' : Tree Item} {acc tg w : Tag} {r : R
     exact ⟨_, rfl⟩
   refine ⟨.parent _ _ hpos hw (dis _ _ _ hd),
     .parent _ _ ((access_same_rel_dec ha tg w).symm.trans hpos) hw' (dis _ _ _ ?_)⟩
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hs
-  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp hs.symm
-  cases hs
-  have spec := mem_apply_range'_spec _ _ z _ _ hps
-  rw [ite_eq_left hz] at spec
-  obtain ⟨p, hv, he⟩ := spec
-  change applyAccessPerm k (relDec tr acc iw.itag) (decide (ProtectorIsActive iw.iprot C))
-      (itemLookup iw z) = some p at he
-  rw [tree_lookup_correct_tag hw, rel_dec_flip2, hr] at he
-  dsimp only [applyAccessPerm] at he
-  rw [RandomLemmas.most_init_comm] at he
-  dsimp only [itemLookup]
-  rw [hv, Option.getD_some]
-  rcases hpp : itemLookup iw z with ⟨ini, perm⟩
-  rw [hpp] at he hd
-  dsimp only at hd
-  subst perm
-  cases k <;> cases ini <;> cases hpro : decide (ProtectorIsActive iw.iprot C) <;>
-    rw [hpro] at he <;> cases he <;> rfl
+  have he := (itemApplyAccess_spec z hs.symm).2
+  rw [ite_eq_left hz, tree_lookup_correct_tag hw, rel_dec_flip2, hr] at he
+  have hx := (applyAccessPerm_eq_some_iff.mp he).1
+  rw [hd] at hx
+  cases k <;> exact Option.some.inj hx.symm
 
 private theorem asymmetric_frozen {tr tr' : Tree Item} {acc tg : Tag} {r : Range'}
     {z : Loc'} {it : Item} {i : Immediacy}
@@ -105,28 +91,15 @@ private theorem asymmetric_frozen {tr tr' : Tree Item} {acc tg : Tag} {r : Range
     (d : Direction) :
     FrozenInPractice (match d with | .forwards => tr | _ => tr') tg acc z := by
   obtain ⟨it', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hs
-  obtain ⟨ps, hps, hs⟩ := Option.bind_eq_some_iff.mp hs.symm
-  cases hs
-  have spec := mem_apply_range'_spec _ _ z _ _ hps
-  rw [ite_eq_left hz] at spec
-  obtain ⟨p, hv, he⟩ := spec
-  change applyAccessPerm .read (relDec tr acc it.itag) (decide (ProtectorIsActive it.iprot C))
-      (itemLookup it z) = some p at he
-  rw [tree_lookup_correct_tag hl, rel_dec_refl] at he
-  dsimp only [applyAccessPerm] at he
-  rw [RandomLemmas.most_init_comm] at he
+  have he := (itemApplyAccess_spec z hs.symm).2
+  rw [ite_eq_left hz, tree_lookup_correct_tag hl, rel_dec_refl] at he
+  obtain ⟨hx, hi, _⟩ := applyAccessPerm_eq_some_iff.mp he
+  rw [hf] at hx
+  rw [RandomLemmas.most_init_comm] at hi
   have hpos : relDec tr tg acc = .child (.strict i) := by rw [rel_dec_flip2, hr]; rfl
   cases d
   · exact ⟨_, _, hpos, hl, hf, hini⟩
-  · refine ⟨_, _, (access_same_rel_dec ha tg acc).symm.trans hpos, hl', ?_, ?_⟩
-    all_goals
-      rcases hpp : itemLookup it z with ⟨ini, perm⟩
-      rw [hpp] at he hini hf
-      dsimp only at hini hf
-      subst perm ini
-      cases hpro : decide (ProtectorIsActive it.iprot C) <;>
-        rw [hpro] at he <;> cases he <;> dsimp only [itemLookup] <;> rw [hv] <;> rfl
+  · exact ⟨_, _, (access_same_rel_dec ha tg acc).symm.trans hpos, hl', Option.some.inj hx.symm, hi⟩
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_asymmetric_prot.tree_equal_asymmetric_read_protected]
 theorem tree_equal_asymmetric_read_protected {d : Direction} {tr tr' : Tree Item}

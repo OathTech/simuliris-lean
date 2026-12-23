@@ -927,13 +927,20 @@ end
 section
 variable {b : Bool} {tr tr' : Tree Item} {acc : AccessKind} {cids : CallIdSet} {tg : Tag} {r : Range'}
 
-@[rocq_alias simuliris.tree_borrows.steps_wf.memory_access_compat_parents_more_init]
-theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContains tg tr)
-    (hp : ParentsMoreInit tr)
-    (h : memoryAccessMaybeNonchildrenOnly b acc cids tg r tr = some tr') :
-    ParentsMoreInit tr' := by
-  have hua := hw tg ha
-  intro par
+-- Pull the two determined items back through the access. A law may also
+-- use a property already established for the same pair in the new tree.
+private theorem memory_access_every_child {par : Tag} {P : Item → Item → Prop}
+    (hw : WfTree tr) (ha : TreeContains tg tr) (hp : EveryChild par P tr)
+    (h : memoryAccessMaybeNonchildrenOnly b acc cids tg r tr = some tr')
+    (step : ∀ cld, TreeUnique tg tr → TreeUnique par tr → TreeUnique cld tr →
+      ParentChildIn par cld tr →
+      ∀ ip ic ip' ic', P ip ic → (∀ Q, EveryChild par Q tr' → Q ip' ic') →
+        itemApplyAccess (maybeNonChildrenOnly b (applyAccessPerm acc)) cids (relDec tr tg par) r ip =
+          some ip' →
+        itemApplyAccess (maybeNonChildrenOnly b (applyAccessPerm acc)) cids (relDec tr tg cld) r ic =
+          some ic' →
+        P ip' ic') :
+    EveryChild par P tr' := by
   have hc := memory_access_tag_count b acc cids tg r
   by_cases he : TreeContains par tr
   case neg =>
@@ -960,45 +967,40 @@ theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContai
   have heqc := tree_determined_unify hec hdc₂ hdc'
   subst jc
   have hpc := (access_eqv_rel h).mpr hpc'
-  have hpred := (every_child_ParentChildIn _ _ _ hw hup).mp (hp par) _ hdp _ huc hpc
+  have hpred := (every_child_ParentChildIn _ _ _ hw hup).mp hp _ hdp _ huc hpc
   have htc := tree_determined_specifies_tag _ _ _ (unique_exists huc) hdc
   have htp := tree_determined_specifies_tag _ _ _ (unique_exists hup) hdp
   have hold := (everyNode_eqv_universal _ _).mp hpred ic
     (exists_determined_exists _ _ _ (unique_exists huc) hdc) htc
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hjp hjc
-  obtain ⟨pp, hmP, hjp⟩ := Option.bind_eq_some_iff.mp hjp.symm
-  obtain ⟨pc, hmC, hjc⟩ := Option.bind_eq_some_iff.mp hjc.symm
-  cases hjp
-  cases hjc
-  intro l
+  rw [htp] at hjp
+  rw [htc] at hjc
+  refine step cld (hw tg ha) hup huc hpc ip ic ip' ic' hold ?_ hjp.symm hjc.symm
+  intro Q hq
+  have hq' := (every_child_ParentChildIn _ _ _ hw' hup').mp hq _ hdp' _ huc' hpc'
+  exact (everyNode_eqv_universal _ _).mp hq' ic' hi ht
+
+@[rocq_alias simuliris.tree_borrows.steps_wf.memory_access_compat_parents_more_init]
+theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContains tg tr)
+    (hp : ParentsMoreInit tr)
+    (h : memoryAccessMaybeNonchildrenOnly b acc cids tg r tr = some tr') :
+    ParentsMoreInit tr' := by
+  intro par
+  refine memory_access_every_child hw ha (hp par) h ?_
+  intro cld _ _ _ hpc ip ic ip' ic' hold _ hjp hjc l
   specialize hold l
-  have hsp := mem_apply_range'_spec _ _ l _ _ hmP
-  have hsc := mem_apply_range'_spec _ _ l _ _ hmC
-  dsimp only [itemLookup]
+  have hap := (itemApplyAccess_spec l hjp).2
+  have hac := (itemApplyAccess_spec l hjc).2
   by_cases hr : Range'Contains r l
   case neg =>
-    rw [ite_eq_right hr] at hsp hsc
-    rw [hsp, hsc]
+    rw [ite_eq_right hr] at hap hac
+    rw [hap, hac]
     exact hold
-  rw [ite_eq_left hr] at hsp hsc
-  obtain ⟨qp, hqp, hap⟩ := hsp
-  obtain ⟨qc, hqc, hac⟩ := hsc
-  simp only [hqp, hqc, Option.getD_some]
-  change maybeNonChildrenOnly b (applyAccessPerm acc) (relDec tr tg ip.itag)
-    (decide (ProtectorIsActive ip.iprot cids)) (itemLookup ip l) = some qp at hap
-  change maybeNonChildrenOnly b (applyAccessPerm acc) (relDec tr tg ic.itag)
-    (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l) = some qc at hac
-  rw [htp] at hap
-  rw [htc] at hac
+  rw [ite_eq_left hr] at hap hac
+  intro hi
   rcases maybe_non_children_only_effect_or_nop_strong b (applyAccessPerm acc) (relDec tr tg cld)
     with heff|hnop
-  · obtain ⟨hef, hf⟩ := heff (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l)
-    rw [hef] at hac
-    dsimp only [applyAccessPerm] at hac
-    obtain ⟨x, _, hac⟩ := Option.bind_eq_some_iff.mp hac
-    obtain ⟨y, _, hac⟩ := Option.bind_eq_some_iff.mp hac
-    cases hac
-    intro hi
+  · rw [(heff _ _).1] at hac
+    rw [(applyAccessPerm_eq_some_iff.mp hac).2.1] at hi
     rcases (most_init_is_init _ _).mp hi with hpre|hchild
     · exact maybe_non_children_only_more_init hap (hold hpre)
     by_cases hct : ParentChildIn cld tg tr
@@ -1006,35 +1008,13 @@ theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContai
       rw [relDec, ite_eq_right hct] at hchild
       contradiction
     have hpt := ParentChild_transitive _ _ _ _ hpc hct
-    cases b with
-    | false =>
-      dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false, applyAccessPerm] at hap
-      obtain ⟨xp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
-      obtain ⟨yp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
-      cases hap
-      apply (most_init_is_init _ _).mpr
-      right
-      rw [relDec, ite_eq_left hpt]
-      rfl
-    | true =>
-      rcases hf with hf|_
-      · exact (hf rfl).elim
-      rw [relDec, ite_eq_left hpt] at hap
-      dsimp only [maybeNonChildrenOnly, nonchildrenOnly, ite_true, applyAccessPerm] at hap
-      obtain ⟨xp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
-      obtain ⟨yp, _, hap⟩ := Option.bind_eq_some_iff.mp hap
-      cases hap
-      dsimp only
-      rw [most_init_comm]
-      rfl
-  · obtain ⟨hn, hb, imm, hrel⟩ := hnop (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l)
-    subst b
-    rw [hn] at hac
-    cases hac
-    intro hi
-    cases hlook : ic.iperm[l]? with
-    | none => unfold itemLookup at hi; rw [hlook] at hi; contradiction
-    | some _ => exact maybe_non_children_only_more_init hap (hold hi)
+    rw [relDec, ite_eq_left hpt] at hap
+    cases b <;>
+      dsimp only [maybeNonChildrenOnly, nonchildrenOnly, Bool.false_eq_true, ite_false, ite_true] at hap <;>
+      rw [(applyAccessPerm_eq_some_iff.mp hap).2.1, most_init_comm] <;> rfl
+  · rw [(hnop _ _).1] at hac
+    rw [← Option.some.inj hac] at hi
+    exact maybe_non_children_only_more_init hap (hold hi)
 
 private theorem foreign_not_active {p : LazyPermission} {q : LazyPermission}
     {fr : ForeignRelPos} {ip : Bool} (h : applyAccessPerm acc (.foreign fr) ip p = some q)
@@ -1064,64 +1044,18 @@ theorem memory_access_compat_parents_more_active (hw : WfTree tr) (ha : TreeCont
     (hp : ParentsMoreActive tr)
     (h : memoryAccessMaybeNonchildrenOnly b acc cids tg r tr = some tr') :
     ParentsMoreActive tr' := by
-  have hua := hw tg ha
   intro par
-  have hc := memory_access_tag_count b acc cids tg r
-  by_cases he : TreeContains par tr
-  case neg =>
-    apply every_child_not_in
-    rwa [← count_0_not_exists, ← hc _ _ _ h, count_0_not_exists]
-  have hup := hw _ he
-  have hw' := preserve_tag_count_wf hc hw h
-  have hup' : TreeUnique par tr' := by rwa [TreeUnique, ← hc _ _ _ h]
-  apply (every_child_ParentChildIn _ _ _ hw' hup').mpr
-  intro ip' hdp' cld huc' hpc'
-  obtain ⟨ic', hdc'⟩ := unique_lookup _ _ huc'
-  apply (everyNode_eqv_universal _ _).mpr
-  intro i hi ht
-  have heq := (everyNode_eqv_universal _ _).mp hdc' i hi ht
-  subst i
-  have huc : TreeUnique cld tr := by rwa [TreeUnique, hc _ _ _ h]
-  obtain ⟨ic, hdc⟩ := unique_lookup _ _ huc
-  obtain ⟨ip, hdp⟩ := unique_lookup _ _ hup
-  unfold memoryAccessMaybeNonchildrenOnly at h
-  obtain ⟨jp, hjp, hep, hdp₂⟩ := apply_access_spec_per_node (unique_exists hup) hdp h
-  have heqp := tree_determined_unify hep hdp₂ hdp'
-  subst jp
-  obtain ⟨jc, hjc, hec, hdc₂⟩ := apply_access_spec_per_node (unique_exists huc) hdc h
-  have heqc := tree_determined_unify hec hdc₂ hdc'
-  subst jc
-  have hpc := (access_eqv_rel h).mpr hpc'
-  have hpred := (every_child_ParentChildIn _ _ _ hw hup).mp (hp par) _ hdp _ huc hpc
-  have htc := tree_determined_specifies_tag _ _ _ (unique_exists huc) hdc
-  have htp := tree_determined_specifies_tag _ _ _ (unique_exists hup) hdp
-  have hold := (everyNode_eqv_universal _ _).mp hpred ic
-    (exists_determined_exists _ _ _ (unique_exists huc) hdc) htc
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hjp hjc
-  obtain ⟨pp, hmP, hjp⟩ := Option.bind_eq_some_iff.mp hjp.symm
-  obtain ⟨pc, hmC, hjc⟩ := Option.bind_eq_some_iff.mp hjc.symm
-  cases hjp
-  cases hjc
-  intro l
+  refine memory_access_every_child hw ha (hp par) h ?_
+  intro cld hua hup huc hpc ip ic ip' ic' hold _ hjp hjc l
   specialize hold l
-  have hsp := mem_apply_range'_spec _ _ l _ _ hmP
-  have hsc := mem_apply_range'_spec _ _ l _ _ hmC
-  dsimp only [itemLookup]
+  have hap := (itemApplyAccess_spec l hjp).2
+  have hac := (itemApplyAccess_spec l hjc).2
   by_cases hr : Range'Contains r l
   case neg =>
-    rw [ite_eq_right hr] at hsp hsc
-    rw [hsp, hsc]
+    rw [ite_eq_right hr] at hap hac
+    rw [hap, hac]
     exact hold
-  rw [ite_eq_left hr] at hsp hsc
-  obtain ⟨qp, hqp, hap⟩ := hsp
-  obtain ⟨qc, hqc, hac⟩ := hsc
-  simp only [hqp, hqc, Option.getD_some]
-  change maybeNonChildrenOnly b (applyAccessPerm acc) (relDec tr tg ip.itag)
-    (decide (ProtectorIsActive ip.iprot cids)) (itemLookup ip l) = some qp at hap
-  change maybeNonChildrenOnly b (applyAccessPerm acc) (relDec tr tg ic.itag)
-    (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l) = some qc at hac
-  rw [htp] at hap
-  rw [htc] at hac
+  rw [ite_eq_left hr] at hap hac
   by_cases hct : ParentChildIn cld tg tr
   · rcases effect_or_skip b acc (relDec tr tg cld) (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l)
       with ⟨ec, _⟩|⟨_, _, _, hbad⟩
@@ -1158,7 +1092,7 @@ theorem memory_access_compat_parents_more_active (hw : WfTree tr) (ha : TreeCont
       with ⟨ec, _⟩|⟨ec, _⟩ <;> rw [ec] at hac
     · rw [relDec, ite_eq_right hct] at hac
       exact (foreign_not_active hac hactive).elim
-    · cases hac
+    · rw [← Option.some.inj hac] at hactive
       exact child_keeps_active_or_cell hap (hold hactive)
   rcases effect_or_skip b acc (relDec tr tg par) (decide (ProtectorIsActive ip.iprot cids)) (itemLookup ip l)
     with ⟨ep, hfp⟩|⟨ep, hb, _, hrp⟩ <;> rw [ep] at hap
@@ -1178,13 +1112,13 @@ theorem memory_access_compat_parents_more_active (hw : WfTree tr) (ha : TreeCont
         exact (hnop _ rfl).elim
       exact (cousins_have_disjoint_children tg par huc hua hup
         (by rw [relDec, ite_eq_right hpt, ite_eq_right htp']) htc' hpc).elim
-  · cases hap
+  · rw [← Option.some.inj hap]
     subst b
     rw [relDec, ite_eq_right hpt] at hrp
     by_cases htp' : ParentChildIn tg par tr
     case neg => rw [ite_eq_right htp'] at hrp; cases hrp
     rw [relDec, ite_eq_right hct, ite_eq_left (ParentChild_transitive _ _ _ _ htp' hpc)] at hac
-    cases hac
+    rw [← Option.some.inj hac]
     exact hold
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.memory_access_compat_parents_not_disabled]
@@ -1192,66 +1126,20 @@ theorem memory_access_compat_parents_not_disabled (hw : WfTree tr) (ha : TreeCon
     (hinit : ParentsMoreInit tr') (hp : ProtectedParentsNotDisabled cids tr)
     (h : memoryAccessMaybeNonchildrenOnly b acc cids tg r tr = some tr') :
     ProtectedParentsNotDisabled cids tr' := by
-  have hua := hw tg ha
   intro par l
-  have hc := memory_access_tag_count b acc cids tg r
-  by_cases he : TreeContains par tr
-  case neg =>
-    apply every_child_not_in
-    rwa [← count_0_not_exists, ← hc _ _ _ h, count_0_not_exists]
-  have hup := hw _ he
-  have hw' := preserve_tag_count_wf hc hw h
-  have hup' : TreeUnique par tr' := by rwa [TreeUnique, ← hc _ _ _ h]
-  apply (every_child_ParentChildIn _ _ _ hw' hup').mpr
-  intro ip' hdp' cld huc' hpc'
-  obtain ⟨ic', hdc'⟩ := unique_lookup _ _ huc'
-  apply (everyNode_eqv_universal _ _).mpr
-  intro i hi ht
-  have heq := (everyNode_eqv_universal _ _).mp hdc' i hi ht
-  subst i
-  have huc : TreeUnique cld tr := by rwa [TreeUnique, hc _ _ _ h]
-  obtain ⟨ic, hdc⟩ := unique_lookup _ _ huc
-  obtain ⟨ip, hdp⟩ := unique_lookup _ _ hup
-  unfold memoryAccessMaybeNonchildrenOnly at h
-  obtain ⟨jp, hjp, hep, hdp₂⟩ := apply_access_spec_per_node (unique_exists hup) hdp h
-  have heqp := tree_determined_unify hep hdp₂ hdp'
-  subst jp
-  obtain ⟨jc, hjc, hec, hdc₂⟩ := apply_access_spec_per_node (unique_exists huc) hdc h
-  have heqc := tree_determined_unify hec hdc₂ hdc'
-  subst jc
-  have hpc := (access_eqv_rel h).mpr hpc'
-  have hpi := (every_child_ParentChildIn _ _ _ hw' hup').mp (hinit par) _ hdp' _ huc' hpc'
-  have hii := (everyNode_eqv_universal _ _).mp hpi ic'
-    (exists_determined_exists _ _ _ hec hdc') (tree_determined_specifies_tag _ _ _ hec hdc') l
-  have hpred := (every_child_ParentChildIn _ _ _ hw hup).mp (hp par l) _ hdp _ huc hpc
-  have htc := tree_determined_specifies_tag _ _ _ (unique_exists huc) hdc
-  have htp := tree_determined_specifies_tag _ _ _ (unique_exists hup) hdp
-  have hold := (everyNode_eqv_universal _ _).mp hpred ic
-    (exists_determined_exists _ _ _ (unique_exists huc) hdc) htc
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hjp hjc
-  obtain ⟨pp, hmP, hjp⟩ := Option.bind_eq_some_iff.mp hjp.symm
-  obtain ⟨pc, hmC, hjc⟩ := Option.bind_eq_some_iff.mp hjc.symm
-  cases hjp
-  cases hjc
+  refine memory_access_every_child hw ha (hp par l) h ?_
+  intro cld hua hup huc hpc ip ic ip' ic' hold after hjp hjc
+  have hii := after _ (hinit par) l
+  have hap := (itemApplyAccess_spec l hjp).2
+  obtain ⟨hprot, hac⟩ := itemApplyAccess_spec l hjc
   unfold ItemProtectedAllParentsNotDisabled at hold ⊢
-  have hsp := mem_apply_range'_spec _ _ l _ _ hmP
-  have hsc := mem_apply_range'_spec _ _ l _ _ hmC
-  dsimp only [itemLookup] at hii ⊢
+  rw [hprot]
   by_cases hr : Range'Contains r l
   case neg =>
-    rw [ite_eq_right hr] at hsp hsc
-    rw [hsp, hsc]
+    rw [ite_eq_right hr] at hap hac
+    rw [hap, hac]
     exact hold
-  rw [ite_eq_left hr] at hsp hsc
-  obtain ⟨qp, hqp, hap⟩ := hsp
-  obtain ⟨qc, hqc, hac⟩ := hsc
-  simp only [hqp, hqc, Option.getD_some] at hii ⊢
-  change maybeNonChildrenOnly b (applyAccessPerm acc) (relDec tr tg ip.itag)
-    (decide (ProtectorIsActive ip.iprot cids)) (itemLookup ip l) = some qp at hap
-  change maybeNonChildrenOnly b (applyAccessPerm acc) (relDec tr tg ic.itag)
-    (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l) = some qc at hac
-  rw [htp] at hap
-  rw [htc] at hac
+  rw [ite_eq_left hr] at hap hac
   intro hi hprot
   by_cases hpt : ParentChildIn par tg tr
   · rcases effect_or_skip b acc (relDec tr tg par) (decide (ProtectorIsActive ip.iprot cids)) (itemLookup ip l)
@@ -1275,8 +1163,8 @@ theorem memory_access_compat_parents_not_disabled (hw : WfTree tr) (ha : TreeCon
     by_cases htp' : ParentChildIn tg par tr
     case neg => rw [ite_eq_right htp'] at hrp; cases hrp
     rw [relDec, ite_eq_right hct, ite_eq_left (ParentChild_transitive _ _ _ _ htp' hpc)] at hac
-    cases hap
-    cases hac
+    rw [← Option.some.inj hac] at hi
+    rw [← Option.some.inj hap, ← Option.some.inj hac]
     exact hold hi hprot
   obtain ⟨hxp, hip, hvp⟩ := applyAccessPerm_eq_some_iff.mp hap
   have hip' := hii hi

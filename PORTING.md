@@ -2911,11 +2911,12 @@ program and value arguments are available directly to clients.
   the integer maximum from stdpp. The
   allocation proof at lines 680–879 establishes root agreement for both
   the inserted block and unchanged blocks.
-* Lines 881–1665. The parent proofs extract both determined items,
-  transfer ancestry and split the two permission maps at the same
-  offset. `applyAccessPerm_eq_some_iff` characterizes the two binds
-  and the check on a protected initialized result. The
-  active-cousin proof retains both directions of the ancestry test
+* Lines 881–1665. The three parent proofs share `memory_access_every_child`
+  to extract both determined items and transfer ancestry.
+  `itemApplyAccess_spec` splits both maps at the same offset.
+  `applyAccessPerm_eq_some_iff` characterizes the two binds and the
+  check on a protected initialized result. The active-cousin proof
+  retains both directions of the ancestry test
   and the read and write cases. The deallocation lemmas use the
   successful identity check on the second join. Lines 1666–2083
   preserve the exact block domain for deallocation, keep separate

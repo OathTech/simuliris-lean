@@ -30,25 +30,6 @@ open GMap
 
 variable (C : CallIdSet)
 
--- The common bind inversion and per-offset specification.
-private theorem item_effect {it it' : Item} {f rel r} (l : Int)
-    (ha : some it' = itemApplyAccess f C rel r it) :
-    it'.iprot = it.iprot ∧
-    if Range'Contains r l then
-      f rel (decide (ProtectorIsActive it.iprot C)) (itemLookup it l) = some (itemLookup it' l)
-    else itemLookup it' l = itemLookup it l := by
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at ha
-  obtain ⟨ps, hps, ha⟩ := Option.bind_eq_some_iff.mp ha.symm
-  cases ha
-  refine ⟨rfl, ?_⟩
-  have h := mem_apply_range'_spec _ _ l _ _ hps
-  dsimp only [itemLookup]
-  split at h
-  · obtain ⟨v, hv, hs⟩ := h
-    rw [ite_eq_left (by assumption), hv, Option.getD_some]
-    exact hs
-  · rw [ite_eq_right (by assumption), h]
-
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_preserved_by_access_base.access_preserves_pseudo_disabled]
 theorem access_preserves_pseudo_disabled (lp : Permission) (pr : Option Protector) (b : Bool)
     {tr tg l k acc r tr'} (hd : PseudoDisabled C tr tg l lp pr)
@@ -58,7 +39,7 @@ theorem access_preserves_pseudo_disabled (lp : Permission) (pr : Option Protecto
   | disabled => exact .disabled _
   | cousinActive tc ic _ _ hr hl hp hi him hc =>
     obtain ⟨ic', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
-    obtain ⟨hp', he⟩ := item_effect C l hs
+    obtain ⟨hp', he⟩ := itemApplyAccess_spec l hs.symm
     refine .cousinActive tc ic' _ _ (by rw [← access_same_rel_dec ha]; exact hr) hl'
       (by rw [hp']; exact hp) ?_ him hc
     split at he
@@ -75,7 +56,7 @@ theorem disabled_tree_apply_access_irreversible {tr tr' tg acc k r l b it}
     ∃ it', TreeLookup tr' tg it' ∧ (itemLookup it' l).perm = .disabled := by
   obtain ⟨it', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
   refine ⟨it', hl', ?_⟩
-  have he := (item_effect C l hs).2
+  have he := (itemApplyAccess_spec l hs.symm).2
   split at he
   · generalize relDec tr acc it.itag = rel at he
     cases b <;> rcases rel with (i|_)|ch
@@ -98,7 +79,7 @@ theorem is_disabled_tree_apply_access_child {tr tr' tg acc k r l b it}
     ¬ParentChildIn tg acc tr := by
   intro hpc
   obtain ⟨it', hs, _⟩ := apply_access_spec_per_node hl.1 hl.2 ha
-  have he := (item_effect C l hs).2
+  have he := (itemApplyAccess_spec l hs.symm).2
   rw [ite_eq_left hin, tree_lookup_correct_tag hl] at he
   by_cases hdis : (itemLookup it l).perm = .disabled
   · rw [relDec, ite_eq_left hpc, maybe_non_children_only_no_effect _ _ _ _ _ (by intro i h; cases h)] at he
@@ -113,7 +94,7 @@ theorem is_disabled_tree_apply_access_child {tr tr' tg acc k r l b it}
     | disabled => exact (hdis rfl).elim
     | cousinActive tc ic _ _ hcs hlc hp hi _ _ =>
       obtain ⟨ic', hs', _⟩ := apply_access_spec_per_node hlc.1 hlc.2 ha
-      have he' := (item_effect C l hs').2
+      have he' := (itemApplyAccess_spec l hs'.symm).2
       have hn₁ := cousins_have_disjoint_children _ _ (hw _ hc) (hw _ hl.1) (hw _ hlc.1) hcs hpc
       have hn₂ : ¬ParentChildIn acc tc tr := by
         intro hpc'
@@ -133,7 +114,7 @@ theorem is_disabled_tree_apply_access_irreversible {tr tr' tg acc k r l b it}
     ∃ it', TreeLookup tr' tg it' ∧ it.iprot = it'.iprot ∧
       IsDisabled C tr' tg l (itemLookup it' l) it'.iprot := by
   obtain ⟨it', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
-  obtain ⟨hp', he⟩ := item_effect C l hs
+  obtain ⟨hp', he⟩ := itemApplyAccess_spec l hs.symm
   refine ⟨it', hl', hp'.symm, ?_⟩
   by_cases hdis : (itemLookup it l).perm = .disabled
   · obtain ⟨it₂, hl₂, hd₂⟩ := disabled_tree_apply_access_irreversible C hl hdis ha
@@ -152,7 +133,7 @@ theorem is_disabled_tree_apply_access_irreversible {tr tr' tg acc k r l b it}
     | disabled => exact (hdis rfl).elim
     | cousinActive tc ic _ _ hcs hlc hp hi him hcell =>
       obtain ⟨ic', hs', _⟩ := apply_access_spec_per_node hlc.1 hlc.2 ha
-      have hspec := (item_effect C l hs').2
+      have hspec := (itemApplyAccess_spec l hs'.symm).2
       have hsame : itemLookup it' l = ⟨.lazy, lp⟩ →
           IsDisabled C tr' tg l (itemLookup it' l) it'.iprot := by
         intro he'
@@ -216,7 +197,7 @@ theorem cell_item_apply_access_irreversible {rd k r b it it'}
     (hs : itemApplyAccess (maybeNonChildrenOnly b (applyAccessPerm k)) C rd r it = some it') :
     ∀ l, (itemLookup it l).perm = .cell ↔ (itemLookup it' l).perm = .cell := by
   intro l
-  have he := (item_effect C l hs.symm).2
+  have he := (itemApplyAccess_spec l hs).2
   split at he
   · cases b <;> rcases rd with (i|_)|ch
     case true.foreign.parent => rw [Option.some.inj he]
@@ -245,7 +226,7 @@ theorem frozen_tree_apply_access_irreversible {tr tr' tg acc k r l b it}
       p.initialized = .init ∧ (p.perm = .frozen ∧ bf ∨
         p.perm = .disabled ∧ bd ∧ ¬ProtectorIsActive it'.iprot C) := by
   obtain ⟨it', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
-  obtain ⟨hp, he⟩ := item_effect C l hs
+  obtain ⟨hp, he⟩ := itemApplyAccess_spec l hs.symm
   refine ⟨it', hl', ?_⟩
   dsimp only [BecomesFrozen, BecomesDisabled]
   rw [hp]
@@ -288,7 +269,7 @@ theorem parent_has_perm_similarly_disabled_after_access {pp tr tr' tg acc k r l 
       let bd := BecomesDisabled k r l b tr acc it.itag
       p.initialized = .init ∧ (bd → p.perm = .disabled ∧ ¬ProtectorIsActive it'.iprot C) := by
   obtain ⟨it', hs, hl'⟩ := apply_access_spec_per_node hl.1 hl.2 ha
-  obtain ⟨hp, he⟩ := item_effect C l hs
+  obtain ⟨hp, he⟩ := itemApplyAccess_spec l hs.symm
   refine ⟨it', hl', ?_⟩
   dsimp only [BecomesDisabled]
   rw [hp]

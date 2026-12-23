@@ -418,6 +418,25 @@ def itemApplyAccess (fn : RelPos → Bool → LazyPermission → Option LazyPerm
   (permissionsApplyRange' ⟨.lazy, it.initp⟩ r (fn rel isprot) oldps).bind fun newps =>
     some ⟨it.itag, it.iprot, it.initp, newps⟩
 
+/-- An item update preserves the protector and acts pointwise within its range. -/
+theorem itemApplyAccess_spec {it it' : Item} {f C rel r} (l : Int)
+    (ha : itemApplyAccess f C rel r it = some it') :
+    it'.iprot = it.iprot ∧
+    if Range'Contains r l then
+      f rel (decide (ProtectorIsActive it.iprot C)) (itemLookup it l) = some (itemLookup it' l)
+    else itemLookup it' l = itemLookup it l := by
+  dsimp only [itemApplyAccess, permissionsApplyRange'] at ha
+  obtain ⟨ps, hps, ha⟩ := Option.bind_eq_some_iff.mp ha
+  cases ha
+  refine ⟨rfl, ?_⟩
+  have h := mem_apply_range'_spec _ _ l _ _ hps
+  dsimp only [itemLookup]
+  split at h
+  · obtain ⟨v, hv, hs⟩ := h
+    rw [ite_eq_left (by assumption), hv, Option.getD_some]
+    exact hs
+  · rw [ite_eq_right (by assumption), h]
+
 @[rocq_alias simuliris.tree_borrows.bor_semantics.nonchildren_only]
 def nonchildrenOnly (fn : RelPos → Bool → LazyPermission → Option LazyPermission)
     (rel : RelPos) (isprot : Bool) (perm : LazyPermission) : Option LazyPermission :=
