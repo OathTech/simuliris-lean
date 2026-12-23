@@ -26,6 +26,8 @@ example (α : Stacks) (l : Loc) (n : Nat) : TagFresh .untagged α l n := trivial
 #print axioms alloc_step_wf
 #print axioms dealloc_step_wf
 #print axioms writeMem_lookup_case
+#print axioms TaggedSublist.tagFreshStack
+#print axioms access1_tagFreshStack
 #print axioms grant_stackItemTaggedNoDup
 #print axioms visitFreezeSensitive'_offsets
 #print axioms visitFreezeSensitive_stacks_unchanged

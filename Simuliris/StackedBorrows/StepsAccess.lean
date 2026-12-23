@@ -124,9 +124,7 @@ theorem access1_stackItemTaggedNoDup (stk : Stack) (kind : AccessKind) (bor : Ta
     (h : access1 stk kind bor cids = some (n, stk')) (nd : StackItemTaggedNoDup stk) :
     StackItemTaggedNoDup stk' := by
   rw [access1] at h
-  obtain ⟨gip, hg, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨⟨i, it⟩, hf, rfl⟩ := Option.map_eq_some_iff.mp hg
-  obtain ⟨_, _⟩ := (list_find_Some _ _ i it).mp hf
+  obtain ⟨⟨i, _⟩, _, h⟩ := Option.bind_eq_some_iff.mp h
   rw [← List.take_append_drop i stk] at nd
   cases kind with
   | read =>

@@ -2163,8 +2163,10 @@ program and value arguments are available directly to clients.
   domains are coupled by the insert and delete folds. Both kinds of
   successful access use the access lemmas, and a failed read leaves
   the state alone. Lines 241–554 prove the grant and freshness laws
-  before lifting to ranges. The monotonicity instances on predicates
-  use implications with ordered arguments in Lean (exception 2).
+  before lifting to ranges. `TaggedSublist.tagFreshStack` transfers
+  freshness along the tag witnesses already proved for replacement,
+  removal and access. The monotonicity instances on predicates use
+  implications with ordered arguments in Lean (exception 2).
 * Lines 555–831 carry the two sizes of an unfinished visit separately.
   Lean's mutual induction principle for `visitFreezeSensitive'` and
   `visitLR` supplies the two motives of the Equations eliminator

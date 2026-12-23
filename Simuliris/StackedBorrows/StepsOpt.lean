@@ -1498,7 +1498,7 @@ theorem source_copy_protected (vₛ : Value) (T : Ty) (l : Loc) (t : PtrId) (tk 
     exact ⟨stk, hs, borStateOwn_access1_read _ _ _ _ _ h hs⟩
   iexists Expr.val vₛ, σₛ
   isplitr
-  · exact pure_intro (copy_base_step' Pₛ σₛ l _ T _ _ hw.2 (readMem_values' _ _ _ _ hlen hd) heq)
+  · exact pure_intro (copy_base_step' Pₛ σₛ l _ T _ _ hw.2 hread heq)
   imodintro
   iframe HPt HPs
   isplitl [Hbor]

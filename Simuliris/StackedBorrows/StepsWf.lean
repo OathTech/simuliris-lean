@@ -441,30 +441,20 @@ theorem tagFreshStack_app (t : Tag) (stk₁ stk₂ : Stack) :
     TagFreshStack t (stk₁ ++ stk₂) ↔ TagFreshStack t stk₁ ∧ TagFreshStack t stk₂ := by
   cases t <;> simp [TagFreshStack, or_imp, forall_and]
 
+theorem TaggedSublist.tagFreshStack {stk stk' : Stack} {t : Tag} (sub : TaggedSublist stk' stk)
+    (fresh : TagFreshStack t stk) : TagFreshStack t stk' := by
+  cases t with
+  | untagged => trivial
+  | tagged t =>
+    intro it hi
+    obtain ⟨it', hi', ht, _⟩ := sub it hi
+    exact fun he => fresh it' hi' (ht.symm.trans he)
+
 @[rocq_alias simuliris.stacked_borrows.steps_wf.replace_check'_tag_fresh_stack]
 theorem replaceCheck'_tagFreshStack (cids : CallIdSet) (acc stk stk' : Stack) (new : Tag)
     (h : replaceCheck' cids acc stk = some stk') (fresh : TagFreshStack new (acc ++ stk)) :
-    TagFreshStack new stk' := by
-  induction stk generalizing acc stk' with
-  | nil => cases h; rwa [List.append_nil] at fresh
-  | cons it stk ih =>
-    rw [replaceCheck'] at h
-    split at h
-    · split at h <;> try contradiction
-      apply ih _ _ h
-      cases new with
-      | untagged => trivial
-      | tagged t =>
-        have _sub := replaceCheck'_taggedSublist _ _ _ _ h
-        intro si hi
-        rcases List.mem_append.mp hi with hi | hi
-        · rcases List.mem_append.mp hi with hi | hi
-          · exact fresh _ (List.mem_append_left _ hi)
-          · obtain rfl := List.mem_singleton.mp hi
-            exact fresh it (List.mem_append_right _ List.mem_cons_self)
-        · exact fresh _ (List.mem_append_right _ (List.mem_cons_of_mem _ hi))
-    · apply ih _ _ h
-      simpa only [List.append_assoc, List.singleton_append] using fresh
+    TagFreshStack new stk' :=
+  (replaceCheck'_taggedSublist cids acc stk stk' h).tagFreshStack fresh
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.replace_check_tag_fresh_stack]
 theorem replaceCheck_tagFreshStack (cids : CallIdSet) (stk stk' : Stack) (new : Tag)
@@ -475,36 +465,14 @@ theorem replaceCheck_tagFreshStack (cids : CallIdSet) (stk stk' : Stack) (new : 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.remove_check_tag_fresh_stack]
 theorem removeCheck_tagFreshStack (cids : CallIdSet) (stk stk' : Stack) (idx : Nat) (new : Tag)
     (h : removeCheck cids stk idx = some stk') (fresh : TagFreshStack new stk) :
-    TagFreshStack new stk' := by
-  induction stk generalizing stk' idx with
-  | nil => cases idx <;> cases h; exact fresh
-  | cons it stk ih =>
-    cases idx with
-    | zero => cases h; exact fresh
-    | succ idx =>
-      rw [removeCheck] at h
-      split at h <;> try contradiction
-      exact ih _ _ h ((tagFreshStack_app _ [it] stk).mp fresh).2
+    TagFreshStack new stk' :=
+  (removeCheck_taggedSublist cids stk stk' idx h).tagFreshStack fresh
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.access1_tag_fresh_stack]
 theorem access1_tagFreshStack (stk : Stack) (kind : AccessKind) (bor : Tag) (cids : CallIdSet)
     (n : Nat) (stk₁ : Stack) (new : Tag) (h : access1 stk kind bor cids = some (n, stk₁))
-    (fresh : TagFreshStack new stk) : TagFreshStack new stk₁ := by
-  rw [access1] at h
-  obtain ⟨gip, hg, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨⟨i, it⟩, hf, rfl⟩ := Option.map_eq_some_iff.mp hg
-  obtain ⟨_, _⟩ := (list_find_Some _ _ i it).mp hf
-  rw [← List.take_append_drop i stk, tagFreshStack_app] at fresh
-  cases kind with
-  | read =>
-    obtain ⟨s, hr, h⟩ := Option.bind_eq_some_iff.mp h
-    cases h
-    exact (tagFreshStack_app _ _ _).mpr ⟨replaceCheck_tagFreshStack _ _ _ _ hr fresh.1, fresh.2⟩
-  | write =>
-    obtain ⟨idx, _, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨s, hr, h⟩ := Option.bind_eq_some_iff.mp h
-    cases h
-    exact (tagFreshStack_app _ _ _).mpr ⟨removeCheck_tagFreshStack _ _ _ _ _ hr fresh.1, fresh.2⟩
+    (fresh : TagFreshStack new stk) : TagFreshStack new stk₁ :=
+  (access1_taggedSublist stk kind bor cids n stk₁ h).tagFreshStack fresh
 
 @[rocq_alias simuliris.stacked_borrows.steps_wf.stack_item_tagged_NoDup_tag_fresh_cons]
 theorem stackItemTaggedNoDup_tagFresh_cons (new : Item) (stk : Stack)
