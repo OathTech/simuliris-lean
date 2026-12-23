@@ -1,5 +1,13 @@
 # Simuliris for Lean
 
+> [!WARNING]
+> **Early alpha.** AI agents built this Lean port, including its proofs,
+> tests and documentation. Expect breaking changes. Lean's kernel checks
+> proofs against the statements written here. Definitions and assumptions
+> can still differ from the Rocq originals. Before relying on a result,
+> compare its statement and definitions with upstream and review the
+> [known differences](PORTING.md).
+
 [Simuliris](https://iris-project.org/pdfs/2022-popl-simuliris.pdf) is a
 separation logic for proving that optimizations of concurrent programs
 preserve observable behavior. This independent Lean 4 port includes the
