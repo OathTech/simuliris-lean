@@ -90,7 +90,8 @@ before applying `h` to the points.
 * Qualified access was restored for 36 declarations. Other changes
   cover the range of `pool_safe_implies_app`, instance selection,
   tactic scope, closure checks and named operations. The porting guide
-  records the corrections to two upstream tactic patterns.
+  records the corrections to application, retag context search and
+  source discrimination.
 
 ## Reproducing the review
 

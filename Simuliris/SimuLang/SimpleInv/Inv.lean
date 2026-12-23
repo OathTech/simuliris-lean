@@ -540,6 +540,7 @@ namespace Simuliris.SimuLang.SimpleInv
 
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode SimProof
+open SimTactic (expect simArgs applyRule onContinuation)
 
 /-- Select both evaluation contexts before looking up the location relation.
 The shared order (or free size) is checked by the conclusion of the rule. -/

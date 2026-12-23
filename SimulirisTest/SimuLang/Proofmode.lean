@@ -169,8 +169,8 @@ open Lean Elab Tactic in
 local elab "target_inside " lem:pmTerm : tactic =>
   SimProof.targetApplyCore lem (fun h => do
     SimProof.applyHyp h
-    let g ← SimProof.expect .target
-    guard (!g.goal.getAppArgs[6]!.isAppOf ``SimpLang.Expr.fst))
+    let (e, _) ← SimTactic.redArgs (← SimTactic.expect .target)
+    guard (!e.isAppOf ``SimpLang.Expr.fst))
     (fun _ => throwError "no inner context accepted the lemma")
 
 example (t : Expr) (Ψ : Expr → IProp GF) :
@@ -364,14 +364,14 @@ example (P : SimpLang.Prog) (σ : State) (Φ : Expr → State → Prop) (e : Exp
 
 -- A disjunction can follow without either side being provable in isolation.
 example (P Q : Prop) (h : P ∨ Q) : P ∨ Q := by
-  source_stuck_sidecond_bt
+  source_stuck_sidecond
 
 example (P Q : Prop) : (P ∨ Q) → Q ∨ P := by
   source_stuck_sidecond
 
 example (v : Val) (h : ∃ b : Bool, v = .lit (.bool b)) :
     v ≠ .lit .unit ∧ (False ∨ v ≠ .lit (.int 0)) := by
-  source_stuck_sidecond_bt
+  source_stuck_sidecond
 
 
 example (threadOwn : ThreadId → IProp GF) :

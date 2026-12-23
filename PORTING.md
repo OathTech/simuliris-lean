@@ -1306,8 +1306,9 @@ program and value arguments are available directly to clients.
   Borrows (`proofmode.v:170–179`) and Tree Borrows
   (`early_proofmode.v:184–193`).
 * Lines 1073–1175 use the state-independent safety consequence, both
-  safe-reach rules, and reflective substitution. Both side-condition
-  commands simplify the language operations and use `grind` to reason
+  safe-reach rules, and reflective substitution. The two Ltac
+  side-condition solvers map to one Lean tactic, `source_stuck_sidecond`.
+  It simplifies the language operations and uses `grind only` to reason
   about the whole proposition. A disjunction need not have a fixed
   provable side. Unlike the context-wide Ltac loop, `discr_source`
   splits and substitutes only the fields of the new safety fact. This

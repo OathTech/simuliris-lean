@@ -423,8 +423,7 @@ namespace Simuliris.SimuLang.SimProof
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-export SimTactic (Judgment judgment? current expect inProofMode applyRule absorbsUpdate
-  evalExpr onContinuation simArgs redArgs)
+open SimTactic (Judgment judgment? current expect applyRule evalExpr onContinuation simArgs redArgs)
 
 @[rocq_alias simuliris.simulang.proofmode.to_sim]
 def toSim : TacticM Unit :=
@@ -966,19 +965,15 @@ def store (k : Judgment) : TacticM Unit := withMainContext do
 elab &"target_store" : tactic => store .target
 elab &"source_store" : tactic => store .source
 
-@[rocq_alias simuliris.simulang.proofmode.source_stuck_sidecond]
-def sourceStuckSidecond : TacticM Unit := focus do
+@[rocq_alias simuliris.simulang.proofmode.source_stuck_sidecond,
+  rocq_alias simuliris.simulang.proofmode.source_stuck_sidecond_bt]
+def sourceStuckSidecond : TacticM Unit := focus <| withoutRecover do
   evalTactic (← `(tactic| simp (config := { failIfUnchanged := false }) only
     [SimpLang.binOpEval, SimpLang.unOpEval, SimpLang.ValsCompareSafe, SimpLang.ValIsUnboxed,
       SimpLang.LitIsUnboxed] at *))
-  evalTactic (← `(tactic| all_goals grind))
+  evalTactic (← `(tactic| all_goals grind only))
 
 elab &"source_stuck_sidecond" : tactic => sourceStuckSidecond
-
-@[rocq_alias simuliris.simulang.proofmode.source_stuck_sidecond_bt]
-def sourceStuckSidecondBt : TacticM Unit := sourceStuckSidecond
-
-elab &"source_stuck_sidecond_bt" : tactic => sourceStuckSidecondBt
 
 @[rocq_alias simuliris.simulang.proofmode.discr_source]
 def discrSource : TacticM Unit :=

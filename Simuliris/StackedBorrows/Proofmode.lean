@@ -214,8 +214,7 @@ theorem subst'_anon (e : Expr) : subst' .anon e = id := rfl
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-export SimTactic (Judgment judgment? current expect inProofMode applyRule absorbsUpdate
-  evalExpr onContinuation simArgs redArgs)
+open SimTactic (Judgment judgment? current expect applyRule evalExpr onContinuation redArgs)
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.to_sim]
 def toSim : TacticM Unit :=
