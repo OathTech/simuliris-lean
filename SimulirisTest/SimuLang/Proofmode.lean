@@ -376,6 +376,17 @@ example (P : SimpLang.Prog) (σ : State) (Φ : Expr → State → Prop) (e : Exp
   safe_reach_bind e
   exact h
 
+-- A pattern may fill its wildcard, but the program witness belongs to a different goal.
+example (P : SimpLang.Prog) (σ : State) :
+    ∃ e : Expr, SafeReach (Λ := simpLang) P (.fst (.snd e)) σ
+      (PostInEctx (Λ := simpLang) (fun t _ => ∃ x, t = .snd x)) := by
+  refine ⟨?_, ?_⟩
+  rotate_left
+  fail_if_success safe_reach_fill (.snd sl(#42))
+  safe_reach_fill (.snd _)
+  exact safe_reach_refl _ _ _ _ (post_in_ectx_intro _ _ _ ⟨_, rfl⟩)
+  exact sl(#0)
+
 -- The pure solver can use a comparison fact or either unboxed operand.
 example (v w : Val) (h : ValsCompareSafe v w) : ValsCompareSafe v w := by
   solve_pure_sidecond

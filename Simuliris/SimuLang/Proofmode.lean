@@ -532,10 +532,10 @@ def simVal : TacticM Unit := do
 
 elab &"sim_val" : tactic => simVal
 
-def focusExpr (stx : Syntax) : TacticM Q(SimpLang.Expr) :=
+def focusExpr (stx : Syntax) : TacticM AbstractMVarsResult :=
   SimTactic.focusExpr q(SimpLang.Expr) stx
 
-def atFocus {α : Type} (e : Q(SimpLang.Expr)) (pat : Option Q(SimpLang.Expr))
+def atFocus {α : Type} (e : Q(SimpLang.Expr)) (pat : Option AbstractMVarsResult)
     (cont : Q(SimpLang.Ectx) → Q(SimpLang.Expr) → TacticM α) : TacticM α :=
   SimTactic.atFocus (reshapeExpr (m := TacticM)) e pat cont
 

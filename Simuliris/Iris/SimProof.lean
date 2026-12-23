@@ -252,25 +252,30 @@ def discrSource (lang : Q(Language.{0,0,0,0,0})) (toSim : TacticM Unit) : Tactic
     | throwError "missing source safety fact"
   replaceMainGoal (← splitSafety m [decl.toExpr])
 
-def focusExpr (type : Expr) (stx : Syntax) : TacticM Expr := do
+/-- Abstract just the holes introduced by the pattern, as in Lean's
+`conv` pattern matcher. A program may contain a caller's unsolved goal. -/
+def focusExpr (type : Expr) (stx : Syntax) : TacticM AbstractMVarsResult := withNewMCtxDepth do
   let (pat, _) ← elabTermWithHoles stx (some type) `focus (allowNaturalHoles := true)
-  return ← instantiateMVars pat
+  abstractMVars pat
 
 /-- Match the pattern before committing to a decomposition. A failure in
 the continuation causes the language's traversal to try the next candidate. -/
 def atFocus {α : Type} (reshape : Expr → (Expr → Expr → TacticM α) → TacticM (Option α))
-    (e : Expr) (pat : Option Expr) (cont : Expr → Expr → TacticM α) : TacticM α := do
+    (e : Expr) (pat : Option AbstractMVarsResult) (cont : Expr → Expr → TacticM α) : TacticM α := do
   let some r ← reshape e fun K t => do
-    if let some p := pat then guard (← withAssignableSyntheticOpaque (isDefEq p t))
+    if let some p := pat then
+      withNewMCtxDepth do
+        let (_, _, pattern) ← openAbstractMVarsResult p
+        guard (← isDefEq pattern t)
     cont K t
   | throwError "no suitable evaluation context in {e}"
   return r
 
-abbrev Focus := Expr → Option Expr → (Expr → Expr → TacticM Unit) → TacticM Unit
+abbrev Focus := Expr → Option AbstractMVarsResult → (Expr → Expr → TacticM Unit) → TacticM Unit
 
 /-- An explicit rule may change the continuation even when the matched
 expressions are already at the top of the evaluation contexts. -/
-def bindSim (atFocus : Focus) (ft fs : Expr)
+def bindSim (atFocus : Focus) (ft fs : AbstractMVarsResult)
     (bind : Expr → Expr → Expr → Expr → TacticM Unit) (skipEmpty := true) : TacticM Unit := do
   let (_, target, source) ← simArgs (← expect .simExpr)
   atFocus target ft fun Kt t =>
@@ -279,7 +284,7 @@ def bindSim (atFocus : Focus) (ft fs : Expr)
       bind Kt Ks t u
 
 def reachFocus (atFocus : Focus)
-    (exprSimp : TacticM (TSyntax `tactic)) (pattern : TacticM Expr) (discard : Bool) :
+    (exprSimp : TacticM (TSyntax `tactic)) (pattern : TacticM AbstractMVarsResult) (discard : Bool) :
     TacticM Unit := withMainContext do
   let m ← getMainGoal
   let_expr SafeReach lang prog term state post := ← instantiateMVars (← m.getType)

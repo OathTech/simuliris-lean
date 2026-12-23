@@ -1274,9 +1274,12 @@ program and value arguments are available directly to clients.
 * Lines 443–1071 cover the switches, evaluation, pure steps, binds,
   applications, calls and heap operations. Exception 2 for Ltac and
   tactic grammar throughout this file. All 54 notation forms use Lean
-  syntax. Patterns are terms with holes, lemma arguments use proof-mode
-  terms and allocation names are identifiers or `_`. The elaborators
-  use `reshapeExpr`, IPM instance search and the corresponding rules.
+  syntax. Patterns are terms with holes. Lean abstracts the holes in
+  each pattern and reopens them for each match. A concrete pattern
+  cannot choose an existential program witness. Lemma arguments use
+  proof-mode terms and allocation names are identifiers or `_`. The
+  elaborators use `reshapeExpr`, IPM instance search and the corresponding
+  rules.
   All three languages share
   [context search and inversion](Simuliris/Iris/LanguageTactics.lean),
   [judgment inspection, rule application and safety tactics](Simuliris/Iris/SimProof.lean),

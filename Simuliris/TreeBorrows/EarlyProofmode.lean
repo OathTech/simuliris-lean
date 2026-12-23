@@ -366,10 +366,10 @@ scoped elab (priority := high) &"sim_val" : tactic => simVal
 
 attribute [rocq_alias simuliris.tree_borrows.early_proofmode.solve_pure_sidecond] SimTactic.solvePureSidecond
 
-def focusExpr (stx : Syntax) : TacticM Q(TreeBorrows.Expr) :=
+def focusExpr (stx : Syntax) : TacticM AbstractMVarsResult :=
   SimTactic.focusExpr q(TreeBorrows.Expr) stx
 
-def atFocus {α : Type} (e : Q(TreeBorrows.Expr)) (pat : Option Q(TreeBorrows.Expr))
+def atFocus {α : Type} (e : Q(TreeBorrows.Expr)) (pat : Option AbstractMVarsResult)
     (cont : Q(TreeBorrows.Ectx) → Q(TreeBorrows.Expr) → TacticM α) : TacticM α :=
   SimTactic.atFocus (reshapeExpr (m := TacticM)) e pat cont
 
