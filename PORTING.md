@@ -1254,19 +1254,23 @@ program and value arguments are available directly to clients.
   All three languages share
   [context search and inversion](Simuliris/Iris/LanguageTactics.lean),
   [judgment inspection, rule application and safety tactics](Simuliris/Iris/SimProof.lean),
-  and [closing substitutions](Simuliris/Iris/LogRel.lean). Each language supplies its rules and
-  the expression constructors that can be exposed.
+  and [closing substitutions](Simuliris/Iris/LogRel.lean). Each
+  language supplies its rules and the expression constructors that
+  can be exposed.
   Qq patterns and instance search do not unfold ordinary definitions
   as far as Rocq conversion. `exposeStep` reveals the operation, binder,
   operator and direct value operands for pure steps and one-sided
   commands. This includes a named Boolean guard and the equality tag,
   which selects the `ValsCompareSafe` premise. See the named loop,
   `branch`, `equality` and `targetWriteRead` in the proof-mode test.
-  A single pure step can leave a premise. Repetition stops before an
-  unresolved premise, and unrolling a loop is explicit. Both `sim_pures`
-  forms accept a blocked simulation or reduction and reject unrelated
-  goals. Application
-  poses a lemma once per attempt and searches evaluation contexts
+  All three languages use `solve_pure_sidecond` for pure steps. This
+  includes the role of `solve_vals_compare_safe` at line 483. It tries
+  Lean's `trivial` on the premise and then on either side of a
+  disjunction. A single pure step can leave a premise. Repetition stops
+  before an unresolved premise, and unrolling a loop is explicit.
+  Both `sim_pures` forms accept a blocked simulation or reduction and
+  reject unrelated goals. Application poses a lemma once per attempt
+  and searches evaluation contexts
   before the smart variant retries after pure steps. Each of
   `targetApplyCore`, `sourceApplyCore` and `simApplyCore` takes a
   proof-mode term and two callbacks, as at lines 758–829. The success

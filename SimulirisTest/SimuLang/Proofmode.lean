@@ -362,6 +362,18 @@ example (P : SimpLang.Prog) (σ : State) (Φ : Expr → State → Prop) (e : Exp
   safe_reach_bind e
   exact h
 
+-- The pure solver can use a comparison fact or either unboxed operand.
+example (v w : Val) (h : ValsCompareSafe v w) : ValsCompareSafe v w := by
+  solve_pure_sidecond
+
+example (v w : Val) (h : ValIsUnboxed w) : ValsCompareSafe v w := by
+  solve_pure_sidecond
+
+example (v w : Val) (h : ValIsUnboxed v) : ValsCompareSafe v w ∧ True := by
+  constructor
+  solve_pure_sidecond
+  trivial
+
 -- A disjunction can follow without either side being provable in isolation.
 example (P Q : Prop) (h : P ∨ Q) : P ∨ Q := by
   source_stuck_sidecond

@@ -303,16 +303,24 @@ def pureExec (lang : Q(Language.{0,0,0,0,0})) (t : Q(Language.expr $lang)) :
   let (hp, goals) ← ProofMode.synthInstance q(PureExec (Λ := $lang) $φ $n $t $t')
   return (hp, goals.toList)
 
+/-- Conditions on a pure step can be conjunctions, or require either
+operand of a comparison to be safe. Lean's `trivial` already handles
+assumptions, reflexivity, decidable facts and conjunctions. -/
+def solvePureSidecond : TacticM Unit := do
+  evalTactic (← `(tactic| solve | trivial | left; trivial | right; trivial))
+
+elab &"solve_pure_sidecond" : tactic => solvePureSidecond
+
 /-- Discharge the side condition before committing to an automatic step.
 An explicit step can instead leave that obligation with the caller. -/
 def applyPure (rule : Name) (context : Name × Expr) (step : Expr × List MVarId)
-    (automatic : Bool) (solve finish : TacticM Unit) : TacticM Unit := do
+    (automatic : Bool) (finish : TacticM Unit) : TacticM Unit := do
   let (hp, pending) := step
   let_expr PureExec _ φ _ _ _ := ← instantiateMVars (← inferType hp)
     | throwError "expected a pure step, got {hp}"
   let cond ← mkFreshExprSyntheticOpaqueMVar φ
   let solved ← observing? do
-    let gs ← run cond.mvarId! (withoutRecover solve)
+    let gs ← run cond.mvarId! (withoutRecover solvePureSidecond)
     guard gs.isEmpty
   let extras ← pending.filterM (fun m => return !(← m.isAssigned))
   guard (!automatic || (solved.isSome && extras.isEmpty))

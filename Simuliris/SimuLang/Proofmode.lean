@@ -447,12 +447,7 @@ def toSource : TacticM Unit := do
 
 elab &"to_source" : tactic => toSource
 
-@[rocq_alias simuliris.simulang.proofmode.solve_vals_compare_safe]
-def solveValsCompareSafe : TacticM Unit := do
-  let done ← `(tactic| first | assumption | rfl | trivial | decide)
-  evalTactic (← `(tactic| first | $done:tactic | left; $done:tactic | right; $done:tactic))
-
-elab &"solve_vals_compare_safe" : tactic => solveValsCompareSafe
+attribute [rocq_alias simuliris.simulang.proofmode.solve_vals_compare_safe] SimTactic.solvePureSidecond
 
 @[rocq_alias simuliris.simulang.proofmode.sim_value_head]
 def simValueHead : TacticM Unit :=
@@ -592,7 +587,7 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
         pure (q(pure_while $c $b), [])
       else SimTactic.pureExec q(simpLang) t
     let (rule, ctx) := if k == .target then (``tac_target_red_pure, `Kₜ) else (``tac_source_red_pure, `Kₛ)
-    SimTactic.applyPure rule (ctx, K) step autoStep solveValsCompareSafe (finishSide k)
+    SimTactic.applyPure rule (ctx, K) step autoStep (finishSide k)
 
 elab &"target_pure" pat:term:max : tactic => pureStep .target pat
 

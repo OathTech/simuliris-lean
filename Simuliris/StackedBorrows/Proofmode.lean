@@ -328,12 +328,7 @@ def simVal : TacticM Unit := do
 
 scoped elab (priority := high) &"sim_val" : tactic => simVal
 
-@[rocq_alias simuliris.stacked_borrows.proofmode.solve_pure_sidecond]
-def solvePureSidecond : TacticM Unit := do
-  let done ← `(tactic| first | assumption | rfl | trivial | decide | constructor <;> first | assumption | rfl | decide)
-  evalTactic (← `(tactic| first | $done:tactic | left; $done:tactic | right; $done:tactic))
-
-scoped elab (priority := high) &"solve_pure_sidecond" : tactic => solvePureSidecond
+attribute [rocq_alias simuliris.stacked_borrows.proofmode.solve_pure_sidecond] SimTactic.solvePureSidecond
 
 def focusExpr (stx : Syntax) : TacticM Q(StackedBorrows.Expr) :=
   SimTactic.focusExpr q(StackedBorrows.Expr) stx
@@ -395,7 +390,7 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
         pure (q(pure_while $c $b), [])
       else SimTactic.pureExec q(borLang) t
     let (rule, ctx) := if k == .target then (``tac_target_red_pure, `Kₜ) else (``tac_source_red_pure, `Kₛ)
-    SimTactic.applyPure rule (ctx, K) step autoStep (withAssignableSyntheticOpaque solvePureSidecond) (finishSide k)
+    SimTactic.applyPure rule (ctx, K) step autoStep (finishSide k)
 
 scoped elab (priority := high) &"target_pure" pat:term:max : tactic => pureStep .target pat
 
