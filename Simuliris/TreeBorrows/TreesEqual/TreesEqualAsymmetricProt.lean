@@ -49,19 +49,6 @@ private theorem asymmetric_sandwich {tr : Tree Item} {acc tg : Tag} {it : Item} 
       exact ⟨w, hw, by rw [relDec, ite_eq_left hac, ite_eq_right hn, ite_eq_left him], hpc⟩
     · cases hr
 
-private theorem asymmetric_self {tr : Tree Item} {acc tg : Tag} {it i : Item}
-    (hl : TreeLookup tr acc it) (hi : TreeLookup tr tg i)
-    (hr : relDec tr acc tg = .child .this) : it = i := by
-  have he : tg = acc := by
-    unfold relDec at hr
-    split at hr
-    · split at hr
-      · exact mutual_parent_child_implies_equal hl.1 hi.1 ‹_› ‹_›
-      · cases hr
-    · cases hr
-  subst tg
-  exact tree_determined_unify hl.1 hl.2 hi.2
-
 private theorem asymmetric_disabled {tr tr' : Tree Item} {acc tg w : Tag} {r : Range'}
     {z : Loc'} {k : AccessKind} {iw : Item}
     (ha : treeApplyAccess (applyAccessPerm k) C acc r tr = some tr')
@@ -192,7 +179,7 @@ theorem tree_equal_asymmetric_read_protected {d : Direction} {tr tr' : Tree Item
       subst ini
       cases perm <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
         rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
-    · have heq := asymmetric_self hl hi hr
+    · have heq := hl.eq_of_rel_this hi hr
       subst i
       rw [decide_eq_true hp] at hinner hcheck
       rcases hpp : itemLookup it z with ⟨ini, perm⟩
@@ -288,7 +275,7 @@ theorem tree_equal_asymmetric_write_protected {d : Direction} {tr tr' : Tree Ite
       subst ini
       rcases hperm with rfl|rfl <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
         rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
-    · have heq := asymmetric_self hl hi hr
+    · have heq := hl.eq_of_rel_this hi hr
       subst i
       rw [decide_eq_true hp] at hinner hcheck
       rcases hpp : itemLookup it z with ⟨ini, perm⟩

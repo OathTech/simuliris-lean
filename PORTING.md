@@ -953,11 +953,12 @@ program and value arguments are available directly to clients.
   `Check @no_magic_values_step.` and `Check @threads_src_tgt.`
   The two no-magic-values results follow by contraposition from
   `activeThreads_step` and `activeThreads_steps`.
-  `mustStep_sat` eliminates five existential witnesses and separates
-  the pure facts after a least induction under update. Its local
-  `hjoin` is the repeated trace concatenation and active-thread filter
-  argument in the two recursive cases. Nonempty activity follows
-  from the impossibility of a fair target step on values alone.
+  `mustStep_sat` eliminates five existential witnesses after a least
+  induction under update. Its postcondition keeps all four pure facts
+  in one Lean conjunction. The local `hjoin` proves trace concatenation
+  and the active-thread filter property for both recursive cases.
+  Nonempty activity follows from the impossibility of a fair target
+  step on values alone.
   The final proof coinduces on the source configuration, carrying
   the fair target, paired pool, safety and satisfiability witnesses.
   `SimulirisTest/FairnessAdequacy.lean` exercises the conversions of
@@ -969,12 +970,14 @@ program and value arguments are available directly to clients.
   update and affine classes. `msim` only needs the external predicate.
   Its lemmas require `Satisfiable`. Its arguments alternate target pool
   and state, then source pool and state, followed by the known-value
-  set. The length lemma projects the left conjunct of `bigSepL2_alt`.
+  set. The length lemma uses Iris's `bigSepL2_length`.
 * Lines 38–187 use the paired insertion accessor and unfold the closed
-  simulation at the empty context. Insertion takes a source prefix and
-  adds one known index. Projection inverts the prefix on a source
-  value. The step proof keeps the set fixed in both cases by value
-  preservation and appends the spawned simulations after a match.
+  simulation at the empty context. `msim_after_source_steps` extracts
+  the source execution from the update in the insertion and step
+  proofs. Insertion takes a source prefix and adds one known index.
+  Projection inverts the prefix on a source value. The step proof
+  keeps the set fixed by value preservation in both cases and appends
+  the spawned simulations after a match.
   The non-stuck proof extracts a target value or reducibility. The
   pool proof uses the right conjunct of `bigSepL2_alt` and
   `csimExpr_to_pool`.
@@ -3582,7 +3585,9 @@ program and value arguments are available directly to clients.
   on the side specified by the direction. Cousins use the
   protected reader for pseudo-conflict or the active writer
   for pseudo-disabling. Ancestors and the accessed item use
-  reflexivity. `bothDirections` checks the two read directions.
+  reflexivity. Here and in the source read, `TreeLookup.eq_of_rel_this`
+  identifies the accessed item by `rel_this_antisym` and uniqueness.
+  `bothDirections` checks the two read directions.
   Exception 2 at import 11 exposes TreesEqualBase for the types.
 
 ## tree_borrows/step_laws/steps_prot.v

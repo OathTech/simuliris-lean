@@ -29,19 +29,6 @@ namespace Simuliris.TreeBorrows
 open Stdpp GMap
 variable (C : CallIdSet)
 
-private theorem source_read_self {tr : Tree Item} {acc tg : Tag} {it i : Item}
-    (hl : TreeLookup tr acc it) (hi : TreeLookup tr tg i)
-    (hr : relDec tr acc tg = .child .this) : it = i := by
-  have he : tg = acc := by
-    unfold relDec at hr
-    split at hr
-    · split at hr
-      · exact mutual_parent_child_implies_equal hl.1 hi.1 ‹_› ‹_›
-      · cases hr
-    · cases hr
-  subst tg
-  exact tree_determined_unify hl.1 hl.2 hi.2
-
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_source_read.tree_equal_asymmetric_read_source]
 theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
     {acc : Tag} {r : Range'} {it : Item}
@@ -123,7 +110,7 @@ theorem tree_equal_asymmetric_read_source {tr tr' : Tree Item}
       subst ini
       cases perm <;> cases hpro : decide (ProtectorIsActive i.iprot C) <;>
         rw [hpro] at hinner hcheck <;> cases hinner <;> cases hcheck <;> exact .refl _
-    · have heq := source_read_self hl hi hr
+    · have heq := hl.eq_of_rel_this hi hr
       subst i
       rcases hpp : itemLookup it z with ⟨ini, perm⟩
       rw [hpp] at hinner hcheck hini

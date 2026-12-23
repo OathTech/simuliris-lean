@@ -148,6 +148,12 @@ theorem rel_this_antisym {tr tg tg'} (he : TreeContains tg tr) (he' : TreeContai
     · cases hr
   · contradiction
 
+theorem TreeLookup.eq_of_rel_this {tr : Tree Item} {acc tg : Tag} {it i : Item}
+    (hl : TreeLookup tr acc it) (hi : TreeLookup tr tg i)
+    (hr : relDec tr acc tg = .child .this) : it = i := by
+  cases rel_this_antisym hl.1 hi.1 hr
+  exact tree_determined_unify hl.1 hl.2 hi.2
+
 @[rocq_alias simuliris.tree_borrows.trees_equal.random_lemmas.rel_dec_refl]
 theorem rel_dec_refl (tr : Tree Item) (tg : Tag) : relDec tr tg tg = .child .this := by
   simp [relDec, ParentChildIn]
