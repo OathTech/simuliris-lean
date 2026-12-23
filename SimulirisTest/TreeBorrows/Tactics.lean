@@ -59,9 +59,11 @@ example (v : Value) (r : Result) (h : Expr.val v = ofVal (Λ := borLang) r) :
     r = .val v := by
   inv_base_step
 
-example (a : Expr) (l : Loc) (tg : Tag) (t : Nat) (pk : PointerKind) (im : InteriorMut) (k : RetagKind) :
-    ∃ c, fill c a = .retag a (.place l tg t) pk im t k ∧ c = [.retagL (.place l tg t) pk im t k] := by
-  reshape_expr (Expr.retag a (.place l tg t) pk im t k) with K e =>
+-- The right-hand result and the retag carry independent sizes.
+example (a : Expr) (l : Loc) (tg : Tag) (t u : Nat) (pk : PointerKind) (im : InteriorMut) (k : RetagKind) :
+    ∃ c, fill c a = .retag a (.place l tg t) pk im u k ∧
+      c = [.retagL (.place l tg t) pk im u k] := by
+  reshape_expr (Expr.retag a (.place l tg t) pk im u k) with K e =>
     exact ⟨K, rfl, rfl⟩
 
 example (a : Expr) (l : Loc) (tg : Tag) :
@@ -69,11 +71,5 @@ example (a : Expr) (l : Loc) (tg : Tag) :
       c = [.retagR a .box .tyFrz 2 .default] := by
   reshape_expr (Expr.retag a (.place l tg 1) .box .tyFrz 2 .default) with K t =>
     exact ⟨K, t, rfl, rfl⟩
-
-example (a : Expr) (l : Loc) (tg : Tag) : Expr.write a (.place l tg 1) = .write a (.place l tg 1) := by
-  fail_if_success
-    reshape_expr (Expr.retag a (.place l tg 1) .box .tyFrz 2 .default) with K t =>
-      have _hk : K = [EctxItem.retagL (.place l tg 1) .box .tyFrz 2 .default] := rfl
-  rfl
 
 end Simuliris.TreeBorrows.Test

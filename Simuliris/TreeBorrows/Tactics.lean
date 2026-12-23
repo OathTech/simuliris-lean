@@ -22,18 +22,13 @@ section Reshape
 open Lean Meta Elab Tactic Qq
 
 private meta def rightToLeft (a b : Q(TreeBorrows.Expr))
-    (left : Q(TreeBorrows.Result) → Q(EctxItem)) (right : Q(EctxItem))
-    (placeSize : Option Q(Nat) := none) :
+    (left : Q(TreeBorrows.Result) → Q(EctxItem)) (right : Q(EctxItem)) :
     MetaM (List (Q(EctxItem) × Q(TreeBorrows.Expr))) := do
   let rest := [(right, b)]
   match b with
   | ~q(.val $v) => return (left q(.val $v), a) :: rest
   | ~q(ofResult $v) => return (left v, a) :: rest
-  | ~q(.place $l $tg $t) =>
-    -- The Retag pattern in the source uses the same metavariable for both sizes.
-    if let some u := placeSize then
-      unless ← isDefEq t u do return rest
-    return (left q(.place $l $tg $t), a) :: rest
+  | ~q(.place $l $tg $t) => return (left q(.place $l $tg $t), a) :: rest
   | _ => return rest
 
 private meta def reshapeItems (e : Q(TreeBorrows.Expr)) :
@@ -55,7 +50,7 @@ private meta def reshapeItems (e : Q(TreeBorrows.Expr)) :
     rightToLeft a b (fun r => q(.writeL $r)) q(.writeR $a)
   | ~q(.free $a) => return [(q(.free), a)]
   | ~q(.retag $a $b $pk $im $t $k) =>
-    rightToLeft a b (fun r => q(.retagL $r $pk $im $t $k)) q(.retagR $a $pk $im $t $k) (some t)
+    rightToLeft a b (fun r => q(.retagL $r $pk $im $t $k)) q(.retagR $a $pk $im $t $k)
   | ~q(.let_ $x $a $b) => return [(q(.let_ $x $b), a)]
   | ~q(.case_ $a $el) => return [(q(.case_ $el), a)]
   | _ => return []

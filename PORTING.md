@@ -29,7 +29,9 @@ or the [adequacy argument](#simulationadequacyv).
 The exception numbers distinguish upstream corrections (1), changes of
 encoding required by Lean (2), client requirements (3) and specializations
 due to gaps in Iris-Lean (4). The upstream corrections affect
-[SimuLang application](#simulangproofmodev) and
+[SimuLang application](#simulangproofmodev),
+[retag context search](#stacked_borrowstacticsv-defsv-steps_foreachv-steps_listv-and-steps_accessv)
+and
 [`discr_source` in both borrow models](#stacked_borrowsproofmodev).
 The other recorded exceptions are 2 and 4. See the
 [review brief](review/DISCUSSION.md) for the client examples that
@@ -2083,9 +2085,17 @@ program and value arguments are available directly to clients.
 * Tactics lines 5–73 use scoped Lean tactics, with Qq context search,
   inversion by constructor cases and `solve_base_step` for the two hint
   entries (exception 2). Search first tries the whole term, respects the
-  right-to-left evaluation order and keeps the repeated type constraint
-  in the retag pattern. Tests import both languages, check a nested
-  place, reject descent into a fork and invert a call-initialization step.
+  right-to-left evaluation order and backtracks on a failed match.
+  Tests import both languages, check a nested place, reject descent into
+  a fork and invert a call-initialization step.
+* At line 39 of both borrow tactics files the Ltac pattern repeats
+  `?T` for the type of a place and the type of the retag (the two sizes
+  in Tree Borrows). This excludes a valid left context. The preceding
+  `of_result` case and the definition of `RetagLEctx` impose no such
+  equality. Lean accepts independent arguments (correction 1). The
+  [Stacked](SimulirisTest/StackedBorrows/Tactics.lean) and
+  [Tree](SimulirisTest/TreeBorrows/Tactics.lean) tests reconstruct the
+  original expression with `fill` by reflexivity.
 * Definitions lines 9–78 keep the four active fields of `StateWf`.
   Extensional set equivalence is Lean equality via `LawfulSet.ext`
   (exception 2). The separate memory tag and duplicate item predicates
@@ -2810,10 +2820,9 @@ program and value arguments are available directly to clients.
   constructs both a zero-length copy and a one-location copy.
 * Tactics lines 8–73. Qq search and inversion use the Stacked
   Borrows tactic translation (exception 2). Retag search passes
-  the extra flag through both contexts. A place permits a left
-  context only when the two sizes unify. Tests require the left
-  context for equal sizes and reject it for different sizes,
-  where the right context remains available.
+  the extra flag through both contexts. The two sizes are independent
+  in the left context (correction 1, as in Stacked Borrows). The right
+  context remains available on backtracking.
 
 ## tree_borrows/defs.v and steps_foreach.v
 

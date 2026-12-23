@@ -59,9 +59,11 @@ example (v : Value) (r : Result) (h : Expr.val v = ofVal (Λ := borLang) r) :
     r = .val v := by
   inv_base_step
 
-example (a : Expr) (l : Loc) (tg : Tag) (t : Ty) (pk : PointerKind) (k : RetagKind) :
-    ∃ c, fill c a = .retag a (.place l tg t) pk t k ∧ c = [.retagL (.place l tg t) pk t k] := by
-  reshape_expr (Expr.retag a (.place l tg t) pk t k) with K e =>
+-- The right-hand result and the retag carry independent types.
+example (a : Expr) (l : Loc) (tg : Tag) (t u : Ty) (pk : PointerKind) (k : RetagKind) :
+    ∃ c, fill c a = .retag a (.place l tg t) pk u k ∧
+      c = [.retagL (.place l tg t) pk u k] := by
+  reshape_expr (Expr.retag a (.place l tg t) pk u k) with K e =>
     exact ⟨K, rfl, rfl⟩
 
 end Simuliris.StackedBorrows.Test
