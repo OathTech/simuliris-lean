@@ -270,7 +270,9 @@ def compare(source, port, kinds, declared, args):
         print("No retained Rocq constant", n)
     for n in sorted((rocq.keys() & kinds.keys()) - paired):
         print("Unpaired declaration", n)
-    if args.show and (args.show not in paired or kinds.get(args.show) not in {"prf", "def", "inst"}):
+    if args.show is not None and (
+        args.show not in paired or kinds.get(args.show) not in {"prf", "def", "inst"}
+    ):
         raise ValueError(f"No paired proof, definition or instance for {args.show}")
     if args.programs:
         compare_programs(rocq_bodies, lean_bodies, original, translated, args.show)
@@ -283,6 +285,9 @@ def compare(source, port, kinds, declared, args):
             a = direct(rocq, n, original, lemmas)
             b = direct(lean, aliases[n], translated, lemmas)
             counts.update(roots=1, matched=len(a & b), source=len(a), extra=len(b - a))
+            # Keep totals global. Only the per-caller detail is scoped by --show.
+            if args.show is not None and n != args.show and not args.extra:
+                continue
             if n == args.show:
                 print(n, "=>", aliases[n])
                 for dep in sorted(a & b):

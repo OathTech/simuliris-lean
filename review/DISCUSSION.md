@@ -117,11 +117,10 @@ two findings. They include a custom target retry policy and examples
 with two orders and two heaps. These witnesses are optional and stay
 outside the library.
 
-The report pairs 5,295 declarations across 171 modules. It matched
-all 117 selected program bodies and 8,916 of 8,917 upstream lemma
-references in proofs. [The report](README.md#proof-references) explains
-the omitted conditional rewrite and the 73 additional Lean references.
-Read the
-[porting guide](../PORTING.md#reading-rocq-names) for private imports
-and the [safety instances](../PORTING.md#simulangclass_instancesv)
-for the explicit order hypothesis needed outside proof mode.
+The report pairs 5,295 declarations across 171 modules. All 117
+selected program bodies matched. The [reference tables](README.md#proof-references)
+account for the differences in lemma use, including the cases where
+Lean specializes an existing theorem or omits an unused intermediate
+result. The porting guide explains [private imports](../PORTING.md#reading-rocq-names)
+and the [explicit order hypothesis](../PORTING.md#simulangclass_instancesv)
+needed outside proof mode.

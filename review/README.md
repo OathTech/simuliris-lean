@@ -25,11 +25,15 @@ make -C "$src" -j4
 lake --no-cache build
 python3 review/compare.py "$src" --programs --extra --trust
 python3 review/compare.py "$src" --show simuliris.simulation.adequacy.slsls_adequacy
+python3 review/compare.py "$src" --show simuliris.tree_borrows.tree_access_laws.apply_trees_access_lookup_general
 python3 review/compare.py "$src" --programs --show simuliris.simulang.simple_inv.examples.paper.ex_2_1_unopt
 ```
 
-Use `--show` with any paired proof, definition or instance name. Omit it
-for the summary or use `--extra` to list all additional lemma references.
+By default the report lists every Rocq-only reference. Use `--show`
+with a paired proof, definition or instance to see just that caller's
+shared and differing references. The totals always cover the full
+library. Adding `--extra` lists all differences across the library,
+including when used with `--show`.
 The script creates a temporary directory under `.lake` for the native
 query and its output. Run it only with trusted inputs. The script checks
 the source digests in the Rocq `.glob` files and the names of the compiled
@@ -75,17 +79,36 @@ Lean aliases. Rebuild after edits so all proof bodies are current.
 
 ### Proof references
 
-At the pin, the comparison finds 8,916 of 8,917 upstream references
-in 2,848 proofs. The single `Missing use` is the conditional rewrite
-`if_both_sides_same` in `memory_access_nonchildren_only_on_protected_preserve`.
-The [Tree Borrows proof](../Simuliris/TreeBorrows/LocControlledLaws.lean)
-obtains the permission transition from `applyAccessPerm_eq_some_iff`,
-which accounts for validation. Both upstream theorems are still present.
+At the pin, 2,848 paired proofs share 8,791 of 8,917 Rocq lemma
+references. There are 126 pairs unique to Rocq and 99 unique to Lean.
+The 1,396 definitions and instances share all 506 lemma references
+with no differences. The counts describe proof dependencies. They
+cannot establish that statements or definitions agree.
 
-`--extra` lists another 73 references in Lean. The table groups
-these by callee, combining the same rule across languages. Each entry counts
-distinct caller and callee pairs. The 1,396 definitions and instances
-share all 506 references with no additional ones.
+A `Missing use` line names a caller and a lemma. Both are still in
+the port. For example, the [general tree lookup proof](../Simuliris/TreeBorrows/TreeAccessLaws.lean)
+specializes `apply_trees_access_lookup_inout`. The report stops at
+that paired lemma, so it counts the specialization and skips the
+steps inside the combined proof. Other differences arise because Lean
+uses a library law directly or can finish without an intermediate fact.
+
+The table groups all 126 Rocq-only pairs by caller. Use `--show` on
+the caller to inspect both sides.
+
+| Pairs | Callers | How the Lean proof differs |
+| ---: | --- | --- |
+| 9 | [Simulation](../PORTING.md#simulationfairness_adequacyv) and playground | Use list lengths for thread membership and prove the no-magic-values lemmas by contraposition. |
+| 4 | [SimuLang load hoisting](../PORTING.md#simulangna_invexamplesdata_racesv) | Drop unused unboxing and distinct-location facts. |
+| 4 | [Stacked Borrows freshness](../PORTING.md#stacked_borrowssteps_wfv-and-steps_progressv) | Transfer freshness along the tagged sublist. |
+| 7 | Other Stacked Borrows proofs | Omit unused value lengths, state projections and a heap read. |
+| 7 | Tree Borrows `bor_lemmas`, `steps_progress`, `steps_wf` | Inspect the inserted subtree directly, use pointwise access success and drop unused preservation facts. |
+| 15 | Tree Borrows [logical state](../PORTING.md#tree_borrowslogical_statev) and invariant accessors | Recover ownership by offset and reuse the strict read lemma. |
+| 41 | [Tree access](../PORTING.md#tree_borrowstree_access_lawsv-and-tag_protected_lawsv) and location control | Use the combined lookup, tag counts and permission laws. The validation lemma also replaces the conditional rewrite by `if_both_sides_same`. |
+| 21 | Tree Borrows `step_laws` | Skip redundant reads and unused facts about lengths, state and tag lookups. The public retag case uses the pointer relation directly. |
+| 18 | Tree Borrows `trees_equal` | Use pointwise access success, identify the accessed item by tag equality and keep just the preservation facts needed when ending a call. |
+
+`--extra` lists the 99 Lean-only pairs. This table groups them by
+callee, combining the same rule across languages.
 
 | Pairs | Rocq name of the lemma used in Lean | Reason for the additional reference |
 | ---: | --- | --- |
@@ -95,6 +118,14 @@ share all 506 references with no additional ones.
 | 21 | `free_vars_result` | [Split a result into the value and place cases](../PORTING.md#stacked_borrowsproofmodev) when closing substitutions in both borrow languages. |
 | 6 | `Loc_add` | [Rewrite the offset](../PORTING.md#simulangbasev-and-simulanglocationsv) because Lean cannot reduce `0 + i` for a variable integer. |
 | 1 | `W.to_expr_add_substmap` | [Simplify a multi-entry substitution](../PORTING.md#simulangna_invexamplesdata_racesv) in `hoist_load_unknown_sim`. |
+| 3 | `active_threads_step`, `active_threads_steps` | An active thread stays active until it takes a step. |
+| 2 | `access1_tagged_sublist`, `remove_check_tagged_sublist` | Recover the old tag witness directly. |
+| 3 | `every_subtree_eqv_universal`, `exists_subtree_eqv_existential`, `exists_node_iff_exists_root` | The inserted subtree has no children. |
+| 2 | `read_range_list_to_heaplet_read_memory_strict`, `list_to_heaplet_lookup_Some` | Recover the memory value for a heaplet entry. |
+| 5 | `apply_within_trees_lookup` | Look up the block under a tree update. |
+| 4 | `apply_trees_access_lookup_inout`, `apply_trees_access_lookup_same_tag` | Specialize a combined lookup or a write through the same tag. |
+| 4 | `preserve_tag_count_contains_2`, `unique_implies_lookup` | Recover the original tag for the reverse lookup. |
+| 3 | `rel_this_antisym` | A self relation implies equality of the tags. |
 
 ## Inspecting Lean dependencies
 
@@ -127,7 +158,7 @@ and follows the definition used for kernel reduction.
 The `SIMULIRIS_REVIEW_ALL_PROOFS=1` command also inspects declarations
 outside the proof dependencies in both module trees. Its runtime summary
 counts 63 `unsafe` implementations of generated `ctorIdx` functions and
-124 `partial` recursion helpers. The report checks each constructor
+123 `partial` recursion helpers. The report checks each constructor
 override against the inductive type and each `_unsafe_rec` name against
 a declaration in the same module. Other findings in this scan appear
 on lines beginning with `project`.
@@ -142,12 +173,12 @@ all in tactic code. See `Lean/Elab/PreDefinition/Basic.lean` and
 At the pinned versions, the paired declarations and the full set of
 Lean theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 Neither selection reaches unsafe or partial logical definitions.
-The theorem count includes 9,687 library and 1,967 client declarations.
+The theorem count includes 9,775 library and 1,967 client declarations.
 
 | Starting set | `extern` (all in `Init`) | `implemented_by` | Generated `ctorIdx` | Simuliris `ctorIdx` |
 | --- | ---: | ---: | ---: | ---: |
 | 5,295 paired declarations | 65 | 77 | 72 | 55 |
-| 11,654 Lean theorems | 65 | 84 | 79 | 62 |
+| 11,742 Lean theorems | 65 | 84 | 79 | 62 |
 
 All the project overrides are compiler-generated `ctorIdx` definitions.
 See `Lean/Meta/Constructions/CtorIdx.lean` in the toolchain for the
