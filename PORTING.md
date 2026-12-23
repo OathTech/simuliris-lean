@@ -1243,9 +1243,10 @@ program and value arguments are available directly to clients.
   syntax. Patterns are terms with holes, lemma arguments use proof-mode
   terms and allocation names are identifiers or `_`. The elaborators
   use `reshapeExpr`, IPM instance search and the corresponding rules.
-  [Shared proof-mode helpers](Simuliris/Iris/SimProof.lean) inspect
-  judgments, check rule applications, and manage contexts and safety
-  facts for all three languages. Each language supplies its rules and
+  All three languages share
+  [context search](Simuliris/Iris/Reshape.lean),
+  [judgment inspection, rule application and safety tactics](Simuliris/Iris/SimProof.lean),
+  and [closing substitutions](Simuliris/Iris/LogRel.lean). Each language supplies its rules and
   the expression constructors that can be exposed.
   Qq patterns and instance search do not unfold ordinary definitions
   as far as Rocq conversion. `exposeStep` reveals the operation, binder,

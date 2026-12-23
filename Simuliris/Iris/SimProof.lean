@@ -10,7 +10,6 @@ Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 module
 
 public import Simuliris.Simulation.Lifting
-public import Simuliris.Simulation.GenLogRel
 public meta import Lean.Elab.Tactic
 public meta import Qq
 

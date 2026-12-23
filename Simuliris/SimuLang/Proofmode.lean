@@ -10,7 +10,7 @@ Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 module
 
 public import Iris.ProofMode
-public import Simuliris.Iris.SimProof
+public import Simuliris.Iris.LogRel
 public import Simuliris.Iris.ProofMode
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
@@ -1015,11 +1015,7 @@ theorem empty_union {t u : SimpLang.Expr}
     (ht : SimpLang.freeVars t = ∅) (hu : SimpLang.freeVars u = ∅) :
     simpLang.freeVars t ∪ simpLang.freeVars u = ∅ := by
   change SimpLang.freeVars t ∪ SimpLang.freeVars u = ∅
-  rw [ht, hu]
-  apply Iris.Std.LawfulSet.ext
-  intro i
-  rw [Iris.Std.LawfulSet.mem_union]
-  rw [or_self]
+  rw [ht, hu, Iris.Std.LawfulSet.union_empty_left]
 
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
@@ -1028,15 +1024,7 @@ open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 def freeNames (t u : Q(SimpLang.Expr)) : MetaM (List Expr) := do
   let wt ← W.ofExpr t
   let wu ← W.ofExpr u
-  let mut xs : Q(List Simuliris.Ident) := q(W.freeVars $wt ++ W.freeVars $wu)
-  let mut rev := []
-  repeat
-    let red : Q(List Simuliris.Ident) ← whnf xs
-    if red.isAppOf ``List.nil then break
-    unless red.isAppOf ``List.cons do
-      throwError "could not compute free variables in {t} and {u}"
-    rev := red.appFn!.appArg! :: rev
-    xs := red.appArg!
+  let rev ← SimTactic.reverseNames q(W.freeVars $wt ++ W.freeVars $wu)
   let mut out := []
   for x in rev do
     unless ← out.anyM (isDefEq x) do out := x :: out
@@ -1044,58 +1032,19 @@ def freeNames (t u : Q(SimpLang.Expr)) : MetaM (List Expr) := do
 
 @[rocq_alias simuliris.simulang.proofmode.log_rel_subst_l]
 def logRelSubstL (xs : List Expr) (cont : TacticM Unit) : TacticM Unit := do
-  match xs with
-  | [] => cont
-  | x :: l =>
-    withMainContext do
-      let g ← current
-      let args := g.goal.getAppArgs
-      let vr ← Term.exprToSyntax args[args.size - 4]!
-      let name ← Term.exprToSyntax x
-      evalTactic (← `(tactic| iapply genLogRel_subst (Λ := simpLang)
-        $vr _ $name _ _ (SimpLang.Val.lit .unit) $$ []))
-      focus do
-        evalTactic (← `(tactic| (imodintro; first
-          | itrivial
-          | iassumption
-          | ipureintro; rfl
-          | exact BI.pure_intro (rfl : SimpLang.BaseLit.unit = .unit))))
-        done
-      let vt := mkIdent (← mkFreshUserName `vₜ)
-      let vs := mkIdent (← mkFreshUserName `vₛ)
-      let h := mkIdent (← mkFreshUserName `H)
-      evalTactic (← `(tactic| iintro !> %$vt:ident %$vs:ident #$h:ident))
-      evalTactic (← `(tactic| simp only [SimpLang.substMap_singleton]))
-      logRelSubstL l do
-        cont
-        evalTactic (← `(tactic| irevert %$vt:ident %$vs:ident $h:ident))
+  SimTactic.logRelSubstL xs cont (← `(SimpLang.Val.lit .unit)) ``SimpLang.substMap_singleton do
+    evalTactic (← `(tactic| (imodintro; first
+      | itrivial
+      | iassumption
+      | ipureintro; rfl
+      | exact BI.pure_intro (rfl : SimpLang.BaseLit.unit = .unit))))
 
 @[rocq_alias simuliris.simulang.proofmode.log_rel]
 def logRel : TacticM Unit := withMainContext do
-  let g ← current
-  let mut goal := g.goal
-  while !goal.isAppOf ``genLogRel do
-    let some e ← unfoldDefinition? goal | throwError "expected a logical relation"
-    goal := e
-  let args := goal.getAppArgs
-  let t := args[args.size - 2]!
-  let u := args[args.size - 1]!
-  let t := (← unfoldDefinition? t).getD t
-  let u := (← unfoldDefinition? u).getD u
-  goal := mkApp2 goal.appFn!.appFn! t u
-  replaceMainGoal [← (← getMainGoal).change (IrisGoal.toExpr {g with e := _, goal})]
+  let (t, u) ← SimTactic.logRelTerms fun e => return (← unfoldDefinition? e).getD e
   logRelSubstL (← freeNames t u) do
     simplSubst
-    withMainContext do
-      let g ← current
-      let closed := fun (e : Q(SimpLang.Expr)) => do
-        let h ← mkFreshExprSyntheticOpaqueMVar q(SimpLang.freeVars $e = ∅)
-        let [] ← run h.mvarId! solveIsClosed | throwError "unresolved closure goal for {e}"
-        Term.exprToSyntax (← instantiateMVars h)
-      let ht ← closed g.goal.appFn!.appArg!
-      let hu ← closed g.goal.appArg!
-      evalTactic (← `(tactic| iapply (genLogRel_closed (Λ := simpLang) _ _ _ _
-        (SimProof.empty_union $ht $hu)).mpr))
+    SimTactic.closeLogRel q(SimpLang.freeVars) ``empty_union solveIsClosed
 
 elab &"log_rel" : tactic => focus logRel
 

@@ -9,7 +9,7 @@ Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 -/
 module
 
-public import Simuliris.Iris.SimProof
+public import Simuliris.Iris.LogRel
 public import Simuliris.Iris.BindRule
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
@@ -577,11 +577,7 @@ theorem empty_union {t u : StackedBorrows.Expr}
     (ht : StackedBorrows.freeVars t = ∅) (hu : StackedBorrows.freeVars u = ∅) :
     borLang.freeVars t ∪ borLang.freeVars u = ∅ := by
   change StackedBorrows.freeVars t ∪ StackedBorrows.freeVars u = ∅
-  rw [ht, hu]
-  apply Iris.Std.LawfulSet.ext
-  intro i
-  rw [Iris.Std.LawfulSet.mem_union]
-  rw [or_self]
+  rw [ht, hu, Iris.Std.LawfulSet.union_empty_left]
 
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
@@ -589,90 +585,28 @@ open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 /-- Substitute in reverse order so the reverted binders appear in ascending
 identifier order when the client introduces them. -/
 def freeNames (t u : Q(StackedBorrows.Expr)) : MetaM (List Lean.Expr) := do
-  let mut xs : Q(List Simuliris.Ident) :=
+  withTransparency .all <| SimTactic.reverseNames
     q(Std.ExtTreeSet.toList (StackedBorrows.freeVars $t ∪ StackedBorrows.freeVars $u))
-  let mut rev := []
-  repeat
-    let red : Q(List Simuliris.Ident) ← withTransparency .all (whnf xs)
-    if red.isAppOf ``List.nil then break
-    unless red.isAppOf ``List.cons do
-      throwError "could not compute free variables in {t} and {u}"
-    rev := red.appFn!.appArg! :: rev
-    xs := red.appArg!
-  return rev
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.log_rel_subst_l]
 def logRelSubstL (xs : List Lean.Expr) (cont : TacticM Unit) : TacticM Unit := do
-  match xs with
-  | [] => cont
-  | x :: l =>
-    withMainContext do
-      let g ← current
-      let args := g.goal.getAppArgs
-      let vr ← Term.exprToSyntax args[args.size - 4]!
-      let name ← Term.exprToSyntax x
-      evalTactic (← `(tactic| iapply genLogRel_subst (Λ := borLang)
-        $vr _ $name _ _ (StackedBorrows.Result.val [.poison]) $$ []))
-      focus do
-        evalTactic (← `(tactic| (imodintro; dsimp only [rrel]; iapply valueRel_poison)))
-        done
-      let vt := mkIdent (← mkFreshUserName `vₜ)
-      let vs := mkIdent (← mkFreshUserName `vₛ)
-      let h := mkIdent (← mkFreshUserName `H)
-      evalTactic (← `(tactic| iintro !> %$vt:ident %$vs:ident #$h:ident))
-      evalTactic (← `(tactic| simp only [StackedBorrows.substMap_singleton]))
-      logRelSubstL l do
-        cont
-        evalTactic (← `(tactic| irevert %$vt:ident %$vs:ident $h:ident))
+  SimTactic.logRelSubstL xs cont (← `(StackedBorrows.Result.val [.poison]))
+      ``StackedBorrows.substMap_singleton do
+    evalTactic (← `(tactic| (imodintro; dsimp only [rrel]; iapply valueRel_poison)))
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.log_rel]
 def logRel : TacticM Unit := withMainContext do
-  let g ← current
-  let mut goal := g.goal
-  while !goal.isAppOf ``genLogRel do
-    let some e ← unfoldDefinition? goal | throwError "expected a logical relation"
-    goal := e
-  let args := goal.getAppArgs
-  -- Expose expression, branch and binder constructors for substitution.
-  -- Stop at identifiers (byte lists), symbolic results and scalar arguments.
-  let expose (p : Lean.Expr) : MetaM Lean.Expr :=
-    Meta.transform p (skipConstInApp := true) (pre := fun e => do
-      let ty ← whnf (← inferType e)
-      let elem ← if ty.isAppOf ``List then whnf ty.appArg! else pure ty
-      if ty.isAppOf ``List && elem.isConstOf ``UInt8 then
-        -- Keep the spelling used in rule statements for reducible IPM matching.
-        if e.isAppOf ``Simuliris.Ident.ofString then return .done e
-        if let some v ← unfoldDefinition? e then return .visit v
-        return .done e
-      unless elem.isConstOf ``StackedBorrows.Expr || ty.isConstOf ``Simuliris.Binder do
-        return .done e
-      let v ← whnf e
-      unless ← isConstructorApp v do return .done e
-      return .continue (some v))
-  let t ← expose args[args.size - 2]!
-  let u ← expose args[args.size - 1]!
-  goal := mkApp2 goal.appFn!.appFn! t u
-  replaceMainGoal [← (← getMainGoal).change (IrisGoal.toExpr {g with e := _, goal})]
+  let (t, u) ← SimTactic.logRelTerms (SimTactic.exposeBorrowExpr ``StackedBorrows.Expr)
   logRelSubstL (← freeNames t u) do
     evalTactic (← `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
       [StackedBorrows.subst, StackedBorrows.substList,
        ite_true, ite_false, ne_eq, not_true_eq_false, not_false_eq_true]))
-    withMainContext do
-      let g ← current
-      let closed := fun (e : Q(StackedBorrows.Expr)) => do
-        let h ← mkFreshExprSyntheticOpaqueMVar q(StackedBorrows.freeVars $e = ∅)
-        let [] ← run h.mvarId! do
-          evalTactic (← `(tactic| (apply Iris.Std.LawfulSet.ext; intro x; simp
-            [StackedBorrows.freeVars, StackedBorrows.freeVarsList, StackedBorrows.freeVars_result,
-             StackedBorrows.subst_result,
-             StackedBorrows.freeVars.binderToCtx, Iris.Std.LawfulSet.mem_union, Iris.Std.LawfulSet.mem_diff,
-             Iris.Std.LawfulSet.mem_singleton, Iris.Std.LawfulSet.mem_empty] <;> grind only)))
-          | throwError "unresolved closure goal for {e}"
-        Term.exprToSyntax (← instantiateMVars h)
-      let ht ← closed g.goal.appFn!.appArg!
-      let hu ← closed g.goal.appArg!
-      evalTactic (← `(tactic| iapply (genLogRel_closed (Λ := borLang) _ _ _ _
-        (SimProof.empty_union $ht $hu)).mpr))
+    SimTactic.closeLogRel q(StackedBorrows.freeVars) ``empty_union do
+      evalTactic (← `(tactic| (apply Iris.Std.LawfulSet.ext; intro x; simp
+        [StackedBorrows.freeVars, StackedBorrows.freeVarsList, StackedBorrows.freeVars_result,
+         StackedBorrows.subst_result, StackedBorrows.freeVars.binderToCtx, Iris.Std.LawfulSet.mem_union,
+         Iris.Std.LawfulSet.mem_diff, Iris.Std.LawfulSet.mem_singleton,
+         Iris.Std.LawfulSet.mem_empty] <;> grind only)))
 
 scoped elab (priority := high) &"log_rel" : tactic => focus logRel
 
