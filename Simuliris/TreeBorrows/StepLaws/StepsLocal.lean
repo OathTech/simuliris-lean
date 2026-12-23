@@ -244,18 +244,6 @@ private theorem LocalWrite.control (h : LocalWrite σ lhl lrd v vwr v' t)
       h.access rfl h.wf he hr (fun htg => hne (Prod.ext htg.symm (he.trans h.block.symm)))
       h.contains hc hp
 
-private theorem local_write_nonempty {tg : Tag}
-    (hlen : v.length = v'.length) (hh : H[(t, lhl.1)]? = some (listToHeaplet v lhl.2))
-    (hloc : ∀ (b : Block) (m : Heaplet), H[(tg, b)]? = some m → m ≠ ∅)
-    (b : Block) (m : Heaplet) (hm : (H.insert (t, lhl.1) (listToHeaplet v' lhl.2))[(tg, b)]? = some m) :
-    m ≠ ∅ := by
-  rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, h⟩
-  · obtain ⟨rfl, _⟩ := Prod.mk.inj he
-    intro he
-    exact hloc _ _ hh ((list_to_heaplet_empty_length ..).mpr
-      (hlen.trans ((list_to_heaplet_empty_length ..).mp he)))
-  · exact hloc b m h
-
 private theorem LocalWrite.target_calls (h : LocalWrite σₜ lhl lrd v vwr v' t)
     (hh : Mₜ[(t, lhl.1)]? = some (listToHeaplet v lhl.2))
     (hc : CallSetInterp (TagIsUnq Mt Mₜ) Mc σₜ) :
@@ -285,7 +273,7 @@ private theorem LocalWrite.target_tags (h : LocalWrite σₜ lhl lrd v vwr v' t)
       dom_agree_on_tag_target_insert_same_dom _ _ _ _ _ _ _ hh (list_to_heaplet_dom_1 _ _ _ h.len) hag⟩
     intro he
     obtain ⟨hl₁, hl₂⟩ := hloc he
-    exact ⟨local_write_nonempty (lhl := lhl) h.len hh hl₁, hl₂⟩
+    exact ⟨TaggedHeap.nonempty_after_write h.len hh hl₁, hl₂⟩
   · intro tg b hd
     rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact htd _ _ hd
@@ -305,7 +293,7 @@ private theorem LocalWrite.source_tags (h : LocalWrite σₛ lhl lrd v vwr v' t)
       dom_agree_on_tag_source_insert_same_dom _ _ _ _ _ _ _ hh (list_to_heaplet_dom_1 _ _ _ h.len) hag⟩
     intro he
     obtain ⟨hl₁, hl₂⟩ := hloc he
-    exact ⟨hl₁, local_write_nonempty (lhl := lhl) h.len hh hl₂⟩
+    exact ⟨hl₁, TaggedHeap.nonempty_after_write h.len hh hl₂⟩
   · intro tg b hd
     rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact hsd _ _ hd

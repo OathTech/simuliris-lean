@@ -3399,7 +3399,7 @@ program and value arguments are available directly to clients.
   tag, invalidation of other tags elsewhere in the range,
   and the outside-access lemma beyond it. The two copies of this
   proof share `public_write_controlled`. In both rules,
-  `access_call_interp` uses `tag_protected_preserved_by_access`
+  `CallSetInterp.after_access` uses `tag_protected_preserved_by_access`
   and the two well-formedness proofs retain the base steps.
   The clients apply `rrel_place` and discharge the two value
   continuations from refl.v:322–351. Exception 2 at import 9

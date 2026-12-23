@@ -138,22 +138,6 @@ theorem source_write_zero (l : Loc) (t : Tag) (v : Value) (π : ThreadId) (Ψ : 
   iapply Hsim
   exact pure_intro rfl
 
-private theorem access_call_interp (σ : State) (ts : Trees) (h : Mem) (k : AccessKind)
-    (l : Loc) (t : Tag) (sz : Nat) (P : Tag → Loc → Prop) (Mc : CallMap)
-    (hw : StateWf σ)
-    (ha : applyWithinTrees (memoryAccess k σ.scs t (l.2, sz)) l.1 σ.strs = some ts)
-    (hc : CallSetInterp P Mc σ) : CallSetInterp P Mc ⟨h, ts, σ.scs, σ.snp, σ.snc⟩ := by
-  refine ⟨?_, hc.2⟩
-  intro c M hm
-  obtain ⟨hin, hp⟩ := hc.1 _ _ hm
-  refine ⟨hin, ?_⟩
-  intro tg L hl
-  obtain ⟨hv, hp'⟩ := hp _ _ hl
-  refine ⟨hv, ?_⟩
-  intro x ps hx
-  exact tag_protected_preserved_by_access t tg x σ.scs c _ _ k _ _ _ false ps P
-    hw.treeUnq ha hin (hp' x ps hx)
-
 @[rocq_alias simuliris.tree_borrows.step_laws.steps_read_write_simple.sim_copy_public]
 theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     (lₜ : Loc) (tₜ : Tag) (sz : Nat) (lₛ : Loc) (tₛ : Tag) (szₜ : Nat) :
@@ -257,7 +241,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
       dsimp only [pubLoc]
       iexact Hpl
     isplit
-    · exact pure_intro (access_call_interp σₜ tsₜ _ .read lₛ tₛ sz _ _ hwt hat hc)
+    · exact pure_intro (hc.after_access hwt hat)
     isplit
     · ipureintro
       refine ⟨?_, htag.2⟩
@@ -455,7 +439,7 @@ theorem sim_write_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
       · iright
         iexact Hpr
   isplit
-  · exact pure_intro (access_call_interp σₜ tsₜ _ .write lₛ tₛ sz _ _ hwt hat hc)
+  · exact pure_intro (hc.after_access hwt hat)
   isplit
   · ipureintro
     refine ⟨?_, htag.2⟩

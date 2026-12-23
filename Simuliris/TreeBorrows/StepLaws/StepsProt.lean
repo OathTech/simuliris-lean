@@ -43,37 +43,6 @@ local notation "simV" => sim (Λ := borLang)
 
 section Lifting
 
-private theorem access_call_interp (σ : State) (ts : Trees) (h : Mem) (k : AccessKind)
-    (l : Loc) (t : Tag) (sz : Nat) (P : Tag → Loc → Prop) (Mc : CallMap)
-    (hw : StateWf σ)
-    (ha : applyWithinTrees (memoryAccess k σ.scs t (l.2, sz)) l.1 σ.strs = some ts)
-    (hc : CallSetInterp P Mc σ) : CallSetInterp P Mc ⟨h, ts, σ.scs, σ.snp, σ.snc⟩ := by
-  refine ⟨?_, hc.2⟩
-  intro c M hm
-  obtain ⟨hin, hp⟩ := hc.1 _ _ hm
-  refine ⟨hin, ?_⟩
-  intro tg L hl
-  obtain ⟨hv, hp'⟩ := hp _ _ hl
-  refine ⟨hv, ?_⟩
-  intro x ps hx
-  exact tag_protected_preserved_by_access t tg x σ.scs c _ _ k _ _ _ false ps P
-    hw.treeUnq ha hin (hp' x ps hx)
-
-private theorem protected_range {σ : State} {t : Tag} {l : Loc} {tk : TagKind}
-    {it : Item} {tr : Tree Item} {vs : Value}
-    (ho : ∀ i : Nat, i < vs.length →
-      BorStateOwnOn (l +ₗ i) t tk σ it tr ∧ σ.shp[l +ₗ i]? = vs[i]?) :
-    ∀ z, Range'Contains (l.2, vs.length) z → BorStateOwnOn (l.1, z) t tk σ it tr := by
-  intro z hz
-  dsimp [Range'Contains, Loc'] at hz
-  let n := (z - l.2).toNat
-  have hn : n < vs.length := by dsimp [n, Loc']; omega
-  have he : (l.1, z) = l +ₗ n := by
-    dsimp [shiftLoc, n, Loc']
-    exact Prod.ext rfl (by dsimp; omega)
-  rw [he]
-  exact (ho n hn).1
-
 @[rocq_alias simuliris.tree_borrows.step_laws.steps_prot.target_copy_protected]
 theorem target_copy_protected (vₜ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t : Tag)
     (Ψ : Expr → IProp GF) (c : CallId) (tk : TagKind) (M : CallSet)
@@ -100,7 +69,7 @@ theorem target_copy_protected (vₜ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t :
   obtain ⟨htr, hl, hprot, hown⟩ := ho
   have hread := read_range_list_to_heaplet_read_memory_strict lhl lrd _ _ _ σₜ.shp hr hb
     (fun i hi => (hown i hi).2)
-  have hrange := protected_range hown
+  have hrange := BorStateOwnOn.of_range (fun i hi => (hown i hi).1)
   obtain ⟨hct, ts, ha⟩ := bor_state_own_enables_read false (lrd.2, vrd.length) σₜ lrd.1 tk t hwt
     (fun z hz => ⟨it, tr, hl, htr, hrange z hz⟩) hne
   isplitr
@@ -162,7 +131,7 @@ theorem target_copy_protected (vₜ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t :
     dsimp only [pubLoc]
     iexact Hpl
   isplit
-  · exact pure_intro (access_call_interp σₜ ts _ .read lrd t _ _ _ hwt ha hc)
+  · exact pure_intro (hc.after_access hwt ha)
   isplit
   · ipureintro
     refine ⟨?_, htag.2⟩
@@ -202,7 +171,7 @@ theorem source_copy_protected (vₛ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t :
   obtain ⟨htr, hl, hprot, hown⟩ := ho
   have hread := read_range_list_to_heaplet_read_memory_strict lhl lrd _ _ _ σₛ.shp hr hb
     (fun i hi => (hown i hi).2)
-  have hrange := protected_range hown
+  have hrange := BorStateOwnOn.of_range (fun i hi => (hown i hi).1)
   obtain ⟨hct, ts, ha⟩ := bor_state_own_enables_read false (lrd.2, vrd.length) σₛ lrd.1 tk t hws
     (fun z hz => ⟨it, tr, hl, htr, hrange z hz⟩) hne
   let σ' : State := { σₛ with strs := ts }
@@ -351,18 +320,6 @@ private theorem ProtectedWrite.control (h : ProtectedWrite σ ts lhl lrd v vwr v
     · exact loc_controlled_access_outside x _ _ σ.scs σ _ .write _ _ _ t tg false h.access
         (writeMem_lookup_outside _ _ _ _ hin).symm rfl h.wf hin hc
 
-private theorem protected_write_nonempty {tg : Tag}
-    (hlen : v.length = v'.length) (hh : H[(t, lhl.1)]? = some (listToHeaplet v lhl.2))
-    (hloc : ∀ (b : Block) (m : Heaplet), H[(tg, b)]? = some m → m ≠ ∅)
-    (b : Block) (m : Heaplet) (hm : (H.insert (t, lhl.1) (listToHeaplet v' lhl.2))[(tg, b)]? = some m) :
-    m ≠ ∅ := by
-  rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, h⟩
-  · obtain ⟨rfl, _⟩ := Prod.mk.inj he
-    intro he
-    exact hloc _ _ hh ((list_to_heaplet_empty_length ..).mpr
-      (hlen.trans ((list_to_heaplet_empty_length ..).mp he)))
-  · exact hloc b m h
-
 private theorem ProtectedWrite.refresh (h : ProtectedWrite σ ts lhl lrd v vwr v' t)
     (hh : H[(t, lhl.1)]? = some (listToHeaplet v lhl.2)) (tg : Tag) (x : Loc)
     (hv : (heapletLookup H (tg, x)).isSome) :
@@ -411,7 +368,7 @@ private theorem ProtectedWrite.target_tags (h : ProtectedWrite σₜ ts lhl lrd 
       dom_agree_on_tag_target_insert_same_dom _ _ _ _ _ _ _ hh (list_to_heaplet_dom_1 _ _ _ h.len) hag⟩
     intro he
     obtain ⟨hl₁, hl₂⟩ := hloc he
-    exact ⟨protected_write_nonempty (lhl := lhl) h.len hh hl₁, hl₂⟩
+    exact ⟨TaggedHeap.nonempty_after_write h.len hh hl₁, hl₂⟩
   · intro tg b hd
     rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact htd _ _ hd
@@ -431,7 +388,7 @@ private theorem ProtectedWrite.source_tags (h : ProtectedWrite σₛ ts lhl lrd 
       dom_agree_on_tag_source_insert_same_dom _ _ _ _ _ _ _ hh (list_to_heaplet_dom_1 _ _ _ h.len) hag⟩
     intro he
     obtain ⟨hl₁, hl₂⟩ := hloc he
-    exact ⟨hl₁, protected_write_nonempty (lhl := lhl) h.len hh hl₂⟩
+    exact ⟨hl₁, TaggedHeap.nonempty_after_write h.len hh hl₂⟩
   · intro tg b hd
     rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact hsd _ _ hd
@@ -477,7 +434,7 @@ theorem target_write_protected_active (vₜ vwr : Value) (sz : Nat) (lhl lrd : L
     rfl
   obtain ⟨hp', rfl, hvalues⟩ := write_range_write_memory_smaller lhl lrd _ _ _ _ hw hb hvalid
   have hbnd := (write_range_valid_iff _ _ _ _).mpr hv
-  have hrange := protected_range hown
+  have hrange := BorStateOwnOn.of_range (fun i hi => (hown i hi).1)
   rw [hold] at hrange
   obtain ⟨ts, ha⟩ := bor_state_own_unq_act_enables_write false (lrd.2, vwr.length) σₜ lrd.1 t it
     hwt (fun z hz => ⟨it, tr, hl, htr, hrange z hz⟩) ⟨tr, htr, hl⟩ hprot
@@ -625,7 +582,7 @@ theorem source_write_protected_active (vₛ vwr : Value) (sz : Nat) (lhl lrd : L
     rfl
   obtain ⟨hp', rfl, hvalues⟩ := write_range_write_memory_smaller lhl lrd _ _ _ _ hw hb hvalid
   have hbnd := (write_range_valid_iff _ _ _ _).mpr hv
-  have hrange := protected_range hown
+  have hrange := BorStateOwnOn.of_range (fun i hi => (hown i hi).1)
   rw [hold] at hrange
   obtain ⟨ts, ha⟩ := bor_state_own_unq_act_enables_write false (lrd.2, vwr.length) σₛ lrd.1 t it
     hws (fun z hz => ⟨it, tr, hl, htr, hrange z hz⟩) ⟨tr, htr, hl⟩ hprot

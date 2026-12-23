@@ -535,6 +535,20 @@ def BorStateOwnOn (l : Loc) (t : Tag) (tk : TagKind) (σ : State) (it : Item) (t
         | .foreign (.parent _) => (itemLookup it' l.2).perm ≠ .disabled
         | .foreign .cousin => (itemLookup it' l.2).perm ≠ .active
 
+theorem BorStateOwnOn.of_range {σ : State} {t : Tag} {l : Loc} {tk : TagKind}
+    {it : Item} {tr : Tree Item} {sz : Nat}
+    (ho : ∀ i : Nat, i < sz → BorStateOwnOn (l +ₗ i) t tk σ it tr) :
+    ∀ z, Range'Contains (l.2, sz) z → BorStateOwnOn (l.1, z) t tk σ it tr := by
+  intro z hz
+  dsimp [Range'Contains, Loc'] at hz
+  let n := (z - l.2).toNat
+  have hn : n < sz := by dsimp [n, Loc']; omega
+  have he : (l.1, z) = l +ₗ n := by
+    dsimp [shiftLoc, n, Loc']
+    exact Prod.ext rfl (by dsimp; omega)
+  rw [he]
+  exact ho n hn
+
 @[rocq_alias simuliris.tree_borrows.logical_state.bor_state_own]
 def BorStateOwn (l : Loc) (t : Tag) (tk : TagKind) (σ : State) :=
   ∃ it tr, TreeLookup tr t it ∧ σ.strs[l.1]? = some tr ∧ BorStateOwnOn l t tk σ it tr
@@ -1008,6 +1022,19 @@ theorem list_to_heaplet_empty_length {A : Type _} (lst : List A) (idx : Int) :
         rw [← h, listToHeaplet, Std.ExtTreeMap.getElem?_insert_self]
       contradiction
     · simp
+
+theorem TaggedHeap.nonempty_after_write {H : TaggedHeap} {t tg : Tag}
+    {blk : Block} {off : Int} {v v' : Value}
+    (hlen : v.length = v'.length) (hh : H[(t, blk)]? = some (listToHeaplet v off))
+    (hloc : ∀ (b : Block) (m : Heaplet), H[(tg, b)]? = some m → m ≠ ∅)
+    (b : Block) (m : Heaplet) (hm : (H.insert (t, blk) (listToHeaplet v' off))[(tg, b)]? = some m) :
+    m ≠ ∅ := by
+  rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, h⟩
+  · obtain ⟨rfl, _⟩ := Prod.mk.inj he
+    intro he
+    exact hloc _ _ hh ((list_to_heaplet_empty_length ..).mpr
+      (hlen.trans ((list_to_heaplet_empty_length ..).mp he)))
+  · exact hloc b m h
 
 @[rocq_alias simuliris.tree_borrows.logical_state.list_to_heaplet_lookup_Some]
 theorem list_to_heaplet_lookup_Some {A : Type _} (lst : List A) (idx lu : Int) (r : A)

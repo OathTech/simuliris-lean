@@ -174,6 +174,22 @@ theorem tag_protected_preserved_by_access (tgAcc tgPrs : Tag) (l : Loc)
   apply tag_protected_preserved_by_access_init _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw ha hcall
   exact into_tag_protected_for_noinit _ _ _ _ _ _ _ hold
 
+theorem CallSetInterp.after_access {P : Tag → Loc → Prop} {Mc : CallMap} {σ : State}
+    {ts : Trees} {h : Mem} {k : AccessKind} {blk : Block} {off : Int} {sz : Nat} {t : Tag}
+    (hc : CallSetInterp P Mc σ) (hw : StateWf σ)
+    (ha : applyWithinTrees (memoryAccess k σ.scs t (off, sz)) blk σ.strs = some ts) :
+    CallSetInterp P Mc ⟨h, ts, σ.scs, σ.snp, σ.snc⟩ := by
+  refine ⟨?_, hc.2⟩
+  intro c M hm
+  obtain ⟨hin, hp⟩ := hc.1 _ _ hm
+  refine ⟨hin, ?_⟩
+  intro tg L hl
+  obtain ⟨hv, hp'⟩ := hp _ _ hl
+  refine ⟨hv, ?_⟩
+  intro x ps hx
+  exact tag_protected_preserved_by_access t tg x σ.scs c _ _ k _ _ _ false ps P
+    hw.treeUnq ha hin (hp' x ps hx)
+
 @[rocq_alias simuliris.tree_borrows.tag_protected_laws.tag_protected_preserved_by_delete]
 theorem tag_protected_preserved_by_delete (tgAcc tgPrs : Tag) (l : Loc) (C : CallIdSet)
     (c : CallId) (trs trs' : Trees) (blk : Block) (off : Int) (sz : Nat)

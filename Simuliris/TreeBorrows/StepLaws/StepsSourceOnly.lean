@@ -44,21 +44,6 @@ local notation "simV" => sim (Λ := borLang)
 
 section Lifting
 
-private theorem source_range {σ : State} {t : Tag} {l : Loc} {tk : TagKind}
-    {it : Item} {tr : Tree Item} {vs : Value}
-    (ho : ∀ i : Nat, i < vs.length →
-      BorStateOwnOn (l +ₗ i) t tk σ it tr ∧ σ.shp[l +ₗ i]? = vs[i]?) :
-    ∀ z, Range'Contains (l.2, vs.length) z → BorStateOwnOn (l.1, z) t tk σ it tr := by
-  intro z hz
-  dsimp [Range'Contains, Loc'] at hz
-  let n := (z - l.2).toNat
-  have hn : n < vs.length := by dsimp [n, Loc']; omega
-  have he : (l.1, z) = l +ₗ n := by
-    dsimp [shiftLoc, n, Loc']
-    exact Prod.ext rfl (by dsimp; omega)
-  rw [he]
-  exact (ho n hn).1
-
 @[rocq_alias simuliris.tree_borrows.step_laws.steps_source_only.source_copy_any]
 theorem source_copy_any (vₛ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t : Tag)
     (π : ThreadId) (Ψ : Expr → IProp GF) (tk : TagKind) (hne : sz ≠ 0)
@@ -87,7 +72,7 @@ theorem source_copy_any (vₛ vrd : Value) (sz : Nat) (lhl lrd : Loc) (t : Tag)
   obtain ⟨htr, hl, hown⟩ := ho
   have hread := read_range_list_to_heaplet_read_memory_strict lhl lrd _ _ _ σₛ.shp hr hb
     (fun i hi => (hown i hi).2)
-  have hrange := source_range hown
+  have hrange := BorStateOwnOn.of_range (fun i hi => (hown i hi).1)
   obtain ⟨hct, ts, ha⟩ := bor_state_own_enables_read false (lrd.2, vrd.length) σₛ lrd.1 tk t hws
     (fun z hz => ⟨it, tr, hl, htr, hrange z hz⟩) hne
   let σ' : State := { σₛ with strs := ts }

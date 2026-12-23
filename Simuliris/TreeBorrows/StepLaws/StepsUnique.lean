@@ -44,23 +44,6 @@ local notation "simV" => sim (Λ := borLang)
 section Lifting
 
 
-private theorem access_call_interp (σ : State) (ts : Trees) (h : Mem) (k : AccessKind)
-    (l : Loc) (t : Tag) (sz : Nat) (P : Tag → Loc → Prop) (Mc : CallMap)
-    (hw : StateWf σ)
-    (ha : applyWithinTrees (memoryAccess k σ.scs t (l.2, sz)) l.1 σ.strs = some ts)
-    (hc : CallSetInterp P Mc σ) : CallSetInterp P Mc ⟨h, ts, σ.scs, σ.snp, σ.snc⟩ := by
-  refine ⟨?_, hc.2⟩
-  intro c M hm
-  obtain ⟨hin, hp⟩ := hc.1 _ _ hm
-  refine ⟨hin, ?_⟩
-  intro tg L hl
-  obtain ⟨hv, hp'⟩ := hp _ _ hl
-  refine ⟨hv, ?_⟩
-  intro x ps hx
-  exact tag_protected_preserved_by_access t tg x σ.scs c _ _ k _ _ _ false ps P
-    hw.treeUnq ha hin (hp' x ps hx)
-
-
 @[rocq_alias simuliris.tree_borrows.step_laws.steps_unique.sim_copy]
 theorem sim_copy (vₜ vₛ vrdₜ vrdₛ : Value) (sz : Nat) (lhl lrd : Loc) (t : Tag)
     (π : ThreadId) (tk : TagKind) (Φ : Expr → Expr → IProp GF) (hne : sz ≠ 0)
@@ -168,7 +151,7 @@ theorem sim_copy (vₜ vₛ vrdₜ vrdₛ : Value) (sz : Nat) (lhl lrd : Loc) (t
       dsimp only [pubLoc]
       iexact Hpl
     isplit
-    · exact pure_intro (access_call_interp σₜ tsₜ _ .read lrd t sz _ _ hwt hat hc)
+    · exact pure_intro (hc.after_access hwt hat)
     isplit
     · ipureintro
       refine ⟨?_, htag.2⟩
