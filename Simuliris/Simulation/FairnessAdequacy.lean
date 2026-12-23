@@ -822,9 +822,9 @@ theorem mustStep_sat {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP] [
   let Post := fun (P : PairPool Λ) (O : GSet Nat) (σₛ : Λ.state) => iprop(
     ∃ (P' : PairPool Λ), ∃ D' σₜ' σₛ' I,
       (stateInterp pₜ σₜ' pₛ σₛ' P'.src ∗ R P') ∗
-      ⌜FairDivDelay pₜ P'.tgt D' σₜ'⌝ ∗ ⌜PoolSteps pₛ P.src σₛ I P'.src σₛ'⌝ ∗
-      ⌜AllValues (O \ LawfulSet.ofList I) P'⌝ ∗
-      ⌜FiniteSet.filter (fun i => decide (i ∈ activeThreads P.src)) O ⊆ LawfulSet.ofList I⌝)
+      ⌜FairDivDelay pₜ P'.tgt D' σₜ' ∧ PoolSteps pₛ P.src σₛ I P'.src σₛ' ∧
+        AllValues (O \ LawfulSet.ofList I) P' ∧
+        FiniteSet.filter (fun i => decide (i ∈ activeThreads P.src)) O ⊆ LawfulSet.ofList I⌝)
   suffices h : sat (Post P O σₛ) by
     unfold Post at h
     obtain ⟨P', h⟩ := sat_exists _ h
@@ -833,10 +833,7 @@ theorem mustStep_sat {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP] [
     obtain ⟨σₛ', h⟩ := sat_exists _ h
     obtain ⟨I, h⟩ := sat_exists _ h
     obtain ⟨hpost, h⟩ := sat_sep _ _ h
-    obtain ⟨hd, h⟩ := sat_sep _ _ h
-    obtain ⟨hs, h⟩ := sat_sep _ _ h
-    obtain ⟨hv, hf⟩ := sat_sep _ _ h
-    exact ⟨P', D', σₜ', σₛ', I, hpost, sat_elim _ hd, sat_elim _ hs, sat_elim _ hv, sat_elim _ hf⟩
+    exact ⟨P', D', σₜ', σₛ', I, hpost, sat_elim _ h⟩
   refine sat_bupd _ (sat_mono _ _ ?_ hsat)
   clear hsat
   iintro ⟨Hsi, Hmust⟩
@@ -887,18 +884,11 @@ theorem mustStep_sat {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP] [
     imodintro
     iexists P, D, σₜ, σₛ, ([] : List Nat)
     iframe Hsi Hpost
-    isplitr
-    · ipureintro
-      exact hdiv
-    isplitr
-    · ipureintro
-      exact .refl _ _
-    isplit
-    · ipureintro
-      rw [LawfulSet.ofList_nil, LawfulSet.diff_empty]
+    ipureintro
+    refine ⟨hdiv, .refl _ _, ?_, ?_⟩
+    · rw [LawfulSet.ofList_nil, LawfulSet.diff_empty]
       exact hvalues
-    · ipureintro
-      intro j hj
+    · intro j hj
       obtain ⟨ho, hact⟩ := (FiniteSet.mem_filter _ _ _).mp hj
       obtain ⟨e, hlook, hnv⟩ := (activeThreads_spec _ _).mp (of_decide_eq_true hact)
       obtain ⟨vₜ, vₛ, hlook'⟩ := hvalues _ ho
@@ -909,43 +899,25 @@ theorem mustStep_sat {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP] [
   · icases Hstutter with ⟨%P', %σₛ', %I, %hs, %heq, Hsi, Hpost⟩
     have hd : FairDivDelay pₜ P'.tgt D σₜ := by rw [heq]; exact hdiv
     imod Hpost $$ %σₜ %σₛ' %hd %(pool_steps_safe _ _ _ _ _ _ hs hsafe) Hsi
-      with ⟨%P'', %D'', %σₜ'', %σₛ'', %J, HR, %hd', %hs', %hv, %hf⟩
+      with ⟨%P'', %D'', %σₜ'', %σₛ'', %J, HR, %hnext⟩
     imodintro
     iexists P'', D'', σₜ'', σₛ'', (I ++ J)
     iframe HR
-    obtain ⟨htrace, hvals, hfilter⟩ := hjoin (P' := P') (P'' := P'') hs hs' hv hf
-    isplitr
-    · ipureintro
-      exact hd'
-    isplitr
-    · ipureintro
-      exact htrace
-    isplit
-    · ipureintro
-      exact hvals
-    · ipureintro
-      exact hfilter
+    ipureintro
+    obtain ⟨hd', hs', hv, hf⟩ := hnext
+    exact ⟨hd', hjoin (P' := P') (P'' := P'') hs hs' hv hf⟩
   · cases hdiv with
     | step i Tₜ' D' σₜ' hfair _ hdiv' =>
       imod Hstep $$ %Tₜ' %D' %i %σₜ' %hfair with ⟨%P', %σₛ', %I, %heq, %hs, Hsi, Hstep⟩
       have hd : FairDivDelay pₜ P'.tgt D' σₜ' := by rw [heq]; exact hdiv'
       imod Hstep $$ %σₜ' %σₛ' %hd %(pool_steps_safe _ _ _ _ _ _ hs hsafe) Hsi
-        with ⟨%P'', %D'', %σₜ'', %σₛ'', %J, HR, %hd', %hs', %hv, %hf⟩
+        with ⟨%P'', %D'', %σₜ'', %σₛ'', %J, HR, %hnext⟩
       imodintro
       iexists P'', D'', σₜ'', σₛ'', (I ++ J)
       iframe HR
-      obtain ⟨htrace, hvals, hfilter⟩ := hjoin (P' := P') (P'' := P'') hs hs' hv hf
-      isplitr
-      · ipureintro
-        exact hd'
-      isplitr
-      · ipureintro
-        exact htrace
-      isplit
-      · ipureintro
-        exact hvals
-      · ipureintro
-        exact hfilter
+      ipureintro
+      obtain ⟨hd', hs', hv, hf⟩ := hnext
+      exact ⟨hd', hjoin (P' := P') (P'' := P'') hs hs' hv hf⟩
 
 @[rocq_alias simuliris.simulation.fairness_adequacy.sim_pool_sat_unfold]
 theorem simPool_sat_unfold (pₛ pₜ : Prog Λ) (P : PairPool Λ) (D σₛ σₜ)

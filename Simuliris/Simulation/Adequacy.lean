@@ -42,8 +42,20 @@ theorem msim_length (Tₜ Tₛ : TPool Λ) (σₜ σₛ V)
   unfold msim at hsim
   refine sat_elim _ (sat_mono _ _ ?_ hsim)
   iintro ⟨_, _, Hsims⟩
-  ihave H := bigSepL2_alt.mp $$ Hsims
-  iapply and_elim_l $$ H
+  iapply bigSepL2_length $$ Hsims
+
+private theorem msim_after_source_steps {Tₜ Tₛ : TPool Λ} {σₜ σₛ : Λ.state} {V : GSet Nat}
+    (h : sat iprop(|==> ∃ Tₛ' σₛ' I, ⌜PoolSteps pₛ Tₛ σₛ I Tₛ' σₛ'⌝ ∗
+      stateInterp pₜ σₜ pₛ σₛ' Tₛ' ∗
+      ⌜∀ i : Nat, i ∈ V → ∃ vₜ vₛ, Tₜ[i]? = some (ofVal vₜ) ∧ Tₛ'[i]? = some (ofVal vₛ)⌝ ∗
+      [∗list] i ↦ t;u ∈ Tₜ;Tₛ', csimExpr (liftPost (extRel i)) i t u)) :
+    ∃ Tₛ' σₛ' I, PoolSteps pₛ Tₛ σₛ I Tₛ' σₛ' ∧
+      msim (sat := sat) pₜ pₛ Tₜ σₜ Tₛ' σₛ' V := by
+  obtain ⟨Tₛ', h⟩ := sat_exists _ (sat_bupd _ h)
+  obtain ⟨σₛ', h⟩ := sat_exists _ h
+  obtain ⟨I, h⟩ := sat_exists _ h
+  obtain ⟨hdone, h⟩ := sat_sep _ _ h
+  exact ⟨Tₛ', σₛ', I, sat_elim _ hdone, h⟩
 
 @[rocq_alias simuliris.simulation.adequacy.msim_add_val]
 theorem msim_add_val (vₜ : Λ.val) (Tₜ Tₛ : TPool Λ) (σₜ σₛ : Λ.state) (i : Nat) (V : GSet Nat)
@@ -52,19 +64,9 @@ theorem msim_add_val (vₜ : Λ.val) (Tₜ Tₛ : TPool Λ) (σₜ σₛ : Λ.st
     ∃ Tₛ' σₛ' I, PoolSteps pₛ Tₛ σₛ I Tₛ' σₛ' ∧
       msim (sat := sat) pₜ pₛ Tₜ σₜ Tₛ' σₛ' (V ∪ {i}) := by
   have hlen := msim_length pₜ pₛ _ _ _ _ _ hsim
-  have hi : i < Tₛ.length := by
-    rw [← hlen]
-    exact (List.getElem?_eq_some_iff.mp hlook).choose
-  obtain ⟨eₛ, hlook'⟩ : ∃ eₛ, Tₛ[i]? = some eₛ := ⟨Tₛ[i], List.getElem?_eq_getElem hi⟩
-  suffices h : sat iprop(|==> ∃ Tₛ' σₛ' I, ⌜PoolSteps pₛ Tₛ σₛ I Tₛ' σₛ'⌝ ∗
-      stateInterp pₜ σₜ pₛ σₛ' Tₛ' ∗
-      ⌜∀ j : Nat, j ∈ V ∪ {i} → ∃ vₜ vₛ, Tₜ[j]? = some (ofVal vₜ) ∧ Tₛ'[j]? = some (ofVal vₛ)⌝ ∗
-      [∗list] i ↦ t;u ∈ Tₜ;Tₛ', csimExpr (liftPost (extRel i)) i t u) by
-    obtain ⟨Tₛ', h⟩ := sat_exists _ (sat_bupd _ h)
-    obtain ⟨σₛ', h⟩ := sat_exists _ h
-    obtain ⟨I, h⟩ := sat_exists _ h
-    obtain ⟨hdone, h⟩ := sat_sep _ _ h
-    exact ⟨Tₛ', σₛ', I, sat_elim _ hdone, h⟩
+  have hi := Nat.lt_of_lt_of_eq (List.getElem?_eq_some_iff.mp hlook).choose hlen
+  have hlook' := List.getElem?_eq_getElem hi
+  apply msim_after_source_steps pₜ pₛ
   unfold msim at hsim
   refine sat_mono _ _ ?_ hsim
   clear hsim
@@ -166,19 +168,9 @@ theorem msim_step (Tₜ Tₜ' Tₛ : TPool Λ) (σₜ σₜ' σₛ : Λ.state) (
       msim (sat := sat) pₜ pₛ Tₜ' σₜ' Tₛ' σₛ' V := by
   obtain ⟨eₜ, eₜ', efs, hprim, hlook, hupd⟩ := (pool_step_iff _ _ _ _ _ _).mp hstep
   have hlen := msim_length pₜ pₛ _ _ _ _ _ hsim
-  have hi : i < Tₛ.length := by
-    rw [← hlen]
-    exact (List.getElem?_eq_some_iff.mp hlook).choose
-  obtain ⟨eₛ, hlook'⟩ : ∃ eₛ, Tₛ[i]? = some eₛ := ⟨Tₛ[i], List.getElem?_eq_getElem hi⟩
-  suffices h : sat iprop(|==> ∃ Tₛ' σₛ' I, ⌜PoolSteps pₛ Tₛ σₛ I Tₛ' σₛ'⌝ ∗
-      stateInterp pₜ σₜ' pₛ σₛ' Tₛ' ∗
-      ⌜∀ i : Nat, i ∈ V → ∃ vₜ vₛ, Tₜ'[i]? = some (ofVal vₜ) ∧ Tₛ'[i]? = some (ofVal vₛ)⌝ ∗
-      [∗list] i ↦ t;u ∈ Tₜ';Tₛ', csimExpr (liftPost (extRel i)) i t u) by
-    obtain ⟨Tₛ', h⟩ := sat_exists _ (sat_bupd _ h)
-    obtain ⟨σₛ', h⟩ := sat_exists _ h
-    obtain ⟨I, h⟩ := sat_exists _ h
-    obtain ⟨hdone, h⟩ := sat_sep _ _ h
-    exact ⟨Tₛ', σₛ', I, sat_elim _ hdone, h⟩
+  have hi := Nat.lt_of_lt_of_eq (List.getElem?_eq_some_iff.mp hlook).choose hlen
+  have hlook' := List.getElem?_eq_getElem hi
+  apply msim_after_source_steps pₜ pₛ
   unfold msim at hsim
   refine sat_mono _ _ ?_ hsim
   clear hsim
@@ -211,7 +203,7 @@ theorem msim_step (Tₜ Tₜ' Tₛ : TPool Λ) (σₜ σₜ' σₛ : Λ.state) (
       obtain ⟨vₜ, vₛ, ht, hs⟩ := hvals j hj
       rw [hupd, List.append_nil] at hstep
       exact ⟨vₜ, vₛ, pool_step_value_preservation _ _ _ _ _ _ _ _ hstep ht, hs⟩
-    ispecialize Hpost $$ %eₜ' %eₛ Hsim
+    ispecialize Hpost $$ %eₜ' %(Tₛ[i]) Hsim
     rw [list_insert_id hlook']
     iexact Hpost
   · icases Hproper with ⟨%u', %u'', %σ', %σ'', %efsₛ, %hnfs, %hp, Hsi, Hsim, Hforks⟩
@@ -240,10 +232,8 @@ theorem msim_not_stuck (Tₜ Tₛ : TPool Λ) (σₜ σₛ : Λ.state) (V : GSet
     (hsim : msim (sat := sat) pₜ pₛ Tₜ σₜ Tₛ σₛ V) (hsafe : PoolSafe pₛ Tₛ σₛ)
     (hlook : Tₜ[i]? = some eₜ) : NotStuck pₜ eₜ σₜ := by
   have hlen := msim_length pₜ pₛ _ _ _ _ _ hsim
-  have hi : i < Tₛ.length := by
-    rw [← hlen]
-    exact (List.getElem?_eq_some_iff.mp hlook).choose
-  obtain ⟨eₛ, hlook'⟩ : ∃ eₛ, Tₛ[i]? = some eₛ := ⟨Tₛ[i], List.getElem?_eq_getElem hi⟩
+  have hi := Nat.lt_of_lt_of_eq (List.getElem?_eq_some_iff.mp hlook).choose hlen
+  have hlook' := List.getElem?_eq_getElem hi
   unfold msim at hsim
   refine sat_elim _ (sat_bupd _ (sat_mono _ _ ?_ hsim))
   iintro ⟨Hsi, _, Hsims⟩
