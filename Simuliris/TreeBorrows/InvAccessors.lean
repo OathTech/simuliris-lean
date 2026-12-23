@@ -563,7 +563,7 @@ theorem bor_interp_readN_target (σₜ σₛ : State)
   apply htgt
   dsimp only [heapletLookup, shiftLoc]
   rw [hh, Option.bind_some, list_to_heaplet_nth]
-  exact list_lookup_lookup_total _ _ (by rw [List.getElem?_eq_getElem hi]; rfl)
+  exact list_lookup_total_of_lt hi
 
 @[rocq_alias simuliris.tree_borrows.inv_accessors.bor_interp_readN_source]
 theorem bor_interp_readN_source (σₜ σₛ : State)
@@ -584,7 +584,7 @@ theorem bor_interp_readN_source (σₜ σₛ : State)
   apply hsrc
   dsimp only [heapletLookup, shiftLoc]
   rw [hh, Option.bind_some, list_to_heaplet_nth]
-  exact list_lookup_lookup_total _ _ (by rw [List.getElem?_eq_getElem hi]; rfl)
+  exact list_lookup_total_of_lt hi
 
 private theorem read_after_access {b : Bool} {σ : State} {H : TaggedHeap} {t : Tag}
     {lrd lhl : Loc} {tk : TagKind} {sz : Nat} {scshl scsrd : Value}

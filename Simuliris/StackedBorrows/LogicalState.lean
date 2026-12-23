@@ -1528,8 +1528,8 @@ theorem valueRel_lookup (vₜ vₛ : Value) (i : Nat) (hi : (i : Int) < vₜ.len
     (fun _ _ _ => inferInstance)).mp $$ Hv with ⟨%hlen, H⟩
   ispecialize H $$ %i %(vₜ !!! i) %(vₛ !!! i)
   iexists vₜ !!! i, vₛ !!! i
-  have ht := list_lookup_lookup_total vₜ i (by rw [List.getElem?_eq_getElem hi]; rfl)
-  have hs := list_lookup_lookup_total vₛ i (by rw [List.getElem?_eq_getElem (hlen ▸ hi)]; rfl)
+  have ht := list_lookup_total_of_lt hi
+  have hs := list_lookup_total_of_lt (l := vₛ) (hlen ▸ hi)
   isplit
   · exact pure_intro ht
   isplit
@@ -1546,9 +1546,9 @@ theorem valueRel_lookup_total (vₜ vₛ : Value) (i : Nat) (hi : (i : Int) < v�
     (fun _ _ _ => inferInstance)).mp $$ Hv with ⟨%hlen, H⟩
   iapply H $$ %i %(vₜ !!! i) %(vₛ !!! i)
   · ipureintro
-    exact list_lookup_lookup_total vₜ i (by rw [List.getElem?_eq_getElem hi]; rfl)
+    exact list_lookup_total_of_lt hi
   · ipureintro
-    exact list_lookup_lookup_total vₛ i (by rw [List.getElem?_eq_getElem (hlen ▸ hi)]; rfl)
+    exact list_lookup_total_of_lt (l := vₛ) (hlen ▸ hi)
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.rrel_value_rel]
 theorem rrel_valueRel (v₁ v₂ : Value) : rrel (.val v₁) (.val v₂) ⊣⊢ valueRel v₁ v₂ := .rfl

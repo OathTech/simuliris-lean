@@ -305,7 +305,7 @@ private theorem activate_rel (b : Bool) (c : CallId) (M : CallSet)
       · ipureintro
         have hi' := hlt ▸ hi
         rw [hwrite i hi']
-        exact list_lookup_lookup_total _ _ (by rw [List.getElem?_eq_getElem hi']; rfl)
+        exact list_lookup_total_of_lt hi'
       · rw [← list_lookup_total_correct _ _ _ hsc]
         iapply valueRel_lookup_total _ _ i (Int.ofNat_lt.mpr hi) $$ Hval
     | false =>

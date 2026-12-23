@@ -333,7 +333,7 @@ theorem borInterp_readN_target_local [BorStateGS GF] (σₜ σₛ : State) (t : 
     ⟨fun i hi => (h i hi).1, fun i hi => (h i hi).2⟩
   intro i hi
   have hl := hlookup i hi
-  have hv := list_lookup_lookup_total v i (by rw [List.getElem?_eq_getElem hi]; rfl)
+  have hv := list_lookup_total_of_lt hi
   rw [hv] at hl
   have hctrl := hct _ _ hl
   obtain ⟨hstack, hmem⟩ := locControlled_local _ _ _ _ hctrl
@@ -359,7 +359,7 @@ theorem borInterp_readN_target_protected [BorStateGS GF] (σₜ σₛ : State) (
     ⟨fun i hi => (h i hi).1, fun i hi => (h i hi).2⟩
   intro i hi
   have hl := hlookup i hi
-  have hv := list_lookup_lookup_total v i (by rw [List.getElem?_eq_getElem hi]; rfl)
+  have hv := list_lookup_total_of_lt hi
   rw [hv] at hl
   have hctrl := hct _ _ hl
   have hpre : BorStatePre (l +ₗ i) t tk σₜ := by
@@ -381,7 +381,7 @@ theorem borInterp_readN_target [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
   ipureintro
   intro i hi
   have hl := hlookup i hi
-  have hv := list_lookup_lookup_total v i (by rw [List.getElem?_eq_getElem hi]; rfl)
+  have hv := list_lookup_total_of_lt hi
   rw [hv] at hl
   exact hct _ _ hl
 
@@ -398,7 +398,7 @@ theorem borInterp_readN_source [BorStateGS GF] (σₜ σₛ : State) (t : PtrId)
   ipureintro
   intro i hi
   have hl := hlookup i hi
-  have hv := list_lookup_lookup_total v i (by rw [List.getElem?_eq_getElem hi]; rfl)
+  have hv := list_lookup_total_of_lt hi
   rw [hv] at hl
   exact hcs _ _ hl
 
@@ -423,7 +423,7 @@ theorem borInterp_readN_source_protected [BorStateGS GF] (σₜ σₛ : State) (
     ⟨fun i hi => (h i hi).1, fun i hi => (h i hi).2⟩
   intro i hi
   have hl := hlookup i hi
-  have hv := list_lookup_lookup_total v i (by rw [List.getElem?_eq_getElem hi]; rfl)
+  have hv := list_lookup_total_of_lt hi
   rw [hv] at hl
   have hctrl := hcs _ _ hl
   have hpre : BorStatePre (l +ₗ i) t tk σₛ := by
@@ -450,7 +450,7 @@ theorem borInterp_readN_source_local [BorStateGS GF] (σₜ σₛ : State) (t : 
     ⟨fun i hi => (h i hi).1, fun i hi => (h i hi).2⟩
   intro i hi
   have hl := hlookup i hi
-  have hv := list_lookup_lookup_total v i (by rw [List.getElem?_eq_getElem hi]; rfl)
+  have hv := list_lookup_total_of_lt hi
   rw [hv] at hl
   have hctrl := hcs _ _ hl
   obtain ⟨hstack, hmem⟩ := locControlled_local _ _ _ _ hctrl

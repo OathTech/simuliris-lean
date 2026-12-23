@@ -13,30 +13,19 @@ namespace Simuliris.Stdpp
 
 variable {A : Type _} [Inhabited A]
 
-def listLookupTotal : List A → Nat → A
-  | [], _ => default
-  | x :: _, 0 => x
-  | _ :: xs, i+1 => listLookupTotal xs i
+/-- Total lookup uses the type's default value past the end of the list. -/
+def listLookupTotal (l : List A) (i : Nat) : A := l[i]?.getD default
 
 scoped infixl:75 " !!! " => listLookupTotal
 
-theorem list_lookup_total_alt (l : List A) (i : Nat) : l !!! i = l[i]?.getD default := by
-  induction l generalizing i with
-  | nil => rfl
-  | cons x xs ih => cases i with
-    | zero => rfl
-    | succ i => exact ih i
-
 theorem list_lookup_total_correct (l : List A) (i : Nat) (x : A) (h : l[i]? = some x) :
     l !!! i = x := by
-  rw [list_lookup_total_alt, h]
+  rw [listLookupTotal, h]
   rfl
 
-theorem list_lookup_lookup_total (l : List A) (i : Nat) (h : l[i]?.isSome) :
+theorem list_lookup_total_of_lt {l : List A} {i : Nat} (h : i < l.length) :
     l[i]? = some (l !!! i) := by
-  rw [list_lookup_total_alt]
-  obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp h
-  rw [hx]
+  rw [listLookupTotal, List.getElem?_eq_getElem h]
   rfl
 
 end Simuliris.Stdpp

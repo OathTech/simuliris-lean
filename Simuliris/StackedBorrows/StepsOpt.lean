@@ -804,7 +804,7 @@ theorem sim_protected_unprotectN (M : CallSet) (L : GSet Loc) (l : Loc) (c : Cal
         · ipureintro
           have hi' : i < vₛ.length := hlen ▸ hi
           rw [hvs i hi']
-          exact list_lookup_lookup_total vₛ i (by rw [List.getElem?_eq_getElem hi']; rfl)
+          exact list_lookup_total_of_lt hi'
         ihave Hsc := valueRel_lookup_total _ _ i (Int.ofNat_lt.mpr hi) $$ Hvrel
         rw [← list_lookup_total_correct _ _ _ hsc']
         iexact Hsc
@@ -963,7 +963,7 @@ theorem locControlled_write_unprotected (t t' : PtrId) (tk : TagKind) (n : Nat) 
   by_cases hin : l' ∈ seqLocSet l n
   · obtain ⟨i, hi, rfl⟩ := (seqLocSet_elem _ _ _).mp hin
     have hi' : i < v.length := hlen.symm ▸ hi
-    have hget := list_lookup_lookup_total v i (by rw [List.getElem?_eq_getElem hi']; rfl)
+    have hget := list_lookup_total_of_lt hi'
     rw [lookup_union, arrayTagMap_lookup_Some _ _ _ _ hi', hget] at hm
     cases hm
     intro _
@@ -1093,7 +1093,7 @@ theorem sim_write_unique_unprotected (π : ThreadId) (l : Loc) (t : PtrId) (T : 
       rw [← list_lookup_total_correct _ _ _ hsc]
       isplit
       · ipureintro
-        exact (heq _ hi').trans (list_lookup_lookup_total _ _ (by rw [List.getElem?_eq_getElem hi']; rfl))
+        exact (heq _ hi').trans (list_lookup_total_of_lt hi')
       · iapply valueRel_lookup_total vₜ' vₛ' i (Int.ofNat_lt.mpr hi) $$ Hv
     · rw [hwrite] at hl
       icases Hstate $$ %l' %hl with ⟨Hpl|Hpr⟩
@@ -1536,7 +1536,7 @@ theorem source_copy_any (vₛ : Value) (T : Ty) (l : Loc) (t : PtrId) (tk : TagK
       | local_ => trivial
     obtain ⟨ho, hshp⟩ := hctrl i hi hp
     refine ⟨?_, ho⟩
-    rw [hshp, list_lookup_lookup_total vₛ i (by rw [List.getElem?_eq_getElem hi]; rfl)]
+    rw [hshp, list_lookup_total_of_lt hi]
   have hread := readMem_values' _ _ _ _ hlen (fun i hi => (hsuccess i (by omega)).1)
   have heq : memoryRead σₛ.sst σₛ.scs l (.tagged t) (tsize T) = some σₛ.sst := by
     apply memoryRead_access1
@@ -1770,7 +1770,7 @@ theorem source_copy_resolve_deferred (vₛ vₜ vₜ' : Value) (T : Ty) (l : Loc
       | local_ => trivial
     obtain ⟨ho, hshp⟩ := hctrl i hi hp
     refine ⟨?_, ho⟩
-    rw [hshp, list_lookup_lookup_total vₛ i (by rw [List.getElem?_eq_getElem hi]; rfl)]
+    rw [hshp, list_lookup_total_of_lt hi]
   have hread := readMem_values' _ _ _ _ hlen (fun i hi => (hsuccess i (by omega)).1)
   have heq : memoryRead σₛ.sst σₛ.scs l (.tagged t) (tsize T) = some σₛ.sst := by
     apply memoryRead_access1

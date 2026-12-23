@@ -7,6 +7,11 @@ open BorLang GMap Stdpp Iris Iris.BI
 
 local stepindex Nat
 
+example {A : Type} [Inhabited A] (xs : List A) (i : Nat) (hi : xs.length ≤ i) :
+    xs !!! i = default := by
+  rw [listLookupTotal, List.getElem?_eq_none hi]
+  rfl
+
 example (σ : State) (t : PtrId) : IsFreshTag σ (.tagged t) ↔ (σ.snp : Int) ≤ t := Iff.rfl
 
 example : SBorGpreS (GFunctors.bundle sborSig) := inferInstance

@@ -2354,8 +2354,9 @@ program and value arguments are available directly to clients.
   `Check @value_rel_lookup_total.` with all arguments printed, both
   sides of the bound are coerced to integers (lines 1210–1232).
   `Int.ofNat_lt` recovers the list-index bound in each proof.
-  `Std/ListLookup.lean` provides std++ total lookup and
-  its link to partial lookup.
+  In `Std/ListLookup.lean` total lookup is `l[i]?.getD default`.
+  `list_lookup_total_of_lt` connects it to partial lookup directly
+  from the index bound used in both borrow languages.
 * Lines 1289–1377 combine the borrow and program signatures.
   `sbor_init` allocates the six maps in order, initializes both
   programs, supplies the four empty witnesses and proves program
