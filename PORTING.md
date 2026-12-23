@@ -1241,6 +1241,10 @@ program and value arguments are available directly to clients.
   syntax. Patterns are terms with holes, lemma arguments use proof-mode
   terms and allocation names are identifiers or `_`. The elaborators
   use `reshapeExpr`, IPM instance search and the corresponding rules.
+  [Shared proof-mode helpers](Simuliris/Iris/SimProof.lean) inspect
+  judgments, check rule applications, and manage contexts and safety
+  facts for all three languages. Each language supplies its rules and
+  the expression constructors that can be exposed.
   Qq patterns and instance search do not unfold ordinary definitions
   as far as Rocq conversion. `exposeStep` reveals the operation, binder,
   operator and direct value operands for pure steps and one-sided
@@ -1296,7 +1300,12 @@ program and value arguments are available directly to clients.
   Borrows (`proofmode.v:170–179`) and Tree Borrows
   (`early_proofmode.v:184–193`).
 * Lines 1073–1175 use the state-independent safety consequence, both
-  safe-reach rules, and reflective substitution. `logRelSubstL` takes
+  safe-reach rules, and reflective substitution. Both side-condition
+  commands simplify the language operations and use `grind` to reason
+  about the whole proposition. A disjunction need not have a fixed
+  provable side. Unlike the context-wide Ltac loop, `discr_source`
+  splits and substitutes only the fields of the new safety fact. This
+  also applies in both borrow models. `logRelSubstL` takes
   the last occurrences of free names as in stdpp, introduces related
   values, then reverts them around the closed simulation. The two
   closure proofs are checked separately. The tests check the binder
@@ -2471,7 +2480,7 @@ program and value arguments are available directly to clients.
   with `tree_borrows Require Import early_proofmode`.
 
 * Lines 554–628 (exception 2). `discr_source` synthesizes a consequence
-  independent of state and program and splits the resulting facts.
+  independent of state and program and splits just the resulting facts.
   The two reach tactics use the selected evaluation context.
   At line 623, `log_rel` uses Lean's ordered set of free identifiers.
   It substitutes in reverse order so clients introduce the variables in

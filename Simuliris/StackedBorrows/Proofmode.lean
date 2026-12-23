@@ -9,6 +9,7 @@ Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 -/
 module
 
+public import Simuliris.Iris.SimProof
 public import Simuliris.Iris.BindRule
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
@@ -213,78 +214,12 @@ theorem subst'_anon (e : Expr) : subst' .anon e = id := rfl
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-/-- The four heads are intentionally distinguished even though value
-simulation is defined in terms of expression simulation. -/
-inductive Judgment where
-  | simExpr | sim | target | source
-  deriving BEq, Inhabited
-
-def judgment? (goal : Lean.Expr) : Option Judgment :=
-  let goal := goal.consumeMData.headBeta.consumeMData
-  if goal.isAppOf ``SimE.simExpr then some .simExpr
-  else if goal.isAppOf ``Sim.sim then some .sim
-  else if goal.isAppOf ``targetRed then some .target
-  else if goal.isAppOf ``sourceRed then some .source
-  else none
-
-def current : TacticM IrisGoal := do
-  let (m, g) ← startProofMode (← getMainGoal)
-  replaceMainGoal [m]
-  return { g with goal := (← instantiateMVars g.goal).consumeMData.headBeta.consumeMData }
-
-def expect (kind : Judgment) : TacticM IrisGoal := do
-  let g ← current
-  unless judgment? g.goal == some kind do
-    throwError "unexpected StackedBorrows judgment {g.goal}"
-  return g
-
-def inProofMode (g : IrisGoal) (ty : Lean.Expr) : Lean.Expr :=
-  if let some (_, _, Δ, goal) := parseEntails? ty then
-    mkApp4 (mkConst ``Entails' [g.u]) g.prop g.bi Δ goal.headBeta
-  else ty
-
-/-- Match a tactic lemma against the current judgment, keeping the
-named hypotheses and exposing only its explicit premises. -/
-def applyRule (rule : Name) (inputs : List (Name × Lean.Expr) := []) : TacticM Unit := withMainContext do
-  let g ← current
-  let m ← getMainGoal
-  let f ← mkConstWithFreshMVarLevels rule
-  let (xs, bis, concl) ← forallMetaTelescope (← inferType f)
-  let mut inputs := (`Δ, g.hyps.tm) :: inputs
-  for x in xs do
-    let name := (← x.mvarId!.getDecl).userName
-    if let some a := inputs.lookup name then
-      unless ← isDefEq (← inferType x) (← inferType a) <&&> isDefEq x a do
-        throwError "invalid argument {name} to {rule} (expected {← inferType x}, got {← inferType a})"
-      inputs := inputs.filter fun p => p.1 != name
-  unless inputs.isEmpty do throwError "unknown arguments to {rule}: {inputs.map Prod.fst}"
-  unless ← isDefEq concl (← m.getType) do throwError "{rule} does not match {g.goal}"
-  let mut next := #[]
-  for x in xs, bi in bis do
-    if ← x.mvarId!.isAssigned then continue
-    let ty ← instantiateMVars (← inferType x)
-    if bi.isInstImplicit then
-      let inst ← Meta.synthInstance ty
-      unless ← isDefEq x inst do throwError "could not instantiate {ty}"
-    else if bi.isExplicit then
-      let sub ← mkFreshExprSyntheticOpaqueMVar (inProofMode g ty) (← m.getTag)
-      x.mvarId!.assign sub
-      next := next.push sub.mvarId!
-    else throwError "cannot infer {(← x.mvarId!.getDecl).userName} when applying {rule}"
-  let pr ← instantiateMVars (mkAppN f xs)
-  check pr
-  unless ← m.checkedAssign pr do throwError "failed to apply {rule} to {g.goal}"
-  replaceMainGoal next.toList
+export SimTactic (Judgment judgment? current expect inProofMode applyRule absorbsUpdate
+  evalExpr onContinuation simArgs redArgs)
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.to_sim]
-def toSim : TacticM Unit := do
-  let g ← current
-  match judgment? g.goal with
-  | some .simExpr => pure ()
-  | some .sim => applyRule ``tac_sim_to_sim_expr
-  | some .target => applyRule ``tac_target_to_sim
-  | some .source => applyRule ``tac_source_to_sim
-  | none => throwError "expected a simulation or a reduction returning to a simulation"
+def toSim : TacticM Unit :=
+  SimTactic.toSim ``tac_sim_to_sim_expr ``tac_target_to_sim ``tac_source_to_sim
 
 scoped elab (priority := high) &"to_sim" : tactic => toSim
 
@@ -304,20 +239,13 @@ def toSource : TacticM Unit := do
 
 scoped elab (priority := high) &"to_source" : tactic => toSource
 
-def absorbsUpdate (p : Lean.Expr) (k : Judgment) : Bool :=
-  let p := p.headBeta.consumeMData
-  p.isAppOf ``BUpd.bupd || judgment? p == some .sim || judgment? p == some .simExpr ||
-    judgment? p == some k
-
-
 @[rocq_alias simuliris.stacked_borrows.proofmode.sim_result_head]
 def simResultHead : TacticM Unit := withMainContext do
-  let g ← expect .sim
-  let args := g.goal.getAppArgs
-  let t := args[6]!.consumeMData
-  let u := args[7]!.consumeMData
+  let (post, target, source) ← simArgs (← expect .sim)
+  let t := target.consumeMData
+  let u := source.consumeMData
   if t.isAppOf ``ofResult && u.isAppOf ``ofResult then
-    let rule := if absorbsUpdate (mkApp2 args[4]! t.appArg! u.appArg!) .sim then
+    let rule := if absorbsUpdate (mkApp2 post t.appArg! u.appArg!) .sim then
       ``tac_sim_result_no_bupd else ``tac_sim_result
     applyRule rule [(`vₜ, t.appArg!), (`vₛ, u.appArg!)]
   else
@@ -326,28 +254,17 @@ def simResultHead : TacticM Unit := withMainContext do
     if t.isAppOf ``StackedBorrows.Expr.val && u.isAppOf ``StackedBorrows.Expr.val then
       let vt := mkApp (mkConst ``Result.val) t.appArg!
       let vs := mkApp (mkConst ``Result.val) u.appArg!
-      let rule := if absorbsUpdate (mkApp2 args[4]! vt vs) .sim then
+      let rule := if absorbsUpdate (mkApp2 post vt vs) .sim then
         ``tac_sim_value_no_bupd else ``tac_sim_value
       applyRule rule [(`vₜ, t.appArg!), (`vₛ, u.appArg!)]
     else if t.isAppOf ``StackedBorrows.Expr.place && u.isAppOf ``StackedBorrows.Expr.place then
       let vt := mkAppN (mkConst ``Result.place) t.getAppArgs
       let vs := mkAppN (mkConst ``Result.place) u.getAppArgs
-      applyRule (if absorbsUpdate (mkApp2 args[4]! vt vs) .sim then
+      applyRule (if absorbsUpdate (mkApp2 post vt vs) .sim then
         ``tac_sim_place_no_bupd else ``tac_sim_place)
     else throwError "expected two values, places or ofResult expressions"
 
 scoped elab (priority := high) &"sim_result_head" : tactic => simResultHead
-
-/-- Run a caller's simplification tactic just on the expression. The
-resulting equality is an explicit premise of the evaluation rule. -/
-def evalExpr (e : Lean.Expr) (tac : Syntax) : TacticM (Lean.Expr × Lean.Expr) := do
-  let out ← mkFreshExprMVar (← inferType e)
-  let eq ← mkFreshExprSyntheticOpaqueMVar (← mkEq e out)
-  let goals ← run eq.mvarId! do
-    withoutRecover <| evalTactic tac
-    unless (← getUnsolvedGoals).isEmpty do evalTactic (← `(tactic| rfl))
-  unless goals.isEmpty do throwError "expression evaluation left unsolved goals for {e}"
-  return (← instantiateMVars out, ← instantiateMVars eq)
 
 def exprSimp : TacticM (TSyntax `tactic) :=
   `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
@@ -360,12 +277,8 @@ def exprSimp : TacticM (TSyntax `tactic) :=
       decide_false, Bool.not_true, Bool.not_false, Bool.and_true, Bool.and_false, Bool.or_true,
       Bool.or_false])
 
-def simExprEval (tac : Syntax) : TacticM Unit := withMainContext do
-  let g ← expect .simExpr
-  let args := g.goal.getAppArgs
-  let (t, ht) ← evalExpr args[6]! tac
-  let (u, hs) ← evalExpr args[7]! tac
-  applyRule ``tac_sim_expr_eval [(`eₜ', t), (`eₛ', u), (`ht, ht), (`hs, hs)]
+def simExprEval : Syntax → TacticM Unit :=
+  SimTactic.simExprEval ``tac_sim_expr_eval
 
 scoped elab (priority := high) &"sim_expr_eval" tac:tactic : tactic => simExprEval tac
 
@@ -375,28 +288,15 @@ def simExprSimpl : TacticM Unit := do simExprEval (← exprSimp)
 scoped elab (priority := high) &"sim_expr_simpl" : tactic => simExprSimpl
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.sim_finish]
-def simFinish : TacticM Unit := do
-  match judgment? (← current).goal with
-  | some .simExpr =>
-    simExprSimpl
-    let g ← current
-    if g.goal.getAppArgs[4]!.consumeMData.isAppOf ``liftPost then
-      applyRule ``tac_sim_expr_to_sim
-  | some .sim => pure ()
-  | _ => throwError "expected a simulation"
+def simFinish : TacticM Unit :=
+  SimTactic.simFinish simExprSimpl ``tac_sim_expr_to_sim
 
 scoped elab (priority := high) &"sim_finish" : tactic => simFinish
 
-def redExprEval (k : Judgment) (tac : Syntax) : TacticM Unit := withMainContext do
-  let g ← expect k
-  let (e, h) ← evalExpr g.goal.getAppArgs[6]! tac
-  if k == .target then
-    applyRule ``tac_target_red_expr_eval [(`eₜ', e), (`ht, h)]
-  else
-    applyRule ``tac_source_red_expr_eval [(`eₛ', e), (`hs, h)]
+def redExprEval : Judgment → Syntax → TacticM Unit :=
+  SimTactic.redExprEval ``tac_target_red_expr_eval ``tac_source_red_expr_eval
 
 scoped elab (priority := high) &"target_red_expr_eval" tac:tactic : tactic => redExprEval .target tac
-
 
 def redResult (e : Lean.Expr) : MetaM Lean.Expr := do
   let e ← whnf e
@@ -412,9 +312,9 @@ scoped elab (priority := high) &"target_expr_simpl" : tactic => targetExprSimpl
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.target_result_head]
 def targetResultHead : TacticM Unit := withMainContext do
-  let g ← expect .target
-  let v ← redResult g.goal.getAppArgs[6]!
-  applyRule (if absorbsUpdate (mkApp g.goal.appArg! v) .target
+  let (e, post) ← redArgs (← expect .target)
+  let v ← redResult e
+  applyRule (if absorbsUpdate (mkApp post v) .target
     then ``tac_target_red_base_no_bupd else ``tac_target_red_base)
 
 scoped elab (priority := high) &"target_result_head" : tactic => targetResultHead
@@ -437,9 +337,9 @@ scoped elab (priority := high) &"source_expr_simpl" : tactic => sourceExprSimpl
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.source_result_head]
 def sourceResultHead : TacticM Unit := withMainContext do
-  let g ← expect .source
-  let v ← redResult g.goal.getAppArgs[6]!
-  if absorbsUpdate (mkApp g.goal.appArg! v) .source then
+  let (e, post) ← redArgs (← expect .source)
+  let v ← redResult e
+  if absorbsUpdate (mkApp post v) .source then
     applyRule ``tac_source_red_base_no_bupd
   else
     applyRule ``tac_source_red_base
@@ -469,9 +369,8 @@ def solvePureSidecond : TacticM Unit := do
 
 scoped elab (priority := high) &"solve_pure_sidecond" : tactic => solvePureSidecond
 
-def focusExpr (stx : Syntax) : TacticM Q(StackedBorrows.Expr) := do
-  let (pat, _) ← elabTermWithHoles stx (some q(StackedBorrows.Expr)) `focus (allowNaturalHoles := true)
-  return ← instantiateMVars pat
+def focusExpr (stx : Syntax) : TacticM Q(StackedBorrows.Expr) :=
+  SimTactic.focusExpr q(StackedBorrows.Expr) stx
 
 def selectSide (k : Judgment) : TacticM Unit :=
   if k == .target then toTarget else toSource
@@ -518,8 +417,7 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
     TacticM Unit := withMainContext do
   selectSide k
   simplifySide k
-  let g ← expect k
-  let e : Q(StackedBorrows.Expr) := g.goal.getAppArgs[6]!
+  let (e, _) ← redArgs (← expect k)
   let focus ← focusExpr pat
   let some _ ← reshapeExpr (m := TacticM) e fun K t => do
     guard (← withAssignableSyntheticOpaque (isDefEq focus t))
@@ -550,7 +448,6 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
 
 scoped elab (priority := high) &"target_pure" pat:term:max : tactic => pureStep .target pat
 
-
 scoped macro (priority := high) &"target_let" : tactic =>
   `(tactic| target_pure (.let_ (.named _) _ _))
 
@@ -580,7 +477,6 @@ def targetPures : TacticM Unit := pures .target
 scoped elab (priority := high) &"target_pures" : tactic => targetPures
 
 scoped elab (priority := high) &"source_pure" pat:term:max : tactic => pureStep .source pat
-
 
 scoped macro (priority := high) &"source_let" : tactic =>
   `(tactic| source_pure (.let_ (.named _) _ _))
@@ -613,15 +509,9 @@ def simPures : TacticM Unit := do
 
 scoped elab (priority := high) &"sim_pures" : tactic => simPures
 
-/-- Match the pattern before committing to a decomposition. A failure in
-the continuation causes reshapeExpr to try the next candidate. -/
 def atFocus {α : Type} (e : Q(StackedBorrows.Expr)) (pat : Option Q(StackedBorrows.Expr))
-    (cont : Q(StackedBorrows.Ectx) → Q(StackedBorrows.Expr) → TacticM α) : TacticM α := do
-  let some r ← reshapeExpr (m := TacticM) e fun K t => do
-    if let some p := pat then guard (← withAssignableSyntheticOpaque (isDefEq p t))
-    cont K t
-  | throwError "no suitable evaluation context in {e}"
-  return r
+    (cont : Q(StackedBorrows.Ectx) → Q(StackedBorrows.Expr) → TacticM α) : TacticM α :=
+  SimTactic.atFocus (reshapeExpr (m := TacticM)) e pat cont
 
 def fillFunction (K : Q(StackedBorrows.Ectx)) : TacticM (Lean.Expr × Lean.Expr) := do
   let (f, h) ← evalExpr q(fun t => StackedBorrows.fill $K t) (← exprSimp)
@@ -637,11 +527,11 @@ def simBindCore (rule : Lean.Expr) (Kt Ks : Q(StackedBorrows.Ectx)) (t u : Q(Sta
 
 def simBindBase (rule : Lean.Expr) (pt ps : Syntax) : TacticM Unit := withMainContext do
   toSim
-  let g ← expect .simExpr
+  let (_, target, source) ← simArgs (← expect .simExpr)
   let ft ← focusExpr pt
   let fs ← focusExpr ps
-  atFocus g.goal.getAppArgs[6]! ft fun Kt t =>
-    atFocus g.goal.getAppArgs[7]! fs fun Ks u => simBindCore rule Kt Ks t u
+  atFocus target ft fun Kt t =>
+    atFocus source fs fun Ks u => simBindCore rule Kt Ks t u
 
 scoped elab (priority := high) &"sim_bind_base" rule:term:max pt:term:max ps:term:max : tactic =>
   withBindRule rule fun r => simBindBase r pt ps
@@ -660,8 +550,8 @@ def targetBindCore (K : Q(StackedBorrows.Ectx)) (t : Q(StackedBorrows.Expr)) : T
 
 scoped elab (priority := high) &"target_bind" pat:term:max : tactic => withMainContext do
   toTarget
-  let g ← expect .target
-  atFocus g.goal.getAppArgs[6]! (← focusExpr pat) targetBindCore
+  let (e, _) ← redArgs (← expect .target)
+  atFocus e (← focusExpr pat) targetBindCore
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.source_bind_core]
 def sourceBindCore (K : Q(StackedBorrows.Ectx)) (u : Q(StackedBorrows.Expr)) : TacticM Unit := do
@@ -671,15 +561,8 @@ def sourceBindCore (K : Q(StackedBorrows.Ectx)) (u : Q(StackedBorrows.Expr)) : T
 
 scoped elab (priority := high) &"source_bind" pat:term:max : tactic => withMainContext do
   toSource
-  let g ← expect .source
-  atFocus g.goal.getAppArgs[6]! (← focusExpr pat) sourceBindCore
-
-def onContinuation (tac : TacticM Unit) : TacticM Unit := do
-  let goals ← getGoals
-  let some cont := goals.getLast? | throwError "missing continuation"
-  setGoals [cont]
-  tac
-  setGoals (goals.dropLast ++ (← getGoals))
+  let (e, _) ← redArgs (← expect .source)
+  atFocus e (← focusExpr pat) sourceBindCore
 
 scoped elab (priority := high) &"sim_apply" pt:term:max ps:term:max &"using" lem:pmTerm
     &"as" pats:(colGt ppSpace introPat)* : tactic => focus do
@@ -705,55 +588,14 @@ scoped elab (priority := high) &"source_apply" pt:term:max &"using" lem:pmTerm
     evalTactic (← `(tactic| iintro $[$pats:introPat]*))
     sourceFinish
 
-/-- Open propositional cases in the local context, preserving all branches. -/
-partial def splitFacts (m : MVarId) : MetaM (List MVarId) := m.withContext do
-  for h in (← getLCtx) do
-    if h.isImplementationDetail then continue
-    let ty ← instantiateMVars h.type
-    if ty.isAppOf ``And || ty.isAppOf ``Or || ty.isAppOf ``Exists then
-      let mut result := []
-      for sub in (← m.cases h.fvarId) do result := result ++ (← splitFacts sub.mvarId)
-      return result
-  return [m]
-
 @[rocq_alias simuliris.stacked_borrows.proofmode.discr_source]
-def discrSource : TacticM Unit := withMainContext do
-  let g ← current
-  let source := judgment? g.goal == some .source
-  unless source || judgment? g.goal == some .sim || judgment? g.goal == some .simExpr do
-    throwError "expected a simulation or source reduction"
-  let e : Q(StackedBorrows.Expr) := g.goal.getAppArgs[if source then 6 else 7]!
-  -- The fact has to be independent of both binders.
-  let φ ← mkFreshExprMVarQ q(Prop)
-  let (hs, pending) ← ProofMode.synthInstance
-    q(∀ P σ, SafeImplies (Λ := borLang) $φ P $e σ)
-  unless pending.isEmpty do throwError "unresolved safety premises for {e}"
-  let fact ← Term.exprToSyntax (← instantiateMVars φ)
-  let proof ← Term.exprToSyntax (← instantiateMVars hs)
-  if source then
-    evalTactic (← `(tactic| iapply sourceRed_safe_implies (Λ := borLang) $fact _ _ _ $proof))
-  else
-    toSim
-    evalTactic (← `(tactic| iapply sim_safe_implies (Λ := borLang) $fact _ _ _ _ $proof))
-  evalTactic (← `(tactic| iintro %h))
-  replaceMainGoal (← splitFacts (← getMainGoal))
-  evalTactic (← `(tactic| all_goals subst_vars))
+def discrSource : TacticM Unit :=
+  SimTactic.discrSource q(borLang) toSim
 
 scoped elab (priority := high) &"discr_source" : tactic => focus discrSource
 
-def reachFocus (pat : Syntax) (discard : Bool) : TacticM Unit := withMainContext do
-  let m ← getMainGoal
-  let ty ← instantiateMVars (← m.getType)
-  unless ty.isAppOf ``SafeReach do throwError "expected a SafeReach goal"
-  let args := ty.getAppArgs
-  let post := args[4]!
-  if discard && !post.isAppOf ``PostInEctx then throwError "expected a PostInEctx postcondition"
-  let rule := if discard then ``fill_safe_reach else ``safe_reach_bind
-  atFocus args[2]! (← focusExpr pat) fun K e => do
-    let pr := mkAppN (← mkConstWithFreshMVarLevels rule)
-      #[args[0]!, args[1]!, e, args[3]!, if discard then post.getAppArgs[1]! else post, K]
-    replaceMainGoal (← m.apply pr)
-    unless discard do evalTactic (← exprSimp)
+def reachFocus (pat : Syntax) (discard : Bool) : TacticM Unit :=
+  SimTactic.reachFocus atFocus exprSimp (focusExpr pat) discard
 
 scoped elab (priority := high) &"safe_reach_bind" pat:term:max : tactic => reachFocus pat false
 scoped elab (priority := high) &"safe_reach_fill" pat:term:max : tactic => reachFocus pat true

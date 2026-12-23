@@ -312,12 +312,28 @@ example (l : Loc) (v : Val) (Ψ : Expr → IProp GF) :
   iexact H
 
 
-example (π : ThreadId) (v : Val) (e f : Expr) (Ψ : Expr → IProp GF) :
+-- Safety substitutes v, preserving both an unrelated equality and a
+-- disjunction that depends on the substituted value.
+example (π : ThreadId) (v : Val) (e f : Expr) (Ψ : Expr → IProp GF)
+    (i j : Nat) (_ : i = j) (P Q : Val → Prop) (h : P v ∨ Q v) :
     ⊢ (∀ b : Bool, sred (.ite sl(#b) e f) π Ψ) -∗
       sred (.ite (.val v) e f) π Ψ := by
   iintro H
   discr_source
+  guard_hyp i : Nat
+  guard_hyp j : Nat
+  guard_hyp h
   iapply H
+
+-- The safety fact itself has two cases. Both operands must be exposed.
+example (π : ThreadId) (v w t : Val) (Φ : Expr → Expr → IProp GF) (P Q : Prop) (_ : P ∨ Q) :
+    ⊢ (∀ i : Int, ∀ j : Int, simE Φ π (.val t) (.binOp .and sl(#i) sl(#j))) -∗
+      (∀ a : Bool, ∀ b : Bool, simE Φ π (.val t) (.binOp .and sl(#a) sl(#b))) -∗
+      simE Φ π (.val t) (.binOp .and (.val v) (.val w)) := by
+  iintro Hi Hb
+  discr_source
+  · iapply Hi
+  · iapply Hb
 
 example (π : ThreadId) (v : Val) (e f t : Expr) (Φ : Expr → Expr → IProp GF) :
     ⊢ (∀ b : Bool, simE Φ π t (.ite sl(#b) e f)) -∗
@@ -339,6 +355,13 @@ example (P : SimpLang.Prog) (σ : State) (Φ : Expr → State → Prop) (e : Exp
   intro h
   safe_reach_bind e
   exact h
+
+-- A disjunction can follow without either side being provable in isolation.
+example (P Q : Prop) (h : P ∨ Q) : P ∨ Q := by
+  source_stuck_sidecond_bt
+
+example (P Q : Prop) : (P ∨ Q) → Q ∨ P := by
+  source_stuck_sidecond
 
 example (v : Val) (h : ∃ b : Bool, v = .lit (.bool b)) :
     v ≠ .lit .unit ∧ (False ∨ v ≠ .lit (.int 0)) := by

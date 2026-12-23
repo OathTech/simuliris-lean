@@ -132,7 +132,9 @@ theorem impossibleFree (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp 
 theorem impossibleFreeSource (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp GF) :
     ⊢ simE Φ π e (.free (ofResult (.val []))) := by
   to_source
+  have h : True ∨ False := .inl trivial
   discr_source
+  guard_hyp h : True ∨ False
   contradiction
 
 -- Repetition may not step a projection with an unsolved bound.

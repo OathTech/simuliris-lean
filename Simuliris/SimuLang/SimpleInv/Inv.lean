@@ -547,8 +547,9 @@ def bijApply (rule : Name) : TacticM IrisGoal := do
   toSim
   simPuresInt
   let g ← expect .simExpr
-  atFocus g.goal.getAppArgs[6]! none fun Kt _ =>
-    atFocus g.goal.getAppArgs[7]! none fun Ks _ =>
+  let (_, target, source) ← simArgs g
+  atFocus target none fun Kt _ =>
+    atFocus source none fun Ks _ =>
       applyRule rule [(`Kₜ, Kt), (`Kₛ, Ks)] [`hi]
   return g
 

@@ -10,6 +10,7 @@ Released under Apache 2.0 as described in third_party/iris-lean/LICENSE.
 module
 
 public import Iris.ProofMode
+public import Simuliris.Iris.SimProof
 public import Simuliris.Iris.ProofMode
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
@@ -422,113 +423,12 @@ namespace Simuliris.SimuLang.SimProof
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-/-- The four heads are intentionally distinguished even though value
-simulation is defined in terms of expression simulation. -/
-inductive Judgment where
-  | simExpr | sim | target | source
-  deriving BEq, Inhabited
-
-def judgment? (goal : Expr) : Option Judgment :=
-  let goal := goal.consumeMData.headBeta.consumeMData
-  if goal.isAppOf ``SimE.simExpr then some .simExpr
-  else if goal.isAppOf ``Sim.sim then some .sim
-  else if goal.isAppOf ``targetRed then some .target
-  else if goal.isAppOf ``sourceRed then some .source
-  else none
-
-def current : TacticM IrisGoal := do
-  let (m, g) ← startProofMode (← getMainGoal)
-  replaceMainGoal [m]
-  return { g with goal := (← instantiateMVars g.goal).consumeMData.headBeta.consumeMData }
-
-def expect (kind : Judgment) : TacticM IrisGoal := do
-  let g ← current
-  unless judgment? g.goal == some kind do
-    throwError "unexpected SimuLang judgment {g.goal}"
-  return g
-
-/-- Preserve the named context when moving from a tactic lemma's plain
-entailment to an Iris proof-mode goal. -/
-def inProofMode (g : IrisGoal) (ty : Expr) (updated : Option (Name × IVarId) := none) : Expr :=
-  if let some (_, _, Δ, goal) := parseEntails? ty then
-    let env := match updated with
-      | none => Δ
-      | some (n, id) => mkApp Δ.appFn! (mkNameAnnotation (prop := g.prop) n id Δ.appArg!)
-    mkApp4 (mkConst ``Entails' [g.u]) g.prop g.bi env goal.headBeta
-  else ty
-
-/-- Find the entry required by a splitting premise. Use the BI predicate
-of the lemma itself, including its ghost names, fraction and lock state.
-A spatial premise cannot select a persistent hypothesis. -/
-def splitEntry (g : IrisGoal) (x : Expr) : MetaM (IrisGoal × Name × IVarId) := do
-  let ty ← instantiateMVars (← inferType x)
-  let rhs := ty.appArg!
-  let R := rhs.appArg!
-  let (p, P) := if R.isAppOf ``BI.intuitionisticallyIf then
-      (R.appFn!.appArg!, R.appArg!) else (q(false), R)
-  let some ((name, ivar), r) ← g.hyps.removeG true fun name id b Q => observing? do
-      guard (← isDefEq p b)
-      guard (← isDefEq P Q)
-      return (name, id)
-    | throwError "no matching hypothesis for {P}"
-  unless ← isDefEq rhs.appFn!.appArg! r.hyps'.tm do
-    throwError "inconsistent remainder when removing {name}"
-  unless ← isDefEq ty (← inferType r.pf) do throwError "invalid split for {name}"
-  x.mvarId!.assign r.pf
-  return ({g with e := r.e', hyps := r.hyps'}, name, ivar)
-
-/-- Apply a tactic lemma to the current judgment. Explicit inputs include
-the selected context, lookup certificates and any equalities computed by
-the tactic. Only explicit premises can become subgoals. -/
-def applyRule (rule : Name) (inputs : List (Name × Expr) := [])
-    (entries : List Name := []) (update := false) : TacticM Unit := withMainContext do
-  let g ← current
-  let m ← getMainGoal
-  let f ← mkConstWithFreshMVarLevels rule
-  let (xs, bis, concl) ← forallMetaTelescope (← inferType f)
-  let mut inputs := (`Δ, g.hyps.tm) :: inputs
-  for x in xs do
-    let name := (← x.mvarId!.getDecl).userName
-    if let some a := inputs.lookup name then
-      unless ← isDefEq (← inferType x) (← inferType a) <&&> isDefEq x a do
-        throwError "invalid argument {name} to {rule} (expected {← inferType x}, got {← inferType a})"
-      inputs := inputs.filter fun p => p.1 != name
-  unless inputs.isEmpty do throwError "unknown arguments to {rule}: {inputs.map Prod.fst}"
-  unless ← isDefEq concl (← m.getType) do throwError "{rule} does not match {g.goal}"
-  let mut rest := g
-  let mut updated := none
-  for name in entries do
-    let some arg ← xs.findM? (fun x => return (← x.mvarId!.getDecl).userName == name)
-      | throwError "missing split argument {name}"
-    let (rest', n, id) ← splitEntry rest arg
-    rest := rest'
-    if update then updated := some (n, id)
-  let mut next := #[]
-  for x in xs, bi in bis do
-    if ← x.mvarId!.isAssigned then continue
-    let ty ← instantiateMVars (← inferType x)
-    if bi.isInstImplicit then
-      let inst ← Meta.synthInstance ty
-      unless ← isDefEq x inst do throwError "could not instantiate {ty}"
-    else if bi.isExplicit then
-      let sub ← mkFreshExprSyntheticOpaqueMVar (inProofMode g ty updated) (← m.getTag)
-      x.mvarId!.assign sub
-      next := next.push sub.mvarId!
-    else throwError "cannot infer {(← x.mvarId!.getDecl).userName} when applying {rule}"
-  let pr ← instantiateMVars (mkAppN f xs)
-  check pr
-  unless ← m.checkedAssign pr do throwError "failed to apply {rule} to {g.goal}"
-  replaceMainGoal next.toList
+export SimTactic (Judgment judgment? current expect inProofMode applyRule absorbsUpdate
+  evalExpr onContinuation simArgs redArgs)
 
 @[rocq_alias simuliris.simulang.proofmode.to_sim]
-def toSim : TacticM Unit := do
-  let g ← current
-  match judgment? g.goal with
-  | some .simExpr => pure ()
-  | some .sim => applyRule ``tac_sim_to_sim_expr
-  | some .target => applyRule ``tac_target_to_sim
-  | some .source => applyRule ``tac_source_to_sim
-  | none => throwError "expected a simulation or a reduction returning to a simulation"
+def toSim : TacticM Unit :=
+  SimTactic.toSim ``tac_sim_to_sim_expr ``tac_target_to_sim ``tac_source_to_sim
 
 elab &"to_sim" : tactic => toSim
 
@@ -560,33 +460,16 @@ def valueOf (e : Expr) : MetaM Expr := do
   unless e.isAppOf ``SimpLang.Expr.val do throwError "expected a SimuLang value, got {e}"
   return e.appArg!
 
-def absorbsUpdate (p : Expr) (k : Judgment) : Bool :=
-  let p := p.headBeta.consumeMData
-  p.isAppOf ``BUpd.bupd || judgment? p == some .sim || judgment? p == some .simExpr ||
-    judgment? p == some k
-
 @[rocq_alias simuliris.simulang.proofmode.sim_value_head]
 def simValueHead : TacticM Unit := withMainContext do
-  let g ← expect .sim
-  let args := g.goal.getAppArgs
-  let t ← valueOf args[6]!
-  let u ← valueOf args[7]!
-  let rule := if absorbsUpdate (mkApp2 args[4]! t u) .sim then
+  let (post, target, source) ← simArgs (← expect .sim)
+  let t ← valueOf target
+  let u ← valueOf source
+  let rule := if absorbsUpdate (mkApp2 post t u) .sim then
     ``tac_sim_value_no_bupd else ``tac_sim_value
   applyRule rule [(`vₜ, t), (`vₛ, u)]
 
 elab &"sim_value_head" : tactic => simValueHead
-
-/-- Run a caller's simplification tactic just on the expression. The
-resulting equality is an explicit premise of the evaluation rule. -/
-def evalExpr (e : Expr) (tac : Syntax) : TacticM (Expr × Expr) := do
-  let out ← mkFreshExprMVar (← inferType e)
-  let eq ← mkFreshExprSyntheticOpaqueMVar (← mkEq e out)
-  let goals ← run eq.mvarId! do
-    withoutRecover <| evalTactic tac
-    unless (← getUnsolvedGoals).isEmpty do evalTactic (← `(tactic| rfl))
-  unless goals.isEmpty do throwError "expression evaluation left unsolved goals for {e}"
-  return (← instantiateMVars out, ← instantiateMVars eq)
 
 def exprSimp : TacticM (TSyntax `tactic) :=
   `(tactic| simp (config := { failIfUnchanged := false, decide := true }) only
@@ -596,12 +479,8 @@ def exprSimp : TacticM (TSyntax `tactic) :=
       Int.natCast_pos, Nat.succ_pos, decide_true, decide_false, Bool.not_true, Bool.not_false,
       Bool.and_true, Bool.and_false, Bool.or_true, Bool.or_false])
 
-def simExprEval (tac : Syntax) : TacticM Unit := withMainContext do
-  let g ← expect .simExpr
-  let args := g.goal.getAppArgs
-  let (t, ht) ← evalExpr args[6]! tac
-  let (u, hs) ← evalExpr args[7]! tac
-  applyRule ``tac_sim_expr_eval [(`eₜ', t), (`eₛ', u), (`ht, ht), (`hs, hs)]
+def simExprEval : Syntax → TacticM Unit :=
+  SimTactic.simExprEval ``tac_sim_expr_eval
 
 elab &"sim_expr_eval" tac:tactic : tactic => simExprEval tac
 
@@ -611,25 +490,13 @@ def simExprSimpl : TacticM Unit := do simExprEval (← exprSimp)
 elab &"sim_expr_simpl" : tactic => simExprSimpl
 
 @[rocq_alias simuliris.simulang.proofmode.sim_finish]
-def simFinish : TacticM Unit := do
-  match judgment? (← current).goal with
-  | some .simExpr =>
-    simExprSimpl
-    let g ← current
-    if g.goal.getAppArgs[4]!.consumeMData.isAppOf ``liftPost then
-      applyRule ``tac_sim_expr_to_sim
-  | some .sim => pure ()
-  | _ => throwError "expected a simulation"
+def simFinish : TacticM Unit :=
+  SimTactic.simFinish simExprSimpl ``tac_sim_expr_to_sim
 
 elab &"sim_finish" : tactic => simFinish
 
-def redExprEval (k : Judgment) (tac : Syntax) : TacticM Unit := withMainContext do
-  let g ← expect k
-  let (e, h) ← evalExpr g.goal.getAppArgs[6]! tac
-  if k == .target then
-    applyRule ``tac_target_red_expr_eval [(`eₜ', e), (`ht, h)]
-  else
-    applyRule ``tac_source_red_expr_eval [(`eₛ', e), (`hs, h)]
+def redExprEval : Judgment → Syntax → TacticM Unit :=
+  SimTactic.redExprEval ``tac_target_red_expr_eval ``tac_source_red_expr_eval
 
 elab &"target_red_expr_eval" tac:tactic : tactic => redExprEval .target tac
 
@@ -642,9 +509,9 @@ elab &"target_expr_simpl" : tactic => targetExprSimpl
 
 @[rocq_alias simuliris.simulang.proofmode.target_value_head]
 def targetValueHead : TacticM Unit := withMainContext do
-  let g ← expect .target
-  let v ← valueOf g.goal.getAppArgs[6]!
-  applyRule (if absorbsUpdate (mkApp g.goal.appArg! (mkApp (mkConst ``SimpLang.Expr.val) v)) .target
+  let (e, post) ← redArgs (← expect .target)
+  let v ← valueOf e
+  applyRule (if absorbsUpdate (mkApp post (mkApp (mkConst ``SimpLang.Expr.val) v)) .target
     then ``tac_target_red_base_no_bupd else ``tac_target_red_base)
 
 elab &"target_value_head" : tactic => targetValueHead
@@ -668,9 +535,9 @@ elab &"source_expr_simpl" : tactic => sourceExprSimpl
 
 @[rocq_alias simuliris.simulang.proofmode.source_value_head]
 def sourceValueHead : TacticM Unit := withMainContext do
-  let g ← expect .source
-  let v ← valueOf g.goal.getAppArgs[6]!
-  if absorbsUpdate (mkApp g.goal.appArg! (mkApp (mkConst ``SimpLang.Expr.val) v)) .source then
+  let (e, post) ← redArgs (← expect .source)
+  let v ← valueOf e
+  if absorbsUpdate (mkApp post (mkApp (mkConst ``SimpLang.Expr.val) v)) .source then
     applyRule ``tac_source_red_base_no_bupd
   else
     applyRule ``tac_source_red_base
@@ -693,9 +560,8 @@ def simVal : TacticM Unit := do
 
 elab &"sim_val" : tactic => simVal
 
-def focusExpr (stx : Syntax) : TacticM Q(SimpLang.Expr) := do
-  let (pat, _) ← elabTermWithHoles stx (some q(SimpLang.Expr)) `focus (allowNaturalHoles := true)
-  return ← instantiateMVars pat
+def focusExpr (stx : Syntax) : TacticM Q(SimpLang.Expr) :=
+  SimTactic.focusExpr q(SimpLang.Expr) stx
 
 def selectSide (k : Judgment) : TacticM Unit :=
   if k == .target then toTarget else toSource
@@ -737,8 +603,7 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
     TacticM Unit := withMainContext do
   selectSide k
   simplifySide k
-  let g ← expect k
-  let e : Q(SimpLang.Expr) := g.goal.getAppArgs[6]!
+  let (e, _) ← redArgs (← expect k)
   let focus ← focusExpr pat
   let some _ ← reshapeExpr (m := TacticM) e fun K t => do
     guard (← withAssignableSyntheticOpaque (isDefEq focus t))
@@ -878,15 +743,9 @@ def simPures : TacticM Unit := do
 
 elab &"sim_pures" : tactic => simPures
 
-/-- Match the pattern before committing to a decomposition. A failure in
-the continuation causes reshapeExpr to try the next candidate. -/
 def atFocus {α : Type} (e : Q(SimpLang.Expr)) (pat : Option Q(SimpLang.Expr))
-    (cont : Q(SimpLang.Ectx) → Q(SimpLang.Expr) → TacticM α) : TacticM α := do
-  let some r ← reshapeExpr (m := TacticM) e fun K t => do
-    if let some p := pat then guard (← withAssignableSyntheticOpaque (isDefEq p t))
-    cont K t
-  | throwError "no suitable evaluation context in {e}"
-  return r
+    (cont : Q(SimpLang.Ectx) → Q(SimpLang.Expr) → TacticM α) : TacticM α :=
+  SimTactic.atFocus (reshapeExpr (m := TacticM)) e pat cont
 
 def fillFunction (K : Q(SimpLang.Ectx)) : TacticM (Expr × Expr) := do
   let (f, h) ← evalExpr q(fun t => SimpLang.fill $K t) (← exprSimp)
@@ -902,11 +761,11 @@ def simBindCore (Kt Ks : Q(SimpLang.Ectx)) (t u : Q(SimpLang.Expr)) : TacticM Un
 
 elab &"sim_bind" pt:term:max ps:term:max : tactic => withMainContext do
   toSim
-  let g ← expect .simExpr
+  let (_, target, source) ← simArgs (← expect .simExpr)
   let ft ← focusExpr pt
   let fs ← focusExpr ps
-  atFocus g.goal.getAppArgs[6]! ft fun Kt t =>
-    atFocus g.goal.getAppArgs[7]! fs fun Ks u => simBindCore Kt Ks t u
+  atFocus target ft fun Kt t =>
+    atFocus source fs fun Ks u => simBindCore Kt Ks t u
 
 @[rocq_alias simuliris.simulang.proofmode.target_bind_core]
 def targetBindCore (K : Q(SimpLang.Ectx)) (t : Q(SimpLang.Expr)) : TacticM Unit := do
@@ -916,8 +775,8 @@ def targetBindCore (K : Q(SimpLang.Ectx)) (t : Q(SimpLang.Expr)) : TacticM Unit 
 
 elab &"target_bind" pat:term:max : tactic => withMainContext do
   toTarget
-  let g ← expect .target
-  atFocus g.goal.getAppArgs[6]! (← focusExpr pat) targetBindCore
+  let (e, _) ← redArgs (← expect .target)
+  atFocus e (← focusExpr pat) targetBindCore
 
 @[rocq_alias simuliris.simulang.proofmode.source_bind_core]
 def sourceBindCore (K : Q(SimpLang.Ectx)) (u : Q(SimpLang.Expr)) : TacticM Unit := do
@@ -927,8 +786,8 @@ def sourceBindCore (K : Q(SimpLang.Ectx)) (u : Q(SimpLang.Expr)) : TacticM Unit 
 
 elab &"source_bind" pat:term:max : tactic => withMainContext do
   toSource
-  let g ← expect .source
-  atFocus g.goal.getAppArgs[6]! (← focusExpr pat) sourceBindCore
+  let (e, _) ← redArgs (← expect .source)
+  atFocus e (← focusExpr pat) sourceBindCore
 
 /-- Apply the posed lemma after context selection, leaving its premises as
 Iris proof-mode goals. The temporary name is removed even if persistent. -/
@@ -951,13 +810,15 @@ def applyOnce (k : Judgment) (lem : TSyntax `pmTerm)
     let next ← mkBIGoal posed goal
     let goals ← run next.mvarId! do
       let g ← expect k
-      let args := g.goal.getAppArgs
-      atFocus args[6]! none fun K t => do
-        if k == .simExpr then
-          atFocus args[7]! none fun K' u => do
+      if k == .simExpr then
+        let (_, target, source) ← simArgs g
+        atFocus target none fun K t =>
+          atFocus source none fun K' u => do
             simBindCore K K' t u
             onSuccess ivar
-        else
+      else
+        let (e, _) ← redArgs g
+        atFocus e none fun K t => do
           if k == .target then targetBindCore K t else sourceBindCore K t
           onSuccess ivar
     modify fun st => { st with goals := st.goals ++ goals.toArray }
@@ -1032,8 +893,7 @@ def redex (k : Judgment) (test : Q(SimpLang.Expr) → MetaM Bool) :
     TacticM (Q(SimpLang.Ectx) × Q(SimpLang.Expr)) := do
   selectSide k
   pures k
-  let g ← expect k
-  let e : Q(SimpLang.Expr) := g.goal.getAppArgs[6]!
+  let (e, _) ← redArgs (← expect k)
   let some r ← reshapeExpr (m := TacticM) e fun K t => do
     let t ← exposeStep t
     guard (← test t)
@@ -1051,13 +911,6 @@ def call (k : Judgment) : TacticM Unit := withMainContext do
 
 elab &"target_call" : tactic => call .target
 elab &"source_call" : tactic => call .source
-
-def onContinuation (tac : TacticM Unit) : TacticM Unit := do
-  let goals ← getGoals
-  let some cont := goals.getLast? | throwError "missing continuation"
-  setGoals [cont]
-  tac
-  setGoals (goals.dropLast ++ (← getGoals))
 
 abbrev HypName := TSyntax ``binderIdent
 
@@ -1159,89 +1012,28 @@ def store (k : Judgment) : TacticM Unit := withMainContext do
 elab &"target_store" : tactic => store .target
 elab &"source_store" : tactic => store .source
 
-/-- Open propositional cases in the local context, preserving all branches. -/
-partial def splitFacts (m : MVarId) : MetaM (List MVarId) := m.withContext do
-  for h in (← getLCtx) do
-    if h.isImplementationDetail then continue
-    let ty ← instantiateMVars h.type
-    if ty.isAppOf ``And || ty.isAppOf ``Or || ty.isAppOf ``Exists then
-      let mut result := []
-      for sub in (← m.cases h.fvarId) do result := result ++ (← splitFacts sub.mvarId)
-      return result
-  return [m]
-
 @[rocq_alias simuliris.simulang.proofmode.source_stuck_sidecond]
 def sourceStuckSidecond : TacticM Unit := focus do
   evalTactic (← `(tactic| simp (config := { failIfUnchanged := false }) only
     [SimpLang.binOpEval, SimpLang.unOpEval, SimpLang.ValsCompareSafe, SimpLang.ValIsUnboxed,
       SimpLang.LitIsUnboxed] at *))
-  unless (← getUnsolvedGoals).isEmpty do
-    replaceMainGoal (← splitFacts (← getMainGoal))
-    evalTactic (← `(tactic| all_goals (simp_all (config := { failIfUnchanged := false }) <;>
-      first | assumption | trivial | contradiction | grind)))
+  evalTactic (← `(tactic| all_goals grind))
 
 elab &"source_stuck_sidecond" : tactic => sourceStuckSidecond
 
 @[rocq_alias simuliris.simulang.proofmode.source_stuck_sidecond_bt]
-partial def sourceStuckSidecondBt : TacticM Unit := focus do
-  evalTactic (← `(tactic| intros))
-  let goal ← getMainTarget
-  if goal.isAppOf ``Not then
-    evalTactic (← `(tactic| intro))
-    sourceStuckSidecondBt
-  else if goal.isAppOf ``And then
-    evalTactic (← `(tactic| constructor))
-    sourceStuckSidecondBt
-    sourceStuckSidecondBt
-  else if goal.isAppOf ``Or then
-    if let some _ ← observing? do
-      evalTactic (← `(tactic| left))
-      sourceStuckSidecondBt
-    then return
-    evalTactic (← `(tactic| right))
-    sourceStuckSidecondBt
-  else sourceStuckSidecond
+def sourceStuckSidecondBt : TacticM Unit := sourceStuckSidecond
 
 elab &"source_stuck_sidecond_bt" : tactic => sourceStuckSidecondBt
 
 @[rocq_alias simuliris.simulang.proofmode.discr_source]
-def discrSource : TacticM Unit := withMainContext do
-  let g ← current
-  let source := judgment? g.goal == some .source
-  unless source || judgment? g.goal == some .sim || judgment? g.goal == some .simExpr do
-    throwError "expected a simulation or source reduction"
-  let e : Q(SimpLang.Expr) := g.goal.getAppArgs[if source then 6 else 7]!
-  -- The fact has to be independent of both binders.
-  let φ ← mkFreshExprMVarQ q(Prop)
-  let (hs, pending) ← ProofMode.synthInstance
-    q(∀ P σ, SafeImplies (Λ := simpLang) $φ P $e σ)
-  unless pending.isEmpty do throwError "unresolved safety premises for {e}"
-  let fact ← Term.exprToSyntax (← instantiateMVars φ)
-  let proof ← Term.exprToSyntax (← instantiateMVars hs)
-  if source then
-    evalTactic (← `(tactic| iapply sourceRed_safe_implies (Λ := simpLang) $fact _ _ _ $proof))
-  else
-    toSim
-    evalTactic (← `(tactic| iapply sim_safe_implies (Λ := simpLang) $fact _ _ _ _ $proof))
-  evalTactic (← `(tactic| iintro %h))
-  replaceMainGoal (← splitFacts (← getMainGoal))
-  evalTactic (← `(tactic| all_goals subst_vars))
+def discrSource : TacticM Unit :=
+  SimTactic.discrSource q(simpLang) toSim
 
 elab &"discr_source" : tactic => focus discrSource
 
-def reachFocus (pat : Syntax) (discard : Bool) : TacticM Unit := withMainContext do
-  let m ← getMainGoal
-  let ty ← instantiateMVars (← m.getType)
-  unless ty.isAppOf ``SafeReach do throwError "expected a SafeReach goal"
-  let args := ty.getAppArgs
-  let post := args[4]!
-  if discard && !post.isAppOf ``PostInEctx then throwError "expected a PostInEctx postcondition"
-  let rule := if discard then ``fill_safe_reach else ``safe_reach_bind
-  atFocus args[2]! (← focusExpr pat) fun K e => do
-    let pr := mkAppN (← mkConstWithFreshMVarLevels rule)
-      #[args[0]!, args[1]!, e, args[3]!, if discard then post.getAppArgs[1]! else post, K]
-    replaceMainGoal (← m.apply pr)
-    unless discard do evalTactic (← exprSimp)
+def reachFocus (pat : Syntax) (discard : Bool) : TacticM Unit :=
+  SimTactic.reachFocus atFocus exprSimp (focusExpr pat) discard
 
 elab &"safe_reach_bind" pat:term:max : tactic => reachFocus pat false
 elab &"safe_reach_fill" pat:term:max : tactic => reachFocus pat true

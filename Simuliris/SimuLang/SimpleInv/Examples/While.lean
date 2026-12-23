@@ -203,18 +203,10 @@ theorem mul_sim' (n m : Nat) (π : ThreadId) :
   rfl
 
 -- This file's local discrimination tactic exposes the source reduction.
-open Lean Meta Elab Tactic Qq in
 @[rocq_alias simuliris.simulang.simple_inv.examples.while.discr_source]
-private meta def discrSource : TacticM Unit := withMainContext do
-  evalTactic (← `(tactic| to_source))
-  let g ← SimProof.expect .source
-  let e : Q(SimpLang.Expr) := g.goal.getAppArgs[6]!
-  let φ ← mkFreshExprMVarQ q(Prop)
-  let (hs, pending) ← ProofMode.synthInstance q(∀ P σ, SafeImplies (Λ := simpLang) $φ P $e σ)
-  unless pending.isEmpty do throwError "unresolved safety premises for {e}"
-  let fact ← Term.exprToSyntax (← instantiateMVars φ)
-  let proof ← Term.exprToSyntax (← instantiateMVars hs)
-  evalTactic (← `(tactic| iapply sourceRed_safe_implies (Λ := simpLang) $fact _ _ _ $proof))
+private meta def discrSource : Lean.Elab.Tactic.TacticM Unit := do
+  SimProof.toSource
+  SimProof.discrSource
 
 local elab "while_discr_source" : tactic => discrSource
 
@@ -252,8 +244,7 @@ theorem loop_rec :
   simpl_subst
   sim_pures
   while_discr_source
-  iintro %hb
-  obtain ⟨b, rfl⟩ := hb
+  rename_i b
   icases genValRel_litbool_source $$ Hv with %rfl
   sim_pures
   target_load
@@ -321,8 +312,7 @@ theorem loop_rec' :
   sim_pures
   source_load
   while_discr_source
-  iintro %hb
-  obtain ⟨b, rfl⟩ := hb
+  rename_i b
   icases genValRel_litbool_source $$ Hv with %rfl
   sim_pures
   cases b <;> sim_pures
