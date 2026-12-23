@@ -998,8 +998,9 @@ theorem empty_union {t u : SimpLang.Expr}
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-/-- stdpp's remove_dups retains the last occurrence of each variable. -/
-def freeNames (t u : Q(SimpLang.Expr)) : MetaM (List Expr) := do
+/-- Retain the last occurrence of each free name. Comparing names must
+not unify a caller's unknown identifier with a known one. -/
+def freeNames (t u : Q(SimpLang.Expr)) : MetaM (List Expr) := withNewMCtxDepth do
   let wt ← W.ofExpr t
   let wu ← W.ofExpr u
   let rev ← SimTactic.reverseNames q(W.freeVars $wt ++ W.freeVars $wu)

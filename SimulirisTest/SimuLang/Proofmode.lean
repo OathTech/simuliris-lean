@@ -407,7 +407,15 @@ example (threadOwn : ThreadId → IProp GF) (e : Expr) (x : Ident)
   iintro !> %π Hπ
   iapply H $$ Hπ
 
--- remove_dups gives [y,x]. The first revert is for y, so x is outermost.
+-- Finding a duplicate must not assign the missing identifier.
+open Lean Meta Qq in
+run_meta do
+  let x ← mkFreshExprMVarQ q(Simuliris.Ident)
+  let names ← SimProof.freeNames q(.var $x) q(.var (Simuliris.Ident.ofString "x"))
+  if ← x.mvarId!.isAssigned then throwError "assigned a free name {← instantiateMVars x}"
+  unless names.length == 2 do throwError "lost distinct free names {names}"
+
+-- The last occurrences are [y,x]. The first revert is for y, so x is outermost.
 private def repTerm := sl((x, (y, x)))
 example (threadOwn : ThreadId → IProp GF) :
     ⊢ genLogRel (Λ := simpLang) (fun t s => iprop(⌜t = s⌝)) threadOwn repTerm repTerm := by
