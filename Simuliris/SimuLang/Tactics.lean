@@ -539,12 +539,20 @@ meta def simplSubst : TacticM Unit := withMainContext do
 
 elab "simpl_subst" : tactic => simplSubst
 
-/-- Prove closure by set membership. Several bounds on an opaque fragment
-can contribute, and a repeated name still denotes a single variable. -/
+/-- Try the computable closure certificate first. With symbolic bounds,
+reason by set membership so several bounds can contribute and repeated
+names still denote a single variable. -/
 @[rocq_alias simuliris.simulang.tactics.solve_is_closed]
-meta def solveIsClosed : TacticM Unit := do
-  withoutRecover <| evalTactic (← `(tactic| focus
-    change SimpLang.freeVars _ = ∅
+meta def solveIsClosed : TacticM Unit := focus <| withoutRecover do
+  evalTactic (← `(tactic| change SimpLang.freeVars _ = ∅))
+  let reflect := withMainContext do
+    let goal : Q(Prop) ← getMainTarget
+    let ~q(SimpLang.freeVars $e = ∅) := goal | failure
+    let w ← W.ofExpr e
+    let h ← Term.exprToSyntax (← reificationEq e w)
+    let t ← Term.exprToSyntax w
+    evalTactic (← `(tactic| exact (congrArg SimpLang.freeVars $h).trans (W.toExpr_isClosed_empty $t rfl)))
+  reflect <|> evalTactic (← `(tactic|
     first
     | assumption
     | rfl

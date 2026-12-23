@@ -1024,10 +1024,11 @@ program and value arguments are available directly to clients.
   In `na_inv/examples/data_races.v:417` the corresponding proof uses
   `W.toExpr_addSubstMap` and `listToMap_toList` for that case. The
   tactics check the resulting term against the requested type. Both
-  aliases of the free variable function work. Lean's `solve_is_closed`
-  proves that no identifier belongs to the free-variable set directly.
-  This lets it combine bounds and ignore duplicate names, independently
-  of the more conservative `W.isClosed` certificate.
+  spellings of the free variable function work. `solve_is_closed`
+  uses `W.toExpr_isClosed_empty` when the certificate computes by
+  reflexivity. Otherwise it proves that no identifier belongs to the
+  free-variable set. This lets it combine bounds and ignore duplicates
+  even when the submultiset test cannot establish closure.
   `SimulirisTest/SimuLang/Tactics.lean` checks
   cross-module invocation, context search, head steps, shadowing, nested
   substitution on open terms and rejection of false closure goals.
