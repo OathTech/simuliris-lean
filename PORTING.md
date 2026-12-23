@@ -2913,8 +2913,8 @@ program and value arguments are available directly to clients.
   the inserted block and unchanged blocks.
 * Lines 881–1665. The parent proofs extract both determined items,
   transfer ancestry and split the two permission maps at the same
-  offset. `access_perm_parts` packages the repeated inversion of the
-  two binds and the check on a protected initialized result. The
+  offset. `applyAccessPerm_eq_some_iff` characterizes the two binds
+  and the check on a protected initialized result. The
   active-cousin proof retains both directions of the ancestry test
   and the read and write cases. The deallocation lemmas use the
   successful identity check on the second join. Lines 1666–2083
@@ -3108,8 +3108,8 @@ program and value arguments are available directly to clients.
   Reverse lookup uses preservation of tag counts, forward lookup
   and uniqueness.
   The four single-tree proofs use singleton maps. Lines 432–509
-  split the no-op and effect cases. `validated_access` factors the
-  two option inversions and protected-result check.
+  split the no-op and effect cases. `applyAccessPerm_eq_some_iff`
+  supplies the transition and initialization facts.
 * Lines 510–771. The private-location proof uses the local singleton
   or the active protected node. In the latter case, a strict child
   would have to access a disabled immediate child. The proof term
@@ -3121,7 +3121,8 @@ program and value arguments are available directly to clients.
 * Protector lines 13–245. Initialization is conditional on the
   complement of a same-tag in-range access. The ensuring case uses
   forward lookup and the deallocable case reverse lookup. Both use
-  the same two-bind argument in `protected_access_in_range`.
+  `protected_access_in_range`, which applies the shared validation
+  and cell-preservation laws.
   Deletion factors out the write and uses the strong-protector scan
   or the supplied exclusion of weak protection. Creation preserves
   the old tag in both lookup directions.

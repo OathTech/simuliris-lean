@@ -383,6 +383,33 @@ def applyAccessPerm (kind : AccessKind) (rel : RelPos) (isprot : Bool) (operm : 
       else some new
     | .lazy => some new).bind fun validated => some ⟨newInit, validated⟩
 
+/-- A successful access updates the permission and its initialization bit.
+Validation rejects disabling an initialized, protected location. -/
+theorem applyAccessPerm_eq_some_iff {acc : AccessKind} {rel : RelPos} {ip : Bool} {p q : LazyPermission} :
+    applyAccessPerm acc rel ip p = some q ↔
+    applyAccessPermInner acc rel ip p.perm = some q.perm ∧
+    q.initialized = mostInit p.initialized (requiresInit rel) ∧
+    (q.initialized = .init → ip → q.perm ≠ .disabled) := by
+  rcases q with ⟨i, perm⟩
+  dsimp only [applyAccessPerm]
+  cases applyAccessPermInner acc rel ip p.perm with
+  | none => simp
+  | some new =>
+    cases mostInit p.initialized (requiresInit rel) <;> cases ip <;> simp
+    case' init.true => split <;> simp_all
+    all_goals grind only
+
+
+/-- A successful access neither creates nor destroys a cell permission. -/
+theorem applyAccessPerm_cell_iff {acc : AccessKind} {rel : RelPos} {ip : Bool}
+    {p q : LazyPermission} (h : applyAccessPerm acc rel ip p = some q) :
+    p.perm = .cell ↔ q.perm = .cell := by
+  have hx := (applyAccessPerm_eq_some_iff.mp h).1
+  rw [← Option.some.injEq q.perm, ← hx]
+  generalize p.perm = v
+  rcases v with _|(_|_)|_|_|_|_ <;> cases acc <;> cases rel <;> simp [applyAccessPermInner]
+  all_goals split <;> simp
+
 @[rocq_alias simuliris.tree_borrows.bor_semantics.item_apply_access]
 def itemApplyAccess (fn : RelPos → Bool → LazyPermission → Option LazyPermission)
     (cids : CallIdSet) (rel : RelPos) (r : Range') (it : Item) : Option Item :=

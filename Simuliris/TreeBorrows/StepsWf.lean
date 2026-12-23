@@ -903,12 +903,7 @@ theorem maybe_non_children_only_more_init
     (h : maybeNonChildrenOnly b1 (applyAccessPerm acc) rd b op = some np)
     (hi : op.initialized = .init) : np.initialized = .init := by
   rcases maybe_non_children_only_effect_or_nop b1 (applyAccessPerm acc) rd with he|he <;> rw [he] at h
-  · dsimp only [applyAccessPerm] at h
-    obtain ⟨x, _, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨y, _, h⟩ := Option.bind_eq_some_iff.mp h
-    cases h
-    dsimp only
-    rw [hi]
+  · rw [(applyAccessPerm_eq_some_iff.mp h).2.1, hi]
     rfl
   · cases h; exact hi
 
@@ -917,13 +912,9 @@ theorem maybe_non_children_only_more_disabled
     (h : maybeNonChildrenOnly b1 (applyAccessPerm acc) rd b op = some np)
     (hd : op.perm = .disabled) : np.perm = .disabled := by
   rcases maybe_non_children_only_effect_or_nop b1 (applyAccessPerm acc) rd with he|he <;> rw [he] at h
-  · dsimp only [applyAccessPerm] at h
-    obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
-    cases h
+  · have hx := (applyAccessPerm_eq_some_iff.mp h).1
     rw [hd] at hx
-    cases acc <;> cases rd <;> cases hx
-    all_goals split at hy <;> cases b <;> cases hy <;> rfl
+    cases acc <;> cases rd <;> first | exact Option.some.inj hx.symm | cases hx
   · cases h; exact hd
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.most_init_is_init]
@@ -935,25 +926,6 @@ end
 
 section
 variable {b : Bool} {tr tr' : Tree Item} {acc : AccessKind} {cids : CallIdSet} {tg : Tag} {r : Range'}
-
--- Both option binds, including the check on the result of a protected access.
-private theorem access_perm_parts {rel : RelPos} {ip : Bool} {p q : LazyPermission}
-    (h : applyAccessPerm acc rel ip p = some q) :
-    applyAccessPermInner acc rel ip p.perm = some q.perm ∧
-    q.initialized = mostInit p.initialized (requiresInit rel) ∧
-    (q.initialized = .init → ip → q.perm ≠ .disabled) := by
-  dsimp only [applyAccessPerm] at h
-  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  split at hy
-  · rename_i hi
-    cases ip
-    · cases hy; exact ⟨hx, rfl, fun _ hb => by contradiction⟩
-    · cases x <;> cases hy <;> exact ⟨hx, rfl, fun _ _ he => by contradiction⟩
-  · rename_i hi
-    cases hy
-    exact ⟨hx, rfl, fun he => by rw [hi] at he; contradiction⟩
 
 @[rocq_alias simuliris.tree_borrows.steps_wf.memory_access_compat_parents_more_init]
 theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContains tg tr)
@@ -1067,14 +1039,14 @@ theorem memory_access_compat_parents_more_init (hw : WfTree tr) (ha : TreeContai
 private theorem foreign_not_active {p : LazyPermission} {q : LazyPermission}
     {fr : ForeignRelPos} {ip : Bool} (h : applyAccessPerm acc (.foreign fr) ip p = some q)
     (ha : q.perm = .active) : False := by
-  have hx := (access_perm_parts h).1
+  have hx := (applyAccessPerm_eq_some_iff.mp h).1
   rw [ha] at hx
   rcases p with ⟨_, (_ | (_ | _) | _ | _ | _ | _)⟩ <;> cases ip <;> cases acc <;> cases hx
 
 private theorem child_keeps_active_or_cell {p q : LazyPermission} {ch : ChildRelPos} {ip : Bool}
     (h : applyAccessPerm acc (.child ch) ip p = some q) (hp : p.perm = .active ∨ p.perm = .cell) :
     q.perm = .active ∨ q.perm = .cell := by
-  have hx := (access_perm_parts h).1
+  have hx := (applyAccessPerm_eq_some_iff.mp h).1
   rcases hp with hp|hp <;> rw [hp] at hx <;> cases acc <;>
     first | exact .inl (Option.some.inj hx.symm) | exact .inr (Option.some.inj hx.symm)
 
@@ -1156,7 +1128,7 @@ theorem memory_access_compat_parents_more_active (hw : WfTree tr) (ha : TreeCont
     case inr => rw [relDec, ite_eq_left hct] at hbad; contradiction
     rw [ec, relDec, ite_eq_left hct] at hac
     intro hactive
-    have hxc := (access_perm_parts hac).1
+    have hxc := (applyAccessPerm_eq_some_iff.mp hac).1
     rw [hactive] at hxc
     have hpt := ParentChild_transitive _ _ _ _ hpc hct
     rcases effect_or_skip b acc (relDec tr tg par) (decide (ProtectorIsActive ip.iprot cids)) (itemLookup ip l)
@@ -1171,7 +1143,7 @@ theorem memory_access_compat_parents_more_active (hw : WfTree tr) (ha : TreeCont
       cases p <;> cases hxc
       rfl
     | write =>
-      have hxp := (access_perm_parts hap).1
+      have hxp := (applyAccessPerm_eq_some_iff.mp hap).1
       generalize (itemLookup ip l).perm = p at hxp
       generalize decide (ProtectorIsActive ip.iprot cids) = bp at hxp
       rcases p with _|(_|_)|_|_|_|_ <;> cases bp <;>
@@ -1288,7 +1260,7 @@ theorem memory_access_compat_parents_not_disabled (hw : WfTree tr) (ha : TreeCon
     rw [ep, relDec, ite_eq_left hpt] at hap
     left
     intro hd
-    have hxp := (access_perm_parts hap).1
+    have hxp := (applyAccessPerm_eq_some_iff.mp hap).1
     rw [hd] at hxp
     generalize (itemLookup ip l).perm = p at hxp
     generalize decide (ProtectorIsActive ip.iprot cids) = bp at hxp
@@ -1306,7 +1278,7 @@ theorem memory_access_compat_parents_not_disabled (hw : WfTree tr) (ha : TreeCon
     cases hap
     cases hac
     exact hold hi hprot
-  obtain ⟨hxp, hip, hvp⟩ := access_perm_parts hap
+  obtain ⟨hxp, hip, hvp⟩ := applyAccessPerm_eq_some_iff.mp hap
   have hip' := hii hi
   rw [relDec, ite_eq_right hpt, requiresInit, most_init_comm] at hip
   rcases effect_or_skip b acc (relDec tr tg cld) (decide (ProtectorIsActive ic.iprot cids)) (itemLookup ic l)
@@ -1326,7 +1298,7 @@ theorem memory_access_compat_parents_not_disabled (hw : WfTree tr) (ha : TreeCon
       (by rw [relDec, ite_eq_right htp', ite_eq_right hpt]) hpc htc').elim
   rw [ec] at hac
   rw [relDec, ite_eq_right hpt] at hxp
-  obtain ⟨hxc, hic, hvc⟩ := access_perm_parts hac
+  obtain ⟨hxc, hic, hvc⟩ := applyAccessPerm_eq_some_iff.mp hac
   rw [relDec, ite_eq_right hct, requiresInit, most_init_comm] at hic
   rw [relDec, ite_eq_right hct] at hxc
   have hio : (itemLookup ic l).initialized = .init := hic.symm.trans hi
@@ -1366,7 +1338,7 @@ private theorem foreign_write_excludes {it : Item} {l : Int} {q : LazyPermission
     (hp : (ProtectorIsActive it.iprot cids ∧ q.perm ≠ .cell) ∨
       q.perm = .frozen ∨ q.perm = .reserved .activable ∨ q.perm = .reserved .conflicted)
     (hi : q.initialized = .init) : False := by
-  obtain ⟨hx, _, hv⟩ := access_perm_parts h
+  obtain ⟨hx, _, hv⟩ := applyAccessPerm_eq_some_iff.mp h
   generalize (itemLookup it l).perm = p at hx
   rcases hp with ⟨hprot, hnc⟩|hp
   · rw [decide_eq_true hprot] at hx
@@ -1383,7 +1355,7 @@ private theorem foreign_read_origin {it : Item} {l : Int} {q : LazyPermission}
     (hp : (ProtectorIsActive it.iprot cids ∧ q.perm ≠ .cell) ∨
       q.perm = .frozen ∨ q.perm = .reserved .activable ∨ q.perm = .reserved .conflicted)
     (hi : q.initialized = .init) : ActiveOrProtInit cids it l := by
-  obtain ⟨hx, hinit, _⟩ := access_perm_parts h
+  obtain ⟨hx, hinit, _⟩ := applyAccessPerm_eq_some_iff.mp h
   rw [requiresInit, most_init_comm] at hinit
   have ho : (itemLookup it l).initialized = .init := hinit.symm.trans hi
   unfold ActiveOrProtInit
@@ -1408,7 +1380,7 @@ private theorem read_active_origin {p q : LazyPermission} {ip : Bool} {rel : Rel
     (h : applyAccessPerm .read rel ip p = some q) (ha : q.perm = .active) : p.perm = .active := by
   rcases rel with fr|ch
   · exact (foreign_not_active h ha).elim
-  · have hx := (access_perm_parts h).1
+  · have hx := (applyAccessPerm_eq_some_iff.mp h).1
     rw [ha] at hx
     generalize p.perm = v at hx ⊢
     cases v <;> cases hx

@@ -156,25 +156,6 @@ theorem loc_controlled_access_outside (l : Loc) (tk : TagKind) (sc : Scalar) (ci
     obtain ⟨it₀, hd⟩ := unique_lookup _ _ hu₀
     exact hothers it₀ t ⟨he₀, hd⟩
 
--- Both option binds, including the check on the result of a protected access.
-private theorem loc_access_parts {acc : AccessKind} {rel : RelPos} {ip : Bool} {p q : LazyPermission}
-    (h : applyAccessPerm acc rel ip p = some q) :
-    applyAccessPermInner acc rel ip p.perm = some q.perm ∧
-    q.initialized = mostInit p.initialized (requiresInit rel) ∧
-    (q.initialized = .init → ip → q.perm ≠ .disabled) := by
-  dsimp only [applyAccessPerm] at h
-  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  split at hy
-  · rename_i hi
-    cases ip
-    · cases hy; exact ⟨hx, rfl, fun _ hb => by contradiction⟩
-    · cases x <;> cases hy <;> exact ⟨hx, rfl, fun _ _ he => by contradiction⟩
-  · rename_i hi
-    cases hy
-    exact ⟨hx, rfl, fun he => by rw [hi] at he; contradiction⟩
-
 @[rocq_alias simuliris.tree_borrows.loc_controlled_laws.loc_controlled_write_becomes_active]
 theorem loc_controlled_write_becomes_active (l : Loc) (sc : Scalar) (σ σ' : State)
     (blk : Block) (off1 : Int) (sz : Nat) (tg : Tag) (vls : Value) (scold : Scalar)
@@ -223,7 +204,7 @@ theorem loc_controlled_write_becomes_active (l : Loc) (sc : Scalar) (σ σ' : St
       ((itemLookup old l.2).initialized = .init → (itemLookup old l.2).perm = .frozen →
         ProtectorIsActive old.iprot σ.scs) := by
     rw [trees_rel_dec_refl] at hself
-    obtain ⟨hx, hi, _⟩ := loc_access_parts hself
+    obtain ⟨hx, hi, _⟩ := applyAccessPerm_eq_some_iff.mp hself
     rw [RandomLemmas.most_init_comm] at hi
     refine ⟨?_, hi, ⟨old, ⟨tr, htr, hlu⟩, ?_⟩, ?_⟩
     · generalize (itemLookup old l.2).perm = p at hx ⊢
@@ -259,7 +240,7 @@ theorem loc_controlled_write_becomes_active (l : Loc) (sc : Scalar) (σ σ' : St
   dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hperm
   rw [← access_same_rel_dec hac, rel_dec_flip2 tr t tg]
   rw [rel_dec_flip2 tr t tg] at hothers
-  obtain ⟨hx, hi', _⟩ := loc_access_parts hperm
+  obtain ⟨hx, hi', _⟩ := applyAccessPerm_eq_some_iff.mp hperm
   rw [← hs]
   rcases hr : relDec tr tg t with (d|_)|((_|_)|_)
   all_goals rw [hr] at hx hi' hothers
@@ -317,7 +298,7 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
     subst tr₀
     have hold : (itemLookup old l.2).initialized = .init → (itemLookup old l.2).perm ≠ .disabled := by
       intro hi hd
-      obtain ⟨hx, hi', _⟩ := loc_access_parts hperm
+      obtain ⟨hx, hi', _⟩ := applyAccessPerm_eq_some_iff.mp hperm
       apply hnd (by rw [hi', hi]; rfl)
       rw [hd] at hx
       cases hr : treesRelDec σ.strs l.1 tgAcc tgLu <;> rw [hr] at hx <;>
@@ -327,7 +308,7 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
     subst tr₂
     have heit := RandomLemmas.tree_lookup_unique _ _ _ _ hlo' hlo
     subst old'
-    obtain ⟨hx, hi', _⟩ := loc_access_parts hperm
+    obtain ⟨hx, hi', _⟩ := applyAccessPerm_eq_some_iff.mp hperm
     rw [hf] at hx
     apply hnd (by rw [hi', hi]; rfl)
     cases hr : treesRelDec σ.strs l.1 tgAcc tgLu <;> rw [hr] at hx <;>
@@ -343,7 +324,7 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
     subst tr₀
     have hold : (itemLookup old l.2).initialized = .init → (itemLookup old l.2).perm ≠ .disabled := by
       intro hi hd
-      obtain ⟨hx, hi', _⟩ := loc_access_parts hperm
+      obtain ⟨hx, hi', _⟩ := applyAccessPerm_eq_some_iff.mp hperm
       apply hnd (by rw [hi', hi]; rfl)
       rw [hd] at hx
       cases hr : treesRelDec σ.strs l.1 tgAcc tgLu <;> rw [hr] at hx <;>
@@ -360,7 +341,7 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
     have hlu : TreeLookup tr tgAcc itacc := ⟨hc, hd⟩
     specialize hsame (by
       intro hf
-      obtain ⟨hx, hi', _⟩ := loc_access_parts hperm
+      obtain ⟨hx, hi', _⟩ := applyAccessPerm_eq_some_iff.mp hperm
       rw [hf] at hx
       exfalso
       apply hnd (by rw [hi', hi]; rfl)
@@ -374,8 +355,8 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
       subst tr₁
       rw [trees_rel_dec_refl] at hpermacc
       specialize hothers _ _ hlu
-      obtain ⟨hx, hi', _⟩ := loc_access_parts hperm
-      obtain ⟨_hy, _, _⟩ := loc_access_parts hpermacc
+      obtain ⟨hx, hi', _⟩ := applyAccessPerm_eq_some_iff.mp hperm
+      obtain ⟨_hy, _, _⟩ := applyAccessPerm_eq_some_iff.mp hpermacc
       rw [← hp, hs, treesRelDec, htr] at hx
       dsimp only at hx
       rw [hr] at hx hothers
@@ -416,7 +397,7 @@ noncomputable opaque loc_controlled_write_invalidates_others (l : Loc) (sc : Sca
         have hn := immediate_parent_not_child _ _ _ (hwtr _ hcont) (hwtr _ he) h1
         rw [relDec, ite_eq_left hp', ite_eq_right hn, ite_eq_left h1] at hothers
         change (itemLookup isw l.2).perm = .disabled at hothers
-        obtain ⟨hx, _, _⟩ := loc_access_parts hperm'
+        obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm'
         rw [hothers] at hx
         cases hx
       | this => exact hne (rel_this_antisym hc hlo.1 hr)
@@ -539,7 +520,7 @@ theorem loc_controlled_read_after_reborrow_creates (cids : CallIdSet) (l : Loc) 
       cases htr'
       exact hy
     rw [memory_access_same_rel_dec false hr, rel_dec_flip2] at hperm
-    obtain ⟨hx, _, _⟩ := loc_access_parts hperm
+    obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm
     rcases he : relDec tr' t cld with (d|_)|(d|_)
     all_goals rw [he] at hx
     · exact read_child_not_disabled hx
@@ -565,7 +546,7 @@ theorem loc_controlled_read_after_reborrow_creates (cids : CallIdSet) (l : Loc) 
       exact hy
     rw [← memory_access_same_rel_dec false hr]
     rw [rel_dec_flip2] at hperm
-    obtain ⟨hx, _, _⟩ := loc_access_parts hperm
+    obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm
     cases he : relDec tr₁ t cld with
     | child ch =>
       unfold relDec at he
@@ -894,7 +875,7 @@ private theorem lookup_lazy_perm_wf {σ : State} {blk : Block} {tr : Tree Item} 
 private theorem read_nondisabled {p q : LazyPermission} {rel : RelPos} {ip : Bool}
     (hw : LazyPermWf p) (ha : applyAccessPerm .read rel ip p = some q) (hd : p.perm ≠ .disabled) :
     q.perm ≠ .disabled := by
-  obtain ⟨hx, hi, hv⟩ := loc_access_parts ha
+  obtain ⟨hx, hi, hv⟩ := applyAccessPerm_eq_some_iff.mp ha
   intro he
   rw [he] at hx
   cases rel with
@@ -943,7 +924,7 @@ private theorem unq_read_self {p q : LazyPermission} {b : Bool} {rel : RelPos}
     subst rel
     exact ⟨hsame, .inr hb⟩
   rw [(he _ _).1] at ha
-  obtain ⟨hx, hi, hv⟩ := loc_access_parts ha
+  obtain ⟨hx, hi, hv⟩ := applyAccessPerm_eq_some_iff.mp ha
   have hhi : p.perm = .active → q.initialized = .init := by
     intro hp
     rw [hi, hw hp]
@@ -983,7 +964,7 @@ private theorem unq_cousin_foreign_read {tkk : TkActivationKind} {P Q : Prop}
     {p q : LazyPermission} {f : ForeignRelPos} {ip : Bool}
     (ha : applyAccessPerm .read (.foreign f) ip p = some q)
     (h : UnqCousinAt tkk P p) (hqp : Q → P) : UnqCousinAt tkk Q q := by
-  obtain ⟨hx, hi, _⟩ := loc_access_parts ha
+  obtain ⟨hx, hi, _⟩ := applyAccessPerm_eq_some_iff.mp ha
   rcases h with h|h
   · left
     rw [hi, h]
@@ -1045,7 +1026,7 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
       rw [← Option.some.inj hperm]
       exact hothers
     have hw₀ := lookup_lazy_perm_wf l.2 hw htr hlo
-    obtain ⟨hx, _, _⟩ := loc_access_parts hperm
+    obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm
     have hna : (itemLookup other₀ l.2).perm ≠ .active → (itemLookup other l.2).perm ≠ .active := by
       intro hn
       cases hr : relDec tr tgAcc t <;> rw [hr] at hx
@@ -1129,7 +1110,7 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
         have hcou := child_of_this_is_foreign_for_cousin hu huold (hwtr _ hc) hr
           (by rw [hra]; trivial)
         rw [hcou] at hfpar
-        obtain ⟨hx, _, _⟩ := loc_access_parts hperm
+        obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm
         rw [hra] at hx
         have hres : tkk = .res ∨ ¬ ((itemLookup it l.2).perm = .frozen →
             ProtectorIsActive it.iprot σ'.scs) := by
@@ -1149,7 +1130,7 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
           rw [← Option.some.inj hx]
           first | exact hres | trivial
     · change (itemLookup other₀ l.2).perm = .disabled at hothers
-      obtain ⟨hx, _, _⟩ := loc_access_parts hperm
+      obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm
       rw [hothers] at hx
       cases hr' : relDec tr tgAcc t <;> rw [hr'] at hx <;>
         first | exact Option.some.inj hx.symm | cases hx
@@ -1178,7 +1159,7 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
         obtain ⟨_, _, _, h⟩ := he false (itemLookup old l.2)
         contradiction
       rw [(he _ _).1] at hself
-      obtain ⟨hx, _, _⟩ := loc_access_parts hself
+      obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hself
       rw [hsame] at hx
       exact Option.some.inj hx.symm
     intro other t hl
@@ -1207,7 +1188,7 @@ theorem loc_controlled_read_preserved_everywhere (l : Loc) (sc : Scalar) (σ σ'
 private theorem write_foreign_results {p q : LazyPermission} {f : ForeignRelPos} {ip : Bool}
     (ha : applyAccessPerm .write (.foreign f) ip p = some q) :
     q.perm = .cell ∨ q.perm = .reservedIM ∨ q.perm = .disabled := by
-  obtain ⟨hx, _, _⟩ := loc_access_parts ha
+  obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp ha
   cases he : p.perm <;> rw [he] at hx <;> cases ip <;>
     first | exact .inl (Option.some.inj hx.symm)
           | exact .inr (.inl (Option.some.inj hx.symm))
@@ -1458,7 +1439,7 @@ theorem loc_controlled_write_nonchildren_only_on_active_preserved (l : Loc) (sc 
       rcases hr' : relDec tr t tgAcc with (d'|_)|(d'|_)
       all_goals rw [rel_dec_flip _ _ _ _ hr'] at hperm
       · change applyAccessPerm .write (.child (.strict d')) _ _ = some _ at hperm
-        obtain ⟨hx, _, _⟩ := loc_access_parts hperm
+        obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm
         intro hd
         rw [hd] at hx
         generalize (itemLookup other₀ l.2).perm = p at hx
@@ -1489,7 +1470,7 @@ theorem loc_controlled_write_nonchildren_only_on_active_preserved (l : Loc) (sc 
         obtain ⟨_, _, _, h⟩ := he false (itemLookup old l.2)
         contradiction
       rw [(he _ _).1] at hself
-      obtain ⟨hx, _, _⟩ := loc_access_parts hself
+      obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hself
       rw [hsame] at hx
       exact Option.some.inj hx.symm
     intro other t hl
@@ -1540,7 +1521,7 @@ private theorem protected_unique_exclusion {σ σ' : State} {Mtag : TagMap} {Mca
     rw [treesRelDec, htr, decide_eq_true hpa] at hperm
     dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hperm
     rw [hr] at hperm
-    obtain ⟨hx, hi', hv⟩ := loc_access_parts hperm
+    obtain ⟨hx, hi', hv⟩ := applyAccessPerm_eq_some_iff.mp hperm
     apply hv (by rw [hi', hi]; rfl) rfl
     rcases hmode with he|rfl
     · rw [hactive he] at hx
@@ -1571,7 +1552,7 @@ private theorem protected_unique_exclusion {σ σ' : State} {Mtag : TagMap} {Mca
     have hn := immediate_parent_not_child _ _ _ (hwtr _ hcont) (hwtr _ he) h1
     rw [relDec, ite_eq_left hpc, ite_eq_right hn, ite_eq_left h1] at hothers
     change (itemLookup isw l.2).perm = .disabled at hothers
-    obtain ⟨hx, _, _⟩ := loc_access_parts hperm
+    obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hperm
     rw [hothers] at hx
     cases acc <;> cases hx
   · have ht := rel_this_antisym (lookup_implies_contains hitacc) (lookup_implies_contains hit) hr
@@ -1649,7 +1630,7 @@ theorem loc_controlled_write_invalidates_pub (l : Loc) (cids : CallIdSet) (σ σ
   obtain ⟨_, _, _, _, hself⟩ :=
     apply_trees_access_lookup_general false _ _ _ _ _ _ _ _ _ _ _ ha hw₀ hin ⟨tr, htr, hlu⟩
   rw [trees_rel_dec_refl] at hself
-  obtain ⟨hx, _, _⟩ := loc_access_parts hself
+  obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hself
   have hnd : (itemLookup old l.2).perm ≠ .disabled := by
     intro he
     rw [he] at hx
@@ -1744,14 +1725,6 @@ theorem apply_within_trees_tag_count_preserves_exists (tg : Tag) (blk1 blk2 : Bl
     · rw [lookup_insert_ne hb, ht]
       exact hc
 
-private theorem access_cell_back {p q : LazyPermission} {acc : AccessKind} {rel : RelPos} {ip : Bool}
-    (hx : applyAccessPermInner acc rel ip p.perm = some q.perm) (hc : q.perm = .cell) :
-    p.perm = .cell := by
-  rw [hc] at hx
-  generalize p.perm = v at hx ⊢
-  rcases v with _|(_|_)|_|_|_|_ <;>
-    first | rfl | cases acc <;> cases rel <;> cases ip <;> cases hx
-
 @[rocq_alias simuliris.tree_borrows.loc_controlled_laws.memory_access_nonchildren_only_on_protected_preserve]
 theorem memory_access_nonchildren_only_on_protected_preserve (σ σ' : State) (acc : AccessKind)
     (blk : Block) (off1 : Int) (tgAcc : Tag) (itAcc : Item) (tgLu : Tag) (itLu : Item)
@@ -1787,32 +1760,19 @@ theorem memory_access_nonchildren_only_on_protected_preserve (σ σ' : State) (a
   rcases hr : relDec tr tgAcc tgLu with (d|_)|ch <;> rw [hr] at hout
   · rw [← Option.some.inj hout]
     exact ⟨hi, id, id⟩
-  · obtain ⟨hx, hi', _⟩ := loc_access_parts (rel := .foreign .cousin) (acc := acc) hout
-    refine ⟨by rw [hi', hi]; rfl, ?_, access_cell_back hx⟩
+  · change applyAccessPerm acc (.foreign .cousin) _ _ = some _ at hout
+    have hi' := (applyAccessPerm_eq_some_iff.mp hout).2.1
+    refine ⟨by rw [hi', hi]; rfl, ?_, (applyAccessPerm_cell_iff hout).mpr⟩
     intro hact
     exact (hw.treeNoActiveCousins _ _ htr _ _ _ _ _ hacc hlu hr
       (.inr ⟨.inl ⟨hpacc, hnc⟩, hiacc⟩) hact).elim
   · change applyAccessPerm acc (.child ch) _ _ = some _ at hout
-    dsimp only [applyAccessPerm] at hout
-    rw [RandomLemmas.most_init_comm] at hout
-    obtain ⟨x, hx, hout⟩ := Option.bind_eq_some_iff.mp hout
-    obtain ⟨y, hy, hout⟩ := Option.bind_eq_some_iff.mp hout
-    rw [← Option.some.inj hout]
-    refine ⟨rfl, ?_, ?_⟩
-    · intro hact
-      rw [hact] at hx
-      have he : x = .active := by cases acc <;> exact Option.some.inj hx.symm
-      subst x
-      simp only [requiresInit, mostInit, if_both_sides_same] at hy
-      exact (Option.some.inj hy).symm
-    · intro hcell
-      change y = .cell at hcell
-      subst y
-      have he : x = .cell := by
-        generalize decide (ProtectorIsActive it.iprot σ.scs) = b at hy
-        cases x <;> cases b <;> first | rfl | cases hy
-      subst x
-      exact access_cell_back (q := ⟨.init, .cell⟩) hx rfl
+    obtain ⟨hx, hi', _⟩ := applyAccessPerm_eq_some_iff.mp hout
+    rw [RandomLemmas.most_init_comm] at hi'
+    refine ⟨hi', ?_, (applyAccessPerm_cell_iff hout).mpr⟩
+    intro hact
+    rw [hact] at hx
+    cases acc <;> exact Option.some.inj hx.symm
 
 @[rocq_alias simuliris.tree_borrows.loc_controlled_laws.apply_within_trees_foldr]
 theorem apply_within_trees_foldr {X : Type _} (fn : X → Tree Item → Option (Tree Item))

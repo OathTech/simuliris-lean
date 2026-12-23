@@ -218,13 +218,11 @@ theorem cell_item_apply_access_irreversible {rd k r b it it'}
   intro l
   have he := (item_effect C l hs.symm).2
   split at he
-  · generalize itemLookup it l = p at he ⊢
-    generalize decide (ProtectorIsActive it.iprot C) = ip at he
-    cases b <;> rcases rd with (i|_)|ch
+  · cases b <;> rcases rd with (i|_)|ch
     case true.foreign.parent => rw [Option.some.inj he]
     all_goals
-      rcases p with ⟨(_|_), _|(_|_)|_|_|_|_⟩ <;> cases k <;> cases ip <;>
-        first | contradiction | (rw [← Option.some.inj he] <;> simp)
+      dsimp only [maybeNonChildrenOnly, nonchildrenOnly, Bool.false_eq_true, ite_false, ite_true] at he
+      exact applyAccessPerm_cell_iff he
   · rw [he]
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_preserved_by_access_base.cell_tree_apply_access_irreversible]

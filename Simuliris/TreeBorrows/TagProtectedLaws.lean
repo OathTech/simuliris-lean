@@ -78,10 +78,7 @@ private theorem protected_access_in_range {tgAcc tgPrs : Tag} {l : Loc} {C : Cal
     rw [trees_rel_dec_refl] at hwhy
     contradiction
   rw [(he _ _).1] at ha
-  dsimp only [applyAccessPerm] at ha
-  obtain ⟨p, hp, ha⟩ := Option.bind_eq_some_iff.mp ha
-  obtain ⟨q, hq, ha⟩ := Option.bind_eq_some_iff.mp ha
-  rw [decide_eq_true hactive] at hp hq
+  obtain ⟨_, hinit, hvalid⟩ := applyAccessPerm_eq_some_iff.mp ha
   have hi' : mostInit (itemLookup it l.2).initialized (requiresInit (treesRelDec trs l.1 tgAcc tgPrs))
       = .init := by
     by_cases heq : tgAcc = tgPrs
@@ -90,23 +87,8 @@ private theorem protected_access_in_range {tgAcc tgPrs : Tag} {l : Loc} {C : Cal
       rfl
     rw [hi (fun h => heq h.2.1.symm)]
     rfl
-  rw [← Option.some.inj ha]
-  dsimp only
-  rw [hi'] at hq
-  refine ⟨hi', ?_, ?_⟩
-  · intro heq
-    subst q
-    cases p <;> cases hq
-  · intro heq
-    subst q
-    have hcell : p = .cell := by
-      cases p <;> cases hq
-      rfl
-    subst p
-    apply hc
-    generalize (itemLookup it l.2).perm = v at hp ⊢
-    generalize treesRelDec trs l.1 tgAcc tgPrs = rel at hp
-    cases acc <;> cases rel <;> rcases v with _|(_|_)|_|_|_|_ <;> cases hp <;> rfl
+  have hnew := hinit.trans hi'
+  exact ⟨hnew, hvalid hnew (decide_eq_true hactive), fun heq => hc ((applyAccessPerm_cell_iff ha).mpr heq)⟩
 
 @[rocq_alias simuliris.tree_borrows.tag_protected_laws.tag_protected_preserved_by_access_strong]
 theorem tag_protected_preserved_by_access_strong (tgAcc tgPrs : Tag) (l : Loc)

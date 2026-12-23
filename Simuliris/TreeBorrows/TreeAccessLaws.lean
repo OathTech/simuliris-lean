@@ -394,22 +394,6 @@ theorem tree_access_lookup_outside_rev (offi : Int) (cids : CallIdSet) (tr : Tre
   cases htr₁
   exact ⟨it, hl₁, hp⟩
 
--- Repeated bind inversion in the permission laws below. The second bind
--- validates the result without changing the permission.
-private theorem validated_access {acc : AccessKind} {rel : RelPos} {isprot : Bool}
-    {itmo itmn : LazyPermission} (h : applyAccessPerm acc rel isprot itmo = some itmn) :
-    applyAccessPermInner acc rel isprot itmo.perm = some itmn.perm ∧
-    itmn.initialized = mostInit itmo.initialized (requiresInit rel) := by
-  dsimp only [applyAccessPerm] at h
-  obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
-  obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
-  cases h
-  split at hy
-  · cases isprot
-    · cases hy; exact ⟨hx, rfl⟩
-    · cases x <;> cases hy <;> exact ⟨hx, rfl⟩
-  · cases hy; exact ⟨hx, rfl⟩
-
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.apply_access_perm_access_remains_disabled]
 theorem apply_access_perm_access_remains_disabled (b : Bool) (acc : AccessKind) (rel : RelPos)
     (isprot : Bool) (itmo itmn : LazyPermission)
@@ -417,7 +401,7 @@ theorem apply_access_perm_access_remains_disabled (b : Bool) (acc : AccessKind) 
     (hp : itmo.perm = .disabled) : itmn.perm = .disabled := by
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm acc) rel with he|he <;>
     rw [he] at ha
-  · have hx := (validated_access ha).1
+  · have hx := (applyAccessPerm_eq_some_iff.mp ha).1
     rw [hp] at hx
     cases acc <;> cases rel <;> first | exact Option.some.inj hx.symm | cases hx
   · cases ha
@@ -430,7 +414,7 @@ theorem apply_access_perm_read_frozen (b : Bool) (rel : RelPos)
     (hp : itmo.perm = .frozen) : itmn.perm = .frozen := by
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm .read) rel with he|he <;>
     rw [he] at ha
-  · have hx := (validated_access ha).1
+  · have hx := (applyAccessPerm_eq_some_iff.mp ha).1
     rw [hp] at hx
     cases rel <;> exact Option.some.inj hx.symm
   · cases ha
@@ -444,7 +428,7 @@ theorem apply_access_perm_access_conflicted (b : Bool) (kk : AccessKind) (rel : 
     cc = .conflicted := by
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm kk) rel with he|he <;>
     rw [he] at ha
-  · have hx := (validated_access ha).1
+  · have hx := (applyAccessPerm_eq_some_iff.mp ha).1
     rw [hp, hq] at hx
     cases kk <;> cases rel <;> cases isprot <;> cases hx <;> rfl
   · cases ha
@@ -457,7 +441,7 @@ theorem apply_access_perm_access_reserved_backwards (b : Bool) (kk : AccessKind)
     (hq : itmn.perm = .reserved acc) : ∃ a, itmo.perm = .reserved a := by
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm kk) rel with he|he <;>
     rw [he] at ha
-  · have hx := (validated_access ha).1
+  · have hx := (applyAccessPerm_eq_some_iff.mp ha).1
     rw [hq] at hx
     rcases hp : itmo.perm with _|a|_|_|_|_
     all_goals first | exact ⟨_, rfl⟩ | rw [hp] at hx; cases kk <;> cases rel <;> cases isprot <;> cases hx
@@ -471,7 +455,7 @@ theorem apply_access_perm_access_reserved_im_backwards (b : Bool) (kk : AccessKi
     (hq : itmn.perm = .reservedIM) : itmo.perm = .reservedIM := by
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm kk) rel with he|he <;>
     rw [he] at ha
-  · have hx := (validated_access ha).1
+  · have hx := (applyAccessPerm_eq_some_iff.mp ha).1
     rw [hq] at hx
     rcases hp : itmo.perm with _|(_|_)|_|_|_|_
     all_goals first | rfl | rw [hp] at hx; cases kk <;> cases rel <;> cases isprot <;> cases hx
@@ -485,7 +469,7 @@ theorem apply_access_perm_initialized (b : Bool) (acc : AccessKind) (rel : RelPo
     (hp : itmo.initialized = .init) : itmn.initialized = .init := by
   rcases maybe_non_children_only_effect_or_nop b (applyAccessPerm acc) rel with he|he <;>
     rw [he] at ha
-  · have hx := (validated_access ha).2
+  · have hx := (applyAccessPerm_eq_some_iff.mp ha).2.1
     rw [hx, hp]
     rfl
   · cases ha
@@ -618,13 +602,14 @@ theorem priv_loc_access_must_use_same_tag (Mcall : CallMap) (Mₜ Mₛ : TaggedH
     subst_vars
     rfl
   rw [hia] at hpr
-  dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false, applyAccessPerm] at hpr
-  obtain ⟨p, hperm, hpr⟩ := Option.bind_eq_some_iff.mp hpr
-  obtain ⟨q, hval, hpr⟩ := Option.bind_eq_some_iff.mp hpr
+  dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hpr
   cases hr : relDec tr tacc tprv with
   | foreign f =>
-    rw [hr] at hperm
-    cases ak <;> cases hperm <;> cases hval
+    rw [hr] at hpr
+    obtain ⟨hx, hi', hv⟩ := applyAccessPerm_eq_some_iff.mp hpr
+    exfalso
+    apply hv hi' rfl
+    cases ak <;> exact Option.some.inj hx.symm
   | child c =>
     obtain ⟨tr₁, htr₁, hitacc⟩ := hacc
     have heq₁ := Option.some.inj (htr.symm.trans htr₁)
@@ -658,8 +643,7 @@ theorem priv_loc_access_must_use_same_tag (Mcall : CallMap) (Mₜ Mₛ : TaggedH
         fun h => strict_parent_self_impossible hsw (ParentChild_StrictParentChild h hs)
       rw [relDec, ite_eq_left (show ParentChildIn tprv tsw tr from .inr hs), ite_eq_right hn,
         ite_eq_left hs1] at ho
-      obtain ⟨psw, hpsw, hasw⟩ := Option.bind_eq_some_iff.mp hasw
-      obtain ⟨qsw, hqsw, hasw⟩ := Option.bind_eq_some_iff.mp hasw
+      have hpsw := (applyAccessPerm_eq_some_iff.mp hasw).1
       change (itemLookup isw l.2).perm = .disabled at ho
       rw [ho] at hpsw
       cases ak <;> cases hpsw

@@ -143,22 +143,13 @@ theorem item_apply_access_effect_on_initialized {it it' l b k rel r}
     · rcases rel with (_|i)|ch
       · rw [← Option.some.inj he]
         rfl
-      · dsimp only [nonchildrenOnly, applyAccessPerm] at he
-        obtain ⟨new, _, h⟩ := Option.bind_eq_some_iff.mp he
-        obtain ⟨validated, _, heq⟩ := Option.bind_eq_some_iff.mp h
-        rw [← Option.some.inj heq]
-        dsimp only [requiresInit, mostInit]
+      · dsimp only [nonchildrenOnly] at he
+        rw [(applyAccessPerm_eq_some_iff.mp he).2.1]
         exact most_init_noop
-      · dsimp only [nonchildrenOnly, applyAccessPerm] at he
-        obtain ⟨new, _, h⟩ := Option.bind_eq_some_iff.mp he
-        obtain ⟨validated, _, heq⟩ := Option.bind_eq_some_iff.mp h
-        rw [← Option.some.inj heq]
-        dsimp only [requiresInit, mostInit]
+      · dsimp only [nonchildrenOnly] at he
+        rw [(applyAccessPerm_eq_some_iff.mp he).2.1]
         exact most_init_absorb
-    · dsimp only [applyAccessPerm] at he
-      obtain ⟨new, _, h⟩ := Option.bind_eq_some_iff.mp he
-      obtain ⟨validated, _, heq⟩ := Option.bind_eq_some_iff.mp h
-      rw [← Option.some.inj heq]
+    · rw [(applyAccessPerm_eq_some_iff.mp he).2.1]
       exact most_init_comm _ _
 
 -- In all three Reserved cases the state machine either unifies the

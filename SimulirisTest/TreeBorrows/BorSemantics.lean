@@ -7,6 +7,12 @@ meta import Simuliris.Std.FiniteMapFold
 
 namespace Simuliris.TreeBorrows.Test
 
+-- A foreign write can disable a protected permission only while it is lazy.
+example (fr : ForeignRelPos) (i : PermInit) :
+    applyAccessPerm .write (.foreign fr) true ⟨i, .active⟩ = some ⟨i, .disabled⟩ ↔ i = .lazy := by
+  rw [applyAccessPerm_eq_some_iff]
+  cases i <;> simp [applyAccessPermInner, mostInit, requiresInit]
+
 -- Rocq's Local Definitions are still transparent when qualified.
 example : relDec BorSemantics.withThreeChildren 4 1 = .child (.strict .furtherAway) := rfl
 
@@ -89,6 +95,7 @@ theorem emptyCopyWrite (blk : Block) (tg : Tag) (z : Int) (v : Value) :
 #print axioms maybe_non_children_only_effect_or_nop_strong
 #print axioms reach_correct
 #print axioms reach_transitive
+#print axioms applyAccessPerm_eq_some_iff
 #print axioms apply_access_idempotent
 #print axioms trees_at_block_char
 #print axioms treesAccessAllProtectedInitialized
