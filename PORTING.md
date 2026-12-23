@@ -2433,12 +2433,12 @@ program and value arguments are available directly to clients.
   `sim_bind_base` accepts a Lean rule term, including a local proof or
   partial application. Both borrow models use the same
   [rule application](Simuliris/Iris/BindRule.lean) (exception 2).
-  It supplies the target and source contexts in that order, matches
-  the selected fills against the conclusion, checks both equations
-  and leaves the continuation in proof mode. The empty pair of
-  contexts needs no application. The [paired clients](review/Clients.lean)
-  check the rule with renamed binders, a local term and a reversal
-  that fails when the two contexts differ.
+  The conclusion fixes the selected target and source fills. The two
+  equations identify their context functions and the remaining premise
+  becomes a proof-mode goal. This also works with reordered binders or
+  contexts specialized in advance. Invalid specializations and extra
+  premises fail. The empty pair of contexts needs no application.
+  The [paired clients](review/Clients.lean) exercise local rules.
 * **Upstream correction (1), line 563.** The `source_red` pattern
   has two arguments. It needs three (simulation/slsls.v:900–901).
   This also affects tree_borrows/early_proofmode.v:576. Replacing
@@ -2469,17 +2469,13 @@ program and value arguments are available directly to clients.
 * Lines 554–628 (exception 2). `discr_source` synthesizes a consequence
   independent of state and program and splits the resulting facts.
   The two reach tactics use the selected evaluation context.
-  At line 623, `Std/StringOrder.lean` uses the byte encoding and
-  injectivity proof from `Std/StringCode.lean` (stdpp/strings.v:36–50,131–135).
-  It enumerates free variables in the same trie order
-  as `elements`. Lean tactics cannot unfold `List.mergeSort` across
-  module boundaries. `Strings.elements_eq` proves the insertion
-  computation equal to `FoldCode.enumerate`. `elements_traversal`
-  and `enumerate_eq_of_traversal` characterize the result uniquely.
-  `SimulirisTest/Std/StringOrder.lean` checks the empty identifier,
-  shared prefixes and bytes outside UTF-8. In `twoVariableGoal` the
-  traversal visits `y` before `x`, so reverting the variables makes
-  `x` the first one introduced by the client.
+  At line 623, `log_rel` uses Lean's ordered set of free identifiers.
+  It substitutes in reverse order so clients introduce the variables in
+  ascending byte order. For example, `twoVariableGoal` introduces the
+  pair of results for `b` before the pair for `x`. The Rocq tactic uses
+  stdpp trie order. Changing this order affects `iintro` patterns only.
+  The [Tree Borrows semantic folds](Simuliris/Std/FoldOrder.lean) still
+  use the order of the Rocq operations.
   To model computation under program constructors, `log_rel` reduces
   transparent expression helpers, branch lists, binders and identifiers
   before substitution. It stops at symbolic results and keeps
@@ -3306,7 +3302,7 @@ program and value arguments are available directly to clients.
   [`discr_source` correction (1)](#stacked_borrowsproofmodev).
   The same exception 2 applies to
   environment interpretation and tactic syntax. Line 636 uses
-  the same string enumeration as Stacked Borrows line 623. Both
+  the same binder order as Stacked Borrows line 623. Both
   tactics reduce transparent helpers inside expressions and case
   branches before substitution. The closure proof uses the two cases
   of `freeVars_result` (parallel_subst.v:203–205). At

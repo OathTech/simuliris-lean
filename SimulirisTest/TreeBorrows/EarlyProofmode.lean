@@ -75,9 +75,8 @@ theorem localBindRule (π : ThreadId) (Φ : Expr → Expr → IProp GF) (t u : E
   fail_if_success sim_bind_base True.intro t u
   fail_if_success sim_bind_base (show False from True.intro) t u
   fail_if_success sim_bind_base (@localBind GF _ [] []) t u
-  have swapped := fun (kt ks : Ectx) => @tac_sim_bind_val GF inferInstance ks kt
-  fail_if_success sim_bind_base swapped t u
-  sim_bind_base localBind t u
+  have swapped := fun (ks kt : Ectx) => @localBind GF inferInstance kt ks
+  sim_bind_base swapped t u
   iexact H
 
 -- The extra argument must be supplied, but the heap instance is
@@ -114,16 +113,16 @@ theorem variableGoal : ⊢ logRel (GF := GF) outerLet tb(y) := by
   iframe H
 
 -- Keep the substitution on an unknown result until the client rewrites it.
--- stdpp enumerates y before x. Reverting those binders introduces x first.
-theorem twoVariableGoal : ⊢ logRel (GF := GF) tb(let: a := y in x) tb(x) := by
+-- Clients introduce free identifiers in ascending order.
+theorem twoVariableGoal : ⊢ logRel (GF := GF) tb(let: a := x in b) tb(b) := by
   log_rel
-  iintro %xt %xs #Hx %yt %ys #Hy !> %π -
+  iintro %bt %bs #Hb %xt %xs #Hx !> %π -
   simp only [subst_result]
   sim_pures
   simp only [subst_result]
   sim_val
   imodintro
-  iframe Hx
+  iframe Hb
 
 theorem impossibleFree (π : ThreadId) (e : Expr) (Φ : Expr → Expr → IProp GF) :
     ⊢ simE Φ π e (.free (ofResult (.val []))) := by

@@ -49,8 +49,6 @@ theorem renamed {ctxT Kₛ : Ectx} {Δ : IProp GF} {Φ : Expr → Expr → IProp
 -- As in Clients.v, supply the rule via a local term.
 example (π : ThreadId) :
     ⊢ sim (Λ := borLang) rrel π sb(let: x := #[.int 1] in x) sb(#[.int 1]) := by
-  have swapped := fun (kt ks : Ectx) => @tac_sim_bind_val GF inferInstance ks kt
-  fail_if_success sim_bind_base swapped (.val _) (.val _)
   have localBind := @tac_sim_bind_val
   sim_bind_base localBind (.val _) (.val _)
   sim_val
@@ -80,8 +78,6 @@ variable {GF : BundledGFunctors} [SBorGS GF]
 -- As in Clients.v, supply the rule via a local term.
 example (π : ThreadId) :
     ⊢ sim (Λ := borLang) rrel π tb(let: x := #[.int 1] in x) tb(#[.int 1]) := by
-  have swapped := fun (kt ks : Ectx) => @tac_sim_bind_val GF inferInstance ks kt
-  fail_if_success sim_bind_base swapped (.val _) (.val _)
   have localBind := @tac_sim_bind_val
   sim_bind_base localBind (.val _) (.val _)
   sim_val

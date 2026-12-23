@@ -168,6 +168,12 @@ is a separate sequential result. It proves equality of the reachable
 expressions and states after four nonforking steps for distinct binding
 names, even when the two reads overlap.
 
+In either borrow model, use `open scoped SimProof` to enable its tactics.
+After `log_rel`, introduce the target result, source result and relation
+for each free variable in ascending identifier order. When updating a
+multi-variable proof from v0.0.1, check the order of these groups in
+[`iintro`](Simuliris/TreeBorrows/Examples/Protected/MutableReorderWriteUpActivatedPaper.lean).
+
 ## Verification
 
 The correctness checks are a successful build, inspection of

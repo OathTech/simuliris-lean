@@ -13,7 +13,6 @@ public import Simuliris.Iris.BindRule
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.Simulation.Language
-public import Simuliris.Std.StringOrder
 public import Simuliris.StackedBorrows.Tactics
 public import Simuliris.StackedBorrows.Notation
 public import Simuliris.StackedBorrows.PrimitiveLaws
@@ -633,7 +632,7 @@ def simBindCore (rule : Lean.Expr) (Kt Ks : Q(StackedBorrows.Ectx)) (t u : Q(Sta
   if Kt.isAppOf ``List.nil && Ks.isAppOf ``List.nil then return
   let (_, ht) ← fillFunction Kt
   let (_, hs) ← fillFunction Ks
-  applyBindRule (← expect .simExpr) rule Kt Ks
+  applyBindRule (← expect .simExpr) rule
     q(StackedBorrows.fill $Kt $t) q(StackedBorrows.fill $Ks $u) ht hs
 
 def simBindBase (rule : Lean.Expr) (pt ps : Syntax) : TacticM Unit := withMainContext do
@@ -774,10 +773,11 @@ theorem empty_union {t u : StackedBorrows.Expr}
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-/-- Enumerate the free variable union in stdpp string-trie order. -/
+/-- Substitute in reverse order so the reverted binders appear in ascending
+identifier order when the client introduces them. -/
 def freeNames (t u : Q(StackedBorrows.Expr)) : MetaM (List Lean.Expr) := do
   let mut xs : Q(List Simuliris.Ident) :=
-    q(Stdpp.Strings.elements (StackedBorrows.freeVars $t ∪ StackedBorrows.freeVars $u))
+    q(Std.ExtTreeSet.toList (StackedBorrows.freeVars $t ∪ StackedBorrows.freeVars $u))
   let mut rev := []
   repeat
     let red : Q(List Simuliris.Ident) ← withTransparency .all (whnf xs)
@@ -786,7 +786,7 @@ def freeNames (t u : Q(StackedBorrows.Expr)) : MetaM (List Lean.Expr) := do
       throwError "could not compute free variables in {t} and {u}"
     rev := red.appFn!.appArg! :: rev
     xs := red.appArg!
-  return rev.reverse
+  return rev
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.log_rel_subst_l]
 def logRelSubstL (xs : List Lean.Expr) (cont : TacticM Unit) : TacticM Unit := do

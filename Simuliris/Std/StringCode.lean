@@ -7,8 +7,8 @@ module
 
 public import Iris.Std.Positives
 
-/-! The stdpp code of a string, shared by heap metadata and finite set
-enumeration. A Rocq string is a list of bytes, including invalid UTF-8. -/
+/-! The stdpp string code for heap metadata. A Rocq string is a list of
+bytes, including invalid UTF-8. -/
 
 @[expose] public section
 

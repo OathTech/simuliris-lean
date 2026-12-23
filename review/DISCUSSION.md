@@ -53,11 +53,11 @@ rule term and supplies the target and source contexts in order.
 [Stacked Borrows](../Simuliris/StackedBorrows/Proofmode.lean) and
 [Tree Borrows](../Simuliris/TreeBorrows/EarlyProofmode.lean) now use
 the same [application code](../Simuliris/Iris/BindRule.lean).
-Previously the rule needed a global name and specific binder names.
-The paired clients apply a local rule under a target-side let and
-reject a rule with the two contexts reversed. The Lean tests also
-exercise renamed binders, partial applications, invalid terms and
-extra premises.
+The paired clients apply a local rule under a target-side let.
+Lean infers the contexts from the conclusion and fill equations.
+The Lean tests also exercise renamed or reordered binders, partial
+applications and already specialized contexts. Invalid terms,
+incompatible specializations and extra premises must fail.
 
 ## 3. Competing instances
 

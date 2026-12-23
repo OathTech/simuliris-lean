@@ -52,7 +52,7 @@ def protMutableReorderWriteUpActivatedPaperOpt : Expr :=
 @[rocq_alias simuliris.tree_borrows.examples.protected.mutable_reorder_write_up_activated_paper.prot_mutable_reorder_write_up_activated_paper]
 theorem protMutableReorderWriteUpActivatedPaper : ⊢ logRel protMutableReorderWriteUpActivatedPaperOpt protMutableReorderWriteUpActivatedPaperUnopt := by
   log_rel
-  iintro %ft %fs #Hf %rt %rs #Hrel %gt %gs #Hg !> %π -
+  iintro %ft %fs #Hf %gt %gs #Hg %rt %rs #Hrel !> %π -
   sim_pures
   simp only [subst_result]
   sim_apply .initCall .initCall using sim_init_call as %c Hcall

@@ -13,7 +13,6 @@ public import Simuliris.Iris.BindRule
 public import Simuliris.Simulation.Slsls
 public import Simuliris.Simulation.Lifting
 public import Simuliris.Simulation.Language
-public import Simuliris.Std.StringOrder
 public import Simuliris.TreeBorrows.Tactics
 public import Simuliris.TreeBorrows.Notation
 public import Simuliris.BaseLogic.GenSimHeap
@@ -669,7 +668,7 @@ def simBindCore (rule : Lean.Expr) (Kt Ks : Q(TreeBorrows.Ectx)) (t u : Q(TreeBo
   if Kt.isAppOf ``List.nil && Ks.isAppOf ``List.nil then return
   let (_, ht) ← fillFunction Kt
   let (_, hs) ← fillFunction Ks
-  applyBindRule (← expect .simExpr) rule Kt Ks
+  applyBindRule (← expect .simExpr) rule
     q(TreeBorrows.fill $Kt $t) q(TreeBorrows.fill $Ks $u) ht hs
 
 def simBindBase (rule : Lean.Expr) (pt ps : Syntax) : TacticM Unit := withMainContext do
@@ -810,10 +809,11 @@ theorem empty_union {t u : TreeBorrows.Expr}
 meta section
 open Lean Meta Elab Tactic Qq Iris Iris.ProofMode
 
-/-- Enumerate the free variable union in stdpp string-trie order. -/
+/-- Substitute in reverse order so the reverted binders appear in ascending
+identifier order when the client introduces them. -/
 def freeNames (t u : Q(TreeBorrows.Expr)) : MetaM (List Lean.Expr) := do
   let mut xs : Q(List Simuliris.Ident) :=
-    q(Stdpp.Strings.elements (TreeBorrows.freeVars $t ∪ TreeBorrows.freeVars $u))
+    q(Std.ExtTreeSet.toList (TreeBorrows.freeVars $t ∪ TreeBorrows.freeVars $u))
   let mut rev := []
   repeat
     let red : Q(List Simuliris.Ident) ← withTransparency .all (whnf xs)
@@ -822,7 +822,7 @@ def freeNames (t u : Q(TreeBorrows.Expr)) : MetaM (List Lean.Expr) := do
       throwError "could not compute free variables in {t} and {u}"
     rev := red.appFn!.appArg! :: rev
     xs := red.appArg!
-  return rev.reverse
+  return rev
 
 @[rocq_alias simuliris.tree_borrows.early_proofmode.log_rel_subst_l]
 def logRelSubstL (xs : List Lean.Expr) (cont : TacticM Unit) : TacticM Unit := do

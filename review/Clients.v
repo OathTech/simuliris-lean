@@ -38,8 +38,6 @@ Definition eq_val (r s : result) : iProp Σ := ⌜r = s⌝.
 Lemma under_let π :
   ⊢ (let: "x" := #[ScInt 1] in "x") ⪯{π} (#[ScInt 1]) {{ eq_val }}.
 Proof.
-  pose (swapped := fun Kt Ks => tac_sim_bind_val Ks Kt).
-  Fail sim_bind_base swapped (Val _) (Val _).
   pose (local_bind := tac_sim_bind_val).
   sim_bind_base local_bind (Val _) (Val _).
   sim_val. sim_pures. sim_val. eauto.
@@ -55,8 +53,6 @@ Definition eq_val (r s : result) : iProp Σ := ⌜r = s⌝.
 Lemma under_let π :
   ⊢ (let: "x" := #[ScInt 1] in "x") ⪯{π} (#[ScInt 1]) {{ eq_val }}.
 Proof.
-  pose (swapped := fun Kt Ks => tac_sim_bind_val Ks Kt).
-  Fail sim_bind_base swapped (Val _) (Val _).
   pose (local_bind := tac_sim_bind_val).
   sim_bind_base local_bind (Val _) (Val _).
   sim_val. sim_pures. sim_val. eauto.
