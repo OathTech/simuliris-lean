@@ -1007,8 +1007,9 @@ program and value arguments are available directly to clients.
   justifies the conversion. The append and domain laws in
   `Std/ListToMap.lean` preserve inner-first lookup and the key set.
   For opaque fragments, `simpl_subst` and `log_rel` prefer an exact
-  closure proof (equality to the empty set or a bound by the empty
-  list). Otherwise they use the most recent matching list bound.
+  closure proof (equality in either direction or a bound by the
+  empty set). Otherwise they use the most recent matching list bound.
+  Evidence lookup cannot assign existing expression metavariables.
 * Lines 306–366 distinguish the heuristic `W.freeVars` from the Boolean
   certificate `W.isClosed`. The latter rejects unknown fragments without
   a bound. For a known bound it checks submultiset inclusion, then uses

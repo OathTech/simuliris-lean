@@ -201,18 +201,25 @@ section Reification
 open Lean Meta Qq
 
 private meta def reifyClosed (e : Q(SimpLang.Expr)) (h : LocalDecl) (ty : Q(Prop)) :
-    MetaM (Option (Q(W.Expr) × Bool)) := do
+    MetaM (Option (Q(W.Expr) × Bool)) := withNewMCtxDepth do
+  let bound (s : Q(GSet Ident)) (pf : Q(SimpLang.freeVars $e ⊆ $s)) := do
+    if ← isDefEq s q((∅ : GSet Ident)) then
+      let empty : Q(SimpLang.freeVars $e ⊆ LawfulSet.ofList []) ← pure pf
+      return some (q(W.Expr.closedExpr [] $e $empty), true)
+    let ~q(LawfulSet.ofList $xs) := s | return none
+    return some (q(W.Expr.closedExpr $xs $e $pf), false)
+  let exactSet (s : Q(GSet Ident)) (pf : Q(SimpLang.freeVars $e = $s)) :=
+    bound s q(Eq.subst (motive := fun t => t ⊆ $s) (Eq.symm $pf) LawfulSet.subset_refl)
   match ty with
-  | ~q(SimpLang.freeVars $a = ∅) =>
+  | ~q(SimpLang.freeVars $a ⊆ $s) =>
     unless ← isDefEq e a do return none
-    let he : Q(SimpLang.freeVars $e = ∅) ← pure h.toExpr
-    let hf := q(Eq.subst (motive := fun s => s ⊆ (LawfulSet.ofList [] : GSet Ident))
-      (Eq.symm $he) LawfulSet.empty_subset)
-    return some (q(W.Expr.closedExpr [] $e $hf), true)
-  | ~q(SimpLang.freeVars $a ⊆ LawfulSet.ofList $f) =>
+    bound s h.toExpr
+  | ~q(SimpLang.freeVars $a = $s) =>
     unless ← isDefEq e a do return none
-    let hf : Q(SimpLang.freeVars $e ⊆ LawfulSet.ofList $f) ← pure h.toExpr
-    return some (q(W.Expr.closedExpr $f $e $hf), (← whnf f).isAppOf ``List.nil)
+    exactSet s h.toExpr
+  | ~q($s = SimpLang.freeVars $a) =>
+    unless ← isDefEq e a do return none
+    exactSet s (← mkEqSymm h.toExpr)
   | _ => return none
 
 /-- Reify a SimuLang expression, using a local free-variable bound
@@ -558,7 +565,7 @@ meta def solveIsClosed : TacticM Unit := do
         SimpLang.freeVars.binderToCtx, dom_listToMap, dom_insert, dom_empty, Subset,
         LawfulSet.mem_diff, LawfulSet.mem_union, LawfulSet.mem_singleton, LawfulSet.mem_empty,
         ← LawfulSet.mem_ofList, List.mem_cons, List.not_mem_nil, List.map_cons, List.map_nil] at *
-      all_goals grind only))
+      all_goals grind only [Std.ExtTreeSet.not_mem_empty]))
 
 elab "solve_is_closed" : tactic => solveIsClosed
 

@@ -53,6 +53,16 @@ example (e : Expr) (x : Ident) (v : Val) (h : SimpLang.freeVars e = ∅) :
     SimpLang.subst x v e = e := by
   simpl_subst
 
+example (e : Expr) (x : Ident) (v : Val) (h : SimpLang.freeVars e ⊆ ∅) :
+    SimpLang.subst x v e = e := by
+  simpl_subst
+
+example (e : Expr) (x : Ident) (v : Val) (h : ∅ = simpLang.freeVars e) :
+    SimpLang.subst x v e = e ∧ SimpLang.freeVars (.fork e) = ∅ := by
+  constructor
+  · simpl_subst
+  · solve_is_closed
+
 example (e : Expr) (x : Ident) (v : Val) :
     SimpLang.subst x v e = SimpLang.substMap ((∅ : GMap Ident Val).insert x v) e := by
   simpl_subst
