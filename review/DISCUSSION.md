@@ -57,7 +57,8 @@ The paired clients apply a local rule under a target-side let.
 Lean infers the contexts from the conclusion and fill equations.
 The Lean tests also exercise renamed or reordered binders, partial
 applications and already specialized contexts. Invalid terms,
-incompatible specializations and extra premises must fail.
+incompatible specializations and extra premises must fail. Lean also
+checks an explicit rule when both contexts are empty.
 
 ## 3. Competing instances
 

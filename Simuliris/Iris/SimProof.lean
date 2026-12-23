@@ -276,7 +276,19 @@ def atFocus {α : Type} (reshape : Expr → (Expr → Expr → TacticM α) → T
   | throwError "no suitable evaluation context in {e}"
   return r
 
-def reachFocus (atFocus : Expr → Option Expr → (Expr → Expr → TacticM Unit) → TacticM Unit)
+abbrev Focus := Expr → Option Expr → (Expr → Expr → TacticM Unit) → TacticM Unit
+
+/-- An explicit rule may change the continuation even when the matched
+expressions are already at the top of the evaluation contexts. -/
+def bindSim (atFocus : Focus) (ft fs : Expr)
+    (bind : Expr → Expr → Expr → Expr → TacticM Unit) (skipEmpty := true) : TacticM Unit := do
+  let (_, target, source) ← simArgs (← expect .simExpr)
+  atFocus target ft fun Kt t =>
+    atFocus source fs fun Ks u => do
+      if skipEmpty && Kt.isAppOf ``List.nil && Ks.isAppOf ``List.nil then return
+      bind Kt Ks t u
+
+def reachFocus (atFocus : Focus)
     (exprSimp : TacticM (TSyntax `tactic)) (pattern : TacticM Expr) (discard : Bool) :
     TacticM Unit := withMainContext do
   let m ← getMainGoal

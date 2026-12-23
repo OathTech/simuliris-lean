@@ -719,11 +719,7 @@ def simBindCore (Kt Ks : Q(SimpLang.Ectx)) (t u : Q(SimpLang.Expr)) : TacticM Un
 
 elab &"sim_bind" pt:term:max ps:term:max : tactic => withMainContext do
   toSim
-  let (_, target, source) ← simArgs (← expect .simExpr)
-  let ft ← focusExpr pt
-  let fs ← focusExpr ps
-  atFocus target ft fun Kt t =>
-    atFocus source fs fun Ks u => simBindCore Kt Ks t u
+  SimTactic.bindSim atFocus (← focusExpr pt) (← focusExpr ps) simBindCore
 
 @[rocq_alias simuliris.simulang.proofmode.target_bind_core]
 def targetBindCore (K : Q(SimpLang.Ectx)) (t : Q(SimpLang.Expr)) : TacticM Unit := do

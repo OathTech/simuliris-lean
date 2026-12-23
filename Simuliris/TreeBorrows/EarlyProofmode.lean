@@ -500,22 +500,18 @@ def fillFunction (K : Q(TreeBorrows.Ectx)) : TacticM (Lean.Expr × Lean.Expr) :=
 
 @[rocq_alias simuliris.tree_borrows.early_proofmode.sim_bind_core]
 def simBindCore (rule : Lean.Expr) (Kt Ks : Q(TreeBorrows.Ectx)) (t u : Q(TreeBorrows.Expr)) : TacticM Unit := do
-  if Kt.isAppOf ``List.nil && Ks.isAppOf ``List.nil then return
   let (_, ht) ← fillFunction Kt
   let (_, hs) ← fillFunction Ks
   applyBindRule (← expect .simExpr) rule
     q(TreeBorrows.fill $Kt $t) q(TreeBorrows.fill $Ks $u) ht hs
 
-def simBindBase (rule : Lean.Expr) (pt ps : Syntax) : TacticM Unit := withMainContext do
+def simBindBase (rule : Lean.Expr) (pt ps : Syntax) (skipEmpty := true) :
+    TacticM Unit := withMainContext do
   toSim
-  let (_, target, source) ← simArgs (← expect .simExpr)
-  let ft ← focusExpr pt
-  let fs ← focusExpr ps
-  atFocus target ft fun Kt t =>
-    atFocus source fs fun Ks u => simBindCore rule Kt Ks t u
+  SimTactic.bindSim atFocus (← focusExpr pt) (← focusExpr ps) (simBindCore rule) skipEmpty
 
 scoped elab (priority := high) &"sim_bind_base" rule:term:max pt:term:max ps:term:max : tactic =>
-  withBindRule rule fun r => simBindBase r pt ps
+  withBindRule rule fun r => simBindBase r pt ps (skipEmpty := false)
 
 scoped elab (priority := high) &"sim_bind" pt:term:max ps:term:max : tactic => do
   simBindBase (← mkConstWithFreshMVarLevels ``tac_sim_bind) pt ps

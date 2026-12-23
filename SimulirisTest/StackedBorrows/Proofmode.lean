@@ -95,6 +95,16 @@ theorem underFree (l : Loc) (t : PtrId) (T : Ty) (v w : Value) (π : ThreadId)
   sim_apply (.free _) (.free _) using sim_free_local l t T v w Φ π hv hw $$ Htag Ht Hs as Htag
   iapply H $$ Htag
 
+-- At the whole goal, default binding is a no-op. An explicit rule must
+-- still match and can choose the more specific result continuation.
+example (π : ThreadId) (Φ : Expr → Expr → IProp GF) (t u : Expr) :
+    ⊢ simV (fun v w => simE Φ π (ofResult v) (ofResult w)) π t u -∗ simE Φ π t u := by
+  iintro H
+  sim_bind t u
+  fail_if_success sim_bind_base True.intro t u
+  sim_bind_base tac_sim_bind_val t u
+  iexact H
+
 -- A local rule must see two different contexts. A bad term or an
 -- incompatible specialization leaves both the goal and H available.
 theorem localBindRule (π : ThreadId) (Φ : Expr → Expr → IProp GF) (t u : Expr) :

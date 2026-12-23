@@ -2467,7 +2467,10 @@ program and value arguments are available directly to clients.
   equations identify their context functions and the remaining premise
   becomes a proof-mode goal. This also works with reordered binders or
   contexts specialized in advance. Invalid specializations and extra
-  premises fail. The empty pair of contexts needs no application.
+  premises fail. At the whole goal `sim_bind` and `sim_bind_val` do
+  nothing, as upstream. Lean's `sim_bind_base` always applies the
+  supplied rule. Even for two empty contexts it can change the
+  continuation, and an invalid rule is an error.
   The [paired clients](review/Clients.lean) exercise local rules.
 * **Upstream correction (1), line 563.** The `source_red` pattern
   has two arguments. It needs three (simulation/slsls.v:900–901).
