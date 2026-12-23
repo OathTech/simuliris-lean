@@ -13,7 +13,7 @@ public import Simuliris.SimuLang.Lang
 public import Simuliris.SimuLang.Notation
 public import Simuliris.Std.FiniteMapDom
 public import Simuliris.Std.ListToMap
-public meta import Simuliris.Iris.Reshape
+public meta import Simuliris.Iris.LanguageTactics
 
 /-! Evaluation contexts, head-step automation and reflective substitution. -/
 
@@ -75,35 +75,24 @@ section Inversion
 open Lean Meta Elab Tactic
 
 /-- Invert one known redex. Leave arbitrary expression variables alone. -/
-private meta def invertRedex (g : MVarId) : MetaM (Option (List MVarId)) := g.withContext do
-  for h in (← getLCtx) do
-    if h.isImplementationDetail then continue
-    let ty ← instantiateMVars h.type
-    if let some (_, lhs, rhs) := ty.eq? then
-      if lhs.isAppOfArity ``SimpLang.toVal 1 && rhs.isAppOfArity ``Option.some 2 then
-        let pr := mkApp3 (mkConst ``SimpLang.of_to_val) lhs.appArg! rhs.appArg! h.toExpr
-        let r ← g.replace h.fvarId pr
-        return some [r.mvarId]
-    let ty ← whnf ty
-    if ty.isAppOfArity ``BaseStep 6 && !ty.getAppArgs[1]!.consumeMData.isFVar then
-      return some ((← g.cases h.fvarId).toList.map (·.mvarId))
-  return none
+private meta def invertRedex (g : MVarId) (h : LocalDecl) (ty : Lean.Expr) :
+    MetaM (Option (List MVarId)) := do
+  if let some (_, lhs, rhs) := ty.eq? then
+    let_expr SimpLang.toVal e := lhs | return none
+    let_expr Option.some _ v := rhs | return none
+    let pr := mkApp3 (mkConst ``SimpLang.of_to_val) e v h.toExpr
+    return some [(← g.replace h.fvarId pr).mvarId]
+  let_expr BaseStep _ e _ _ _ _ := ← whnf ty | return none
+  if e.consumeMData.isFVar then return none
+  SimTactic.casesHyp g h.fvarId
 
 @[rocq_alias simuliris.simulang.tactics.inv_base_step]
-meta partial def invBaseStep : TacticM Unit := do
-  let rec loop (g : MVarId) : TacticM (List MVarId) := do
-    let gs ← run g do
-      evalTactic (← `(tactic| (simp_all (config := { failIfUnchanged := false }) only [Option.some.injEq,
-        Prod.mk.injEq, LockState.read.injEq, Nat.add_right_cancel_iff,
-        _root_.Std.ExtTreeMap.getElem?_insert_self, _root_.Std.ExtTreeMap.getElem?_erase_self,
-        _root_.Std.ExtTreeMap.getElem?_empty, SimpLang.to_of_val]) <;> subst_vars))
-    let mut out := []
-    for g in gs do
-      if let some next ← invertRedex g then
-        for g' in next do out := out ++ (← loop g')
-      else out := out ++ [g]
-    return out
-  replaceMainGoal (← loop (← getMainGoal))
+meta def invBaseStep : TacticM Unit :=
+  SimTactic.invertSteps invertRedex do
+    evalTactic (← `(tactic| (simp_all (config := { failIfUnchanged := false }) only [Option.some.injEq,
+      Prod.mk.injEq, LockState.read.injEq, Nat.add_right_cancel_iff,
+      _root_.Std.ExtTreeMap.getElem?_insert_self, _root_.Std.ExtTreeMap.getElem?_erase_self,
+      _root_.Std.ExtTreeMap.getElem?_empty, SimpLang.to_of_val]) <;> subst_vars))
 
 elab "inv_base_step" : tactic => invBaseStep
 

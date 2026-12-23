@@ -1248,7 +1248,7 @@ program and value arguments are available directly to clients.
   terms and allocation names are identifiers or `_`. The elaborators
   use `reshapeExpr`, IPM instance search and the corresponding rules.
   All three languages share
-  [context search](Simuliris/Iris/Reshape.lean),
+  [context search and inversion](Simuliris/Iris/LanguageTactics.lean),
   [judgment inspection, rule application and safety tactics](Simuliris/Iris/SimProof.lean),
   and [closing substitutions](Simuliris/Iris/LogRel.lean). Each language supplies its rules and
   the expression constructors that can be exposed.
