@@ -170,9 +170,9 @@ names, even when the two reads overlap.
 
 In either borrow model, use `open scoped SimProof` to enable its tactics.
 After `log_rel`, introduce the target result, source result and relation
-for each free variable in ascending identifier order. When updating a
-multi-variable proof from v0.0.1, check the order of these groups in
-[`iintro`](Simuliris/TreeBorrows/Examples/Protected/MutableReorderWriteUpActivatedPaper.lean).
+for each free variable in ascending identifier order. The
+[activated write example](Simuliris/TreeBorrows/Examples/Protected/MutableReorderWriteUpActivatedPaper.lean)
+shows the corresponding `iintro` pattern.
 
 ## Verification
 

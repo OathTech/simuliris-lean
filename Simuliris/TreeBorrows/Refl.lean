@@ -745,7 +745,7 @@ end LogRel
 section Refl
 
 @[rocq_alias simuliris.tree_borrows.refl.sb_log_rel_structural]
-theorem sb_logRelStructural : LogRelStructural (GF := GF) TreeBorrowsWf := by
+theorem tb_logRelStructural : LogRelStructural (GF := GF) TreeBorrowsWf := by
   intro t s ht hs hw he
   dsimp only [ht, hs] at he hw ⊢
   clear ht hs
@@ -780,17 +780,17 @@ theorem sb_logRelStructural : LogRelStructural (GF := GF) TreeBorrowsWf := by
 
 @[rocq_alias simuliris.tree_borrows.refl.log_rel_refl]
 theorem logRel_refl (e : Expr) (hw : ExprWf e) : ⊢ logRel e e :=
-  LogRelStructural.logRel_refl TreeBorrowsWf e sb_logRelStructural hw
+  LogRelStructural.logRel_refl TreeBorrowsWf e tb_logRelStructural hw
 
 @[rocq_alias simuliris.tree_borrows.refl.log_rel_ctx]
 theorem logRel_ctx (C : Ctx) (t s : Expr) (hw : CtxWf C) :
     ⊢ logRel t s -∗ logRel (fillCtx C t) (fillCtx C s) :=
-  LogRelStructural.logRel_ctx TreeBorrowsWf C t s sb_logRelStructural hw
+  LogRelStructural.logRel_ctx TreeBorrowsWf C t s tb_logRelStructural hw
 
 @[rocq_alias simuliris.tree_borrows.refl.log_rel_ectx]
 theorem logRel_ectx (K : Ectx) (t s : Expr) (hw : EctxWf K) :
     ⊢ logRel t s -∗ logRel (fill K t) (fill K s) :=
-  LogRelStructural.logRel_ectx TreeBorrowsWf K t s sb_logRelStructural hw
+  LogRelStructural.logRel_ectx TreeBorrowsWf K t s tb_logRelStructural hw
 
 @[rocq_alias simuliris.tree_borrows.refl.log_rel_closed_1]
 theorem logRel_closed_1 (t s : Expr) (π : ThreadId) (h : freeVars t ∪ freeVars s = ∅) :

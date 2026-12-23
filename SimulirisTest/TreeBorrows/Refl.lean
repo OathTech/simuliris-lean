@@ -42,7 +42,7 @@ theorem liftMiddleArm (scrutinee a b t s : Expr)
 #print axioms logRel_case
 #print axioms logRel_while
 #print axioms logRel_fork
-#print axioms sb_logRelStructural
+#print axioms tb_logRelStructural
 #print axioms logRel_refl
 #print axioms logRel_ctx
 #print axioms logRel_ectx

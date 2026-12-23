@@ -193,9 +193,8 @@ instance safe_implies_le (v₁ v₂ : Val) (P : SimpLang.Prog) (σ : State) :
   prove_safe_implies
   solve_binop
 
--- The Rocq instance named ge concerns LtOp.
 @[rocq_alias simuliris.simulang.class_instances.safe_implies_ge]
-instance safe_implies_ge (v₁ v₂ : Val) (P : SimpLang.Prog) (σ : State) :
+instance safe_implies_lt (v₁ v₂ : Val) (P : SimpLang.Prog) (σ : State) :
     SafeImplies (Λ := simpLang) ((∃ n, v₁ = .lit (.int n)) ∧ (∃ n, v₂ = .lit (.int n)))
       P (.binOp .lt (.val v₁) (.val v₂)) σ := by
   prove_safe_implies

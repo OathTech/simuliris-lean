@@ -107,7 +107,7 @@ example (e : Expr) : e = e := by
 #print axioms language_to_val_eq
 #print axioms irred_unless_match
 #print axioms safe_implies_quot
-#print axioms safe_implies_ge
+#print axioms safe_implies_lt
 #print axioms safe_implies_eq
 #print axioms safe_implies_offset
 #print axioms safe_implies_loadScNa1

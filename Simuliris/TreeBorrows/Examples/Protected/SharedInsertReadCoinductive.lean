@@ -25,7 +25,7 @@ local bi (IProp GF)
 variable {GF : BundledGFunctors} [SBorGS GF]
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read_coinductive.unprot_shared_insert_read_coinductive_unopt]
-def unprotSharedInsertReadCoinductiveUnopt : Expr :=
+def protSharedInsertReadCoinductiveUnopt : Expr :=
   tb(let: c := ~(.initCall) in
     let: i := ~(.proj tb(p) tb(#[.int 0])) in
     let: n := ~(.proj tb(p) tb(#[.int 1])) in
@@ -44,7 +44,7 @@ def unprotSharedInsertReadCoinductiveUnopt : Expr :=
     #[.int 42])
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read_coinductive.unprot_shared_insert_read_coinductive_opt]
-def unprotSharedInsertReadCoinductiveOpt : Expr :=
+def protSharedInsertReadCoinductiveOpt : Expr :=
   tb(let: c := ~(.initCall) in
     let: i := ~(.proj tb(p) tb(#[.int 0])) in
     let: n := ~(.proj tb(p) tb(#[.int 1])) in
@@ -64,7 +64,8 @@ def unprotSharedInsertReadCoinductiveOpt : Expr :=
     #[.int 42])
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read_coinductive.unprot_shared_insert_read_coinductive]
-theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoinductiveOpt unprotSharedInsertReadCoinductiveUnopt := by
+theorem protSharedInsertReadCoinductive :
+    ⊢ logRel protSharedInsertReadCoinductiveOpt protSharedInsertReadCoinductiveUnopt := by
   log_rel
   iintro %rt %rs #Hrel !> %π -
   sim_pures
@@ -316,9 +317,10 @@ theorem unprotSharedInsertReadCoinductive : ⊢ logRel unprotSharedInsertReadCoi
     itrivial
 
 @[rocq_alias simuliris.tree_borrows.examples.protected.shared_insert_read_coinductive.unprot_shared_insert_read_coinductive_ctx]
-theorem unprotSharedInsertReadCoinductive_ctx : CtxRef unprotSharedInsertReadCoinductiveOpt unprotSharedInsertReadCoinductiveUnopt := by
+theorem protSharedInsertReadCoinductive_ctx :
+    CtxRef protSharedInsertReadCoinductiveOpt protSharedInsertReadCoinductiveUnopt := by
   apply logRel_adequacy (GFunctors.bundle sborSig)
   intro g
-  exact unprotSharedInsertReadCoinductive
+  exact protSharedInsertReadCoinductive
 
 end Simuliris.TreeBorrows.Examples

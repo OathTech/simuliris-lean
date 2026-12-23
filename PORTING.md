@@ -1039,8 +1039,9 @@ program and value arguments are available directly to clients.
   `prim_base_step`. The side proof inducts on the remaining context
   with an arbitrary first item and uses `fillItem_val_none`.
 * Lines 60–201 split on the operator evaluation branches. Both quotient
-  and remainder require a nonzero second integer. The instance called
-  `safe_implies_ge` still concerns strict less-than, as at the pin.
+  and remainder require a nonzero second integer. Lean calls the strict
+  less-than instance `safe_implies_lt`. Its Rocq alias retains
+  `safe_implies_ge`, the name at the pin.
   The call case recovers a function name. Heap operations keep the
   lock state, including the successor read count or write lock in
   phase two. Freeing requires the entire dynamic block.
@@ -3620,8 +3621,9 @@ program and value arguments are available directly to clients.
   lemma. The local case rule uses paired branch lookup, also
   in the recursive while proof. The pointer test supplies the
   public tag and assumes no allocation.
-* Lines 461–547 keep the upstream `sb` prefix even for Tree
-  Borrows. Split source and target, eliminate the literal place,
+* Lines 461–547. `tb_logRelStructural` is the Tree Borrows counterpart
+  of Stacked Borrows' `sb_logRelStructural`. Rocq uses the `sb` prefix
+  in both modules. Split source and target, eliminate the literal place,
   apply the compatibility lemmas, then specialize reflexivity
   and both context rules. The closed simulation uses
   `genLogRel_closed_1`.
@@ -3679,9 +3681,10 @@ program and value arguments are available directly to clients.
   use the paired value relation to identify the target integer
   and split on `≤ 0`. Read on the source only on the true branch.
   Each branch disposes of the local and the protector.
-* shared_insert_read_coinductive.v:38–278 deliberately keeps
-  the upstream `unprot_` prefix although this proof uses the
-  entry protector. Project the four arguments, allocate the
+* shared_insert_read_coinductive.v:38–278. The programs and proofs
+  use the `protSharedInsertReadCoinductive` prefix in Lean because
+  they use the entry protector. The Rocq aliases keep the original
+  `unprot_` prefix. Project the four arguments, allocate the
   pointer and the counter, do the target read and use
   `sim_while_while` with the existential counter, both local
   pairs and tags, both public heaplets and call ownership.
