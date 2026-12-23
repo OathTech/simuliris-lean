@@ -6,8 +6,7 @@ Port of simuliris/theories/tree_borrows/tactics.v at 669e5f6.
 module
 
 public import Simuliris.TreeBorrows.Lang
-public meta import Qq
-public meta import Lean.Elab.Tactic
+public meta import Simuliris.Iris.Reshape
 
 /- Context search uses the Qq approach from Iris/HeapLang/Tactic.lean at dd3afcc7.
 Copyright (c) The Iris-Lean Contributors. Original authors Fernando Leal and Klaus Kraßnitzer.
@@ -58,28 +57,14 @@ private meta def reshapeItems (e : Q(TreeBorrows.Expr)) :
 /-- Try the given tactic at the whole expression and then at each
 permitted hole, restoring the previous state on each failed attempt. -/
 @[rocq_alias simuliris.tree_borrows.tactics.reshape_expr]
-meta partial def reshapeExpr {m : Type → Type} {σ α : Type} [Monad m]
+meta def reshapeExpr {m : Type → Type} {σ α : Type} [Monad m]
     [MonadBacktrack σ m] [MonadExcept Exception m] [MonadLiftT MetaM m]
     (e : Q(TreeBorrows.Expr)) (tac : Q(List EctxItem) → Q(TreeBorrows.Expr) → m α) :
     m (Option α) :=
-  go q([]) e
-where
-  go (K : Q(List EctxItem)) (a : Q(TreeBorrows.Expr)) : m (Option α) := do
-    if let some r ← observing? (tac K a) then return some r
-    for (ki, b) in ← reshapeItems a do
-      if let some r ← go q($ki :: $K) b then return some r
-    return none
+  SimTactic.reshape q(TreeBorrows.Expr) q(EctxItem) reshapeItems e tac
 
 scoped elab (priority := high) "reshape_expr " e:term " with " k:ident t:ident " => " tac:tacticSeq : tactic =>
-  withMainContext do
-    let e ← elabTerm e (some q(TreeBorrows.Expr))
-    let result ← reshapeExpr (m := TacticM) e fun K a => do
-      let g ← getMainGoal
-      let (_, g) ← (← g.define k.getId q(List EctxItem) K).intro1P
-      let (_, g) ← (← g.define t.getId q(TreeBorrows.Expr) a).intro1P
-      replaceMainGoal [g]
-      withoutRecover <| evalTactic tac
-    unless result.isSome do throwError "reshape_expr: no decomposition succeeded"
+  SimTactic.evalReshape q(TreeBorrows.Expr) q(EctxItem) (reshapeExpr (m := TacticM)) e k t tac
 
 end Reshape
 

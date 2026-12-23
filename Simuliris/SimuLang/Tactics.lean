@@ -13,8 +13,7 @@ public import Simuliris.SimuLang.Lang
 public import Simuliris.SimuLang.Notation
 public import Simuliris.Std.FiniteMapDom
 public import Simuliris.Std.ListToMap
-public meta import Qq
-public meta import Lean.Elab.Tactic
+public meta import Simuliris.Iris.Reshape
 
 /-! Evaluation contexts, head-step automation and reflective substitution. -/
 
@@ -61,28 +60,14 @@ private meta def reshapeItems (e : Q(SimpLang.Expr)) :
 /-- Try the given tactic at the whole expression and then at each
 permitted hole, restoring the previous state on each failed attempt. -/
 @[rocq_alias simuliris.simulang.tactics.reshape_expr]
-meta partial def reshapeExpr {m : Type → Type} {σ α : Type} [Monad m]
+meta def reshapeExpr {m : Type → Type} {σ α : Type} [Monad m]
     [MonadBacktrack σ m] [MonadExcept Exception m] [MonadLiftT MetaM m]
     (e : Q(SimpLang.Expr)) (tac : Q(List EctxItem) → Q(SimpLang.Expr) → m α) :
     m (Option α) :=
-  go q([]) e
-where
-  go (K : Q(List EctxItem)) (a : Q(SimpLang.Expr)) : m (Option α) := do
-    if let some r ← observing? (tac K a) then return some r
-    for (ki, b) in ← reshapeItems a do
-      if let some r ← go q($ki :: $K) b then return some r
-    return none
+  SimTactic.reshape q(SimpLang.Expr) q(EctxItem) reshapeItems e tac
 
 elab "reshape_expr " e:term " with " k:ident t:ident " => " tac:tacticSeq : tactic =>
-  withMainContext do
-    let e ← elabTerm e (some q(SimpLang.Expr))
-    let result ← reshapeExpr (m := TacticM) e fun K a => do
-      let g ← getMainGoal
-      let (_, g) ← (← g.define k.getId q(List EctxItem) K).intro1P
-      let (_, g) ← (← g.define t.getId q(SimpLang.Expr) a).intro1P
-      replaceMainGoal [g]
-      withoutRecover <| evalTactic tac
-    unless result.isSome do throwError "reshape_expr: no decomposition succeeded"
+  SimTactic.evalReshape q(SimpLang.Expr) q(EctxItem) (reshapeExpr (m := TacticM)) e k t tac
 
 end Reshape
 
