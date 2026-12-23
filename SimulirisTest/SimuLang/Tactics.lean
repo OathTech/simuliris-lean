@@ -44,7 +44,12 @@ example (v : Val) : SimpLang.applyFunc (Ident.ofString "x", sl(let: x := x in x)
   simpl_subst
 
 example (e : Expr) (x : Ident) (v : Val)
-    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [])
+    (_ : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x]) :
+    SimpLang.subst x v e = e := by
+  simpl_subst
+
+example (e : Expr) (x : Ident) (v : Val) (h : SimpLang.freeVars e = ∅) :
     SimpLang.subst x v e = e := by
   simpl_subst
 
@@ -62,11 +67,34 @@ example (e : Expr) (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
     SimpLang.freeVars (.fork e) = ∅ := by
   solve_is_closed
 
--- Reification uses the most recent matching free-variable bound.
+-- The stronger bound works in either order and inside another expression.
 example (e : Expr) (x : Ident)
     (_ : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x])
     (h' : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList []) :
     SimpLang.freeVars e = ∅ := by
+  solve_is_closed
+
+example (e : Expr) (x : Ident)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [])
+    (_ : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x]) :
+    SimpLang.freeVars (.fork e) = ∅ := by
+  solve_is_closed
+
+example (e : Expr) (x y : Ident)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x])
+    (_ : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [y]) :
+    SimpLang.freeVars (.let_ (.named x) (.val (.lit .unit)) e) = ∅ := by
+  solve_is_closed
+
+example (e : Expr) (h : SimpLang.freeVars e = ∅) :
+    SimpLang.freeVars (.fork e) = ∅ := by
+  solve_is_closed
+
+-- An upper bound is not itself evidence of closure.
+example (e : Expr) (x : Ident)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x]) :
+    SimpLang.freeVars (.let_ (.named x) (.val (.lit .unit)) e) = ∅ := by
+  fail_if_success have : SimpLang.freeVars e = ∅ := by solve_is_closed
   solve_is_closed
 
 -- A map built from two entries for x still contributes only one key.
@@ -74,17 +102,10 @@ example (e : Expr) (v w : Val)
     (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [Ident.ofString "x", Ident.ofString "x"]) :
     SimpLang.freeVars (SimpLang.substMap
       (GMap.listToMap [(Ident.ofString "x", v), (Ident.ofString "x", w)]) e) = ∅ := by
-  fail_if_success solve_is_closed
-  rw [SimpLang.freeVars_substMap, GMap.dom_listToMap]
-  apply Iris.Std.LawfulSet.ext
-  intro x
-  rw [Iris.Std.LawfulSet.mem_diff]
-  simp only [Iris.Std.LawfulSet.mem_empty, iff_false]
-  exact fun ⟨hx, hn⟩ => hn (h x hx)
+  solve_is_closed
 
 example (e : Expr) (h : SimpLang.freeVars e = ∅) : SimpLang.freeVars e = ∅ := by
-  fail_if_success solve_is_closed
-  exact h
+  solve_is_closed
 
 example (v w : Val) (e : Expr) :
     SimpLang.subst (Ident.ofString "x") v (SimpLang.subst (Ident.ofString "y") w e) =

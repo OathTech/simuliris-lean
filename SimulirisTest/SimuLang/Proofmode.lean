@@ -366,6 +366,18 @@ example (threadOwn : ThreadId → IProp GF) :
   ipureintro
   exact h
 
+-- No variable binders are needed for an already closed fragment.
+example (threadOwn : ThreadId → IProp GF) (e : Expr) (x : Ident)
+    (h : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [])
+    (_ : SimpLang.freeVars e ⊆ Iris.Std.LawfulSet.ofList [x]) :
+    ⊢ (□ ∀ π, threadOwn π -∗
+        sim (Λ := simpLang) (fun v w => iprop(threadOwn π ∗ ⌜v = w⌝)) π e e) -∗
+      genLogRel (Λ := simpLang) (fun t s => iprop(⌜t = s⌝)) threadOwn e e := by
+  iintro #H
+  log_rel
+  iintro !> %π Hπ
+  iapply H $$ Hπ
+
 -- remove_dups gives [y,x]. The first revert is for y, so x is outermost.
 private def repTerm := sl((x, (y, x)))
 example (threadOwn : ThreadId → IProp GF) :

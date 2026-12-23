@@ -11,6 +11,7 @@ module
 
 public import Simuliris.SimuLang.Lang
 public import Simuliris.SimuLang.Notation
+public import Simuliris.Std.FiniteMapDom
 public import Simuliris.Std.ListToMap
 public meta import Qq
 public meta import Lean.Elab.Tactic
@@ -215,12 +216,18 @@ section Reification
 open Lean Meta Qq
 
 private meta def reifyClosed (e : Q(SimpLang.Expr)) (h : LocalDecl) (ty : Q(Prop)) :
-    MetaM (Option Q(W.Expr)) := do
+    MetaM (Option (Q(W.Expr) × Bool)) := do
   match ty with
+  | ~q(SimpLang.freeVars $a = ∅) =>
+    unless ← isDefEq e a do return none
+    let he : Q(SimpLang.freeVars $e = ∅) ← pure h.toExpr
+    let hf := q(Eq.subst (motive := fun s => s ⊆ (LawfulSet.ofList [] : GSet Ident))
+      (Eq.symm $he) LawfulSet.empty_subset)
+    return some (q(W.Expr.closedExpr [] $e $hf), true)
   | ~q(SimpLang.freeVars $a ⊆ LawfulSet.ofList $f) =>
     unless ← isDefEq e a do return none
     let hf : Q(SimpLang.freeVars $e ⊆ LawfulSet.ofList $f) ← pure h.toExpr
-    return some q(W.Expr.closedExpr $f $e $hf)
+    return some (q(W.Expr.closedExpr $f $e $hf), (← whnf f).isAppOf ``List.nil)
   | _ => return none
 
 /-- Reify a SimuLang expression, using a local free-variable bound
@@ -250,9 +257,14 @@ meta partial def ofExpr (e : Q(SimpLang.Expr)) : MetaM Q(W.Expr) := do
   | ~q(.load $o $a) => return q(.load $o $(← ofExpr a))
   | ~q(.store $o $a $b) => return q(.store $o $(← ofExpr a) $(← ofExpr b))
   | _ =>
-    let bound ← (← getLCtx).findDeclRevM? fun h =>
-      if h.isImplementationDetail then pure none else reifyClosed e h h.type
-    return bound.getD q(.expr $e)
+    -- An exact closure proof always wins over a weaker list of candidate names.
+    let mut result := q(W.Expr.expr $e)
+    for h in ← getLCtx do
+      if h.isImplementationDetail then continue
+      if let some (bound, closed) ← reifyClosed e h h.type then
+        if closed then return bound
+        result := bound
+    return result
 
 end Reification
 
@@ -546,31 +558,22 @@ meta def simplSubst : TacticM Unit := withMainContext do
 
 elab "simpl_subst" : tactic => simplSubst
 
+/-- Prove closure by set membership. Several bounds on an opaque fragment
+can contribute, and a repeated name still denotes a single variable. -/
 @[rocq_alias simuliris.simulang.tactics.solve_is_closed]
-meta def solveIsClosed : TacticM Unit := withMainContext do
-  let g ← getMainGoal
-  let some (_, lhs, _) := (← instantiateMVars (← g.getType)).eq?
-    | throwError "solve_is_closed expects an empty free-variable set"
-  unless lhs.isAppOf ``SimpLang.freeVars || lhs.isAppOf ``Language.freeVars do
-    throwError "solve_is_closed expects the free variables of a SimuLang expression"
-  let e : Q(SimpLang.Expr) ← pure lhs.appArg!
-  let w ← W.ofExpr e
-  let he ← reificationEq e w
-  let m ← mkFreshExprSyntheticOpaqueMVar q(W.isClosed [] $w = true)
-  let gs ← run m.mvarId! do
-    withoutRecover <| evalTactic (← `(tactic| first
-      | rfl
-      | simp (config := { decide := true }) only [W.isClosed, binderList, singleton_toList,
-          List.map_nil, List.map_cons, List.append_nil, List.nil_append, List.cons_append,
-          Bool.and_eq_true, decide_eq_true_eq, List.Subperm.refl, List.mem_cons,
-          List.not_mem_nil, eq_self, or_true, true_or, or_false, true_and, and_true]))
-  unless gs.isEmpty do throwError "could not establish closure of {e}"
-  let h : Q(W.isClosed [] $w = true) ← instantiateMVars m
-  let pr := q(Eq.trans (congrArg SimpLang.freeVars $he) (W.toExpr_isClosed_empty $w $h))
-  check pr
-  unless ← isDefEq (← inferType pr) (← g.getType) do
-    throwError "closure proof does not match the goal"
-  closeMainGoal `solve_is_closed pr
+meta def solveIsClosed : TacticM Unit := do
+  withoutRecover <| evalTactic (← `(tactic| focus
+    change SimpLang.freeVars _ = ∅
+    first
+    | assumption
+    | rfl
+    | apply Std.ExtTreeSet.eq_empty_iff_forall_not_mem.mpr
+      intro x
+      simp only [SimpLang.freeVars, SimpLang.freeVars_subst, SimpLang.freeVars_substMap,
+        SimpLang.freeVars.binderToCtx, dom_listToMap, dom_insert, dom_empty, Subset,
+        LawfulSet.mem_diff, LawfulSet.mem_union, LawfulSet.mem_singleton, LawfulSet.mem_empty,
+        ← LawfulSet.mem_ofList, List.mem_cons, List.not_mem_nil, List.map_cons, List.map_nil] at *
+      all_goals grind only))
 
 elab "solve_is_closed" : tactic => solveIsClosed
 

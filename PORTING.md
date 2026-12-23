@@ -1004,8 +1004,9 @@ program and value arguments are available directly to clients.
   contribute a single key to the closure check. `listToMap_toList`
   justifies the conversion. The append and domain laws in
   `Std/ListToMap.lean` preserve inner-first lookup and the key set.
-  Matching free-variable bounds are tried newest first, as in
-  `lazymatch goal` at lines 179–183.
+  For opaque fragments, `simpl_subst` and `log_rel` prefer an exact
+  closure proof (equality to the empty set or a bound by the empty
+  list). Otherwise they use the most recent matching list bound.
 * Lines 306–366 distinguish the heuristic `W.freeVars` from the Boolean
   certificate `W.isClosed`. The latter rejects unknown fragments without
   a bound. For a known bound it checks submultiset inclusion, then uses
@@ -1020,7 +1021,10 @@ program and value arguments are available directly to clients.
   In `na_inv/examples/data_races.v:417` the corresponding proof uses
   `W.toExpr_addSubstMap` and `listToMap_toList` for that case. The
   tactics check the resulting term against the requested type. Both
-  aliases of the free variable function work.
+  aliases of the free variable function work. Lean's `solve_is_closed`
+  proves that no identifier belongs to the free-variable set directly.
+  This lets it combine bounds and ignore duplicate names, independently
+  of the more conservative `W.isClosed` certificate.
   `SimulirisTest/SimuLang/Tactics.lean` checks
   cross-module invocation, context search, head steps, shadowing, nested
   substitution on open terms and rejection of false closure goals.
