@@ -48,7 +48,7 @@ private theorem item_access_at_bind {f tr acc r it l}
   cases he
   unfold permissionsApplyRange' at hps
   exact (mem_apply_range'_success_condition _ _ _).mpr
-    (Option.isSome_iff_exists.mpr ⟨ps, hps⟩) l hin
+    (Option.isSome_of_eq_some hps) l hin
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_more_access.cousin_write_for_initialized_protected_nondisabled_is_ub]
 theorem cousin_write_for_initialized_protected_nondisabled_is_ub {it l acc tr r tg b}
@@ -410,7 +410,7 @@ theorem trees_equal_allows_more_access (d : Direction) (trs₁ trs₂ : Trees) (
   rw [h₁] at hc
   have hu₁ := wf_tree_tree_unique (hw₁.1 _ _ h₁)
   have ha₂ := tree_equal_allows_more_access C hu₁ (wf_tree_tree_unique (hw₂.1 _ _ h₂))
-    (hnd _ _ h₂) (hmi _ _ h₂) hdir heq (hu₁ _ hc) (Option.isSome_iff_exists.mpr ⟨_, ha₁⟩)
+    (hnd _ _ h₂) (hmi _ _ h₂) hdir heq (hu₁ _ hc) (Option.isSome_of_eq_some ha₁)
   obtain ⟨tr₂', ha₂⟩ := Option.isSome_iff_exists.mp ha₂
   rw [Option.bind_some, ha₂]
   rfl

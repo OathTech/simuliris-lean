@@ -137,7 +137,7 @@ theorem stateRel_alloc_update [BorStateGS GF] (σₜ σₛ : State) (Mtag : TagM
   iintro %l' %hl
   obtain ⟨s, he⟩ := Option.isSome_iff_exists.mp hl
   rcases initMem_lookup_case _ _ _ _ _ he with ⟨ht, hi⟩ | ⟨i, hi, rfl⟩
-  · icases Hstate $$ %l' %(Option.isSome_iff_exists.mpr ⟨s, ht⟩) with ⟨Hpub|%hpv⟩
+  · icases Hstate $$ %l' %(Option.isSome_of_eq_some ht) with ⟨Hpub|%hpv⟩
     · ileft
       unfold pubLoc
       iintro %scₜ %hsc
@@ -185,7 +185,7 @@ theorem locControlled_alloc_local (σ : State) (l : Loc) (nt : PtrId) (n : Nat) 
     (sc : Scalar) (hsc : (arrayTagMap l nt (List.replicate n .poison))[(nt, l')]? = some sc) :
     LocControlled l' nt .local_ sc
       ⟨initMem l n σ.shp, initStacks σ.sst l n (.tagged nt), σ.scs, σ.snp.succ, σ.snc⟩ := by
-  obtain ⟨_, i, hi, rfl⟩ := arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hsc⟩)
+  obtain ⟨_, i, hi, rfl⟩ := arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_of_eq_some hsc)
   intro _
   rw [arrayTagMap_lookup_Some _ _ _ i hi, List.getElem?_eq_getElem hi,
     List.getElem_replicate] at hsc
@@ -591,8 +591,8 @@ theorem borInterp_write_target_local [BorStateGS GF] (σₜ σₛ : State) (t : 
     iexact Hpub
   isplitl [Hrel]
   · iapply stateRel_upd_priv_target scRel Mt Mₜ Mc σₜ σₛ l t sc' $$ Hrel
-    · exact Option.isSome_iff_exists.mpr ⟨sc, hm⟩
-    · exact ⟨.local_, hlook, Option.isSome_iff_exists.mpr ⟨sc, hlk⟩,
+    · exact Option.isSome_of_eq_some hm
+    · exact ⟨.local_, hlook, Option.isSome_of_eq_some hlk,
         .inl rfl⟩
   isplit
   · exact pure_intro hc
@@ -600,7 +600,7 @@ theorem borInterp_write_target_local [BorStateGS GF] (σₜ σₛ : State) (t : 
   rotate_left
   · isplit
     · exact pure_intro hws
-    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hm⟩) hwt)
+    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_of_eq_some hm) hwt)
   ipureintro
   refine ⟨?_, ?_, hsd⟩
   · intro t' tk' htk'
@@ -625,12 +625,12 @@ theorem borInterp_write_target_local [BorStateGS GF] (σₜ σₛ : State) (t : 
         exact locControlled_mem_insert_ne _ _ _ _ _ _ _ he (hat _ _ hsc)
     · by_cases ht : t = t'
       · subst t'
-        exact domAgreeOnTag_upd_target _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hlk⟩) hag
+        exact domAgreeOnTag_upd_target _ _ _ _ _ (Option.isSome_of_eq_some hlk) hag
       · exact domAgreeOnTag_upd_ne_target _ _ _ _ _ _ ht hag
   · intro t' l' h
     rcases lookup_insert_isSome.mp h with he | ⟨_, h⟩
     · cases he
-      exact Option.isSome_iff_exists.mpr ⟨_, hlook⟩
+      exact Option.isSome_of_eq_some hlook
     · exact htd t' l' h
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_writeN_target_local]
@@ -711,15 +711,15 @@ theorem borInterp_write_source_local [BorStateGS GF] (σₜ σₛ : State) (t : 
   · iapply stateRel_upd_priv_source scRel Mt Mₜ Mc σₜ σₛ l t sc' $$ Hrel
     · apply mem_dom.mp
       rw [hd]
-      exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨sc, hm⟩)
-    · exact ⟨.local_, hlook, ha.2 l (Option.isSome_iff_exists.mpr ⟨sc, hlk⟩),
+      exact mem_dom_of_lookup hm
+    · exact ⟨.local_, hlook, ha.2 l (Option.isSome_of_eq_some hlk),
         .inl rfl⟩
   isplit
   · exact pure_intro hc
   isplit
   rotate_left
   · isplit
-    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hm⟩) hws)
+    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_of_eq_some hm) hws)
     · exact pure_intro hwt
   ipureintro
   refine ⟨?_, htd, ?_⟩
@@ -745,12 +745,12 @@ theorem borInterp_write_source_local [BorStateGS GF] (σₜ σₛ : State) (t : 
         exact locControlled_mem_insert_ne _ _ _ _ _ _ _ he (has' _ _ hsc)
     · by_cases ht : t = t'
       · subst t'
-        exact domAgreeOnTag_upd_source _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hlk⟩) hag
+        exact domAgreeOnTag_upd_source _ _ _ _ _ (Option.isSome_of_eq_some hlk) hag
       · exact domAgreeOnTag_upd_ne_source _ _ _ _ _ _ ht hag
   · intro t' l' h
     rcases lookup_insert_isSome.mp h with he | ⟨_, h⟩
     · cases he
-      exact Option.isSome_iff_exists.mpr ⟨_, hlook⟩
+      exact Option.isSome_of_eq_some hlook
     · exact hsd t' l' h
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_writeN_source_local]
@@ -834,8 +834,8 @@ theorem borInterp_write_target_protected [BorStateGS GF] (σₜ σₛ : State) (
     iexact Hpub
   isplitl [Hrel]
   · iapply stateRel_upd_priv_target scRel Mt Mₜ Mc σₜ σₛ l t sc' $$ Hrel
-    · exact Option.isSome_iff_exists.mpr ⟨sc, hm⟩
-    · exact ⟨.unq, hlook, Option.isSome_iff_exists.mpr ⟨sc, hlk⟩,
+    · exact Option.isSome_of_eq_some hm
+    · exact ⟨.unq, hlook, Option.isSome_of_eq_some hlk,
         .inr ⟨rfl, c, hin⟩⟩
   isplit
   · exact pure_intro hc
@@ -843,7 +843,7 @@ theorem borInterp_write_target_protected [BorStateGS GF] (σₜ σₛ : State) (
   rotate_left
   · isplit
     · exact pure_intro hws
-    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hm⟩) hwt)
+    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_of_eq_some hm) hwt)
   ipureintro
   refine ⟨?_, ?_, hsd⟩
   · intro t' tk' htk'
@@ -869,12 +869,12 @@ theorem borInterp_write_target_protected [BorStateGS GF] (σₜ σₛ : State) (
         exact locControlled_mem_insert_ne _ _ _ _ _ _ _ he (hat _ _ hsc)
     · by_cases ht : t = t'
       · subst t'
-        exact domAgreeOnTag_upd_target _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hlk⟩) hag
+        exact domAgreeOnTag_upd_target _ _ _ _ _ (Option.isSome_of_eq_some hlk) hag
       · exact domAgreeOnTag_upd_ne_target _ _ _ _ _ _ ht hag
   · intro t' l' h
     rcases lookup_insert_isSome.mp h with he | ⟨_, h⟩
     · cases he
-      exact Option.isSome_iff_exists.mpr ⟨_, hlook⟩
+      exact Option.isSome_of_eq_some hlook
     · exact htd t' l' h
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_writeN_target_protected]
@@ -964,15 +964,15 @@ theorem borInterp_write_source_protected [BorStateGS GF] (σₜ σₛ : State) (
   · iapply stateRel_upd_priv_source scRel Mt Mₜ Mc σₜ σₛ l t sc' $$ Hrel
     · apply mem_dom.mp
       rw [hd]
-      exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨sc, hm⟩)
-    · exact ⟨.unq, hlook, ha.2 l (Option.isSome_iff_exists.mpr ⟨sc, hlk⟩),
+      exact mem_dom_of_lookup hm
+    · exact ⟨.unq, hlook, ha.2 l (Option.isSome_of_eq_some hlk),
         .inr ⟨rfl, c, hin⟩⟩
   isplit
   · exact pure_intro hc
   isplit
   rotate_left
   · isplit
-    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hm⟩) hws)
+    · exact pure_intro (stateWf_upd_mem _ _ _ (Option.isSome_of_eq_some hm) hws)
     · exact pure_intro hwt
   ipureintro
   refine ⟨?_, htd, ?_⟩
@@ -999,12 +999,12 @@ theorem borInterp_write_source_protected [BorStateGS GF] (σₜ σₛ : State) (
         exact locControlled_mem_insert_ne _ _ _ _ _ _ _ he (has' _ _ hsc)
     · by_cases ht : t = t'
       · subst t'
-        exact domAgreeOnTag_upd_source _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨sc, hlk⟩) hag
+        exact domAgreeOnTag_upd_source _ _ _ _ _ (Option.isSome_of_eq_some hlk) hag
       · exact domAgreeOnTag_upd_ne_source _ _ _ _ _ _ ht hag
   · intro t' l' h
     rcases lookup_insert_isSome.mp h with he | ⟨_, h⟩
     · cases he
-      exact Option.isSome_iff_exists.mpr ⟨_, hlook⟩
+      exact Option.isSome_of_eq_some hlook
     · exact hsd t' l' h
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.bor_interp_writeN_source_protected]
@@ -1081,7 +1081,7 @@ theorem locControlled_dealloc_update (σ : State) (l l' : Loc) (bor : Tag) (n : 
     obtain ⟨stk, _, hs, _, hd₁⟩ := (forEach_true_lookup_case_2 _ _ _ _ _ hd).1 i hi
     cases Option.some.inj (hs.symm.trans ho)
     obtain ⟨_, h, _⟩ := Option.bind_eq_some_iff.mp hd₁
-    have ht := (dealloc1_singleton_Some _ _ _ (Option.isSome_iff_exists.mpr ⟨_, h⟩)).1
+    have ht := (dealloc1_singleton_Some _ _ _ (Option.isSome_of_eq_some h)).1
     cases hpub ⟨ht.symm, i, rfl, hi⟩
 
 @[rocq_alias simuliris.stacked_borrows.inv_accessors.loc_controlled_retag_ref]

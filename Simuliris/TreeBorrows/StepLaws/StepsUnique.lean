@@ -92,7 +92,7 @@ theorem sim_copy (vₜ vₛ vrdₜ vrdₛ : Value) (sz : Nat) (lhl lrd : Loc) (t
   rw [hscs] at hat
   have hr : (readMem lrd sz σₜ.shp).isSome := by
     rw [← readMem_is_Some', ← hd, readMem_is_Some']
-    exact Option.isSome_iff_exists.mpr ⟨_, hrs⟩
+    exact Option.isSome_of_eq_some hrs
   obtain ⟨vrₜ, hrt⟩ := Option.isSome_iff_exists.mp hr
   isplitr
   · exact pure_intro ⟨_, _, _, copy_base_step' Pₜ σₜ lrd t sz vrₜ tsₜ hwt hct hrt hat⟩
@@ -115,13 +115,13 @@ theorem sim_copy (vₜ vₛ vrdₜ vrdₛ : Value) (sz : Nat) (lhl lrd : Loc) (t
   have hlens := read_range_length _ _ _ _ _ hreads
   ihave %howns : ⌜∀ i : Nat, i < vrdₛ.length → σₛ.shp[lrd +ₗ i]? = vrdₛ[i]?⌝ $$ [Hbor Hps Htk]
   · icases bor_interp_readN_source_after_accesss false σₜ σₛ Mc Mt Mₜ Mₛ t lrd lhl tk sz vₛ vrdₛ
-      hreads hb (by omega) hcs (by rw [hlens]; exact Option.isSome_iff_exists.mpr ⟨_, has⟩)
+      hreads hb (by omega) hcs (by rw [hlens]; exact Option.isSome_of_eq_some has)
       $$ Hbor Hps Htk with ⟨%it, %tr, %ho⟩
     exact pure_intro (fun i hi => (ho.2.2 i hi).2)
   have hlent := read_range_length _ _ _ _ _ hreadt
   ihave %hownt : ⌜∀ i : Nat, i < vrdₜ.length → σₜ.shp[lrd +ₗ i]? = vrdₜ[i]?⌝ $$ [Hbor Hpt Htk]
   · icases bor_interp_readN_target_after_accesss false σₜ σₛ Mc Mt Mₜ Mₛ t lrd lhl tk sz vₜ vrdₜ
-      hreadt hb (by omega) hct (by rw [hlent]; exact Option.isSome_iff_exists.mpr ⟨_, hat⟩)
+      hreadt hb (by omega) hct (by rw [hlent]; exact Option.isSome_of_eq_some hat)
       $$ Hbor Hpt Htk with ⟨%it, %tr, %ho⟩
     exact pure_intro (fun i hi => (ho.2.2 i hi).2)
   unfold borInterpInner borAuth
@@ -227,8 +227,7 @@ private theorem empty_heap_absent {b : Block} (hu : DomUniquePerTag H) (hh : H[(
   cases he : H[(t, x.1)]? with
   | none => rfl
   | some m =>
-    have hb := hu t x.1 b (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, he⟩))
-      (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hh⟩))
+    have hb := hu t x.1 b (mem_dom_of_lookup he) (mem_dom_of_lookup hh)
     rw [hb, hh] at he
     cases he
     simp
@@ -291,8 +290,7 @@ private theorem activate_outside_private {x : Loc} (htag : TagInterp Mt Mₜ M�
     obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp hh
     dsimp only [heapletLookup] at ha
     obtain ⟨m, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
-    have hb := htag.2.2.2.1 _ _ _ (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, ht⟩))
-      (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hm⟩))
+    have hb := htag.2.2.2.1 _ _ _ (mem_dom_of_lookup ht) (mem_dom_of_lookup hm)
     rw [← hb, ht] at hm
     cases hm
     have hbound := list_to_heaplet_lookup_Some _ _ _ _ ha
@@ -413,20 +411,10 @@ private theorem activate_dom (hsub : ∀ (tg : Tag) (b : Block), H[(tg, b)]?.isS
       (Mt.insert t (.unq .act, ()))[tg]?.isSome) ∧ DomUniquePerTag (H.insert (t, b) m') := by
   constructor
   · intro tg blk h
-    rcases lookup_insert_isSome.mp h with he | ⟨hne, hold⟩
-    · exact lookup_insert_isSome'.mpr (.inl (Prod.mk.inj he).1)
-    rw [lookup_insert_ne]
-    · exact hsub tg blk hold
-    rintro rfl
-    exact hne (Prod.ext rfl (hu _ _ _ (mem_dom.mpr hold)
-      (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hh⟩))))
-  · have he : dom (H.insert (t, b) m') = dom H := by
-      apply Std.ExtTreeSet.ext_mem
-      intro k
-      rw [mem_dom, lookup_insert_isSome', mem_dom]
-      exact ⟨fun h => h.elim (fun he => he.symm ▸ Option.isSome_iff_exists.mpr ⟨_, hh⟩) id, Or.inr⟩
-    unfold DomUniquePerTag
-    rw [he]
+    apply lookup_insert_isSome'.mpr
+    exact (lookup_insert_isSome'.mp h).imp (fun he => (Prod.mk.inj he).1) (hsub tg blk)
+  · unfold DomUniquePerTag
+    rw [dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh)]
     exact hu
 
 private theorem activate_same (hw : StateWf σ) (hc : TreesContain t σ.strs l.1)
@@ -453,8 +441,7 @@ private theorem activate_same (hw : StateWf σ) (hc : TreesContain t σ.strs l.1
     obtain ⟨old, ho⟩ := ho
     exact loc_controlled_write_becomes_active x sc σ _ _ _ _ _ v' old tkk
       ha rfl rfl hw hb rfl hc hx (hctrl _ _ ho)
-  · have hb := hu _ _ _ (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hold⟩))
-      (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hh⟩))
+  · have hb := hu _ _ _ (mem_dom_of_lookup hold) (mem_dom_of_lookup hh)
     exact False.elim (hne (Prod.ext rfl hb))
 
 private theorem activate_other {tg : Tag} {tk : TagKind} (hw : StateWf σ)

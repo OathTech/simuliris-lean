@@ -266,9 +266,9 @@ theorem freeMem_lookup_case (l' l : Loc) (n : Nat) (h : Mem) :
 theorem freeMem_dom (l' l : Loc) (n : Nat) (h : Mem)
     (hd : l' ∈ dom (freeMem l n h)) :
     l' ∈ dom h ∧ (∀ i : Nat, i < n → l' ≠ l +ₗ i) ∧ (freeMem l n h)[l']? = h[l']? := by
-  obtain ⟨v, he⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hd)
+  obtain ⟨v, he⟩ := exists_lookup_of_mem_dom hd
   rcases freeMem_lookup_case l' l n h with ⟨out, eq⟩ | ⟨i, _, rfl, hn⟩
-  · exact ⟨mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨v, eq.symm.trans he⟩), out, eq⟩
+  · exact ⟨mem_dom_of_lookup (eq.symm.trans he), out, eq⟩
   · rw [he] at hn
     contradiction
 

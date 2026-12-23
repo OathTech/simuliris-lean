@@ -1127,7 +1127,7 @@ theorem tree_access_many_equally_active_initialized_1 (C : CallIdSet) (L : List 
         obtain ⟨x, hx, _, hv⟩ := hi t S (.tail _ hs)
         refine ⟨hx.1, ?_⟩
         intro i y hdom hy
-        obtain ⟨v, hv'⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hdom)
+        obtain ⟨v, hv'⟩ := exists_lookup_of_mem_dom hdom
         obtain rfl := RandomLemmas.tree_lookup_unique _ _ _ _ hx hy
         obtain ⟨_, h, _⟩ := hv _ _ hv'
         rw [h]
@@ -1159,7 +1159,7 @@ theorem tree_access_many_more_active_initialized (C : CallIdSet) (cid : CallId)
     (Std.ExtTreeSet.mem_toList.mp ((FoldCode.perm _ _).mem_iff.mp hm))
   refine ⟨hla.1, ?_⟩
   intro z x hdom hx
-  obtain ⟨v, h⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hdom)
+  obtain ⟨v, h⟩ := exists_lookup_of_mem_dom hdom
   obtain rfl := tree_determined_unify hla.1 hla.2 hx.2
   exact ((hv z v).mp h).1
 
@@ -1191,7 +1191,7 @@ theorem tree_access_many_equally_initialized (C : CallIdSet) (cid : CallId)
     (Std.ExtTreeSet.mem_toList.mp ((FoldCode.perm _ _).mem_iff.mp hm))
   refine ⟨hla.1, ?_⟩
   intro z x hdom hx
-  obtain ⟨v, h⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hdom)
+  obtain ⟨v, h⟩ := exists_lookup_of_mem_dom hdom
   obtain rfl := tree_determined_unify hla.1 hla.2 hx.2
   exact ((hv z v).mp h).1
 
@@ -1305,8 +1305,7 @@ private theorem remove_conflict_witness {C : CallIdSet} {cid : CallId} {tr : Tre
         hl, hp, hr, ic, l, ?_, hlc, hv⟩
       · exact (tree_all_protected_initialized_elem_of _ _ _ _ hw).mpr
           ⟨ic, hlc, hc, mem_enumerate_initalized ic⟩
-      · refine mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨
-          if (itemLookup ic l).perm = .active then .write else .read, ?_⟩)
+      · refine mem_dom_of_lookup (v := if (itemLookup ic l).perm = .active then .write else .read) ?_
         refine (mem_enumerate_initalized _ _ _).mpr ⟨hi, hn, ?_⟩
         by_cases he : (itemLookup ic l).perm = .active <;> simp [he]
     · exact .cousinInit tc ic hr hlc

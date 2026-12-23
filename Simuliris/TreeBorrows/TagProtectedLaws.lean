@@ -207,7 +207,7 @@ theorem tag_protected_preserved_by_delete (tgAcc tgPrs : Tag) (l : Loc) (C : Cal
       | strongly =>
         rw [applyWithinTrees, htr, Option.bind_some] at ha
         obtain ⟨ok, hcheck, ha⟩ := Option.bind_eq_some_iff.mp ha
-        have he := Option.isSome_iff_exists.mpr ⟨ok, hcheck⟩
+        have he := Option.isSome_of_eq_some hcheck
         rw [join_success_condition, everyNode_map, everyNode_eqv_universal] at he
         rw [← tree_lookup_correct_tag hlu] at hlu
         specialize he it (tree_lookup_to_exists_node _ _ _ hlu)

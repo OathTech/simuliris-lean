@@ -65,7 +65,7 @@ theorem extend_trees_preserve (off : Int) (sz : Nat) (σ : State) :
   rw [lookup_insert_ne _]
   · exact hl
   · intro he
-    have hm : b ∈ dom σ.strs := mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl⟩)
+    have hm : b ∈ dom σ.strs := mem_dom_of_lookup hl
     rw [hw.dom, he] at hm
     obtain ⟨⟨b', z⟩, hb, hz⟩ := (FiniteSet.mem_map _ _ _).mp hm
     change b' = blk at hb
@@ -138,7 +138,7 @@ theorem initMem_preserve (σ : State) (n : Nat) :
   · exact hs
   · intro i _ he
     subst l'
-    exact is_fresh_block σ.shp (0 + i) (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hs⟩))
+    exact is_fresh_block σ.shp (0 + i) (mem_dom_of_lookup hs)
 
 @[rocq_alias simuliris.tree_borrows.inv_accessors.loc_controlled_alloc_update]
 theorem loc_controlled_alloc_update (σ : State) (l' : Loc) (off : Int) (sz n : Nat)
@@ -658,7 +658,7 @@ theorem bor_interp_readN_source_after_accesss (b : Bool) (σₜ σₛ : State)
     | local_ => trivial
     | pub | unq => exact ⟨it, ⟨tr, htr, hit⟩, fun _ => hnd⟩
   unfold memoryAccessMaybeNonchildrenOnly at htr₁
-  have ha' := (apply_access_success_condition _ _ _ _ _).mpr (Option.isSome_iff_exists.mpr ⟨_, htr₁⟩)
+  have ha' := (apply_access_success_condition _ _ _ _ _).mpr (Option.isSome_of_eq_some htr₁)
   rw [everyNode_eqv_universal] at ha'
   specialize ha' it (exists_determined_exists _ _ _ hit.1 hit.2)
   dsimp only [itemApplyAccess, permissionsApplyRange'] at ha'
@@ -730,7 +730,7 @@ theorem bor_interp_readN_target_after_accesss (b : Bool) (σₜ σₛ : State)
     | local_ => trivial
     | pub | unq => exact ⟨it, ⟨tr, htr, hit⟩, fun _ => hnd⟩
   unfold memoryAccessMaybeNonchildrenOnly at htr₁
-  have ha' := (apply_access_success_condition _ _ _ _ _).mpr (Option.isSome_iff_exists.mpr ⟨_, htr₁⟩)
+  have ha' := (apply_access_success_condition _ _ _ _ _).mpr (Option.isSome_of_eq_some htr₁)
   rw [everyNode_eqv_universal] at ha'
   specialize ha' it (exists_determined_exists _ _ _ hit.1 hit.2)
   dsimp only [itemApplyAccess, permissionsApplyRange'] at ha'

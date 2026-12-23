@@ -82,7 +82,7 @@ theorem mem_apply_range'_success_condition {X : Type _} (m : GMap Int X) (fn : O
       · subst l
         unfold memApplyLoc at hloc
         obtain ⟨x, hx, hloc⟩ := Option.bind_eq_some_iff.mp hloc
-        exact Option.isSome_iff_exists.mpr ⟨x, hx⟩
+        exact Option.isSome_of_eq_some hx
       · have hsub : Range'Contains (z + 1, sz) l := by
           dsimp [Range'Contains, Loc'] at hl ⊢
           omega
@@ -92,7 +92,7 @@ theorem mem_apply_range'_success_condition {X : Type _} (m : GMap Int X) (fn : O
           cases hloc
           exact lookup_insert_ne he
         rw [← heq]
-        exact (ih m₂ (z + 1)).mpr (Option.isSome_iff_exists.mpr ⟨m', hm⟩) l hsub
+        exact (ih m₂ (z + 1)).mpr (Option.isSome_of_eq_some hm) l hsub
 
 @[rocq_alias simuliris.tree_borrows.steps_progress.mem_apply_range'_fail_condition]
 theorem mem_apply_range'_fail_condition {X : Type _} (m : GMap Int X) (fn : Option X → Option X)
@@ -241,7 +241,7 @@ theorem readMem_is_Some' (l : Loc) (n : Nat) (h : Mem) :
       | zero => rw [Int.natCast_zero, shiftLoc_zero, mem_dom, hv]; rfl
       | succ m =>
         rw [show l +ₗ m.succ = l +ₗ 1 +ₗ m by rw [shiftLoc_assoc]; congr 1; omega]
-        exact ih.mpr (Option.isSome_iff_exists.mpr ⟨rr, hrr⟩) m (by omega)
+        exact ih.mpr (Option.isSome_of_eq_some hrr) m (by omega)
 
 @[rocq_alias simuliris.tree_borrows.steps_progress.read_mem_is_Some]
 theorem readMem_is_Some (l : Loc) (n : Nat) (h : Mem)

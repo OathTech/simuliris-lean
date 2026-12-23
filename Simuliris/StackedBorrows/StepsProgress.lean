@@ -58,7 +58,7 @@ theorem forEach_is_Some (α : Stacks) (l : Loc) (n : Nat) (b : Bool) (f : Stack 
   induction n generalizing α with
   | zero => rfl
   | succ n ih =>
-    obtain ⟨s, he⟩ := Option.isSome_iff_exists.mp (mem_dom.mp (inside n (by omega)))
+    obtain ⟨s, he⟩ := exists_lookup_of_mem_dom (inside n (by omega))
     obtain ⟨s', he'⟩ := Option.isSome_iff_exists.mp (hf n s (by omega) he)
     rw [forEach, he]
     simp only [Option.bind_eq_bind, Option.bind_some, he']
@@ -143,8 +143,8 @@ theorem readMem_is_Some' (l : Loc) (n : Nat) (h : Mem) :
       simp only [Option.bind_eq_bind, Option.bind_some]
       constructor
       · intro blk
-        obtain ⟨v, he⟩ := Option.isSome_iff_exists.mp (mem_dom.mp
-          (show x ∈ dom h by simpa only [shiftLoc_zero_nat] using blk 0 (by omega)))
+        obtain ⟨v, he⟩ := exists_lookup_of_mem_dom
+          (show x ∈ dom h by simpa only [shiftLoc_zero_nat] using blk 0 (by omega))
         rw [he, Option.bind_some]
         apply (ih acc v rfl).mp
         intro i hi
@@ -627,7 +627,7 @@ theorem visitFreezeSensitive_is_Some'_2 {A : Type _} (GI : A → Nat → Prop)
     (hi : GI a 0) :
     (visitFreezeSensitive l T f a).isSome := by
   obtain ⟨a', he, _⟩ := visitFreezeSensitive_is_Some' GI l f a T hf hi
-  exact Option.isSome_iff_exists.mpr ⟨a', he⟩
+  exact Option.isSome_of_eq_some he
 
 @[rocq_alias simuliris.stacked_borrows.steps_progress.visit_freeze_sensitive_is_Some]
 theorem visitFreezeSensitive_is_Some {A : Type _} (l : Loc) (f : A → Loc → Nat → Bool → Option A)
@@ -640,7 +640,7 @@ theorem visitFreezeSensitive_is_Some {A : Type _} (l : Loc) (f : A → Loc → N
     obtain ⟨y, he⟩ := Option.isSome_iff_exists.mp (hf x i j b le)
     exact ⟨y, he, trivial⟩
   obtain ⟨a', he, _⟩ := visitFreezeSensitive_is_Some' (fun _ _ => True) l f a T step trivial
-  exact Option.isSome_iff_exists.mpr ⟨a', he⟩
+  exact Option.isSome_of_eq_some he
 
 @[rocq_alias simuliris.stacked_borrows.steps_progress.access1_find_granting_agree]
 theorem access1_findGranting_agree (stk : Stack) (kind : AccessKind) (bor : Tag) (cids : CallIdSet)

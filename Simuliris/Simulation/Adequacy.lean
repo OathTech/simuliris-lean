@@ -430,7 +430,7 @@ theorem slsls_adequacy (pₜ pₛ : Prog Λ)
     · ipureintro
       exact fun _ hi => (LawfulSet.mem_empty hi).elim
     iapply bigSepL2_singleton.mpr
-    iapply open_to_closed_call pₜ pₛ main u u 0 (Option.isSome_iff_exists.mpr ⟨fnₛ, hlook⟩)
+    iapply open_to_closed_call pₜ pₛ main u u 0 (Option.isSome_of_eq_some hlook)
       $$ Hloc Hprogs Hunit
   refine ⟨?_, ?_, ?_⟩
   · intro hfair

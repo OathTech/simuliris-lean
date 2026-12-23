@@ -201,7 +201,7 @@ theorem tree_equals_access_many_helper_2 (tg : Tag) (L : GMap Int AccessKind)
   obtain ⟨t', ht'⟩ := Option.isSome_iff_exists.mp
     (tree_equal_allows_more_access_nonchildren_only C (k := k) (r := (off, 1))
       (wf_tree_tree_unique hw₁') (wf_tree_tree_unique hw₂')
-      hn₂ hi₂ (fun _ => rfl) he' hu' (Option.isSome_iff_exists.mpr ⟨_, ha⟩))
+      hn₂ hi₂ (fun _ => rfl) he' hu' (Option.isSome_of_eq_some ha))
   refine ⟨t', ht', tree_equal_preserved_by_memory_access_nonchildren_only C
     (wf_tree_tree_unique hw₁') (wf_tree_tree_unique hw₂') ?_ ?_ ?_ ?_ he' (unique_exists hu') ha ht'⟩
   · exact tree_access_many_more_active_helper_2 C tg L hw₁ h₁ hma₁ hs

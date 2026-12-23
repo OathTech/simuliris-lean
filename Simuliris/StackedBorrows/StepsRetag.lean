@@ -1202,7 +1202,7 @@ theorem retag_Some_dom (α : Stacks) (nxtp : PtrId) (c : CallId) (cids : CallIdS
     cases m
   all_goals
     obtain ⟨s, _, hs, _⟩ := eq i lt
-    exact Option.isSome_iff_exists.mpr ⟨s, hs⟩
+    exact Option.isSome_of_eq_some hs
 
 @[rocq_alias simuliris.stacked_borrows.steps_retag.retag_Some_Ref]
 theorem retag_Some_Ref (α : Stacks) (nxtp : PtrId) (c : CallId) (cids : CallIdSet) (l : Loc)
@@ -1239,7 +1239,7 @@ theorem grant_access1 (stk : Stack) (old : Tag) (new : Item) (cids : CallIdSet) 
   split at h
   · contradiction
   · obtain ⟨s, he, _⟩ := Option.bind_eq_some_iff.mp h
-    exact Option.isSome_iff_exists.mpr ⟨s, he⟩
+    exact Option.isSome_of_eq_some he
 
 @[rocq_alias simuliris.stacked_borrows.steps_retag.grant_singleton_eq]
 theorem grant_singleton_eq (it it' : Item) (old : Tag) (cids : CallIdSet) (stk' : Stack)
@@ -1350,7 +1350,7 @@ theorem findGranting_Some (stk : Stack) (kind : AccessKind) (bor : Tag) (i : Nat
   obtain ⟨⟨j, it⟩, hf, he⟩ := Option.map_eq_some_iff.mp h
   cases he
   obtain ⟨hi, _, earlier⟩ := (list_find_some_not_earlier _ _ _ _).mp hf
-  exact ⟨Option.isSome_iff_exists.mpr ⟨_, hi⟩, earlier⟩
+  exact ⟨Option.isSome_of_eq_some hi, earlier⟩
 
 @[rocq_alias simuliris.stacked_borrows.steps_retag.item_insert_dedup_new]
 theorem itemInsertDedup_new (stk : Stack) (new : Item) (i : Nat)

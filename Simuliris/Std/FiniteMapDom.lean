@@ -30,13 +30,11 @@ theorem dom_insert (m : GMap K V) (k : K) (v : V) :
 
 theorem dom_insert_lookup (m : GMap K V) (k : K) (v : V) (h : m[k]?.isSome) :
     dom (m.insert k v) = dom m := by
-  apply LawfulSet.ext
-  intro j
-  rw [mem_dom, mem_dom]
-  by_cases he : j = k
-  · subst j
-    simp [h]
-  · rw [lookup_insert_ne he]
+  rw [dom_insert]
+  apply LawfulSet.union_subset_absorption
+  intro j hj
+  rw [LawfulSet.mem_singleton] at hj
+  exact hj.symm ▸ mem_dom.mpr h
 
 theorem dom_erase (m : GMap K V) (k : K) :
     dom (m.erase k) = dom m \ {k} := by

@@ -333,6 +333,6 @@ theorem forEach_dom (α : Stacks) (l : Loc) (n : Nat) (f : Stack → Option Stac
     obtain ⟨s', _, h⟩ := Option.bind_eq_some_iff.mp h
     rw [← ih (α.insert (l +ₗ n) s') h, ← partialMap_insert]
     exact (dom_map_insert_isSome (D := GSet Loc) α (l +ₗ n) s'
-      (Option.isSome_iff_exists.mpr ⟨s, hn⟩)).symm
+      (Option.isSome_of_eq_some hn)).symm
 
 end Simuliris.StackedBorrows

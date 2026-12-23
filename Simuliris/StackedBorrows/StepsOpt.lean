@@ -206,7 +206,7 @@ theorem borInterp_retag_default (σₜ σₛ : State) (c : CallId) (l : Loc) (ot
       cases ha : (arrayTagMap l nt vₜ)[(t', l')]? with
       | none => exact hm
       | some sc =>
-        have ht := arrayTagMap_lookup1 l nt vₜ t' l' (Option.isSome_iff_exists.mpr ⟨sc, ha⟩)
+        have ht := arrayTagMap_lookup1 l nt vₜ t' l' (Option.isSome_of_eq_some ha)
         exact (hne ht.1).elim
   isplit
   · ipureintro
@@ -252,7 +252,7 @@ theorem borInterp_retag_default (σₜ σₛ : State) (c : CallId) (l : Loc) (ot
         · intro l' sc hm
           rcases lookup_union_some_raw.mp hm with ha | ⟨_, ha⟩
           · obtain ⟨_, i, hi, rfl⟩ :=
-              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨_, ha⟩)
+              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_of_eq_some ha)
             rw [arrayTagMap_lookup_Some _ _ _ _ hi] at ha
             have hi' := (show i < tsize T from hlt ▸ hi)
             exact locControlled_retag_ref σₜ c l ot T mutab α' .default i sc hf hret rfl hi' ((hst i hi').trans ha)
@@ -261,7 +261,7 @@ theorem borInterp_retag_default (σₜ σₛ : State) (c : CallId) (l : Loc) (ot
         · intro l' sc hm
           rcases lookup_union_some_raw.mp hm with ha | ⟨_, ha⟩
           · obtain ⟨_, i, hi, rfl⟩ :=
-              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨_, ha⟩)
+              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_of_eq_some ha)
             rw [arrayTagMap_lookup_Some _ _ _ _ hi] at ha
             dsimp only [nt]
             rw [← hsnp]
@@ -561,7 +561,7 @@ theorem borInterp_retag_fnentry (σₜ σₛ : State) (l : Loc) (ot : Tag) (c : 
       cases ha : (arrayTagMap l nt vₜ)[(t', l')]? with
       | none => exact hm
       | some sc =>
-        have ht := arrayTagMap_lookup1 l nt vₜ t' l' (Option.isSome_iff_exists.mpr ⟨sc, ha⟩)
+        have ht := arrayTagMap_lookup1 l nt vₜ t' l' (Option.isSome_of_eq_some ha)
         exact (hne ht.1).elim
     · rcases htk with heq | ⟨heq, c', M'', hmc', hin'⟩
       · exact .inl heq
@@ -644,7 +644,7 @@ theorem borInterp_retag_fnentry (σₜ σₛ : State) (l : Loc) (ot : Tag) (c : 
         · intro l' sc hm
           rcases lookup_union_some_raw.mp hm with ha | ⟨_, ha⟩
           · obtain ⟨_, i, hi, rfl⟩ :=
-              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨_, ha⟩)
+              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_of_eq_some ha)
             rw [arrayTagMap_lookup_Some _ _ _ _ hi] at ha
             have hi' := (show i < tsize T from hlt ▸ hi)
             exact locControlled_retag_ref σₜ c l ot T mutab α' .fnEntry i sc hf hret rfl hi' ((hst i hi').trans ha)
@@ -653,7 +653,7 @@ theorem borInterp_retag_fnentry (σₜ σₛ : State) (l : Loc) (ot : Tag) (c : 
         · intro l' sc hm
           rcases lookup_union_some_raw.mp hm with ha | ⟨_, ha⟩
           · obtain ⟨_, i, hi, rfl⟩ :=
-              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_iff_exists.mpr ⟨_, ha⟩)
+              arrayTagMap_lookup2 _ _ _ _ _ (Option.isSome_of_eq_some ha)
             rw [arrayTagMap_lookup_Some _ _ _ _ hi] at ha
             dsimp only [nt]
             rw [← hsnp]
@@ -1893,7 +1893,7 @@ theorem borInterp_free_local (t : PtrId) (vₜ vₛ : Value) (l : Loc) (σₜ σ
     rcases freeMem_lookup_case l' l n σₜ.shp with ⟨hi, heq⟩ | ⟨i, _, rfl, h⟩
     case inr => rw [h] at he; contradiction
     rw [heq] at he
-    icases Hstate $$ %l' %(Option.isSome_iff_exists.mpr ⟨_, he⟩) with ⟨Hpl|Hpr⟩
+    icases Hstate $$ %l' %(Option.isSome_of_eq_some he) with ⟨Hpl|Hpr⟩
     · ileft
       unfold pubLoc
       iintro %scₜ %ht'
@@ -1934,7 +1934,7 @@ theorem borInterp_free_local (t : PtrId) (vₜ vₛ : Value) (l : Loc) (σₜ σ
     obtain ⟨stk₁, _, h₁, _, hde⟩ := h₁ _ hi'
     cases Option.some.inj (hstk.symm.trans h₁)
     obtain ⟨_, hde', _⟩ := Option.bind_eq_some_iff.mp hde
-    obtain ⟨_, _, _, hfa, _⟩ := dealloc1_Some _ _ _ (Option.isSome_iff_exists.mpr ⟨_, hde'⟩)
+    obtain ⟨_, _, _, hfa, _⟩ := dealloc1_Some _ _ _ (Option.isSome_of_eq_some hde')
     exact False.elim (hfa _ hit ⟨decide_eq_true hin, hpm⟩)
   isplit
   · ipureintro

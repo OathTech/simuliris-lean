@@ -61,7 +61,7 @@ private theorem local_read_access (σ : State) (t : Tag) (lhl lrd : Loc) (v vrd 
   obtain ⟨b', z⟩ := lrd
   change b = b' at hb
   subst b'
-  have hbound := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_iff_exists.mpr ⟨_, hr⟩)
+  have hbound := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_of_eq_some hr)
   simp only [← list_to_heaplet_dom] at hbound
   refine local_access_preserves_unchanged .read σ t b off z v vrd.length hw ?_ hd hi
   cases vrd with
@@ -172,7 +172,7 @@ private theorem local_write_facts (σ : State) (lhl lrd : Loc) (t : Tag) (hw : S
       RootInvariant lhl.1 it σ.shp ∧ t = it.itag) :
     LocalWrite σ lhl lrd v vwr v' t := by
   obtain ⟨hp, rfl, hd'⟩ := write_range_write_memory lhl lrd _ _ _ _ h hb hd
-  have hbound := (write_range_valid_iff _ _ _ _).mpr (Option.isSome_iff_exists.mpr ⟨_, h⟩)
+  have hbound := (write_range_valid_iff _ _ _ _).mpr (Option.isSome_of_eq_some h)
   refine ⟨hw, hb, hlen, hbound, hd', ?_, ?_, hb ▸ local_contains (σ := σ) (l := lhl) hi⟩
   · rw [← hb]
     exact local_access_preserves_unchanged .write σ t lhl.1 lhl.2 lrd.2 v vwr.length hw
@@ -220,8 +220,8 @@ private theorem LocalWrite.control (h : LocalWrite σ lhl lrd v vwr v' t)
     cases hk
     have hx' : x.2 ∈ dom (listToHeaplet v lhl.2) := by
       rw [list_to_heaplet_dom_1 _ _ _ h.len, mem_dom]
-      exact Option.isSome_iff_exists.mpr ⟨_, hx⟩
-    obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hx')
+      exact Option.isSome_of_eq_some hx
+    obtain ⟨a, ha⟩ := exists_lookup_of_mem_dom hx'
     have ho := (hctl x a (by dsimp only [heapletLookup]; rw [hb, hh]; exact ha) trivial).1
     intro _
     refine ⟨ho, ?_⟩
@@ -256,14 +256,6 @@ private theorem local_write_nonempty {tg : Tag}
       (hlen.trans ((list_to_heaplet_empty_length ..).mp he)))
   · exact hloc b m h
 
-private theorem local_write_dom {b : Block} {m m' : Heaplet}
-    (hh : H[(t, b)]? = some m) :
-    dom (H.insert (t, b) m') = dom H := by
-  apply Std.ExtTreeSet.ext_mem
-  intro k
-  rw [mem_dom, lookup_insert_isSome', mem_dom]
-  exact ⟨fun h => h.elim (fun he => he.symm ▸ Option.isSome_iff_exists.mpr ⟨_, hh⟩) id, Or.inr⟩
-
 private theorem LocalWrite.target_calls (h : LocalWrite σₜ lhl lrd v vwr v' t)
     (hh : Mₜ[(t, lhl.1)]? = some (listToHeaplet v lhl.2))
     (hc : CallSetInterp (TagIsUnq Mt Mₜ) Mc σₜ) :
@@ -295,10 +287,10 @@ private theorem LocalWrite.target_tags (h : LocalWrite σₜ lhl lrd v vwr v' t)
     obtain ⟨hl₁, hl₂⟩ := hloc he
     exact ⟨local_write_nonempty (lhl := lhl) h.len hh hl₁, hl₂⟩
   · intro tg b hd
-    rw [← mem_dom, local_write_dom hh, mem_dom] at hd
+    rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact htd _ _ hd
   · unfold DomUniquePerTag
-    rw [local_write_dom hh]
+    rw [dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh)]
     exact hut
 
 private theorem LocalWrite.source_tags (h : LocalWrite σₛ lhl lrd v vwr v' t)
@@ -315,10 +307,10 @@ private theorem LocalWrite.source_tags (h : LocalWrite σₛ lhl lrd v vwr v' t)
     obtain ⟨hl₁, hl₂⟩ := hloc he
     exact ⟨hl₁, local_write_nonempty (lhl := lhl) h.len hh hl₂⟩
   · intro tg b hd
-    rw [← mem_dom, local_write_dom hh, mem_dom] at hd
+    rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact hsd _ _ hd
   · unfold DomUniquePerTag
-    rw [local_write_dom hh]
+    rw [dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh)]
     exact hus
 
 end LocalWrite
@@ -601,7 +593,7 @@ private theorem local_alloc_fresh (hf : Mt[nt]? = none)
   cases he : H[(nt, b)]? with
   | none => rfl
   | some m =>
-    have h := hd nt b (Option.isSome_iff_exists.mpr ⟨_, he⟩)
+    have h := hd nt b (Option.isSome_of_eq_some he)
     rw [hf] at h
     contradiction
 
@@ -911,8 +903,8 @@ private theorem local_free_tags (hwt : StateWf σₜ) (hws : StateWf σₛ)
   obtain ⟨htag, htd, hsd, hut, hus⟩ := htag
   have hsub : ∀ (H : TaggedHeap) (k : Tag × Block), k ∈ dom (H.erase (t, l.1)) → k ∈ dom H := by
     intro H k h
-    obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp (mem_dom.mp h)
-    exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, (lookup_erase_some.mp hm).2⟩)
+    obtain ⟨m, hm⟩ := exists_lookup_of_mem_dom h
+    exact mem_dom_of_lookup (lookup_erase_some.mp hm).2
   refine ⟨?_, fun tg b h => htd tg b (mem_dom.mp (hsub _ _ (mem_dom.mpr h))),
     fun tg b h => hsd tg b (mem_dom.mp (hsub _ _ (mem_dom.mpr h))),
     fun tg _ _ h₁ h₂ => hut tg _ _ (hsub _ _ h₁) (hsub _ _ h₂),
@@ -982,7 +974,7 @@ theorem sim_free_local (l₀ : Loc) (t : Tag) (sz : Nat) (vₜ vₛ : Value)
     have hm₂ := hwt.treeMoreActive _ _ hl₂
     obtain ⟨tr₂', ha₂⟩ := Option.isSome_iff_exists.mp (tree_equal_allows_more_deallocation _ hu₁ hu₂
       (by rw [hscs]; exact hwt.treeNotDisabled _ _ hl₂) hn₁ hn₂ hm₁ hm₂ (hwt.treeMoreInit _ _ hl₂)
-      he' (wf_tree_tree_unique hu₁ _ hc₁) (Option.isSome_iff_exists.mpr ⟨_, ha₁⟩))
+      he' (wf_tree_tree_unique hu₁ _ hc₁) (Option.isSome_of_eq_some ha₁))
     exact ⟨tr₂', ha₂, tree_equal_memory_deallocate _ hu₁ hu₂ hm₁ hn₁ hm₂ hn₂ he' hc₁ ha₁ ha₂⟩
   obtain ⟨tsₜ, hat, htrees'⟩ := hmatch
   isplitr
@@ -1066,7 +1058,7 @@ theorem sim_free_local (l₀ : Loc) (t : Tag) (sz : Nat) (vₜ vₛ : Value)
     rcases freeMem_lookup_case l l₀ sz σₜ.shp with ⟨hne, hft⟩|⟨i, _, rfl, hm⟩
     case inr => rw [hm] at hsc; contradiction
     rw [hft] at hsc
-    have hold := Option.isSome_iff_exists.mpr ⟨_, hsc⟩
+    have hold := Option.isSome_of_eq_some hsc
     icases Hloc $$ %l %hold with ⟨Hpl|%hp⟩
     · ileft
       iintro %scₜ %hlu

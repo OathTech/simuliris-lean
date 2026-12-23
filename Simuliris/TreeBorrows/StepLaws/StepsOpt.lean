@@ -79,8 +79,7 @@ private theorem publish_heap_none {H : TaggedHeap} {b : Block} {m : Heaplet}
   | none => rfl
   | some m' =>
     obtain ⟨hne, h⟩ := lookup_erase_some.mp he
-    have hb := hu t x.1 b (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, h⟩))
-      (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hm⟩))
+    have hb := hu t x.1 b (mem_dom_of_lookup h) (mem_dom_of_lookup hm)
     exact False.elim (hne (by rw [hb]))
 
 private theorem publish_tags (htag : TagInterp Mt Mₜ Mₛ σₜ σₛ) (htk : Mt[t]? = some (tk, ()))
@@ -90,8 +89,8 @@ private theorem publish_tags (htag : TagInterp Mt Mₜ Mₛ σₜ σₛ) (htk : 
   obtain ⟨htag, htd, hsd, hut, hus⟩ := htag
   have hsub : ∀ (H : TaggedHeap) (k : Tag × Block), k ∈ dom (H.erase (t, b)) → k ∈ dom H := by
     intro H k h
-    obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp (mem_dom.mp h)
-    exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, (lookup_erase_some.mp hm).2⟩)
+    obtain ⟨m, hm⟩ := exists_lookup_of_mem_dom h
+    exact mem_dom_of_lookup (lookup_erase_some.mp hm).2
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro t' tk' h
     rcases lookup_insert_some.mp h with ⟨rfl, he⟩ | ⟨hne, hold⟩
@@ -137,16 +136,15 @@ private theorem publish_loc (htag : TagInterp Mt Mₜ Mₛ σₜ σₛ) (htk : M
   dsimp only [heapletLookup] at ha
   obtain ⟨m, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   have hb := htag.2.2.2.1 t l.1 x.1
-    (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, ht⟩))
-    (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hm⟩))
+    (mem_dom_of_lookup ht) (mem_dom_of_lookup hm)
   rw [← hb, ht] at hm
   cases hm
   obtain ⟨_, _, _, hct, hcs, _⟩ := htag.1 _ _ htk
   have hv := (hct x a hlu hpt).2
   have hx : x.2 ∈ dom (listToHeaplet vₛ l.2) := by
     rw [← list_to_heaplet_dom_1 _ _ _ hlen, mem_dom]
-    exact Option.isSome_iff_exists.mpr ⟨_, ha⟩
-  obtain ⟨b, hbs⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hx)
+    exact Option.isSome_of_eq_some ha
+  obtain ⟨b, hbs⟩ := exists_lookup_of_mem_dom hx
   have hlookup : heapletLookup Mₛ (t, x) = some b := by
     dsimp only [heapletLookup]
     rw [← hb, hs]
@@ -248,7 +246,7 @@ private theorem publish_unique_calls (hc : CallSetInterp (TagIsUnq Mt Mₜ) Mc �
     intro tg hd
     rw [mem_dom, lookup_insert_isSome'] at hd
     rcases hd with rfl | h
-    · exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl⟩)
+    · exact mem_dom_of_lookup hl
     · exact mem_dom.mpr h
   intro cc M' hm'
   rcases lookup_insert_some.mp hm' with ⟨rfl, rfl⟩ | ⟨hne, h⟩
@@ -274,8 +272,7 @@ private theorem publish_unique_calls (hc : CallSetInterp (TagIsUnq Mt Mₜ) Mc �
     intro tg L' hl'
     have hne' : tg ≠ t := by
       rintro rfl
-      exact hne (hc.2 _ _ _ _ _ h hm (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl'⟩))
-        (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl⟩)))
+      exact hne (hc.2 _ _ _ _ _ h hm (mem_dom_of_lookup hl') (mem_dom_of_lookup hl))
     obtain ⟨hv, hp⟩ := hp _ _ hl'
     refine ⟨hv, ?_⟩
     intro x ps hx
@@ -475,13 +472,11 @@ private theorem unprotect_loc (hwt : StateWf σₜ) (hws : StateWf σₛ)
   dsimp only [heapletLookup] at ha
   obtain ⟨m, h₁, ha⟩ := Option.bind_eq_some_iff.mp ha
   have hb := htag.2.2.2.1 t l.1 x.1
-    (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, ht⟩))
-    (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, h₁⟩))
+    (mem_dom_of_lookup ht) (mem_dom_of_lookup h₁)
   rw [← hb, ht] at h₁
   cases h₁
   obtain ⟨M', hm', L', hl', hx⟩ := hin
-  have hcc := hc.2 _ _ _ _ _ hm hm' (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl⟩))
-    (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hl'⟩))
+  have hcc := hc.2 _ _ _ _ _ hm hm' (mem_dom_of_lookup hl) (mem_dom_of_lookup hl')
   subst cc
   rw [hm] at hm'
   cases hm'
@@ -521,8 +516,8 @@ private theorem unprotect_calls {P : Tag → Loc → Prop}
   refine ⟨?_, change_call_disjoint hc hm _ ?hsub⟩
   case hsub =>
     intro tg hd
-    obtain ⟨L', h⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hd)
-    exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, (lookup_erase_some.mp h).2⟩)
+    obtain ⟨L', h⟩ := exists_lookup_of_mem_dom hd
+    exact mem_dom_of_lookup (lookup_erase_some.mp h).2
   intro cc M' hm'
   rcases lookup_insert_some.mp hm' with ⟨rfl, rfl⟩ | ⟨_, h⟩
   · obtain ⟨hin, hp⟩ := hc.1 _ _ hm

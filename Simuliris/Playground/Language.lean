@@ -403,10 +403,10 @@ theorem delays_for_active_only (T : List Λ.expr) (D : Delays) :
   constructor
   · intro hd j hj
     obtain ⟨d, h⟩ := Option.isSome_iff_exists.mp (hd j hj)
-    exact Option.isSome_iff_exists.mpr ⟨d, (GMap.lookup_filter_some.mp h).1⟩
+    exact Option.isSome_of_eq_some (GMap.lookup_filter_some.mp h).1
   · intro hd j hj
     obtain ⟨d, h⟩ := Option.isSome_iff_exists.mp (hd j hj)
-    exact Option.isSome_iff_exists.mpr ⟨d, GMap.lookup_filter_some.mpr ⟨h, decide_eq_true hj⟩⟩
+    exact Option.isSome_of_eq_some (GMap.lookup_filter_some.mpr ⟨h, decide_eq_true hj⟩)
 
 @[rocq_alias simuliris.playground.language.pool_step_delays_for]
 theorem pool_step_delays_for (T : List Λ.expr) (i : Nat) (T' : List Λ.expr) (D : Delays)
@@ -490,8 +490,7 @@ theorem delays_for_delays_for_trace (T T' : List Λ.expr) (I : Trace) (D : Delay
   apply pool_steps_delays_for _ _ _ _ hs
   intro j hj
   obtain ⟨e, hlook, _⟩ := (activeThreads_spec T' j).mp hj
-  exact Option.isSome_iff_exists.mpr ⟨0, GMap.lookup_ofSet_of_mem
-    ((threads_spec T' j).mpr ⟨e, hlook⟩)⟩
+  exact Option.isSome_of_eq_some (GMap.lookup_ofSet_of_mem ((threads_spec T' j).mpr ⟨e, hlook⟩))
 
 @[rocq_alias simuliris.playground.language.fair_pool_steps_delays_for_start]
 theorem fair_pool_steps_delays_for_start (T : List Λ.expr) (D : Delays) (I : Trace)

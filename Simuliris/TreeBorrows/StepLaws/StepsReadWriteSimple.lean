@@ -197,7 +197,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
   rw [hscs] at hat
   have hr : (readMem lₛ sz σₜ.shp).isSome := by
     rw [← readMem_is_Some', ← hd, readMem_is_Some']
-    exact Option.isSome_iff_exists.mpr ⟨_, hrs⟩
+    exact Option.isSome_of_eq_some hrs
   obtain ⟨vₜ, hrt⟩ := Option.isSome_iff_exists.mp hr
   isplitr
   · exact pure_intro ⟨_, _, _, copy_base_step' Pₜ σₜ lₛ tₛ sz vₜ tsₜ hwt hct hrt hat⟩
@@ -290,7 +290,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     rw [← hlt]
     exact (List.getElem?_eq_some_iff.mp hit).choose
   have hdom : σₜ.shp[lₛ +ₗ i]?.isSome :=
-    Option.isSome_iff_exists.mpr ⟨_, (hvt i hi).trans hit⟩
+    Option.isSome_of_eq_some ((hvt i hi).trans hit)
   ihave Hpl := stateRel_pub_if_not_priv scRel Mt Mₜ Mc σₜ σₛ (lₛ +ₗ i)
     $$ %hdom Hrel []
   · ipureintro

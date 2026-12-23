@@ -651,9 +651,9 @@ theorem dom_agree_on_tag_target_insert_same_dom (Mₛ Mₜ : TaggedHeap) (t : Ta
     obtain ⟨mo, hm, hval⟩ := Option.bind_eq_some_iff.mp hb
     rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, ho⟩
     · rw [he, hl, Option.bind_some, ← mem_dom, hd, mem_dom]
-      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
+      exact Option.isSome_of_eq_some hval
     · rw [ho, Option.bind_some]
-      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
+      exact Option.isSome_of_eq_some hval
   · unfold heapletLookup
     by_cases he : (t', l.1) = (t, blk)
     · have h := h₂ l hx
@@ -686,9 +686,9 @@ theorem dom_agree_on_tag_source_insert_same_dom (Mₛ Mₜ : TaggedHeap) (t : Ta
     obtain ⟨mo, hm, hval⟩ := Option.bind_eq_some_iff.mp hb
     rcases lookup_insert_some.mp hm with ⟨he, rfl⟩ | ⟨_, ho⟩
     · rw [he, hl, Option.bind_some, ← mem_dom, hd, mem_dom]
-      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
+      exact Option.isSome_of_eq_some hval
     · rw [ho, Option.bind_some]
-      exact Option.isSome_iff_exists.mpr ⟨_, hval⟩
+      exact Option.isSome_of_eq_some hval
 
 @[rocq_alias simuliris.tree_borrows.logical_state.dom_unique_per_tag]
 def DomUniquePerTag (M : TaggedHeap) : Prop :=
@@ -893,7 +893,7 @@ theorem tagTaintedInterp_insert (σₛ : State) (t : Tag) (l : Loc) (hn : Disabl
   | some u =>
     cases u
     imodintro
-    have hm : M[(t, l)]?.isSome := Option.isSome_iff_exists.mpr ⟨_, hl⟩
+    have hm : M[(t, l)]?.isSome := Option.isSome_of_eq_some hl
     ihave ⟨$, -⟩ := Hinterp $$ %t %l %hm
     iexists M
     iframe Hauth Hinterp
@@ -919,7 +919,7 @@ theorem tagTaintedInterp_lookup (σₛ : State) (t : Tag) (l : Loc) :
   unfold tagTaintedInterp tagTaintedFor
   iintro Hel ⟨%M, Hauth, Hinterp⟩
   ihave %hl := ghost_map_lookup $$ Hauth Hel
-  have hm : M[(t, l)]?.isSome := Option.isSome_iff_exists.mpr ⟨_, hl⟩
+  have hm : M[(t, l)]?.isSome := Option.isSome_of_eq_some hl
   ihave ⟨-, %hs⟩ := Hinterp $$ %t %l %hm
   iframe %hs
 
@@ -1139,7 +1139,7 @@ theorem read_range_valid_iff (T : Type _) (base : Int) (sz : Nat) (M : GMap Int 
     obtain ⟨ihl, ihr⟩ := ih (1 + base)
     constructor
     · intro h
-      obtain ⟨v₀, hv⟩ := Option.isSome_iff_exists.mp (mem_dom.mp (h base (by omega)))
+      obtain ⟨v₀, hv⟩ := exists_lookup_of_mem_dom (h base (by omega))
       obtain ⟨vS, hs⟩ := Option.isSome_iff_exists.mp (ihl fun i hi => h i (by omega))
       rw [hv, Option.bind_some, hs, Option.bind_some]
       rfl
@@ -1149,8 +1149,8 @@ theorem read_range_valid_iff (T : Type _) (base : Int) (sz : Nat) (M : GMap Int 
       obtain ⟨vS, hs, h⟩ := Option.bind_eq_some_iff.mp h
       by_cases he : base = i
       · subst i
-        exact mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, hv⟩)
-      · exact ihr (Option.isSome_iff_exists.mpr ⟨_, hs⟩) i (by omega)
+        exact mem_dom_of_lookup hv
+      · exact ihr (Option.isSome_of_eq_some hs) i (by omega)
 
 @[rocq_alias simuliris.tree_borrows.logical_state.read_range_lookup_nth]
 theorem read_range_lookup_nth (T : Type _) (base : Int) (sz : Nat) (M : GMap Int T) (vs : List T)
@@ -1210,7 +1210,7 @@ theorem read_range_list_to_heaplet_read_memory_strict (lhl lrd : Loc) (sz : Nat)
   have hlen := read_range_length _ _ _ _ _ hr
   apply readMem_values' _ _ _ _ hlen
   intro i hi
-  have hb := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_iff_exists.mpr ⟨_, hr⟩)
+  have hb := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_of_eq_some hr)
   simp only [← list_to_heaplet_dom] at hb
   obtain ⟨os, hos⟩ : ∃ os : Nat, off + os = rd := by
     have := hb rd (by omega)
@@ -1246,7 +1246,7 @@ theorem read_range_list_to_heaplet_read_memory (lhl lrd : Loc) (sz : Nat)
   have hlen := read_range_length _ _ _ _ _ hr
   apply readMem_values' _ _ _ _ hlen
   intro i hi
-  have hb := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_iff_exists.mpr ⟨_, hr⟩)
+  have hb := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_of_eq_some hr)
   simp only [← list_to_heaplet_dom] at hb
   obtain ⟨os, hos⟩ : ∃ os : Nat, off + os = rd := by
     have := hb rd (by omega)

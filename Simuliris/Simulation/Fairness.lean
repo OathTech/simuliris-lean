@@ -564,10 +564,10 @@ theorem delays_for_active_only (T : TPool Λ) (D : Delays) :
   constructor
   · intro hd j hj
     obtain ⟨d, h⟩ := Option.isSome_iff_exists.mp (hd j hj)
-    exact Option.isSome_iff_exists.mpr ⟨d, (GMap.lookup_filter_some.mp h).1⟩
+    exact Option.isSome_of_eq_some (GMap.lookup_filter_some.mp h).1
   · intro hd j hj
     obtain ⟨d, h⟩ := Option.isSome_iff_exists.mp (hd j hj)
-    exact Option.isSome_iff_exists.mpr ⟨d, GMap.lookup_filter_some.mpr ⟨h, decide_eq_true hj⟩⟩
+    exact Option.isSome_of_eq_some (GMap.lookup_filter_some.mpr ⟨h, decide_eq_true hj⟩)
 
 @[rocq_alias simuliris.simulation.fairness.pool_step_delays_for_update]
 theorem pool_step_delays_for_update (p : Prog Λ) (T σ i T' σ' D)
@@ -651,8 +651,7 @@ theorem delays_for_delays_for_trace (p : Prog Λ) (T σ T' σ' I D)
   apply pool_steps_delays_for_update p _ _ _ _ _ _ hs
   intro j hj
   obtain ⟨e, hlook, _⟩ := (activeThreads_spec T' j).mp hj
-  exact Option.isSome_iff_exists.mpr ⟨0, GMap.lookup_ofSet_of_mem
-    ((threads_spec T' j).mpr ⟨e, hlook⟩)⟩
+  exact Option.isSome_of_eq_some (GMap.lookup_ofSet_of_mem ((threads_spec T' j).mpr ⟨e, hlook⟩))
 
 @[rocq_alias simuliris.simulation.fairness.fair_div_coind_unfold]
 theorem fair_div_coind_unfold (p : Prog Λ) (T σ) (div : FairDivCoind p T σ) :

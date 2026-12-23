@@ -1222,7 +1222,7 @@ theorem fillItem_val_none (Ki : EctxItem) (e : Expr) (h : toVal e = none) :
     toVal (fillItem Ki e) = none := by
   cases he : toVal (fillItem Ki e) with
   | some v => exact False.elim (Option.not_isSome_iff_eq_none.mpr h
-      (fillItem_val Ki e (Option.isSome_iff_exists.mpr ⟨v, he⟩)))
+      (fillItem_val Ki e (Option.isSome_of_eq_some he)))
   | none => rfl
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.fill_val]
@@ -1237,7 +1237,7 @@ theorem fill_val_none (K : Ectx) (e : Expr) (h : toVal e = none) :
     toVal (fill K e) = none := by
   cases he : toVal (fill K e) with
   | some v => exact False.elim (Option.not_isSome_iff_eq_none.mpr h
-      (fill_val K e (Option.isSome_iff_exists.mpr ⟨v, he⟩)))
+      (fill_val K e (Option.isSome_of_eq_some he)))
   | none => rfl
 
 @[rocq_alias simuliris.simulang.lang.simp_lang.val_base_stuck]
@@ -1544,7 +1544,7 @@ theorem simpLangMixin :
       right
       have hv := to_class_val _ _ hc
       obtain ⟨v', hv'⟩ := Option.isSome_iff_exists.mp
-        (fill_val K e (Option.isSome_iff_exists.mpr ⟨v, hv⟩))
+        (fill_val K e (Option.isSome_of_eq_some hv))
       exact ⟨v', to_val_class _ _ hv'⟩
     | exprCall f v =>
       cases hv : toVal e with

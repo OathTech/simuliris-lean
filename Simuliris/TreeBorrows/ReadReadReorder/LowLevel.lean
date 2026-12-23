@@ -120,7 +120,7 @@ theorem mem_apply_range'_success_specification {fn : Option X → Option X} {r :
   have hw : ∀ z, Range'Contains r z → (fn m[z]?).isSome := by
     intro z hz
     obtain ⟨v, hf, _⟩ := hall z hz
-    exact Option.isSome_iff_exists.mpr ⟨v, hf⟩
+    exact Option.isSome_of_eq_some hf
   obtain ⟨m'', hs⟩ := mem_apply_range'_success_condition hw
   rw [hs]
   apply congrArg some

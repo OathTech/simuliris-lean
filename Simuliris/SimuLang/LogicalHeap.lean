@@ -634,7 +634,7 @@ theorem heapBlockSizeRel_freeMem (σ : State) (hF : GMap Loc (Option Nat)) (n : 
       obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp ha
       obtain ⟨hx, hne | hout⟩ := (lookup_freeMem_some ..).mp hx
       · exact (hne rfl).elim
-      · have := (hrs i).mp (Option.isSome_iff_exists.mpr ⟨x, hx⟩)
+      · have := (hrs i).mp (Option.isSome_of_eq_some hx)
         simp only [Option.getD_some, Int.zero_add] at this hout
         exact (hout this).elim
     · omega
@@ -705,7 +705,7 @@ theorem heapBlockSize_lookup (σ : State) (l l' : Loc) (x : LockState × Val) (n
   obtain ⟨_, _, _, hrs⟩ := hr b 0 n hf
   have hl' : l' = Loc.mk b l'.idx := by cases l'; cases hb; rfl
   rw [hl'] at hlo
-  have ho := (hrs l'.idx).mp (Option.isSome_iff_exists.mpr ⟨x, hlo⟩)
+  have ho := (hrs l'.idx).mp (Option.isSome_of_eq_some hlo)
   refine ⟨l'.idx.toNat, by omega, ?_⟩
   rw [Int.toNat_of_nonneg ho.1, mk_locAdd]
   exact hl'
@@ -1024,7 +1024,7 @@ theorem heap_read_na_1 (l : Loc) (q : Qp) (v : Val) (n : Nat) (σ : State) :
   iexists hF
   dsimp only [stateUpdHeap]
   iframe Hσ HhF Hg
-  have his : σ.heap[l]?.isSome := Option.isSome_iff_exists.mpr ⟨_, hl⟩
+  have his : σ.heap[l]?.isSome := Option.isSome_of_eq_some hl
   isplit
   · ipureintro
     exact heapBlockSizeRel_stable σ hF l _ hr his
@@ -1052,7 +1052,7 @@ theorem heap_read_na_2 (σ : State) (l : Loc) (q : Qp) (v : Val) (n : Nat) :
   iexists hF
   dsimp only [stateUpdHeap]
   iframe Hσ HhF Hg
-  have his : σ.heap[l]?.isSome := Option.isSome_iff_exists.mpr ⟨_, hl⟩
+  have his : σ.heap[l]?.isSome := Option.isSome_of_eq_some hl
   isplit
   · ipureintro
     exact heapBlockSizeRel_stable σ hF l _ hr his
@@ -1115,7 +1115,7 @@ theorem heap_write (σ : State) (l : Loc) (v v' : Val) (st st' : LockState) :
   iexists hF
   dsimp only [stateUpdHeap]
   iframe Hσ HhF Hg
-  have his : σ.heap[l]?.isSome := Option.isSome_iff_exists.mpr ⟨_, hl⟩
+  have his : σ.heap[l]?.isSome := Option.isSome_of_eq_some hl
   isplit
   · ipureintro
     exact heapBlockSizeRel_stable σ hF l _ hr his

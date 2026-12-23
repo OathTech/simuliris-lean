@@ -108,10 +108,10 @@ theorem tree_equal_allows_more_deallocation {tr₁ tr₂ acc r}
   dsimp only [memoryDeallocate] at hd ⊢
   obtain ⟨_, hd⟩ := Option.isSome_iff_exists.mp hd
   obtain ⟨pw₁, hw₁, hd⟩ := Option.bind_eq_some_iff.mp hd
-  have hj := Option.isSome_iff_exists.mpr ⟨_, hd⟩
+  have hj := Option.isSome_of_eq_some hd
   obtain ⟨pw₂, hw₂⟩ := Option.isSome_iff_exists.mp
     (tree_equal_allows_more_access C hu₁ hu₂ hp hi (fun _ => rfl) he hu
-      (Option.isSome_iff_exists.mpr ⟨_, hw₁⟩))
+      (Option.isSome_of_eq_some hw₁))
   have hwu₁ := preserve_tag_count_wf (memory_access_tag_count false .write C acc r) hu₁ hw₁
   have hwu₂ := preserve_tag_count_wf (memory_access_tag_count false .write C acc r) hu₂ hw₂
   have he' := tree_equal_preserved_by_memory_access C hu₁ hu₂ hm₁ hn₁ hm₂ hn₂ he

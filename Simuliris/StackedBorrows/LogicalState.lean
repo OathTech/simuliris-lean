@@ -861,7 +861,7 @@ theorem tagTaintedInterp_insert (σₛ : State) (t : PtrId) (l : Loc) (ht : t < 
   | some u =>
     cases u
     imodintro
-    have hm : M[(t, l)]?.isSome := Option.isSome_iff_exists.mpr ⟨_, hl⟩
+    have hm : M[(t, l)]?.isSome := Option.isSome_of_eq_some hl
     ihave ⟨-, $, -⟩ := Hinterp $$ %t %l %hm
     iexists M
     iframe Hauth Hinterp
@@ -888,7 +888,7 @@ theorem tagTaintedInterp_lookup (σₛ : State) (t : PtrId) (l : Loc) :
   unfold tagTaintedInterp tagTaintedFor
   iintro Hel ⟨%M, Hauth, Hinterp⟩
   ihave %hl := ghost_map_lookup $$ Hauth Hel
-  have hm : M[(t, l)]?.isSome := Option.isSome_iff_exists.mpr ⟨_, hl⟩
+  have hm : M[(t, l)]?.isSome := Option.isSome_of_eq_some hl
   ihave ⟨%ht, -, %hs⟩ := Hinterp $$ %t %l %hm
   iframe %ht %hs
 
@@ -1085,7 +1085,7 @@ theorem arrayTagMap_lookup_None (t t' : PtrId) (l : Loc) (v : Value) (hne : t �
   cases he : (arrayTagMap l t v)[(t', l')]? with
   | none => rfl
   | some sc =>
-    have h := arrayTagMap_lookup1 l t v t' l' (Option.isSome_iff_exists.mpr ⟨sc, he⟩)
+    have h := arrayTagMap_lookup1 l t v t' l' (Option.isSome_of_eq_some he)
     exact False.elim (hne h.1.symm)
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.array_tag_map_lookup_None']
@@ -1094,7 +1094,7 @@ theorem arrayTagMap_lookup_None' (l : Loc) (t : PtrId) (v : Value) (l' : Loc)
   cases he : (arrayTagMap l t v)[(t, l')]? with
   | none => rfl
   | some sc =>
-    obtain ⟨_, i, hi, heq⟩ := arrayTagMap_lookup2 l t v t l' (Option.isSome_iff_exists.mpr ⟨sc, he⟩)
+    obtain ⟨_, i, hi, heq⟩ := arrayTagMap_lookup2 l t v t l' (Option.isSome_of_eq_some he)
     exact False.elim (hne i hi heq.symm)
 
 @[rocq_alias simuliris.stacked_borrows.logical_state.array_tag_map_lookup_None2]
@@ -1278,7 +1278,7 @@ theorem ghostMap_arrayTag_delete [BorStateGS GF] (γh : GName) (M : TaggedHeap)
       | none => rfl
       | some x =>
         obtain ⟨_, i, _, hl⟩ := arrayTagMap_lookup2 (l +ₗ 1) t v t l
-          (Option.isSome_iff_exists.mpr ⟨_, he⟩)
+          (Option.isSome_of_eq_some he)
         have hi := congrArg Prod.snd hl
         simp only [shiftLoc] at hi
         omega

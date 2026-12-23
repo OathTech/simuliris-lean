@@ -1781,7 +1781,7 @@ theorem apply_within_trees_foldr {X : Type _} (fn : X → Tree Item → Option (
       lst.foldr (fun x (ts : Option Trees) => ts.bind (applyWithinTrees (fn x) blk)) (some trs) := by
   induction lst generalizing trs with
   | nil =>
-    obtain ⟨tr, htr⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hb)
+    obtain ⟨tr, htr⟩ := exists_lookup_of_mem_dom hb
     simp only [List.foldr_nil, applyWithinTrees, htr, Option.bind_some, insert_id htr]
   | cons x xs ih =>
     rw [List.foldr_cons, ← ih _ hb, ← apply_within_trees_bind]
@@ -1807,7 +1807,7 @@ theorem apply_within_trees_map_fold {K X : Type _} [Ord K] [Std.TransOrd K] [Std
   apply map_fold_ind_strong (fun x m => applyWithinTrees
     (fun tr => mapFold (fun k v (y : Option (Tree Item)) => y.bind (fn k v)) (some tr) m)
     blk trs = x) (fun k v (ts : Option Trees) => ts.bind (applyWithinTrees (fn k v) blk)) (some trs)
-  · obtain ⟨tr, htr⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hb)
+  · obtain ⟨tr, htr⟩ := exists_lookup_of_mem_dom hb
     simp [applyWithinTrees, htr, mapFold, FoldCode.enumerate, Std.ExtTreeMap.toList_eq_nil_iff.mpr rfl, insert_id htr]
   · intro k v m _ hf ih
     rw [← ih, ← apply_within_trees_bind]
@@ -2069,7 +2069,7 @@ theorem loc_controlled_trees_access_all_protected_initialized_1 (l : Loc) (c : C
     have hb : blk ∈ dom mid := by
       rw [hd', hd]
       exact Std.ExtTreeSet.mem_toList.mp ((FoldCode.perm _ _).mem_iff.mp (hsub (.head _)))
-    obtain ⟨tr, htr⟩ := Option.isSome_iff_exists.mp (mem_dom.mp hb)
+    obtain ⟨tr, htr⟩ := exists_lookup_of_mem_dom hb
     rw [applyWithinTrees, htr, Option.bind_some] at ha
     obtain ⟨tr', ht', ha⟩ := Option.bind_eq_some_iff.mp ha
     cases ha

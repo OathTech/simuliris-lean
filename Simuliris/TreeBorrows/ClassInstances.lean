@@ -313,7 +313,7 @@ instance safe_implies_endcall (P : Prog) (σ : State) (v : Value) :
       P (.endCall (.val v)) σ := by
   prove_safe_implies
   rename_i hc hread
-  exact ⟨_, rfl, hc, Option.isSome_iff_exists.mpr ⟨_, hread⟩⟩
+  exact ⟨_, rfl, hc, Option.isSome_of_eq_some hread⟩
 
 @[rocq_alias simuliris.tree_borrows.class_instances.safe_implies_endcall_result_weak]
 instance safe_implies_endcall_result_weak (P : Prog) (σ : State) (r : Result) :

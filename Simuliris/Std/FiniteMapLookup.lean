@@ -33,15 +33,8 @@ theorem lookup_insert_isSome' {m : GMap K V} {k j : K} {v : V} :
 
 theorem insert_insert_ne (m : GMap K V) {i j : K} (x y : V) (h : i ≠ j) :
     (m.insert i x).insert j y = (m.insert j y).insert i x := by
-  apply ext
-  intro k
-  by_cases hi : k = i
-  · subst k
-    rw [lookup_insert_ne h, Std.ExtTreeMap.getElem?_insert_self, Std.ExtTreeMap.getElem?_insert_self]
-  by_cases hj : k = j
-  · subst k
-    rw [lookup_insert_ne hi, Std.ExtTreeMap.getElem?_insert_self, Std.ExtTreeMap.getElem?_insert_self]
-  rw [lookup_insert_ne hj, lookup_insert_ne hi, lookup_insert_ne hi, lookup_insert_ne hj]
+  simp only [← partialMap_insert]
+  exact Iris.Std.LawfulPartialMap.insert_insert_comm h
 
 abbrev difference (m n : GMap K V) : GMap K V := Iris.Std.PartialMap.difference m n
 

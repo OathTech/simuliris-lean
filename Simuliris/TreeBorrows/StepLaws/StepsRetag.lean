@@ -83,7 +83,7 @@ theorem tree_access_succeeds_heap_value (σ : State) (b : Bool) (ak : AccessKind
     dsimp only [itemApplyAccess, permissionsApplyRange'] at hi
     obtain ⟨ps, hp, hi⟩ := Option.bind_eq_some_iff.mp hi
     have hh := (mem_apply_range'_success_condition _ _ _).mpr
-      (Option.isSome_iff_exists.mpr ⟨_, hp⟩) (off + m)
+      (Option.isSome_of_eq_some hp) (off + m)
       (by dsimp [Range'Contains, Loc']; omega)
     unfold itemLookup at hx
     have hpc := root_node_IsParentChild (hw.treeUnq.1 _ _ hl) hc
@@ -139,7 +139,7 @@ private theorem retag_pair (l : Loc)
   obtain ⟨tsₜ, hr'⟩ := Option.isSome_iff_exists.mp
     (trees_equal_allows_more_access _ _ _ _ _ .read _ (l.2, sz) he' hms.treeUnq hmt.treeUnq
       (by rw [hcs]; exact hmt.treeNotDisabled) hmt.treeMoreInit hns (fun _ => rfl)
-      (Option.isSome_iff_exists.mpr ⟨_, hr⟩))
+      (Option.isSome_of_eq_some hr))
   have he'' := trees_equal_preserved_by_access _ hms.treeUnq hmt.treeUnq hms.treeMoreActive
     hmt.treeMoreActive hms.treeNoActiveCousins (by rw [hcs]; exact hmt.treeNoActiveCousins)
     he' hns hr hr'
@@ -151,7 +151,7 @@ private theorem retag_pair (l : Loc)
 private theorem RetagStep.readMem_exists (h : RetagStep σ mid ts l ot nt c pk im sz rk) :
     ∃ v, readMem l sz σ.shp = some v :=
   Option.isSome_iff_exists.mp (tree_access_succeeds_heap_value (retagState σ mid) false .read nt l.1 l.2 sz
-    h.wfMid h.child (Option.isSome_iff_exists.mpr ⟨_, h.read⟩))
+    h.wfMid h.child (Option.isSome_of_eq_some h.read))
 
 private theorem RetagStep.base (h : RetagStep σ mid ts l ot nt c pk im sz rk) (P : Prog) :
     BaseStep P (.retag (.val [.ptr l ot]) (.val [.callId c]) pk im sz rk) σ
@@ -216,7 +216,7 @@ private theorem retag_values (ht : RetagStep σₜ midₜ tsₜ l ot nt c pk im 
     rw [← hlt]
     exact (List.getElem?_eq_some_iff.mp hit).choose
   have ht' := (hvt i hi).trans hit
-  have hdom : σₜ.shp[l +ₗ i]?.isSome := Option.isSome_iff_exists.mpr ⟨_, ht'⟩
+  have hdom : σₜ.shp[l +ₗ i]?.isSome := Option.isSome_of_eq_some ht'
   unfold stateRel pubLoc
   icases Hrel with ⟨-, -, -, -, -, Hloc⟩
   icases Hloc $$ %(l +ₗ i) %hdom with ⟨Hpl|%hpriv⟩
@@ -374,7 +374,7 @@ private theorem retag_heap_absent {M : TaggedHeap} (hf : Mt[nt]? = none)
     (x : Loc) (h : (heapletLookup M (nt, x)).isSome) : False := by
   obtain ⟨_, h⟩ := Option.isSome_iff_exists.mp h
   obtain ⟨m, hm, _⟩ := Option.bind_eq_some_iff.mp h
-  have h := hsub nt x.1 (Option.isSome_iff_exists.mpr ⟨m, hm⟩)
+  have h := hsub nt x.1 (Option.isSome_of_eq_some hm)
   rw [hf] at h
   contradiction
 
@@ -600,7 +600,7 @@ private theorem retag_new_protected (ht : RetagStep σ mid ts l ot nt c pk im sz
       refine ⟨.res, Std.ExtTreeMap.getElem?_insert_self .., ?_⟩
       dsimp only [heapletLookup, shiftLoc]
       rw [Std.ExtTreeMap.getElem?_insert_self, Option.bind_some, list_to_heaplet_nth]
-      exact Option.isSome_iff_exists.mpr ⟨_, List.getElem?_eq_getElem (by omega)⟩
+      exact Option.isSome_of_eq_some (List.getElem?_eq_getElem (by omega))
     | mutRef | shrRef => intro h; cases h
   · intro hn
     exact False.elim (hn ⟨rfl, rfl, by dsimp [shiftLoc, Loc']; omega⟩)
@@ -758,9 +758,9 @@ private theorem retag_public_tags {σₜ σₛ : State} {midₜ tsₜ midₛ ts�
     refine ⟨ht.fresh ▸ Nat.lt_succ_self _, hs.fresh ▸ Nat.lt_succ_self _, (fun h => by cases h),
       ?_, ?_, retag_empty_dom hf htd hsd⟩
     · intro x sc hx
-      exact (retag_heap_absent hf htd x (Option.isSome_iff_exists.mpr ⟨sc, hx⟩)).elim
+      exact (retag_heap_absent hf htd x (Option.isSome_of_eq_some hx)).elim
     · intro x sc hx
-      exact (retag_heap_absent hf hsd x (Option.isSome_iff_exists.mpr ⟨sc, hx⟩)).elim
+      exact (retag_heap_absent hf hsd x (Option.isSome_of_eq_some hx)).elim
   obtain ⟨hvt, hvs, hloc, hct, hcs, hag⟩ := htag _ _ hold
   exact ⟨Nat.lt_succ_of_lt hvt, Nat.lt_succ_of_lt hvs, hloc,
     fun x sc hhl => ht.control hne hpub hold (hct x sc hhl),

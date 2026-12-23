@@ -423,7 +423,7 @@ variable {tr tr' : Tree Item}
 theorem tree_joinmap_preserve_prop {fn : Item → Option Item} {P : Item → Prop}
     (hp : ∀ it it', fn it = some it' → P it → P it') (hall : EveryNode P tr)
     (h : joinNodes (mapNodes fn tr) = some tr') : EveryNode P tr' := by
-  have hs := (join_success_condition _).mp (Option.isSome_iff_exists.mpr ⟨_, h⟩)
+  have hs := (join_success_condition _).mp (Option.isSome_of_eq_some h)
   induction tr generalizing tr' with
   | empty => cases h; trivial
   | branch it s c ihs ihc =>
@@ -822,7 +822,7 @@ theorem initial_item_init_mem (h : Mem) (tg : Tag) (sz : Nat) :
     have hpos : (off.toNat : Int) = off := by omega
     have hm := h₁ off.toNat (by omega)
     simp only [shiftLoc, Int.zero_add, hpos] at hm
-    exact Option.isSome_iff_exists.mpr ⟨_, hm⟩
+    exact Option.isSome_of_eq_some hm
   | none =>
     rw [hp] at hs
     have hm := is_fresh_block h off
@@ -1731,7 +1731,7 @@ theorem dealloc_step_wf {σ σ' : State} {e e' : Expr} {l : Block} {bor : Tag} {
   cases hm
   cases hb
   rename_i n sz hpos hr m ha hacc
-  obtain ⟨t, hl, hu⟩ := trees_deallocate_isSome (Option.isSome_iff_exists.mpr ⟨_, hacc⟩)
+  obtain ⟨t, hl, hu⟩ := trees_deallocate_isSome (Option.isSome_of_eq_some hacc)
   have hinit := apply_within_trees_deallocate_compat_parents_more_init
     hw.treeUnq ha hw.treeMoreInit hacc
   constructor
@@ -2505,7 +2505,7 @@ theorem trees_access_all_protected_initialized_pointwise_1
     obtain ⟨hi, ho⟩ := this trs' (fun _ h => h) h k
     constructor
     · intro tr ht
-      exact hi (mem_dom.mpr (Option.isSome_iff_exists.mpr ⟨_, ht⟩)) _ ht
+      exact hi (mem_dom_of_lookup ht) _ ht
     · intro hn
       exact (ho (by simp [hn])).trans hn
   apply set_fold_ind P fn (some trs)
@@ -2560,7 +2560,7 @@ theorem trees_access_all_protected_initialized_pointwise_2
     obtain ⟨ts, he, ho⟩ := ih (fun x hx => hsub x (mem_union.mpr (.inr hx)))
       fun x hx => hk x (mem_union.mpr (.inr hx))
     have hj : j ∈ ({j} ∪ S : GSet Block) := mem_union.mpr (.inl (mem_singleton.mpr rfl))
-    obtain ⟨t, ht⟩ := Option.isSome_iff_exists.mp (mem_dom.mp (hsub j hj))
+    obtain ⟨t, ht⟩ := exists_lookup_of_mem_dom (hsub j hj)
     obtain ⟨t', ht'⟩ := hk j hj t ht
     subst rr
     dsimp only [fn, Option.bind_some, applyWithinTrees]

@@ -681,13 +681,13 @@ theorem create_then_access_implies_earlier_access (tr : Tree Item)
   obtain ⟨itnew, hnew, hchild⟩ := Option.bind_eq_some_iff.mp hchild
   cases hchild
   have hall := (apply_access_success_condition _ _ _ _ (applyAccessPerm ak)).mpr
-    (Option.isSome_iff_exists.mpr ⟨_, hread⟩)
+    (Option.isSome_of_eq_some hread)
   have hnode := (everyNode_eqv_universal _ _).mp hall it (insert_preserves_exists _ _ _ _ hit)
   dsimp only [itemApplyAccess, permissionsApplyRange'] at hnode
   obtain ⟨_, hnode⟩ := Option.isSome_iff_exists.mp hnode
   obtain ⟨ps, hps, hnode⟩ := Option.bind_eq_some_iff.mp hnode
   have hp := (mem_apply_range'_success_condition _ _ _).mpr
-    (Option.isSome_iff_exists.mpr ⟨_, hps⟩) offi hin
+    (Option.isSome_of_eq_some hps) offi hin
   change (applyAccessPerm ak (relDec tr par it.itag) (decide (ProtectorIsActive it.iprot cids))
     (itemLookup it offi)).isSome
   rw [apply_access_perm_shallow ak _ (relDec (insertChildAt tr itnew (IsTag par)) cld it.itag)]

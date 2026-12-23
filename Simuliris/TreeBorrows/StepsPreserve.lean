@@ -90,7 +90,7 @@ theorem access_preserves_tags {tr : Tree Item} {tg : Tag} {tr' : Tree Item} {tg'
   dsimp only at h
   unfold TreeContains
   rw [join_project_exists _ _ tr' h, existsNode_map]
-  have hs := (join_success_condition _).mp (Option.isSome_iff_exists.mpr ⟨tr', h⟩)
+  have hs := (join_success_condition _).mp (Option.isSome_of_eq_some h)
   rw [everyNode_map] at hs
   constructor
   · intro he
@@ -133,7 +133,7 @@ theorem apply_access_spec_per_node {tr : Tree Item} {affectedTag accessTag : Tag
   have hx := (access_preserves_tags h).mp he
   unfold treeApplyAccess at h
   dsimp only at h
-  have hs := (join_success_condition _).mp (Option.isSome_iff_exists.mpr ⟨tr', h⟩)
+  have hs := (join_success_condition _).mp (Option.isSome_of_eq_some h)
   rw [everyNode_map, everyNode_eqv_universal] at hs
   have hpre := exists_determined_exists _ _ _ he hd
   obtain ⟨post, hpost⟩ := Option.isSome_iff_exists.mp (hs pre hpre)

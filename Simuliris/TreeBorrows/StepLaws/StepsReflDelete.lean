@@ -129,7 +129,7 @@ theorem sim_free_public (sz sz' : Nat) (lₜ lₛ : Loc) (borₜ borₛ : Tag)
     have hm₂ := hwt.treeMoreActive _ _ hl₂
     obtain ⟨tr₂', ha₂⟩ := Option.isSome_iff_exists.mp (tree_equal_allows_more_deallocation _ hu₁ hu₂
       (by rw [hscs]; exact hwt.treeNotDisabled _ _ hl₂) hn₁ hn₂ hm₁ hm₂ (hwt.treeMoreInit _ _ hl₂)
-      he' (hu₁ _ hc₁) (Option.isSome_iff_exists.mpr ⟨_, ha₁⟩))
+      he' (hu₁ _ hc₁) (Option.isSome_of_eq_some ha₁))
     exact ⟨tr₂', ha₂, tree_equal_memory_deallocate _ hu₁ hu₂ hm₁ hn₁ hm₂ hn₂ he' hc₁ ha₁ ha₂⟩
   obtain ⟨tsₜ, hat, htrees'⟩ := hmatch
   isplitr
@@ -206,7 +206,7 @@ theorem sim_free_public (sz sz' : Nat) (lₜ lₛ : Loc) (borₜ borₛ : Tag)
     rcases freeMem_lookup_case l lₛ sz σₜ.shp with ⟨hne, hft⟩|⟨i, _, rfl, hm⟩
     case inr => rw [hm] at hsc; contradiction
     rw [hft] at hsc
-    have hold := Option.isSome_iff_exists.mpr ⟨_, hsc⟩
+    have hold := Option.isSome_of_eq_some hsc
     icases Hloc $$ %l %hold with ⟨Hpl|Hpriv⟩
     · ileft
       iintro %scₜ %hlu

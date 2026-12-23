@@ -43,13 +43,35 @@ abbrev dom (m : GMap K V) : GSet K := Iris.Std.FiniteMap.dom_set m
     k ∈ dom m ↔ m[k]?.isSome :=
   Iris.Std.LawfulFiniteMap.mem_dom_set (m := m) (k := k)
 
+theorem mem_dom_of_lookup {m : GMap K V} {k : K} {v : V} (h : m[k]? = some v) :
+    k ∈ dom m :=
+  mem_dom.mpr (Option.isSome_of_eq_some h)
+
+theorem exists_lookup_of_mem_dom {m : GMap K V} {k : K} (h : k ∈ dom m) :
+    ∃ v, m[k]? = some v :=
+  Option.isSome_iff_exists.mp (mem_dom.mp h)
+
 theorem ext {xs ys : GMap K V} (h : ∀ k : K, xs[k]? = ys[k]?) : xs = ys :=
   Std.ExtTreeMap.ext_getElem? h
 
+theorem partialMap_insert (m : GMap K V) (k : K) (v : V) :
+    Iris.Std.insert m k v = m.insert k v := by
+  apply ext
+  intro j
+  change (m.alter k (fun _ => some v))[j]? = _
+  simp only [Std.ExtTreeMap.getElem?_alter, Std.ExtTreeMap.getElem?_insert]
+
+theorem partialMap_delete (m : GMap K V) (k : K) :
+    Iris.Std.delete m k = m.erase k := by
+  apply ext
+  intro j
+  change (m.alter k (fun _ => none))[j]? = _
+  simp only [Std.ExtTreeMap.getElem?_alter, Std.ExtTreeMap.getElem?_erase]
+
 theorem lookup_insert_ne {m : GMap K V} {k j : K} {v : V} (hne : j ≠ k) :
     (m.insert k v)[j]? = m[j]? := by
-  rw [Std.ExtTreeMap.getElem?_insert,
-    ite_eq_right (mt Std.LawfulEqOrd.compare_eq_iff_eq.mp (Ne.symm hne))]
+  rw [← partialMap_insert]
+  exact Iris.Std.LawfulPartialMap.get?_insert_ne (m := m) (v := v) hne.symm
 
 abbrev filter (p : K → V → Bool) (m : GMap K V) : GMap K V := Iris.Std.PartialMap.filter p m
 
@@ -72,34 +94,23 @@ theorem lookup_ofSet_of_mem [DecidableEq K] {s : GSet K} {k : K} {v : V} (h : k 
 
 theorem lookup_erase_ne {m : GMap K V} {k j : K} (hne : j ≠ k) :
     (m.erase k)[j]? = m[j]? := by
-  rw [Std.ExtTreeMap.getElem?_erase,
-    ite_eq_right (mt Std.LawfulEqOrd.compare_eq_iff_eq.mp (Ne.symm hne))]
+  rw [← partialMap_delete]
+  exact Iris.Std.LawfulPartialMap.get?_delete_ne (m := m) hne.symm
 
 theorem erase_erase (m : GMap K V) (k j : K) :
     (m.erase k).erase j = (m.erase j).erase k := by
-  apply ext
-  intro x
-  simp only [Std.ExtTreeMap.getElem?_erase]
-  split <;> split <;> rfl
+  simp only [← partialMap_delete]
+  exact Iris.Std.LawfulPartialMap.delete_delete_comm
 
 theorem erase_insert_ne (m : GMap K V) (k j : K) (v : V) (hne : k ≠ j) :
     (m.insert k v).erase j = (m.erase j).insert k v := by
-  apply ext
-  intro x
-  by_cases hx : x = k
-  · subst x
-    rw [lookup_erase_ne hne, Std.ExtTreeMap.getElem?_insert_self, Std.ExtTreeMap.getElem?_insert_self]
-  · rw [lookup_insert_ne hx, Std.ExtTreeMap.getElem?_erase, Std.ExtTreeMap.getElem?_erase,
-      lookup_insert_ne hx]
+  simp only [← partialMap_insert, ← partialMap_delete]
+  exact Iris.Std.LawfulPartialMap.delete_insert_of_ne hne
 
 theorem insert_erase (m : GMap K V) (k : K) (v : V) :
     (m.erase k).insert k v = m.insert k v := by
-  apply ext
-  intro x
-  by_cases hx : x = k
-  · subst x
-    simp
-  · rw [lookup_insert_ne hx, lookup_insert_ne hx, lookup_erase_ne hx]
+  simp only [← partialMap_insert, ← partialMap_delete]
+  exact Iris.Std.LawfulPartialMap.insert_delete
 
 theorem erase_union (m n : GMap K V) (k : K) :
     (m ∪ₘ n).erase k = m.erase k ∪ₘ n.erase k := by
@@ -116,15 +127,14 @@ theorem erase_union (m n : GMap K V) (k : K) :
 @[simp] theorem union_empty_left (m : GMap K V) : ∅ ∪ₘ m = m :=
   Iris.Std.LawfulPartialMap.union_empty_left (m := m)
 
+theorem insert_union (k : K) (v : V) (m n : GMap K V) :
+    m.insert k v ∪ₘ n = (m ∪ₘ n).insert k v := by
+  rw [← partialMap_insert, ← partialMap_insert]
+  exact (Iris.Std.LawfulPartialMap.union_insert_left (m₁ := m) (m₂ := n) (i := k) (x := v)).symm
+
 theorem singleton_union (k : K) (v : V) (m : GMap K V) :
     (∅ : GMap K V).insert k v ∪ₘ m = m.insert k v := by
-  apply ext
-  intro j
-  by_cases h : j = k
-  · subst j
-    simp
-  · rw [lookup_union, lookup_insert_ne h, lookup_insert_ne h]
-    rfl
+  rw [insert_union, union_empty_left]
 
 theorem lookup_insert_some {m : GMap K V} {k j : K} {w v : V} :
     (m.insert k v)[j]? = some w ↔ (j = k ∧ w = v) ∨ (j ≠ k ∧ m[j]? = some w) := by
@@ -159,20 +169,6 @@ theorem lookup_union_some {m n : GMap K V} {k : K} {v : V}
     have hn : n[k]? ≠ some v := (disjoint_spec m n).mp hd k w v h
     simp [hn]
 
-theorem partialMap_insert (m : GMap K V) (k : K) (v : V) :
-    Iris.Std.insert m k v = m.insert k v := by
-  apply ext
-  intro j
-  change (m.alter k (fun _ => some v))[j]? = _
-  simp only [Std.ExtTreeMap.getElem?_alter, Std.ExtTreeMap.getElem?_insert]
-
-theorem partialMap_delete (m : GMap K V) (k : K) :
-    Iris.Std.delete m k = m.erase k := by
-  apply ext
-  intro j
-  change (m.alter k (fun _ => none))[j]? = _
-  simp only [Std.ExtTreeMap.getElem?_alter, Std.ExtTreeMap.getElem?_erase]
-
 @[elab_as_elim] theorem inductionOn [DecidableEq K] {P : GMap K V → Prop}
     (empty : P ∅) (insert : ∀ i v m, m[i]? = none → P m → P (m.insert i v)) (m : GMap K V) :
     P m := by
@@ -181,27 +177,14 @@ theorem partialMap_delete (m : GMap K V) (k : K) :
   rw [partialMap_insert]
   exact insert _ _ _ ht ih
 
-theorem insert_union (k : K) (v : V) (m n : GMap K V) :
-    m.insert k v ∪ₘ n = (m ∪ₘ n).insert k v := by
-  rw [← partialMap_insert, ← partialMap_insert]
-  exact (Iris.Std.LawfulPartialMap.union_insert_left (m₁ := m) (m₂ := n) (i := k) (x := v)).symm
-
 @[simp] theorem erase_insert (m : GMap K V) (k : K) (v : V) :
     (m.insert k v).erase k = m.erase k := by
-  apply ext
-  intro j
-  by_cases h : j = k
-  · subst j
-    simp
-  · rw [lookup_erase_ne h, lookup_erase_ne h, lookup_insert_ne h]
+  simp only [← partialMap_insert, ← partialMap_delete]
+  exact Iris.Std.LawfulPartialMap.delete_insert
 
 theorem erase_eq_self {m : GMap K V} {k : K} (h : m[k]? = none) : m.erase k = m := by
-  apply ext
-  intro j
-  by_cases he : j = k
-  · subst j
-    simp [h]
-  · exact lookup_erase_ne he
+  rw [← partialMap_delete]
+  exact Iris.Std.LawfulPartialMap.delete_of_get? (i := k) h
 
 @[simp] theorem erase_idem (m : GMap K V) (k : K) :
     (m.erase k).erase k = m.erase k := erase_eq_self (by simp)

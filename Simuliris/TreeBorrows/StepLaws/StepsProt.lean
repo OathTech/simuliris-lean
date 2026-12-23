@@ -319,7 +319,7 @@ private theorem ProtectedWrite.control (h : ProtectedWrite σ ts lhl lrd v vwr v
       dsimp only [heapletLookup]
       rw [hb, hh, Option.bind_some, ← Option.isSome_iff_exists, ← mem_dom,
         list_to_heaplet_dom_1 _ _ _ h.len, mem_dom]
-      exact Option.isSome_iff_exists.mpr ⟨_, hx⟩
+      exact Option.isSome_of_eq_some hx
     obtain ⟨old, ho⟩ := ho
     have hc := hctrl _ _ ho
     obtain ⟨base, hv, hstart, hbound⟩ := write_range_to_list_is_Some _ _ _ _ _ h.write
@@ -362,14 +362,6 @@ private theorem protected_write_nonempty {tg : Tag}
     exact hloc _ _ hh ((list_to_heaplet_empty_length ..).mpr
       (hlen.trans ((list_to_heaplet_empty_length ..).mp he)))
   · exact hloc b m h
-
-private theorem protected_write_dom {b : Block} {m m' : Heaplet}
-    (hh : H[(t, b)]? = some m) :
-    dom (H.insert (t, b) m') = dom H := by
-  apply Std.ExtTreeSet.ext_mem
-  intro k
-  rw [mem_dom, lookup_insert_isSome', mem_dom]
-  exact ⟨fun h => h.elim (fun he => he.symm ▸ Option.isSome_iff_exists.mpr ⟨_, hh⟩) id, Or.inr⟩
 
 private theorem ProtectedWrite.refresh (h : ProtectedWrite σ ts lhl lrd v vwr v' t)
     (hh : H[(t, lhl.1)]? = some (listToHeaplet v lhl.2)) (tg : Tag) (x : Loc)
@@ -421,10 +413,10 @@ private theorem ProtectedWrite.target_tags (h : ProtectedWrite σₜ ts lhl lrd 
     obtain ⟨hl₁, hl₂⟩ := hloc he
     exact ⟨protected_write_nonempty (lhl := lhl) h.len hh hl₁, hl₂⟩
   · intro tg b hd
-    rw [← mem_dom, protected_write_dom hh, mem_dom] at hd
+    rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact htd _ _ hd
   · unfold DomUniquePerTag
-    rw [protected_write_dom hh]
+    rw [dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh)]
     exact hut
 
 private theorem ProtectedWrite.source_tags (h : ProtectedWrite σₛ ts lhl lrd v vwr v' t)
@@ -441,10 +433,10 @@ private theorem ProtectedWrite.source_tags (h : ProtectedWrite σₛ ts lhl lrd 
     obtain ⟨hl₁, hl₂⟩ := hloc he
     exact ⟨hl₁, protected_write_nonempty (lhl := lhl) h.len hh hl₂⟩
   · intro tg b hd
-    rw [← mem_dom, protected_write_dom hh, mem_dom] at hd
+    rw [← mem_dom, dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh), mem_dom] at hd
     exact hsd _ _ hd
   · unfold DomUniquePerTag
-    rw [protected_write_dom hh]
+    rw [dom_insert_lookup _ _ _ (Option.isSome_of_eq_some hh)]
     exact hus
 
 end ProtectedWrite
@@ -464,7 +456,7 @@ theorem target_write_protected_active (vₜ vwr : Value) (sz : Nat) (lhl lrd : L
   iintro Hcall Htk Hp Hsim
   have hlength := write_range_same_length _ _ _ _ _ hw
   subst sz
-  have hv := Option.isSome_iff_exists.mpr ⟨_, hw⟩
+  have hv := Option.isSome_of_eq_some hw
   obtain ⟨vold, hr⟩ := Option.isSome_iff_exists.mp (write_range_is_Some_read_range _ _ _ _ hv)
   have hold := read_range_length _ _ _ _ _ hr
   iapply targetRed_lift_base_step (Λ := borLang)
@@ -612,7 +604,7 @@ theorem source_write_protected_active (vₛ vwr : Value) (sz : Nat) (lhl lrd : L
   iintro Hcall Htk Hp Hsim
   have hlength := write_range_same_length _ _ _ _ _ hw
   subst sz
-  have hv := Option.isSome_iff_exists.mpr ⟨_, hw⟩
+  have hv := Option.isSome_of_eq_some hw
   obtain ⟨vold, hr⟩ := Option.isSome_iff_exists.mp (write_range_is_Some_read_range _ _ _ _ hv)
   have hold := read_range_length _ _ _ _ _ hr
   iapply sourceRed_lift_base_step (Λ := borLang)

@@ -288,7 +288,7 @@ theorem sim_free_public (Tₜ Tₛ : Ty) (lₜ lₛ : Loc) (borₜ borₛ : Tag)
     rcases freeMem_lookup_case l lₛ (tsize Tₛ) σₜ.shp with ⟨hi, heq⟩ | ⟨i, _, rfl, h⟩
     case inr => rw [h] at he; contradiction
     rw [heq] at he
-    icases Hstate $$ %l %(Option.isSome_iff_exists.mpr ⟨_, he⟩) with ⟨Hpl|Hpr⟩
+    icases Hstate $$ %l %(Option.isSome_of_eq_some he) with ⟨Hpl|Hpr⟩
     · ileft
       unfold pubLoc
       iintro %scₜ %ht'
@@ -320,7 +320,7 @@ theorem sim_free_public (Tₜ Tₛ : Ty) (lₜ lₛ : Loc) (borₜ borₛ : Tag)
     obtain ⟨stk₁, _, h₁, _, hde⟩ := h₁ _ hi'
     cases Option.some.inj (hstk.symm.trans h₁)
     obtain ⟨_, hde', _⟩ := Option.bind_eq_some_iff.mp hde
-    obtain ⟨_, _, _, hfa, _⟩ := dealloc1_Some _ _ _ (Option.isSome_iff_exists.mpr ⟨_, hde'⟩)
+    obtain ⟨_, _, _, hfa, _⟩ := dealloc1_Some _ _ _ (Option.isSome_of_eq_some hde')
     exact False.elim (hfa _ hit ⟨decide_eq_true hin, hpm⟩)
   isplit
   · ipureintro
@@ -470,7 +470,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
   obtain ⟨α', hss⟩ := Option.isSome_iff_exists.mp hss
   ihave %hdom : ⌜∀ i : Nat, i < tsize Tₜ → σₜ.shp[lₜ +ₗ i]?.isSome⌝ $$ []
   · ihave Hl := stateRel_heap_lookup_Some $$ Hrel
-    have hm := (readMem_is_Some' ..).mpr (Option.isSome_iff_exists.mpr ⟨vₛ, hrs⟩)
+    have hm := (readMem_is_Some' ..).mpr (Option.isSome_of_eq_some hrs)
     iapply pure_forall.mpr
     iintro %i
     iapply pure_imp.mpr
@@ -484,7 +484,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
     obtain ⟨vₜ, he⟩ := Option.isSome_iff_exists.mp (readMem_is_Some lₜ (tsize Tₜ) σₜ.shp (by
       intro m
       rw [hd]
-      exact (readMem_is_Some' ..).mpr (Option.isSome_iff_exists.mpr ⟨_, hrs⟩) _))
+      exact (readMem_is_Some' ..).mpr (Option.isSome_of_eq_some hrs) _))
     have ha : memoryRead σₜ.sst σₜ.scs lₜ borₛ (tsize Tₜ) = some α' := by
       rw [← hsst, ← hscs]
       exact hss
@@ -597,7 +597,7 @@ theorem sim_copy_public (Φ : Expr → Expr → IProp GF) (π : ThreadId)
       exact he
     · obtain ⟨x, hx, _⟩ := Option.bind_eq_some_iff.mp ha
       rw [← hcall]
-      exact Option.isSome_iff_exists.mpr ⟨x, hx⟩
+      exact Option.isSome_of_eq_some hx
   icases pubLoc_lookup $$ %(hdom i hi) Hpl with ⟨%scₜ', %scₛ', %hboth, Hsc⟩
   have het := Option.some.inj (hit.symm.trans ((hvt i hi).symm.trans hboth.1))
   have hes := Option.some.inj (his.symm.trans ((hvs i hi).symm.trans hboth.2))

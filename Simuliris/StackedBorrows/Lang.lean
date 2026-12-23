@@ -416,7 +416,7 @@ theorem fill_no_result (k : Ectx) (e : Expr) (h : toResult e = none) :
     toResult (fill k e) = none := by
   cases he : toResult (fill k e) with
   | some r =>
-    have hv := (fill_result k e (Option.isSome_iff_exists.mpr ⟨r, he⟩)).1
+    have hv := (fill_result k e (Option.isSome_of_eq_some he)).1
     rw [h] at hv
     contradiction
   | none => rfl
@@ -594,7 +594,7 @@ theorem borLangMixin :
       right
       have hv := to_class_result _ _ hc
       obtain ⟨v', hv'⟩ := Option.isSome_iff_exists.mp
-        (fill_result k e (Option.isSome_iff_exists.mpr ⟨v, hv⟩)).1
+        (fill_result k e (Option.isSome_of_eq_some hv)).1
       exact ⟨v', to_result_class _ _ hv'⟩
     | exprCall f v =>
       cases hv : toResult e with
