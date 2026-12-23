@@ -1535,8 +1535,7 @@ theorem simpLangMixin :
   to_of_class := to_of_class
   of_to_class := of_to_class
   val_base_step P v σ₁ e₂ σ₂ efs hs := by
-    have := val_base_stuck P _ _ _ _ _ hs
-    contradiction
+    cases val_base_stuck P _ _ _ _ _ hs
   call_base_step P f v σ₁ e₂ σ₂ efs := by
     constructor
     · intro hs

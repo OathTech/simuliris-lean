@@ -167,7 +167,6 @@ theorem hoist_load_both_sim : ⊢ log_rel hoist_load_both_t hoist_load_both_s :=
     exact False.elim (hy ⟨_, rfl⟩)
   obtain ⟨lys, rfl⟩ := hy
   icases genValRel_loc_source $$ Hrely with ⟨%lyt, %rfl, #Hbijy⟩
-  have hunb := int_is_unboxed
   by_cases he : lys = lxs
   · subst lys
     ihave %heq := heapbij_loc_inj $$ Hbijx Hbijy
@@ -428,7 +427,6 @@ theorem hoist_load_sim : ⊢ log_rel hoist_load_t hoist_load_s := by
   iintro %q %vt %vs Ht Hs #Hv Hc
   ihave %hne₁ := heapPointsto_ne (sheapG_heapSource GF) lrs lₛ q _ _ $$ Hlrs Hs
   ihave %hne₂ := heapPointsto_ne (sheapG_heapSource GF) lis lₛ q _ _ $$ Hlis Hs
-  have hunb := int_is_unboxed
   target_load
   sim_pures
   sim_bind (.while_ _ _) (.while_ _ _)

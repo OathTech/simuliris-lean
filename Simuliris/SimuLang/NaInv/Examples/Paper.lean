@@ -331,7 +331,6 @@ theorem hoist_load_both_log : ⊢ log_rel hoist_load_both_opt hoist_load_both_un
     exact False.elim (hy ⟨_, rfl⟩)
   obtain ⟨lys, rfl⟩ := hy
   icases genValRel_loc_source $$ Hrely with ⟨%lyt, %rfl, #Hbijy⟩
-  have hunb := int_is_unboxed
   by_cases he : lys = lxs
   · subst lys
     ihave %heq := heapbij_loc_inj $$ Hbijx Hbijy
