@@ -10,9 +10,12 @@ example (v w : Val) : ∃ K e, fill K e = .pair (.val v) (.val w) ∧ K = [.pair
   reshape_expr (Expr.pair (.val v) (.val w)) with K t =>
     exact ⟨K, t, rfl, rfl⟩
 
+private def namedResult (v : Val) := Expr.val v
+private def namedCall (a : Expr) (v : Val) := Expr.call (.fst a) (namedResult v)
+
 example (e : Expr) (v : Val) :
     ∃ K, fill K e = .call (.fst e) (.val v) ∧ K = [.fst, .callL v] := by
-  reshape_expr (Expr.call (.fst e) (.val v)) with K t =>
+  reshape_expr (namedCall e v) with K t =>
     exact ⟨K, rfl, rfl⟩
 
 example (P : SimpLang.Prog) (v w : Val) (σ σ' : State) (t : Expr) (ts : List Expr)

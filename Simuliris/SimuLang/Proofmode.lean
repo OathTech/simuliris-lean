@@ -454,14 +454,9 @@ def solveValsCompareSafe : TacticM Unit := do
 
 elab &"solve_vals_compare_safe" : tactic => solveValsCompareSafe
 
-def valueOf (e : Expr) : MetaM (Expr × Expr) := do
-  let e ← whnf e
-  unless e.isAppOf ``SimpLang.Expr.val do throwError "expected a SimuLang value, got {e}"
-  return (e, e.appArg!)
-
 @[rocq_alias simuliris.simulang.proofmode.sim_value_head]
 def simValueHead : TacticM Unit :=
-  SimTactic.simValueHead valueOf fun t u absorbs =>
+  SimTactic.simValueHead asResult? fun t u absorbs =>
     applyRule (if absorbs then ``tac_sim_value_no_bupd else ``tac_sim_value) [(`vₜ, t), (`vₛ, u)]
 
 elab &"sim_value_head" : tactic => simValueHead
@@ -504,7 +499,7 @@ elab &"target_expr_simpl" : tactic => targetExprSimpl
 
 @[rocq_alias simuliris.simulang.proofmode.target_value_head]
 def targetValueHead : TacticM Unit :=
-  SimTactic.redValueHead .target valueOf ``tac_target_red_base ``tac_target_red_base_no_bupd
+  SimTactic.redValueHead .target asResult? ``tac_target_red_base ``tac_target_red_base_no_bupd
 
 elab &"target_value_head" : tactic => targetValueHead
 
@@ -525,7 +520,7 @@ elab &"source_expr_simpl" : tactic => sourceExprSimpl
 
 @[rocq_alias simuliris.simulang.proofmode.source_value_head]
 def sourceValueHead : TacticM Unit :=
-  SimTactic.redValueHead .source valueOf ``tac_source_red_base ``tac_source_red_base_no_bupd
+  SimTactic.redValueHead .source asResult? ``tac_source_red_base ``tac_source_red_base_no_bupd
 
 elab &"source_value_head" : tactic => sourceValueHead
 

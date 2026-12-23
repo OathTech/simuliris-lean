@@ -992,9 +992,12 @@ program and value arguments are available directly to clients.
 ## simulang/tactics.v
 
 * Lines 8–65 become `reshapeExpr`, `inv_base_step` and `solve_base_step`.
-  The callback tries the whole expression first. For a pair of values the
-  three choices are the whole pair, the left value, then the right value
-  if both previous attempts failed. Compare the nested callbacks in
+  In all three languages the callback tries the original expression
+  first. It then exposes the outer constructor of a transparent
+  definition. A left context uses the same result classifier as
+  `sim_val`. For a pair of values the three choices are the whole pair,
+  the left value, then the right value if both previous attempts
+  failed. Compare the nested callbacks in
   `simulang/proofmode.v:711–712`. The head-step hints try `alloc_fresh`
   before ordinary constructors, as needed by `primitive_laws.v`.
   `solve_base_step` limits that search to the focused goal.
@@ -1317,8 +1320,9 @@ program and value arguments are available directly to clients.
   provable side. Unlike the context-wide Ltac loop, `discr_source`
   splits and substitutes only the fields of the new safety fact. This
   also applies in both borrow models. `logRelSubstL` takes
-  the last occurrences of free names as in stdpp, introduces related
-  values, then reverts them around the closed simulation. The two
+  the last occurrences of free names as in stdpp without assigning
+  unknown identifiers. It introduces related values and reverts them
+  around the closed simulation. The two
   closure proofs are checked separately. The tests check the binder
   order, unknown fragments, both program tables, allocation freshness,
   size obligations and fractional loads. The sequence in

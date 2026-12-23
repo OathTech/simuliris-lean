@@ -176,27 +176,17 @@ def redExprEval (target source : Name) (k : Judgment) (tac : Syntax) : TacticM U
   if k == .target then applyRule target [(`eₜ', e), (`ht, h)]
   else applyRule source [(`eₛ', e), (`hs, h)]
 
-/-- Preserve an abstract result, even behind a transparent definition.
-For a concrete term use the language's own value/place classifier.
-Return the exposed expression for reduction and the result for simulation. -/
-def borrowResult (ofResult toResult : Name) (e : Expr) : MetaM (Expr × Expr) := do
-  if let some t ← whnfUntil e ofResult then return (t, t.appArg!)
-  let t ← whnf e
-  let_expr Option.some _ v := ← whnf (mkApp (mkConst toResult) t)
-    | throwError "expected a result, got {e}"
-  return (t, v)
-
-def simValueHead (valueOf : Expr → MetaM (Expr × Expr))
+def simValueHead (classify : Expr → MetaM (Option (Expr × Expr)))
     (apply : Expr → Expr → Bool → TacticM Unit) : TacticM Unit := withMainContext do
   let (post, target, source) ← simArgs (← expect .sim)
-  let (_, t) ← valueOf target
-  let (_, u) ← valueOf source
+  let some (_, t) ← classify target | throwError "expected a result, got {target}"
+  let some (_, u) ← classify source | throwError "expected a result, got {source}"
   apply t u (absorbsUpdate (mkApp2 post t u) .sim)
 
-def redValueHead (k : Judgment) (valueOf : Expr → MetaM (Expr × Expr)) (base noUpdate : Name) :
+def redValueHead (k : Judgment) (classify : Expr → MetaM (Option (Expr × Expr))) (base noUpdate : Name) :
     TacticM Unit := withMainContext do
   let (e, post) ← redArgs (← expect k)
-  let (t, _) ← valueOf e
+  let some (t, _) ← classify e | throwError "expected a result, got {e}"
   let rule := if absorbsUpdate (mkApp post t) k then noUpdate else base
   applyRule rule [(if k == .target then `eₜ else `eₛ, t)]
 

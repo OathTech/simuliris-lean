@@ -20,15 +20,10 @@ open BorLang
 section Reshape
 open Lean Meta Elab Tactic Qq
 
-private meta def rightToLeft (a b : Q(StackedBorrows.Expr))
-    (left : Q(StackedBorrows.Result) → Q(EctxItem)) (right : Q(EctxItem)) :
-    MetaM (List (Q(EctxItem) × Q(StackedBorrows.Expr))) := do
-  let rest := [(right, b)]
-  match b with
-  | ~q(.val $v) => return (left q(.val $v), a) :: rest
-  | ~q(ofResult $v) => return (left v, a) :: rest
-  | ~q(.place $l $tg $t) => return (left q(.place $l $tg $t), a) :: rest
-  | _ => return rest
+meta def asResult? := SimTactic.classifyResult? ``ofResult ``StackedBorrows.toResult
+
+private meta def rightToLeft :=
+  SimTactic.rightToLeft q(StackedBorrows.Expr) q(StackedBorrows.Result) q(EctxItem) asResult?
 
 private meta def reshapeItems (e : Q(StackedBorrows.Expr)) :
     MetaM (List (Q(EctxItem) × Q(StackedBorrows.Expr))) := do

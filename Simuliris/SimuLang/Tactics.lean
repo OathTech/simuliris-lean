@@ -26,35 +26,29 @@ open Iris.Std (LawfulSet)
 section Reshape
 open Lean Meta Elab Tactic Qq
 
-/-- The alternatives are ordered as in the Ltac match. When the right
-argument is a value, trying the left first still permits backtracking to
-the right. No evaluation context goes under a loop or a fork. -/
+meta def asResult? := SimTactic.classifyResult? ``SimpLang.Expr.val ``SimpLang.toVal
+
+private meta def rightToLeft :=
+  SimTactic.rightToLeft q(SimpLang.Expr) q(SimpLang.Val) q(EctxItem) asResult?
+
 private meta def reshapeItems (e : Q(SimpLang.Expr)) :
     MetaM (List (Q(EctxItem) × Q(SimpLang.Expr))) := do
   match e with
   | ~q(.let_ $x $a $b) => return [(q(.let_ $x $b), a)]
-  | ~q(.call $a (.val $v)) => return [(q(.callL $v), a), (q(.callR $a), q(.val $v))]
-  | ~q(.call $a $b) => return [(q(.callR $a), b)]
+  | ~q(.call $a $b) => rightToLeft a b (fun v => q(.callL $v)) q(.callR $a)
   | ~q(.unOp $op $a) => return [(q(.unOp $op), a)]
-  | ~q(.binOp $op $a (.val $v)) =>
-    return [(q(.binOpL $op $v), a), (q(.binOpR $op $a), q(.val $v))]
-  | ~q(.binOp $op $a $b) => return [(q(.binOpR $op $a), b)]
+  | ~q(.binOp $op $a $b) => rightToLeft a b (fun v => q(.binOpL $op $v)) q(.binOpR $op $a)
   | ~q(.ite $a $b $c) => return [(q(.ite $b $c), a)]
-  | ~q(.pair $a (.val $v)) => return [(q(.pairL $v), a), (q(.pairR $a), q(.val $v))]
-  | ~q(.pair $a $b) => return [(q(.pairR $a), b)]
+  | ~q(.pair $a $b) => rightToLeft a b (fun v => q(.pairL $v)) q(.pairR $a)
   | ~q(.fst $a) => return [(q(.fst), a)]
   | ~q(.snd $a) => return [(q(.snd), a)]
   | ~q(.injL $a) => return [(q(.injL), a)]
   | ~q(.injR $a) => return [(q(.injR), a)]
   | ~q(.match_ $a $x $b $y $c) => return [(q(.match_ $x $b $y $c), a)]
-  | ~q(.allocN $a (.val $v)) => return [(q(.allocNL $v), a), (q(.allocNR $a), q(.val $v))]
-  | ~q(.allocN $a $b) => return [(q(.allocNR $a), b)]
-  | ~q(.freeN $a (.val $v)) => return [(q(.freeNL $v), a), (q(.freeNR $a), q(.val $v))]
-  | ~q(.freeN $a $b) => return [(q(.freeNR $a), b)]
+  | ~q(.allocN $a $b) => rightToLeft a b (fun v => q(.allocNL $v)) q(.allocNR $a)
+  | ~q(.freeN $a $b) => rightToLeft a b (fun v => q(.freeNL $v)) q(.freeNR $a)
   | ~q(.load $o $a) => return [(q(.load $o), a)]
-  | ~q(.store $o $a (.val $v)) =>
-    return [(q(.storeL $o $v), a), (q(.storeR $o $a), q(.val $v))]
-  | ~q(.store $o $a $b) => return [(q(.storeR $o $a), b)]
+  | ~q(.store $o $a $b) => rightToLeft a b (fun v => q(.storeL $o $v)) q(.storeR $o $a)
   | _ => return []
 
 /-- Try the given tactic at the whole expression and then at each

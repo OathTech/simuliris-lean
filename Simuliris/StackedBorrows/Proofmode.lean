@@ -238,12 +238,9 @@ def toSource : TacticM Unit := do
 
 scoped elab (priority := high) &"to_source" : tactic => toSource
 
-def resultOf : Lean.Expr → MetaM (Lean.Expr × Lean.Expr) :=
-  SimTactic.borrowResult ``ofResult ``StackedBorrows.toResult
-
 @[rocq_alias simuliris.stacked_borrows.proofmode.sim_result_head]
 def simResultHead : TacticM Unit :=
-  SimTactic.simValueHead resultOf fun t u absorbs => do
+  SimTactic.simValueHead asResult? fun t u absorbs => do
     if t.isAppOf ``Result.val && u.isAppOf ``Result.val then
       applyRule (if absorbs then ``tac_sim_value_no_bupd else ``tac_sim_value)
     else if t.isAppOf ``Result.place && u.isAppOf ``Result.place then
@@ -294,7 +291,7 @@ scoped elab (priority := high) &"target_expr_simpl" : tactic => targetExprSimpl
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.target_result_head]
 def targetResultHead : TacticM Unit :=
-  SimTactic.redValueHead .target resultOf ``tac_target_red_base ``tac_target_red_base_no_bupd
+  SimTactic.redValueHead .target asResult? ``tac_target_red_base ``tac_target_red_base_no_bupd
 
 scoped elab (priority := high) &"target_result_head" : tactic => targetResultHead
 
@@ -314,7 +311,7 @@ scoped elab (priority := high) &"source_expr_simpl" : tactic => sourceExprSimpl
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.source_result_head]
 def sourceResultHead : TacticM Unit :=
-  SimTactic.redValueHead .source resultOf ``tac_source_red_base ``tac_source_red_base_no_bupd
+  SimTactic.redValueHead .source asResult? ``tac_source_red_base ``tac_source_red_base_no_bupd
 
 scoped elab (priority := high) &"source_result_head" : tactic => sourceResultHead
 

@@ -6,9 +6,12 @@ import Simuliris.SimuLang.Tactics
 namespace Simuliris.StackedBorrows.Test
 open BorLang
 
+private def namedResult (v : Result) := ofResult v
+private def namedCall (a : Expr) (v : Result) := Expr.call (.copy a) (namedResult v)
+
 example (a : Expr) (v : Result) :
     ∃ k, fill k a = .call (.copy a) (ofResult v) ∧ k = [.copy, .callL v] := by
-  reshape_expr (Expr.call (.copy a) (ofResult v)) with K t =>
+  reshape_expr (namedCall a v) with K t =>
     exact ⟨K, rfl, rfl⟩
 
 example (l : Loc) (tg : Tag) (ty : Ty) (a : Expr) :

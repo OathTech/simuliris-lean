@@ -18,6 +18,24 @@ public meta import Qq
 namespace Simuliris.SimTactic
 open Lean Meta Elab Tactic Qq
 
+/-- Keep an abstract result intact even behind a transparent definition.
+Otherwise use the language's own classifier. Return both the exposed
+expression and its result for use in reduction and simulation rules. -/
+def classifyResult? (ofResult toResult : Name) (e : Expr) : MetaM (Option (Expr × Expr)) := do
+  if let some t ← whnfUntil e ofResult then return some (t, t.appArg!)
+  let t ← whnf e
+  let_expr Option.some _ v := ← whnf (mkApp (mkConst toResult) t) | return none
+  return some (t, v)
+
+/-- A left context requires a result on the right. Backtracking can still
+select the original right operand, including its name. -/
+def rightToLeft (term result item : Q(Type)) (classify : Expr → MetaM (Option (Expr × Expr)))
+    (a b : Q($term)) (left : Q($result) → Q($item)) (right : Q($item)) :
+    MetaM (List (Q($item) × Q($term))) := do
+  let rest := [(right, b)]
+  let some (_, v) ← classify b | return rest
+  return (left v, a) :: rest
+
 /-- Try the whole expression first. Each language enumerates its immediate
 contexts in evaluation order. A failed callback restores its input state. -/
 partial def reshape {m : Type → Type} {σ α : Type} [Monad m]
@@ -28,7 +46,7 @@ partial def reshape {m : Type → Type} {σ α : Type} [Monad m]
 where
   go (K : Q(List $item)) (a : Q($term)) : m (Option α) := do
     if let some r ← observing? (tac K a) then return some r
-    for (ki, b) in ← children a do
+    for (ki, b) in ← children (← whnf a) do
       if let some r ← go q($ki :: $K) b then return some r
     return none
 
