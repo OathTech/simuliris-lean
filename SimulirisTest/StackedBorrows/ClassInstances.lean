@@ -1,31 +1,11 @@
 module
 
 import Simuliris.StackedBorrows.ClassInstances
-
-public meta import Lean.Elab.Tactic
-public meta import Iris.ProofMode.SynthInstance
+import SimulirisTest.InferOutputs
 
 namespace Simuliris.StackedBorrows.Test
 open BorLang
-
-open Lean Meta Elab Tactic in
-
--- Synthesize the fact before comparing it to the expected type. Under a
--- quantifier its metavariable is created outside the program and state.
-local elab "infer_fact" : tactic => withMainContext do
-  let goal ← getMainGoal
-  let type ← goal.getType
-  let fact ← mkFreshExprMVar (mkSort .zero)
-  let query ← forallTelescope type fun xs ty => do
-    unless ty.isAppOf ``SafeImplies do throwError "expected SafeImplies"
-    let args := ty.getAppArgs.set! 1 fact
-    mkForallFVars xs (mkAppN ty.getAppFn args)
-  let (pr, gs) ← Iris.ProofMode.synthInstance query
-  unless gs.isEmpty do throwError "unexpected pending goals"
-  unless ← isDefEq (← inferType pr) type do
-    throwError "wrong safety fact {← inferType pr}"
-  goal.assign pr
-  replaceMainGoal []
+open scoped Simuliris.Test
 
 variable (P : Prog) (σ : State) (r r' : Result) (v : Value) (l : Loc) (t : Tag) (T : Ty)
 
@@ -77,7 +57,7 @@ theorem retagInThread (pool : TPool borLang) (π : Nat) (K : Ectx) (c : CallId)
   have hi : SafeImplies (Λ := borLang)
       (∃ c' ot l', [Scalar.ptr l t] = [.ptr l' ot] ∧ [Scalar.callId c] = [.callId c'] ∧
         c' ∈ σ.scs ∧ (retag σ.sst σ.snp σ.scs c' l' ot rk pk T).isSome)
-      P (.retag sb(#[.ptr l t]) sb(#[.callId c]) pk T rk) σ := by infer_fact
+      P (.retag sb(#[.ptr l t]) sb(#[.callId c]) pk T rk) σ := by infer_outputs
   obtain ⟨c', t', l', h₁, h₂, hc, hr⟩ := pool_safe_implies (Λ := borLang) (K := K) (hi := hi)
     (e := .retag sb(#[.ptr l t]) sb(#[.callId c]) pk T rk) hs ht
   cases h₁

@@ -1,31 +1,11 @@
 module
 
 import Simuliris.TreeBorrows.ClassInstances
-
-public meta import Lean.Elab.Tactic
-public meta import Iris.ProofMode.SynthInstance
+import SimulirisTest.InferOutputs
 
 namespace Simuliris.TreeBorrows.Test
 open BorLang
-
-open Lean Meta Elab Tactic in
-
--- Synthesize the fact before comparing it to the expected type. Under a
--- quantifier its metavariable is created outside the program and state.
-local elab "infer_fact" : tactic => withMainContext do
-  let goal ← getMainGoal
-  let type ← goal.getType
-  let fact ← mkFreshExprMVar (mkSort .zero)
-  let query ← forallTelescope type fun xs ty => do
-    unless ty.isAppOf ``SafeImplies do throwError "expected SafeImplies"
-    let args := ty.getAppArgs.set! 1 fact
-    mkForallFVars xs (mkAppN ty.getAppFn args)
-  let (pr, gs) ← Iris.ProofMode.synthInstance query
-  unless gs.isEmpty do throwError "unexpected pending goals"
-  unless ← isDefEq (← inferType pr) type do
-    throwError "wrong safety fact {← inferType pr}"
-  goal.assign pr
-  replaceMainGoal []
+open scoped Simuliris.Test
 
 variable (P : Prog) (σ : State) (r r' : Result) (v : Value) (l : Loc) (t : Tag) (T : Nat)
 
@@ -64,7 +44,7 @@ example : SafeImplies (Λ := borLang) (v.length = T)
 example : SafeImplies (Λ := borLang) False P (.write (.val v) (.place l t T)) σ :=
   inferInstance
 
-example : SafeImplies (Λ := borLang) (T > 0) P (.alloc T) σ := by infer_fact
+example : SafeImplies (Λ := borLang) (T > 0) P (.alloc T) σ := by infer_outputs
 
 example : SafeImplies (Λ := borLang) (T > 0 ∧ σ.strs[freshBlock σ.shp]? = none)
     P (.alloc T) σ := inferInstance
@@ -73,11 +53,11 @@ example : SafeImplies (Λ := borLang) ((∀ i : Nat, i < v.length → l +ₗ i �
     (TreesContain t σ.strs l.1 ∧
       (applyWithinTrees (memoryAccess .write σ.scs t (l.2, v.length)) l.1 σ.strs).isSome ∨
       T = 0) ∧ v.length = T)
-    P (.write (.place l t T) (.val v)) σ := by infer_fact
+    P (.write (.place l t T) (.val v)) σ := by infer_outputs
 
 example : SafeImplies (Λ := borLang) (∃ c, v = [.callId c] ∧ c ∈ σ.scs ∧
     (treesAccessAllProtectedInitialized σ.scs c σ.strs).isSome)
-    P (.endCall (.val v)) σ := by infer_fact
+    P (.endCall (.val v)) σ := by infer_outputs
 
 -- Use the source safety instance to get both tree changes for an effective retag.
 theorem retagInThread (pool : TPool borLang) (π : Nat) (K : Ectx) (c : CallId)
@@ -94,7 +74,7 @@ theorem retagInThread (pool : TPool borLang) (π : Nat) (K : Ectx) (c : CallId)
         ∃ a b, ¬TreesContain σ.snp σ.strs l'.1 ∧
           applyWithinTrees (createChild σ.scs ot σ.snp pk im rk c') l'.1 σ.strs = some a ∧
           applyWithinTrees (memoryAccess .read σ.scs σ.snp (l'.2, T)) l'.1 a = some b))
-      P (.retag tb(#[.ptr l t]) tb(#[.callId c]) pk im T rk) σ := by infer_fact
+      P (.retag tb(#[.ptr l t]) tb(#[.callId c]) pk im T rk) σ := by infer_outputs
   obtain ⟨c', t', l', h₁, h₂, hc, hp, hr⟩ := pool_safe_implies (Λ := borLang) (K := K) (hi := hi)
     (e := .retag tb(#[.ptr l t]) tb(#[.callId c]) pk im T rk) hs ht
   cases h₁
