@@ -179,41 +179,23 @@ theorem loc_controlled_write_becomes_active (l : Loc) (sc : Scalar) (σ σ' : St
       apply hne (l.2 - off1).toNat (by omega)
       exact Prod.ext hb (show l.2 = off1 + ↑(l.2 - off1).toNat by omega)
   have hw₀ := hw.treeUnq
-  have _hw₁ := apply_within_trees_wf ha (memory_access_tag_count false _ _ _ _) hw₀
   subst blk
-  have ha' := ha
-  unfold applyWithinTrees at ha'
-  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
-  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
-  have htr' : σ'.strs[l.1]? = some tr' := by
-    rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
-  rw [TreesContain, TreesAtBlock, htr] at hc
-  have hu := wf_tree_tree_unique (hw₀.1 _ _ htr) _ hc
-  obtain ⟨old, hd⟩ := unique_lookup _ _ hu
-  have hlu : TreeLookup tr tg old := ⟨hc, hd⟩
+  obtain ⟨tr, tr', htr, htr', hac⟩ := (apply_within_trees_lookup _ _ _ _ ha).1
   have hin : off1 ≤ l.2 ∧ l.2 < off1 + sz := hsz ▸ list_to_heaplet_lookup_Some _ _ _ _ hsc
-  obtain ⟨it, ⟨tr₀, htr₀, hit⟩, _, _, hself⟩ :=
-    apply_trees_access_lookup_general false _ _ _ _ _ _ _ _ _ _ _ ha hw₀ hin ⟨tr, htr, hlu⟩
+  obtain ⟨old, it, hlu, hit, _, _, hself⟩ :=
+    apply_trees_access_lookup_same_tag _ _ .write _ _ _ _ _ _ false ha hw₀ hin hc
   intro _
-  have he := Option.some.inj (htr₀.symm.trans htr')
-  subst tr₀
-  refine ⟨⟨it, tr', hit, htr', ?_⟩, hheap⟩
-  obtain ⟨ha₂, hi, hpre, _⟩ :
+  refine ⟨⟨it, tr', hit.at_tree htr', htr', ?_⟩, hheap⟩
+  obtain ⟨ha₂, hi, hpre⟩ :
       ((itemLookup it l.2).perm = .active ∨ (itemLookup old l.2).perm = .cell) ∧
-      (itemLookup it l.2).initialized = .init ∧ BorStatePre l tg (.unq tkkold) σ ∧
-      ((itemLookup old l.2).initialized = .init → (itemLookup old l.2).perm = .frozen →
-        ProtectorIsActive old.iprot σ.scs) := by
-    rw [trees_rel_dec_refl] at hself
+      (itemLookup it l.2).initialized = .init ∧ BorStatePre l tg (.unq tkkold) σ := by
     obtain ⟨hx, hi, _⟩ := applyAccessPerm_eq_some_iff.mp hself
     rw [RandomLemmas.most_init_comm] at hi
-    refine ⟨?_, hi, ⟨old, ⟨tr, htr, hlu⟩, ?_⟩, ?_⟩
+    refine ⟨?_, hi, old, hlu, ?_⟩
     · generalize (itemLookup old l.2).perm = p at hx ⊢
       generalize decide (ProtectorIsActive it.iprot σ.scs) = b at hx
       rcases p with _|(_|_)|_|_|_|_ <;> cases b <;>
         first | exact .inl (Option.some.inj hx.symm) | exact .inr rfl | cases hx
-    · intro _ he
-      rw [he] at hx
-      cases hx
     · intro _ he
       rw [he] at hx
       cases hx
@@ -223,7 +205,7 @@ theorem loc_controlled_write_becomes_active (l : Loc) (sc : Scalar) (σ σ' : St
   refine ⟨hi, ?_⟩
   rcases ha₂ with hactive|hcell
   case inr =>
-    have heq := RandomLemmas.tree_lookup_unique _ _ _ _ hlu' hlu
+    have heq := hlu.unique ⟨tr, htr, hlu'⟩
     subst old'
     rw [hcell] at hsame
     exact (hsame (fun hf => by contradiction)).elim
@@ -231,11 +213,9 @@ theorem loc_controlled_write_becomes_active (l : Loc) (sc : Scalar) (σ σ' : St
   · intro _
     rw [hactive]
   intro other t hl
-  obtain ⟨other₀, ⟨tr₁, ht₁, hlo⟩, _, _, hperm⟩ :=
+  obtain ⟨other₀, hlo, _, _, hperm⟩ :=
     apply_trees_access_lookup_general_rev _ _ _ _ _ _ _ _ _ _ _ false ha hw₀ hin ⟨tr', htr', hl⟩
-  have heq := Option.some.inj (ht₁.symm.trans htr)
-  subst tr₁
-  specialize hothers _ _ hlo
+  specialize hothers _ _ (hlo.at_tree htr)
   rw [treesRelDec, htr] at hperm
   dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ite_false] at hperm
   rw [← access_same_rel_dec hac, rel_dec_flip2 tr t tg]
@@ -1097,7 +1077,6 @@ theorem loc_controlled_read_preserved (l : Loc) (sc : Scalar) (σ σ' : State)
     have hwtr := hw.treeUnq.1 _ _ htr
     have hu := wf_tree_tree_unique hwtr _ (lookup_implies_contains hlo)
     have huold := wf_tree_tree_unique hwtr _ (lookup_implies_contains hitold)
-    have _htrans := rel_dec_concat_foreign _ tgAcc t tgLu hwtr (hwtr _ hc) hu huold
     rcases hr : relDec tr t tgLu with (d|_)|((_|_)|_)
     all_goals rw [hr] at hothers
     · exact read_nondisabled hwo hperm hothers
@@ -1614,31 +1593,16 @@ theorem loc_controlled_write_invalidates_pub (l : Loc) (cids : CallIdSet) (σ σ
     (ha : applyWithinTrees (memoryAccess .write cids tg (off1, sz)) blk σ.strs = some σ'.strs)
     (hw : StateWf σ) (hb : l.1 = blk) (hc : TreesContain tg σ.strs blk)
     (hin : off1 ≤ l.2 ∧ l.2 < off1 + sz) (hold : LocControlled l tg .pub scold σ) : A := by
-  have hw₀ := hw.treeUnq
-  have _hw₁ := apply_within_trees_wf ha (memory_access_tag_count false _ _ _ _) hw₀
   subst blk
-  have ha' := ha
-  unfold applyWithinTrees at ha'
-  obtain ⟨tr, htr, ha'⟩ := Option.bind_eq_some_iff.mp ha'
-  obtain ⟨tr', hac, ha'⟩ := Option.bind_eq_some_iff.mp ha'
-  have _htr' : σ'.strs[l.1]? = some tr' := by
-    rw [← Option.some.inj ha', Std.ExtTreeMap.getElem?_insert_self]
-  rw [TreesContain, TreesAtBlock, htr] at hc
-  have hu := wf_tree_tree_unique (hw₀.1 _ _ htr) _ hc
-  obtain ⟨old, hd⟩ := unique_lookup _ _ hu
-  have hlu : TreeLookup tr tg old := ⟨hc, hd⟩
-  obtain ⟨_, _, _, _, hself⟩ :=
-    apply_trees_access_lookup_general false _ _ _ _ _ _ _ _ _ _ _ ha hw₀ hin ⟨tr, htr, hlu⟩
-  rw [trees_rel_dec_refl] at hself
+  obtain ⟨old, _, hlu, _, _, _, hself⟩ :=
+    apply_trees_access_lookup_same_tag _ _ .write _ _ _ _ _ _ false ha hw.treeUnq hin hc
   obtain ⟨hx, _, _⟩ := applyAccessPerm_eq_some_iff.mp hself
   have hnd : (itemLookup old l.2).perm ≠ .disabled := by
     intro he
     rw [he] at hx
     cases hx
-  obtain ⟨⟨it, tr₁, hit, ht₁, _, hf, _⟩, _⟩ := hold ⟨old, ⟨tr, htr, hlu⟩, fun _ => hnd⟩
-  have het := Option.some.inj (ht₁.symm.trans htr)
-  subst tr₁
-  have he := RandomLemmas.tree_lookup_unique _ _ _ _ hit hlu
+  obtain ⟨⟨it, tr, hit, ht, _, hf, _⟩, _⟩ := hold ⟨old, hlu, fun _ => hnd⟩
+  have he := hlu.unique ⟨tr, ht, hit⟩
   subst it
   rw [hf] at hx
   cases hx
@@ -2490,11 +2454,6 @@ theorem bor_state_own_unq_act_enables_write (b : Bool) (range : Range') (σ : St
     with heq|heq <;> rw [heq]
   case inr => rfl
   rw [rel_dec_flip2]
-  have _hlocal : tg = it.itag → relDec tr it.itag tg = .child .this := by
-    intro he
-    subst tg
-    exact rel_dec_refl _ _
-
   obtain ⟨hsame, hothers⟩ := htk
   dsimp only at hsame hothers
   have ha : (itemLookup itAcc off).perm = .active := by
@@ -2563,7 +2522,6 @@ theorem bor_state_own_unq_act_enables_write (b : Bool) (range : Range') (σ : St
   · apply write_foreign_succeeds (f := .parent d)
     have hn : (itemLookup it off).initialized = .init → (itemLookup it off).perm ≠ .cell →
         ProtectorIsActive it.iprot σ.scs → False := by
-      have _ho := hothers _ _ hit
       unfold relDec at hr
       split at hr
       case isFalse => contradiction

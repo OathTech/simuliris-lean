@@ -481,34 +481,15 @@ theorem not_strict_parent_of_self {tg : Tag} {tr : Tree Item} (h : TreeContains 
 theorem inserted_not_strict_parent (t : Tag) (ins : Item) (tr : Tree Item)
     (hp : TreeContains t tr) (hf : ¬TreeContains ins.itag tr) (t' : Tag) :
     ¬StrictParentChildIn ins.itag t' (insertChildAt tr ins (IsTag t)) := by
-  intro hr
-  have hne : t ≠ ins.itag := fun he => hf (he ▸ hp)
-  have hne' : t' ≠ ins.itag := by
-    intro he
-    subst t'
-    exact not_strict_parent_of_self (tg := ins.itag)
-      (insert_true_produces_exists ins tr (IsTag t) (IsTag ins.itag) rfl hp) hr
-  have hem := inserted_empty_children t ins tr hf
-  clear hf
-  induction tr with
-  | empty => exact hp
-  | branch data s c ihs ihc =>
-    rw [TreeContains_branch] at hp
-    rw [insertChildAt] at hr hem
-    by_cases h : IsTag t data
-    · rw [ite_eq_left h, StrictParentChildIn_branch, StrictParentChildIn_branch] at hr
-      rw [ite_eq_left h, EverySubtree_branch, EverySubtree_branch] at hem
-      rcases hp with hp | hp | hp
-      · apply hne'
-        exact False.elim (hr.2.2.1 rfl)
-      · exact ihs hp hr.2.1 hem.2.1
-      · exact ihc hp hr.2.2.2.1 hem.2.2.2.1
-    · rw [ite_eq_right h, StrictParentChildIn_branch] at hr
-      rw [ite_eq_right h, EverySubtree_branch] at hem
-      rcases hp with hp | hp | hp
-      · exact h hp
-      · exact ihs hp hr.2.1 hem.2.1
-      · exact ihc hp hr.2.2 hem.2.2
+  intro hparent
+  have hin := insert_true_produces_exists ins tr (IsTag t) (IsTag ins.itag) rfl hp
+  obtain ⟨br, hbr, htag⟩ :=
+    (existsSubtree_eqv_existential _ _).mp ((existsNode_iff_exists_root _ _).mp hin)
+  have hem := (everySubtree_eqv_universal _ _).mp (inserted_empty_children t ins tr hf) br hbr htag
+  have hchild := (everySubtree_eqv_universal _ _).mp hparent br hbr htag
+  unfold HasStrictChildTag ExistsStrictChild at hchild
+  rw [show br.2 = .empty from hem] at hchild
+  exact hchild
 
 @[rocq_alias simuliris.tree_borrows.bor_lemmas.create_child_isSome]
 theorem create_child_isSome (tr : Tree Item) (tgp tgc : Tag) (pk : PointerKind) (im : InteriorMut)
@@ -1125,7 +1106,6 @@ theorem exists_sibling_child_count (tg1 tg2 : Tag) (tr : Tree Item)
 theorem immediate_not_transitive_strong (tr1 : Tree Item) (tg1 tg2 tg3 : Tag)
     (hu1 : TreeUnique tg1 tr1) (hu3 : TreeUnique tg3 tr1) (hi1 : ImmediateParentChildIn tg1 tg2 tr1)
     (hs2 : StrictParentChildIn tg2 tg3 tr1) (hi3 : ImmediateParentChildIn tg1 tg3 tr1) : False := by
-  have hne := immediate_parent_child_not_equal tr1 tg1 tg3 hu1 hu3 hi3
   induction tr1 with
   | empty => contradiction
   | branch data s c ihs ihc =>

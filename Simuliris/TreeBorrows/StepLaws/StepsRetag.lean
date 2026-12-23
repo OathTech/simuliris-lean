@@ -684,7 +684,6 @@ theorem sim_retag_fnentry (sz : Nat) (lₜ lₛ : Loc) (ot : Tag) (c : CallId) (
   dsimp only [callSetToken, callSetIs]
   ihave %hm := ghost_map_lookup $$ Hc Hprot
   change Mc[c]? = some M at hm
-  have _hmf := retag_call_fresh hc hm ht.fresh
   let L := seqLocMap lₛ sz (LogicalProtector.ensuringAccess (pointerKindToAccessEnsuring pk))
   imod ghost_map_update (M.insert σₛ.snp L) $$ Hc Hprot with ⟨Hc, Hprot⟩
   rw [partialMap_insert]

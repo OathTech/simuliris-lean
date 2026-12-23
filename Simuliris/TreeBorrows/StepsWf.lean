@@ -2652,9 +2652,6 @@ end
 theorem endcall_step_wf_inner {trs' : Trees} {c : CallId} {σ : State} (_hc : c ∈ σ.scs)
     (h : treesAccessAllProtectedInitialized σ.scs c σ.strs = some trs') (hw : StateWf σ) :
     StateWf ⟨σ.shp, trs', σ.scs \ {c}, σ.snp, σ.snc⟩ := by
-  -- Collect the repeated pointwise fact of lines 2646–2682 once. The
-  -- per-block proofs use its backwards consequence to recover the old tree.
-  have _hpoint := trees_access_all_protected_initialized_pointwise_1 h
   have hback := trees_access_all_protected_initialized_backwards h
   have hcount := tree_access_all_protected_initialized_tag_count σ.scs c
   have hw' : WfTrees trs' := by
@@ -3020,10 +3017,7 @@ theorem insert_child_no_active_cousins
     (h : createChild cids oldt nxtp pk im rk cid tro = some trn)
     (hp : NoActiveCousins cids tro) (_hwo : WfTree tro) (hwn : WfTree trn)
     (he : TreeContains oldt tro) (hf : ¬TreeContains nxtp tro) : NoActiveCousins cids trn := by
-  intro tg₁ it₁ tg₂ it₂
-  have hn := insertion_contains _ _ _ _ _ _ _ _ _ he h
-  have ho := insertion_preserves_tags he h
-  intro off h₁ h₂ hcs ha₁ ha₂
+  intro tg₁ it₁ tg₂ it₂ off h₁ h₂ hcs ha₁ ha₂
   by_cases hne₁ : tg₁ = nxtp
   · subst tg₁
     obtain ⟨it, hit, hl⟩ := create_child_determined _ _ _ _ _ _ _ he hf _ _ h

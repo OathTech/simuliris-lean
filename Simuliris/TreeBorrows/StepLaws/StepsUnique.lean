@@ -243,23 +243,6 @@ private theorem activate_empty_tags {b : Block} (ht : Mt[t]? = some (.unq tkk, (
       contradiction
   · exact htag _ _ hold
 
-private theorem activate_pre (l : Loc) (tkk : TkActivationKind)
-    (hw : StateWf σ) (hc : TreesContain t σ.strs l.1)
-    (ha : applyWithinTrees (memoryAccess .write σ.scs t (l.2, sz)) l.1 σ.strs = some ts)
-    (i : Nat) (hi : i < sz) : BorStatePre (l +ₗ i) t (.unq tkk) σ := by
-  rw [bor_state_pre_unq_or _ _ _ _ (by cases tkk <;> simp)]
-  obtain ⟨it, hl⟩ := trees_contain_trees_lookup_1 _ _ _ hw.treeUnq hc
-  refine ⟨it, hl, ?_⟩
-  obtain ⟨it', _, _, _, he⟩ := apply_trees_access_lookup_general false (l.2 + i) _ _ .write
-    _ _ _ _ _ _ _ ha hw.treeUnq (by dsimp [Loc']; omega) hl
-  rw [trees_rel_dec_refl] at he
-  dsimp only [maybeNonChildrenOnly, Bool.false_eq_true, ↓reduceIte, applyAccessPerm] at he
-  obtain ⟨p, hp, _⟩ := option_bind_inv _ _ _ he
-  intro _ hd
-  change (itemLookup it (l.2 + i)).perm = .disabled at hd
-  rw [hd] at hp
-  contradiction
-
 private abbrev activatedState (σ : State) (ts : Trees) (l : Loc) (v : Value) : State :=
   ⟨writeMem l v σ.shp, ts, σ.scs, σ.snp, σ.snc⟩
 
@@ -503,8 +486,6 @@ theorem sim_write_activate_general (b : Bool) (c : CallId) (M : CallSet)
   iintro %Pₜ %Pₛ %σₜ %σₛ %pool %K ⟨⟨HPt, HPs, Hbor⟩, %hsafe⟩
   unfold borInterp
   icases Hbor with ⟨%Mc, %Mt, %Mₜ, %Mₛ, Hbor⟩
-  ihave %hct₀ := bor_interp_readN_target $$ Hbor Hpt Htk
-  ihave %hcs₀ := bor_interp_readN_source $$ Hbor Hps Htk
   imodintro
   obtain ⟨hpool, hsafe⟩ := hsafe
   obtain ⟨hds, hcase, hls⟩ :=
@@ -616,11 +597,6 @@ theorem sim_write_activate_general (b : Bool) (c : CallId) (M : CallSet)
     hws.treeMoreActive hwt.treeMoreActive hws.treeNoActiveCousins
     (by rw [hscs]; exact hwt.treeNoActiveCousins) he hcs has hat
   rw [hscs] at hat
-  have hown : ∀ i : Nat, i < vₛ.length →
-      BorStateOwn (l +ₗ i) t (.unq tkk) σₛ ∧ BorStateOwn (l +ₗ i) t (.unq tkk) σₜ := by
-    intro i hi
-    exact ⟨(hcs₀ i hi (activate_pre l tkk hws hcs has i (by omega))).1,
-      (hct₀ i (by omega) (activate_pre l tkk hwt hct hat i (by omega))).1⟩
   isplitr
   · ipureintro
     refine ⟨_, _, _, write_base_step' Pₜ σₜ l t sz vₜ' tsₜ (by omega) ?_ hct ?_⟩

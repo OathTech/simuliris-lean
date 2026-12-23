@@ -2826,8 +2826,10 @@ program and value arguments are available directly to clients.
   project a successful join with `destruct_joined`, distinguishing
   node and sibling preservation. Transitivity finds the middle
   tag in the child tree then recurses again. The inserted count
-  adds the count of matching parents. The two candidate creation
-  properties at lines 730–741 are commented out.
+  adds the count of matching parents. For `inserted_not_strict_parent`
+  take an inserted subtree and use its empty children to rule out
+  a strict child. The two candidate creation properties at lines
+  730–741 are commented out.
 * Lines 856–1529. `unique_only_one_subtree` compares all nine pairs
   of positions. The local positive count proof uses
   `contains_of_tagged_subtree`, which packages the repeated
@@ -3070,8 +3072,10 @@ program and value arguments are available directly to clients.
   to the call interpretation. The pure projection uses both
   `stateRel_get_pure` and `stateRel_dom_eq`.
 * Lines 851–1250. Each array assertion is a single ghost element.
-  Offset induction, domain bounds and indexed reads connect
-  heaplets to physical memory. The last bound of
+  In the strict read lemma, the premise already gives the physical
+  values at the read offsets. The length equation lets Lean apply
+  `readMem_values'` directly. For a read from a larger heaplet,
+  use the lookup bounds to translate each offset once. The last bound of
   `write_range_to_list_is_Some` at 1075 adds the integer base offset
   and the integer length. The witness used to index the list remains
   a natural. Both write proofs use induction on
@@ -3342,10 +3346,11 @@ program and value arguments are available directly to clients.
   so its effect is already real. Apply this again to tainted
   tags. In `disabled_tag_at_remove_call` recover the explicit
   permission at the offset using `mem_enumerate_sat_elem_of`.
-  The facts derived at 841–852, 1059–1065 and 1133–1144 include
-  invariants of the intermediate trees beyond what is needed for
-  the conclusion. Their local names start with an underscore
-  where the remaining proof does not use them.
+  At 841–852 the induction only needs the intermediate lookup
+  of the tag under consideration. For set membership at 1059–1065
+  and call removal at 1133–1144, derive well-formedness of the
+  updated trees. The additional preservation theorems remain
+  available separately.
 * Second law lines 17–189. Compare the scans on distinct
   related trees. Exclude an initialized protected non-cell
   below a disabled parent, then compare cell and active
@@ -3543,11 +3548,11 @@ program and value arguments are available directly to clients.
   examples/unprotected/shared_delete_read_escaped.v:117.
 * Lines 244–561. A zero write updates just the tag. Domain
   uniqueness and the empty heaplets exclude private entries.
-  Otherwise transfer the access, derive ownership by inspecting
-  the transition of the accessed tag, update both ghost arrays
-  and activate the tag. The Boolean still chooses between
-  related new values and a call protecting every written
-  location. The former establishes public lookup by index, the
+  Otherwise transfer the access, update both ghost arrays and
+  activate the tag. The update establishes the new control
+  directly, so Lean omits the unused pair of old ownership proofs.
+  The Boolean still chooses between related new values and a
+  call protecting every written location. The former establishes public lookup by index, the
   latter witnesses privacy. `activate_same` derives active
   control, `activate_other` excludes other controls in range
   and uses outside preservation elsewhere. Lines 563–600

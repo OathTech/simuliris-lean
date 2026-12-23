@@ -967,7 +967,7 @@ theorem tree_access_many_equally_cell_1 (C : CallIdSet) (L : List (Tag × GMap I
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_endcall_law.tree_access_many_more_active_initialized_1]
 theorem tree_access_many_more_active_initialized_1 (C : CallIdSet) (L : List (Tag × GMap Int AccessKind))
-    (tr tr' : Tree Item) (hw : WfTree tr) (hmi : ParentsMoreInit tr) :
+    (tr tr' : Tree Item) (hw : WfTree tr) (_hmi : ParentsMoreInit tr) :
     (∀ tg A, (tg, A) ∈ L → TreeContains tg tr ∧
       ∀ z a, z ∈ dom A → TreeLookup tr tg a → (itemLookup a z).initialized = .init) →
     let fn := fun (E : List (Tag × GMap Int AccessKind)) (tr : Tree Item) =>
@@ -978,40 +978,29 @@ theorem tree_access_many_more_active_initialized_1 (C : CallIdSet) (L : List (Ta
     ∀ t it it' l, TreeLookup tr t it → TreeLookup tr' t it' →
       ProtectorIsActive it.iprot C → itemLookup it l = ⟨.init, .active⟩ →
       itemLookup it' l = ⟨.init, .active⟩ := by
-  intro hi fn ha
-  revert hi ha
+  intro hi fn
+  clear hi
   dsimp only [fn]
   induction L generalizing tr'
-  · intro _ he t it it' l hl hl'
+  · intro he t it it' l hl hl'
     cases he
     rw [RandomLemmas.tree_lookup_unique _ _ _ _ hl hl']
     exact fun _ h => h
   rename_i ts L ih
   obtain ⟨tg, A⟩ := ts
   rw [List.foldr_cons]
-  intro hi ha
+  intro ha
   obtain ⟨mid, hm, ha⟩ := Option.bind_eq_some_iff.mp ha
   intro t it it' l hl hl'
   have hw' := preserve_tag_count_wf (tree_access_many_helper_1 C L) hw hm
-  -- As at lines 841–852, carry initialization and the two accessed-tag
-  -- lookups through the tail. The final implication only needs the lookup at t.
-  have _hmi' := tree_access_many_more_init_helper_1 C L hw
-    (fun t A h => (hi t A (.tail _ h)).1) hmi hm
-  have hu := hw _ (hi tg A (.head _)).1
-  have hu' : TreeUnique tg mid := by
-    rw [TreeUnique, ← tree_access_many_helper_1 C L _ _ _ hm]
-    exact hu
   have hut : TreeUnique t mid := by
     rw [TreeUnique, ← tree_access_many_helper_1 C L _ _ _ hm]
     exact hw _ hl.1
   obtain ⟨im, hlm⟩ := unique_implies_lookup hut
-  obtain ⟨am, _hlam⟩ := unique_implies_lookup hu'
-  obtain ⟨a, _hla⟩ := unique_implies_lookup hu
-  specialize ih _ (fun t A h => hi t A (.tail _ h)) hm
   intro hprot hv
   have hp := tree_access_many_preserve_protector_1 C L _ _ hw hm _ _ _ hl hlm
   exact tree_access_many_more_active_initialized_2 C tg A _ _ hw' ha _ _ _ _ hlm hl'
-    (by rw [← hp]; exact hprot) (ih _ _ _ _ hl hlm hprot hv)
+    (by rw [← hp]; exact hprot) (ih _ hm _ _ _ _ hl hlm hprot hv)
 
 @[rocq_alias simuliris.tree_borrows.trees_equal.trees_equal_endcall_law.tree_access_many_equally_initialized_1]
 theorem tree_access_many_equally_initialized_1 (C : CallIdSet) (L : List (Tag × GMap Int AccessKind))
@@ -1250,11 +1239,6 @@ theorem tree_get_all_protected_initialized_idemp (C : CallIdSet) (cid : CallId)
   have hcnt := tree_access_many_helper_1 C
     (FoldCode.enumerate FoldCode.code (treeGetAllProtectedTagsInitializedLocs cid tr).toList)
   have hw' := preserve_tag_count_wf hcnt hw ha
-  -- The pin derives the other three post-access invariants here (1059–1065).
-  -- Only well-formedness is needed to characterize set membership below.
-  have _hmi' := tree_access_all_protected_initialized_more_init hw hmi ha
-  have _hma' := tree_access_all_protected_initialized_more_active hw hma ha
-  have _hnc' := tree_access_all_protected_initialized_no_cousins hw hnc ha
   have hu : ∀ tg, TreeUnique tg tr ↔ TreeUnique tg tr' := by
     intro tg
     rw [TreeUnique, TreeUnique, hcnt tr tr' tg ha]
@@ -1356,7 +1340,7 @@ theorem tree_equal_remove_call (C : CallIdSet)
     (hcompat₁ : TreeItemsCompatNexts tr₁ nxtp nxtc) (hcompat₂ : TreeItemsCompatNexts tr₂ nxtp nxtc)
     (hma₁ : ParentsMoreActive tr₁) (hma₂ : ParentsMoreActive tr₂)
     (hnc₁ : NoActiveCousins C tr₁) (hnc₂ : NoActiveCousins C tr₂)
-    (hnd₁ : ProtectedParentsNotDisabled C tr₁) (hnd₂ : ProtectedParentsNotDisabled C tr₂)
+    (_hnd₁ : ProtectedParentsNotDisabled C tr₁) (_hnd₂ : ProtectedParentsNotDisabled C tr₂)
     (hc : cid ∈ C)
     (ha₁ : treeAccessAllProtectedInitialized C cid tr₁ = some tr₁')
     (ha₂ : treeAccessAllProtectedInitialized C cid tr₂ = some tr₂')
@@ -1372,26 +1356,10 @@ theorem tree_equal_remove_call (C : CallIdSet)
   have hd₂ := tree_access_many_pseudo_dis_becomes_real C cid _ _ _ _ hw₂ hcompat₂ ha₂
   rw [tree_get_all_protected_initialized_idemp C cid _ _ hw₁ hmi₁ hma₁ hnc₁ hc ha₁] at hf₁ hd₁
   rw [tree_get_all_protected_initialized_idemp C cid _ _ hw₂ hmi₂ hma₂ hnc₂ hc ha₂] at hf₂ hd₂
-  -- Keep the full preservation step of lines 1133–1144 on both trees.
-  -- Only the two well-formedness facts are used by the permission cases.
   have hw₁' := preserve_tag_count_wf (tree_access_all_protected_initialized_tag_count C cid)
     hw₁ ha₁
   have hw₂' := preserve_tag_count_wf (tree_access_all_protected_initialized_tag_count C cid)
     hw₂ ha₂
-  have _hmi₁' := tree_access_all_protected_initialized_more_init hw₁ hmi₁ ha₁
-  have _hmi₂' := tree_access_all_protected_initialized_more_init hw₂ hmi₂ ha₂
-  have _hma₁' := tree_access_all_protected_initialized_more_active hw₁ hma₁ ha₁
-  have _hma₂' := tree_access_all_protected_initialized_more_active hw₂ hma₂ ha₂
-  have _hnc₁' := tree_access_all_protected_initialized_no_cousins hw₁ hnc₁ ha₁
-  have _hnc₂' := tree_access_all_protected_initialized_no_cousins hw₂ hnc₂ ha₂
-  have _hnd₁' := tree_access_all_protected_initialized_protected_not_disabled
-    hw₁ hmi₁ hnd₁ ha₁
-  have _hnd₂' := tree_access_all_protected_initialized_protected_not_disabled
-    hw₂ hmi₂ hnd₂ ha₂
-  have _hcompat₁' := tree_access_all_protected_initialized_compat_nexts C cid nxtp nxtc
-    _ _ hcompat₁ ha₁
-  have _hcompat₂' := tree_access_all_protected_initialized_compat_nexts C cid nxtp nxtc
-    _ _ hcompat₂ ha₂
   intro l
   obtain ⟨hp, hv⟩ := heq l
   refine ⟨hp, ?_⟩

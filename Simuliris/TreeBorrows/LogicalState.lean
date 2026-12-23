@@ -1225,38 +1225,11 @@ theorem read_range_lookup_nth_inverse (T : Type _) (base : Int) (sz : Nat) (M : 
 @[rocq_alias simuliris.tree_borrows.logical_state.read_range_list_to_heaplet_read_memory_strict]
 theorem read_range_list_to_heaplet_read_memory_strict (lhl lrd : Loc) (sz : Nat)
     (vₜ vrd : Value) (hp : Mem) (hr : readRange lrd.2 sz (listToHeaplet vₜ lhl.2) = some vrd)
-    (he : lhl.1 = lrd.1)
+    (_he : lhl.1 = lrd.1)
     (hh : ∀ i : Nat, i < vrd.length → hp[lrd +ₗ i]? = vrd[i]?) :
     readMem lrd sz hp = some vrd := by
-  obtain ⟨blk, off⟩ := lhl
-  obtain ⟨b, rd⟩ := lrd
-  change blk = b at he
-  subst b
-  change Int at off rd
-  change readRange rd sz (listToHeaplet vₜ off) = some vrd at hr
   have hlen := read_range_length _ _ _ _ _ hr
-  apply readMem_values' _ _ _ _ hlen
-  intro i hi
-  have hb := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_of_eq_some hr)
-  simp only [← list_to_heaplet_dom] at hb
-  obtain ⟨os, hos⟩ : ∃ os : Nat, off + os = rd := by
-    have := hb rd (by omega)
-    exact ⟨(rd - off).toNat, by omega⟩
-  subst rd
-  have hbound := hb (off + ↑(os + i)) (by omega)
-  dsimp only [shiftLoc] at hh ⊢
-  refine (hh i (by omega)).trans ?_
-  symm
-  cases hx : vrd[i]? with
-  | none => have := List.getElem?_eq_none_iff.mp hx; omega
-  | some x =>
-    -- Lines 1017–1018 also identify the value in the original list.
-    -- The strict memory hypothesis has already given the desired equality.
-    have _hlist : vₜ[os + i]? = some x := by
-      have hl := read_range_lookup_nth _ _ _ _ _ hr i x hx
-      rw [show off + ↑os + ↑i = off + ↑(os + i) by omega, list_to_heaplet_nth] at hl
-      exact hl
-    rfl
+  exact readMem_values' lrd sz hp vrd hlen (by rwa [← hlen])
 
 @[rocq_alias simuliris.tree_borrows.logical_state.read_range_list_to_heaplet_read_memory]
 theorem read_range_list_to_heaplet_read_memory (lhl lrd : Loc) (sz : Nat)
@@ -1264,31 +1237,16 @@ theorem read_range_list_to_heaplet_read_memory (lhl lrd : Loc) (sz : Nat)
     (he : lhl.1 = lrd.1)
     (hh : ∀ i : Nat, i < vₜ.length → hp[lhl +ₗ i]? = vₜ[i]?) :
     readMem lrd sz hp = some vrd := by
-  obtain ⟨blk, off⟩ := lhl
-  obtain ⟨b, rd⟩ := lrd
-  change blk = b at he
-  subst b
-  change Int at off rd
-  change readRange rd sz (listToHeaplet vₜ off) = some vrd at hr
-  have hlen := read_range_length _ _ _ _ _ hr
-  apply readMem_values' _ _ _ _ hlen
+  apply read_range_list_to_heaplet_read_memory_strict lhl lrd sz vₜ vrd hp hr he
   intro i hi
-  have hb := (read_range_valid_iff _ _ _ _).mpr (Option.isSome_of_eq_some hr)
-  simp only [← list_to_heaplet_dom] at hb
-  obtain ⟨os, hos⟩ : ∃ os : Nat, off + os = rd := by
-    have := hb rd (by omega)
-    exact ⟨(rd - off).toNat, by omega⟩
-  subst rd
-  have hbound := hb (off + ↑(os + i)) (by omega)
-  dsimp only [shiftLoc] at hh ⊢
-  rw [show off + ↑os + ↑i = off + ↑(os + i) by omega, hh (os + i) (by omega)]
-  symm
-  cases hx : vrd[i]? with
-  | none => have := List.getElem?_eq_none_iff.mp hx; omega
-  | some x =>
-    have hl := read_range_lookup_nth _ _ _ _ _ hr i x hx
-    rw [show off + ↑os + ↑i = off + ↑(os + i) by omega, list_to_heaplet_nth] at hl
-    exact hl.symm
+  have hval := List.getElem?_eq_getElem hi
+  have hl := read_range_lookup_nth _ _ _ _ _ hr i _ hval
+  have hb := list_to_heaplet_lookup_Some _ _ _ _ hl
+  let j := (lrd.2 + i - lhl.2).toNat
+  have hj : lrd.2 + i = lhl.2 + j := by unfold Loc' at *; dsimp [j]; omega
+  have heq : lrd +ₗ i = lhl +ₗ j := Prod.ext he.symm hj
+  rw [heq, hh j (by unfold Loc' at *; dsimp [j]; omega), hval]
+  rwa [hj, list_to_heaplet_nth] at hl
 
 @[rocq_alias simuliris.tree_borrows.logical_state.write_range_to_list]
 def writeRangeToList {T : Type _} : Nat → List T → List T → List T

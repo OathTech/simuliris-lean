@@ -161,10 +161,8 @@ theorem source_copy_in_simulation (vₛ vrd vtgt : Value) (sz : Nat) (lhl lrd : 
       (∀ vres, lhl ↦s∗[tk]{t} vₛ -∗ t $$ᵏ tk -∗ valueRel vtgt vres -∗
         sourceRed (Λ := borLang) (.val vres) π Ψ) -∗
       sourceRed (Λ := borLang) (.copy (.place lrd t sz)) π Ψ := by
-  have hsz := read_range_length _ _ _ _ _ hr
   unfold willReadInSimulation
   iintro #Hrel Htk Hhl Hsim
-  ihave %hlen := valueRel_length $$ Hrel
   iapply source_copy_any vₛ vrd sz lhl lrd t π Ψ tk hne hr hb $$ Htk Hhl
   iintro %vres Hhl Htk %he
   subst vres
