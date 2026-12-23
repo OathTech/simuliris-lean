@@ -55,6 +55,13 @@ example (v w : Value) (h : ofResult (.val v) = Expr.val w) : v = w := by
 example (e : Expr) (r : Result) (h : toVal (Λ := borLang) e = some r) : ofResult r = e := by
   inv_base_step
 
+-- The proof of the classification is still used after inversion. Process it once.
+example (e : Nat → Expr) (v : Result) (h : toVal (Λ := borLang) (e 0) = some v)
+    (P : toVal (Λ := borLang) (e 0) = some v → Prop) (_hp : P h) :
+    ∃ w, ofResult w = e 0 := by
+  inv_base_step
+  exact ⟨v, by assumption⟩
+
 example (P : Prog) (e e' : Expr) (σ σ' : State) (ts : List Expr)
     (h : BaseStep P e σ e' σ' ts) : toResult e = none := by
   inv_base_step

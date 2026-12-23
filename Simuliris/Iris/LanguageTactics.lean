@@ -91,17 +91,20 @@ step or an unrelated hypothesis is left for the client. -/
 partial def invertSteps
     (invert : MVarId → LocalDecl → Expr → MetaM (Option (List MVarId)))
     (simplify : TacticM Unit) : TacticM Unit := do
-  let rec loop (g : MVarId) : TacticM (List MVarId) := do
+  -- `replace` keeps the old proof when another declaration depends on it.
+  -- Do not derive the same result equation again in that branch.
+  let rec loop (seen : FVarIdSet) (g : MVarId) : TacticM (List MVarId) := do
     let gs ← run g simplify
     gs.flatMapM fun g => do
       let next ← g.withContext do
         (← getLCtx).findDeclM? fun h => do
-          if h.isImplementationDetail then return none
-          invert g h (← instantiateMVars h.type)
+          if h.isImplementationDetail || seen.contains h.fvarId then return none
+          let some branches ← invert g h (← instantiateMVars h.type) | return none
+          return some (h.fvarId, branches)
       match next with
       | none => return [g]
-      | some branches => branches.flatMapM loop
-  replaceMainGoal (← loop (← getMainGoal))
+      | some (id, branches) => branches.flatMapM (loop (seen.insert id))
+  replaceMainGoal (← loop {} (← getMainGoal))
 
 def casesHyp (g : MVarId) (h : FVarId) : MetaM (Option (List MVarId)) := do
   return some ((← g.cases h).toList.map (·.mvarId))

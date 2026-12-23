@@ -32,6 +32,13 @@ example (P : SimpLang.Prog) (l : Loc) (v : Val) (σ σ' : State) (t : Expr) (ts 
 example (e : Expr) (v : Val) (h : SimpLang.toVal e = some v) : e = .val v := by
   inv_base_step
 
+-- The proof of the classification is still used after inversion. Process it once.
+example (e : Nat → Expr) (v : Val) (h : SimpLang.toVal (e 0) = some v)
+    (P : SimpLang.toVal (e 0) = some v → Prop) (_hp : P h) :
+    ∃ w, Expr.val w = e 0 := by
+  inv_base_step
+  exact ⟨v, by assumption⟩
+
 example (P : SimpLang.Prog) (v w : Val) (σ : State) :
     BaseReducible (Λ := simpLang) P (.pair (.val v) (.val w)) σ ∧ True := by
   constructor

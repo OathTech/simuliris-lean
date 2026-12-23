@@ -1021,7 +1021,10 @@ program and value arguments are available directly to clients.
   failed. Compare the nested callbacks in
   `simulang/proofmode.v:711–712`. The head-step hints try `alloc_fresh`
   before ordinary constructors, as needed by `primitive_laws.v`.
-  `solve_base_step` limits that search to the focused goal.
+  `solve_base_step` limits that search to the focused goal. In all
+  three languages, `inv_base_step` tracks inverted hypotheses in each
+  branch. Lean retains a classification proof if another hypothesis
+  depends on it, so replacing it alone can repeat the inversion.
 * Lines 71–303 give the second syntax, interpretation, reification,
   substitution and combination passes in `W`. Both correctness arguments
   use structural induction and supply the two motive lemmas used by
