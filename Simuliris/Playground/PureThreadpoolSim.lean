@@ -462,9 +462,7 @@ theorem simExpr_to_pool (P : Pool Λ) (h : SimExprAll P) : SimPool P := by
             · apply simExprAll_app
               · exact simExprAll_insert _ _ _ _ ha (hsims _ _ (by simp))
               · exact fun a b hmem => hsims a b (List.mem_cons.mpr (.inr hmem))
-            · rw [List.getElem?_append_left, List.getElem?_set_ne (Ne.symm he), hl]
-              rw [List.length_set]
-              exact (List.getElem?_eq_some_iff.mp hl).choose
+            · exact Stdpp.lookup_set_append_ne hl (Ne.symm he)
             · rw [Pool.tgt, List.map_append, List.map_set]
               exact subset_trans hsub (subset_trans (threads_update _ _ _) (threads_weaken _ _))
 
@@ -479,15 +477,9 @@ theorem pool_steps_concat (T : List Λ.expr) (I : Trace) (T' : List Λ.expr)
 @[rocq_alias simuliris.playground.pure_threadpool_sim.no_magic_values_step]
 theorem no_magic_values_step (i : Nat) (T : List Λ.expr) (j : Nat) (T' : List Λ.expr)
     (h : PoolStep T j T') (ha : i ∈ activeThreads T) (hn : i ∉ activeThreads T') : i = j := by
-  obtain ⟨e, e', tf, hs, hl, rfl⟩ := (pool_step_iff ..).mp h
-  obtain ⟨x, hx, hv⟩ := (activeThreads_spec ..).mp ha
-  by_cases he : i = j
-  · exact he
-  apply False.elim ∘ hn
-  refine (activeThreads_spec ..).mpr ⟨x, ?_, hv⟩
-  rw [List.getElem?_append_left, List.getElem?_set_ne (Ne.symm he), hx]
-  rw [List.length_set]
-  exact (List.getElem?_eq_some_iff.mp hx).choose
+  refine Decidable.byContradiction fun hne => hn ?_
+  exact activeThreads_step _ _ _ h i
+    (mem_diff.mpr ⟨ha, fun hj => hne (mem_singleton.mp hj)⟩)
 
 @[rocq_alias simuliris.playground.pure_threadpool_sim.no_magic_values_steps]
 theorem no_magic_values_steps (i : Nat) (T : List Λ.expr) (I : Trace) (T' : List Λ.expr)

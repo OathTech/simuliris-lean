@@ -678,9 +678,7 @@ theorem csimExpr_mustStepAll_core_ind (P : PairPool Λ) (O : GSet Nat) (D : Dela
         iapply mustStepAll_weaken _ O _ _ _ (fun _ h => (LawfulSet.mem_diff.mp h).1)
         iapply IHd $$ %(P.set j (t', u') ++ efsₜ.zip efsₛ) %D' %hd' [] []
         · ipureintro
-          rw [List.getElem?_append_left (by rw [List.length_set]; exact hi),
-            List.getElem?_set_ne hji]
-          exact hlook
+          exact Stdpp.lookup_set_append_ne hlook hji
         · ipureintro
           rw [PairPool.tgt_append_zip _ hlen, PairPool.tgt_set]
           exact fun k hk => threads_prim_step _ _ _ _ k (hsub k hk)
@@ -749,18 +747,9 @@ theorem no_magic_values_step {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine
     (i : Nat) (p : Prog Λ) (T σ j T' σ')
     (hs : PoolStep p T σ j T' σ') (ha : i ∈ activeThreads T) (hn : i ∉ activeThreads T') :
     i = j := by
-  obtain ⟨e, e', efs, _, _, rfl⟩ := (pool_step_iff _ _ _ _ _ _).mp hs
-  obtain ⟨u, hlook, hv⟩ := (activeThreads_spec _ _).mp ha
-  by_cases hij : i = j
-  · exact hij
-  exfalso
-  apply hn
-  apply (activeThreads_spec _ _).mpr
-  refine ⟨u, ?_, hv⟩
-  rw [List.getElem?_append_left (by rw [List.length_set]
-                                    exact (List.getElem?_eq_some_iff.mp hlook).choose),
-    List.getElem?_set_ne (Ne.symm hij)]
-  exact hlook
+  refine Decidable.byContradiction fun hne => hn ?_
+  exact activeThreads_step p _ _ _ _ _ hs i
+    (LawfulSet.mem_diff.mpr ⟨ha, fun hj => hne (LawfulSet.mem_singleton.mp hj)⟩)
 
 @[rocq_alias simuliris.simulation.fairness_adequacy.no_magic_values_steps]
 theorem no_magic_values_steps {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP] [BIPersistentlyForall PROP]
@@ -768,13 +757,8 @@ theorem no_magic_values_steps {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffin
     (i : Nat) (p : Prog Λ) (T σ I T' σ') (hs : PoolSteps p T σ I T' σ')
     (ha : i ∈ activeThreads T) (hn : i ∉ activeThreads T') :
     i ∈ (LawfulSet.ofList I : GSet Nat) := by
-  induction hs with
-  | refl => exact (hn ha).elim
-  | step T T' T'' σ σ' σ'' j I hp _ ih =>
-    rw [← LawfulSet.mem_ofList, List.mem_cons]
-    by_cases h : i ∈ activeThreads T'
-    · exact .inr (LawfulSet.mem_ofList.mpr (ih h hn))
-    · exact .inl (no_magic_values_step (sat := sat) _ _ _ _ _ _ _ hp ha h)
+  refine Decidable.byContradiction fun hne => hn ?_
+  exact activeThreads_steps p _ _ _ _ _ hs i (LawfulSet.mem_diff.mpr ⟨ha, hne⟩)
 
 @[rocq_alias simuliris.simulation.fairness_adequacy.threads_src_tgt]
 theorem threads_src_tgt {PROP : Type _} [BI PROP] [BIUpdate PROP] [BIAffine PROP] [BIPersistentlyForall PROP]

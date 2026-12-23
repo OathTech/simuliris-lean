@@ -13,6 +13,12 @@ private instance looping : Language where
     rintro ⟨_, _, he, _⟩
     exact Bool.noConfusion (hv.symm.trans he)
 
+-- Filtering retains the original thread indices, even for equal expressions.
+example : 2 ∈ activeThreads (Λ := looping) [false, true, false] ∧
+    1 ∉ activeThreads (Λ := looping) [false, true, false] := by
+  rw [activeThreads_spec, activeThreads_spec]
+  exact ⟨⟨false, rfl, by decide⟩, by rintro ⟨_, h, hv⟩; cases h; exact hv rfl⟩
+
 private theorem round : FairDivAlt (Λ := looping) [false] := by
   refine FairDivAlt.coinduct (fun t => t = [false]) ?_ _ rfl
   rintro t rfl

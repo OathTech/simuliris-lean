@@ -10,6 +10,8 @@ public import Simuliris.Std.Subperm
 public import Simuliris.Std.FiniteMap
 public import Iris.Algebra.OFE
 
+import Simuliris.Std.List
+
 @[expose] public section
 
 namespace Simuliris
@@ -668,8 +670,7 @@ theorem pool_step_value_preservation (p : Prog Λ) (v : Λ.val) (T σ) (i : Nat)
   · subst j
     obtain rfl := Option.some.inj (hpre.symm.trans hv)
     exact (val_prim_step p v σ e₂ σ' efs hs).elim
-  · have hi := (List.getElem?_eq_some_iff.mp hv).choose
-    rw [List.getElem?_append_left (by simpa using hi), List.getElem?_set_ne (Ne.symm hij), hv]
+  · exact Stdpp.lookup_set_append_ne hv (Ne.symm hij)
 
 @[rocq_alias simuliris.simulation.language.pool_steps_value_preservation]
 theorem pool_steps_value_preservation (p : Prog Λ) (v : Λ.val) (T σ) (i : Nat) (J T' σ')
@@ -702,28 +703,17 @@ def threads (T : TPool Λ) : GSet Nat := Iris.Std.LawfulSet.ofList (List.range T
 
 @[rocq_alias simuliris.simulation.language.threads_spec]
 theorem threads_spec (T : TPool Λ) (i : Nat) : i ∈ threads T ↔ ∃ e, T[i]? = some e := by
-  rw [threads, ← Iris.Std.LawfulSet.mem_ofList, List.mem_range]
-  constructor
-  · exact fun hi => ⟨T[i], List.getElem?_eq_getElem hi⟩
-  · rintro ⟨e, h⟩
-    exact (List.getElem?_eq_some_iff.mp h).choose
+  rw [threads, ← Iris.Std.LawfulSet.mem_ofList, List.mem_range, ← Option.isSome_iff_exists, isSome_getElem?]
 
 @[rocq_alias simuliris.simulation.language.threads_insert]
 theorem threads_insert (T : TPool Λ) (i e) : threads T ⊆ threads (T.set i e) := by
-  intro j hj
-  obtain ⟨e', h⟩ := (threads_spec T j).mp hj
-  apply (threads_spec _ j).mpr
-  by_cases hij : i = j
-  · subst j
-    exact ⟨e, List.getElem?_set_self (List.getElem?_eq_some_iff.mp h).choose⟩
-  · exact ⟨e', by rw [List.getElem?_set_ne hij, h]⟩
+  rw [threads, threads, List.length_set]
 
 @[rocq_alias simuliris.simulation.language.threads_app]
 theorem threads_app (T T' : TPool Λ) : threads T ⊆ threads (T ++ T') := by
-  intro j hj
-  obtain ⟨e, h⟩ := (threads_spec T j).mp hj
-  exact (threads_spec _ j).mpr ⟨e, (List.getElem?_append_left
-    (List.getElem?_eq_some_iff.mp h).choose).trans h⟩
+  intro i hi
+  rw [threads, ← Iris.Std.LawfulSet.mem_ofList, List.mem_range] at hi ⊢
+  exact Nat.lt_of_lt_of_le hi (by simp)
 
 @[rocq_alias simuliris.simulation.language.threads_prim_step]
 theorem threads_prim_step (e' : Λ.expr) (T' : TPool Λ) (i) (T : TPool Λ) :
@@ -816,11 +806,10 @@ theorem pool_step_fill_context (p : Prog Λ) (e K) (i : Nat) (j σ σ' T T')
     apply (pool_step_iff p _ _ _ _ _).mpr
     exact ⟨_, _, efs, fill_prim_step p K _ _ _ _ _ hp, List.getElem?_set_self hi,
       by rw [List.set_set]⟩
-  · refine ⟨e, ?_, ?_⟩
-    · rw [List.getElem?_append_left hi', List.getElem?_set_ne (Ne.symm hij), h]
-    · rw [List.set_append_left _ _ hi', List.set_comm _ _ (Ne.symm hij)]
-      exact (pool_step_iff p _ _ _ _ _).mpr
-        ⟨e₁, e₂, efs, hp, by rw [List.getElem?_set_ne hij, hlook], rfl⟩
+  · refine ⟨e, Stdpp.lookup_set_append_ne h (Ne.symm hij), ?_⟩
+    rw [List.set_append_left _ _ hi', List.set_comm _ _ (Ne.symm hij)]
+    exact (pool_step_iff p _ _ _ _ _).mpr
+      ⟨e₁, e₂, efs, hp, by rw [List.getElem?_set_ne hij, hlook], rfl⟩
 
 @[rocq_alias simuliris.simulation.language.pool_steps_fill_context]
 theorem pool_steps_fill_context (p : Prog Λ) (e K) (i : Nat) (I σ σ' T T')

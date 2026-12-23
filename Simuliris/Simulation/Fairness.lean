@@ -7,6 +7,8 @@ module
 
 public import Simuliris.Simulation.Language
 
+import Simuliris.Std.List
+
 @[expose] public section
 
 namespace Simuliris
@@ -142,29 +144,17 @@ def activeThreads (T : TPool Λ) : GSet Nat :=
 @[rocq_alias simuliris.simulation.fairness.active_threads_spec]
 theorem activeThreads_spec (T : TPool Λ) (i : Nat) :
     i ∈ activeThreads T ↔ ∃ e, T[i]? = some e ∧ toVal e = none := by
-  rw [activeThreads, ← LawfulSet.mem_ofList, List.mem_map]
-  constructor
-  · rintro ⟨⟨j, e⟩, hj, rfl⟩
-    obtain ⟨hm, hn⟩ := List.mem_filter.mp hj
-    obtain ⟨i, hi, he⟩ := List.mem_mapIdx.mp hm
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-    exact ⟨_, List.getElem?_eq_getElem hi, Option.isNone_iff_eq_none.mp hn⟩
-  · rintro ⟨e, h, hn⟩
-    obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp h
-    exact ⟨(i, T[i]), List.mem_filter.mpr ⟨List.mem_mapIdx.mpr ⟨i, hi, rfl⟩,
-      Option.isNone_iff_eq_none.mpr hn⟩, rfl⟩
+  rw [activeThreads, ← LawfulSet.mem_ofList, Stdpp.mem_filter_indices T (fun e => (toVal e).isNone)]
+  simp only [Option.isNone_iff_eq_none]
 
 @[rocq_alias simuliris.simulation.fairness.active_threads_step]
 theorem activeThreads_step (p : Prog Λ) (T σ i T' σ') (hs : PoolStep p T σ i T' σ') :
     activeThreads T \ {i} ⊆ activeThreads T' := by
-  obtain ⟨_, e', efs, _, _, rfl⟩ := (pool_step_iff p _ _ _ _ _).mp hs
+  obtain ⟨_, _, _, _, _, rfl⟩ := (pool_step_iff p _ _ _ _ _).mp hs
   intro j hj
   rw [LawfulSet.mem_diff, LawfulSet.mem_singleton] at hj
-  obtain ⟨e'', hlook, hn⟩ := (activeThreads_spec T j).mp hj.1
-  have hlt := (List.getElem?_eq_some_iff.mp hlook).choose
-  apply (activeThreads_spec _ j).mpr
-  exact ⟨e'', by rw [List.getElem?_append_left (by simpa using hlt),
-    List.getElem?_set_ne (Ne.symm hj.2), hlook], hn⟩
+  obtain ⟨e, he, hv⟩ := (activeThreads_spec T j).mp hj.1
+  exact (activeThreads_spec ..).mpr ⟨e, Stdpp.lookup_set_append_ne he (Ne.symm hj.2), hv⟩
 
 @[rocq_alias simuliris.simulation.fairness.active_threads_steps]
 theorem activeThreads_steps (p : Prog Λ) (T σ I T' σ') (hs : PoolSteps p T σ I T' σ') :

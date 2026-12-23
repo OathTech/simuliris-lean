@@ -438,7 +438,9 @@ All of these are Lean idioms (2).
 * Lines 16–193 keep executions as functions into left-associated triples,
   with `DivExec` bundling the initial-state and step proofs. Advancement,
   extension and trace extraction use the same indices. Active threads are
-  defined by filtering indexed expressions. The proof from activity to
+  defined by filtering indexed expressions. Both the simulation and
+  playground proofs use `Stdpp.mem_filter_indices` to recover the
+  expression at each selected index. The proof from activity to
   enabledness requires pool safety.
 * Lines 201–298 use well-founded induction on strict subsets of the
   initially active threads. The bound combines the chosen thread and
@@ -949,6 +951,8 @@ program and value arguments are available directly to clients.
 * Lines 503–690 retain even the satisfiability section arguments in
   the first five pure lemmas, as checked with Rocq's
   `Check @no_magic_values_step.` and `Check @threads_src_tgt.`
+  The two no-magic-values results follow by contraposition from
+  `activeThreads_step` and `activeThreads_steps`.
   `mustStep_sat` eliminates five existential witnesses and separates
   the pure facts after a least induction under update. Its local
   `hjoin` is the repeated trace concatenation and active-thread filter

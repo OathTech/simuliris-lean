@@ -60,27 +60,18 @@ def threads (T : List Λ.expr) : GSet Nat :=
 @[rocq_alias simuliris.playground.language.threads_spec]
 theorem threads_spec (T : List Λ.expr) (i : Nat) :
     i ∈ threads T ↔ ∃ e, T[i]? = some e := by
-  rw [threads, ← mem_ofList, List.mem_range]
-  exact ⟨fun h => ⟨T[i], List.getElem?_eq_getElem h⟩,
-    fun ⟨_, h⟩ => (List.getElem?_eq_some_iff.mp h).choose⟩
+  rw [threads, ← mem_ofList, List.mem_range, ← Option.isSome_iff_exists, isSome_getElem?]
 
 @[rocq_alias simuliris.playground.language.threads_update]
 theorem threads_update (T : List Λ.expr) (i : Nat) (e : Λ.expr) :
     threads T ⊆ threads (T.set i e) := by
-  intro j hj
-  obtain ⟨e', he⟩ := (threads_spec ..).mp hj
-  apply (threads_spec ..).mpr
-  by_cases h : i = j
-  · subst j
-    exact ⟨e, List.getElem?_set_self (List.getElem?_eq_some_iff.mp he).choose⟩
-  · exact ⟨e', (List.getElem?_set_ne h).trans he⟩
+  rw [threads, threads, List.length_set]
 
 @[rocq_alias simuliris.playground.language.threads_weaken]
 theorem threads_weaken (T T' : List Λ.expr) : threads T ⊆ threads (T ++ T') := by
-  intro j hj
-  obtain ⟨e, he⟩ := (threads_spec ..).mp hj
-  exact (threads_spec ..).mpr ⟨e,
-    (List.getElem?_append_left (List.getElem?_eq_some_iff.mp he).choose).trans he⟩
+  intro i hi
+  rw [threads, ← mem_ofList, List.mem_range] at hi ⊢
+  exact Nat.lt_of_lt_of_le hi (by simp)
 
 @[rocq_alias simuliris.playground.language.threads_src_tgt]
 theorem threads_src_tgt (P : Pool Λ) : threads P.tgt = threads P.src := by
@@ -135,9 +126,7 @@ theorem pool_step_value_preservation (e : Λ.expr) (T : List Λ.expr) (i j : Nat
   · subst j
     cases hi.symm.trans hj
     exact False.elim (Λ.val_no_step _ hv ⟨_, _, hs⟩)
-  · rw [List.getElem?_append_left, List.getElem?_set_ne (Ne.symm he), hi]
-    rw [List.length_set]
-    exact (List.getElem?_eq_some_iff.mp hi).choose
+  · exact Stdpp.lookup_set_append_ne hi (Ne.symm he)
 
 @[rocq_alias simuliris.playground.language.pool_steps_value_preservation]
 theorem pool_steps_value_preservation (e : Λ.expr) (T : List Λ.expr) (i : Nat) (J : Trace)
@@ -161,18 +150,8 @@ def activeThreads (T : List Λ.expr) : GSet Nat :=
 @[rocq_alias simuliris.playground.language.active_threads_spec]
 theorem activeThreads_spec (T : List Λ.expr) (i : Nat) :
     i ∈ activeThreads T ↔ ∃ e, T[i]? = some e ∧ ¬ Λ.val e := by
-  rw [activeThreads, ← mem_ofList, List.mem_map]
-  constructor
-  · rintro ⟨⟨j, e⟩, hm, rfl⟩
-    rw [List.mem_filter, List.mem_mapIdx, decide_eq_true_eq] at hm
-    obtain ⟨⟨k, hk, he⟩, hv⟩ := hm
-    cases he
-    exact ⟨_, List.getElem?_eq_getElem hk, hv⟩
-  · rintro ⟨e, hi, hv⟩
-    refine ⟨(i, e), ?_, rfl⟩
-    rw [List.mem_filter, List.mem_mapIdx, decide_eq_true_eq]
-    obtain ⟨hlt, rfl⟩ := List.getElem?_eq_some_iff.mp hi
-    exact ⟨⟨i, hlt, rfl⟩, hv⟩
+  rw [activeThreads, ← mem_ofList, Stdpp.mem_filter_indices T (fun e => decide (¬ Λ.val e))]
+  simp only [decide_eq_true_eq]
 
 @[rocq_alias simuliris.playground.language.delays_for]
 def DelaysFor (T : List Λ.expr) (D : Delays) :=
@@ -241,15 +220,11 @@ attribute [rocq_alias simuliris.playground.language.fair_div_alt_step] FairDivAl
 @[rocq_alias simuliris.playground.language.active_threads_step]
 theorem activeThreads_step (T : List Λ.expr) (i : Nat) (T' : List Λ.expr)
     (h : PoolStep T i T') : activeThreads T \ {i} ⊆ activeThreads T' := by
-  obtain ⟨e, e', tf, hs, hi, rfl⟩ := (pool_step_iff ..).mp h
+  obtain ⟨_, _, _, _, _, rfl⟩ := (pool_step_iff ..).mp h
   intro j hj
-  obtain ⟨ha, hn⟩ := mem_diff.mp hj
-  obtain ⟨x, hx, hv⟩ := (activeThreads_spec ..).mp ha
-  have hne : i ≠ j := Ne.symm (mt mem_singleton.mpr hn)
-  refine (activeThreads_spec ..).mpr ⟨x, ?_, hv⟩
-  rw [List.getElem?_append_left, List.getElem?_set_ne hne, hx]
-  rw [List.length_set]
-  exact (List.getElem?_eq_some_iff.mp hx).choose
+  rw [mem_diff, mem_singleton] at hj
+  obtain ⟨e, he, hv⟩ := (activeThreads_spec T j).mp hj.1
+  exact (activeThreads_spec ..).mpr ⟨e, Stdpp.lookup_set_append_ne he (Ne.symm hj.2), hv⟩
 
 @[rocq_alias simuliris.playground.language.threads_mono]
 theorem threads_mono (T : List Λ.expr) (i : Nat) (T' : List Λ.expr) (h : PoolStep T i T') :

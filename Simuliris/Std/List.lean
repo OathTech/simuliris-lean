@@ -29,4 +29,25 @@ theorem forall₂_same_length {A B : Type _} (l : List A) (k : List B) :
     | nil => simp
     | cons y ys => exact fun h => .cons trivial (ih ys (Nat.succ.inj h))
 
+/-- Appending new threads and stepping another thread preserve this lookup. -/
+theorem lookup_set_append_ne {A : Type _} {xs ys : List A} {x y : A} {i j : Nat}
+    (h : xs[i]? = some x) (hne : j ≠ i) : (xs.set j y ++ ys)[i]? = some x := by
+  have hi := (List.getElem?_eq_some_iff.mp h).choose
+  rw [List.getElem?_append_left (by simpa using hi), List.getElem?_set_ne hne, h]
+
+/-- Projecting the indices of entries that pass a test selects exactly their positions. -/
+theorem mem_filter_indices {A : Type _} (xs : List A) (p : A → Bool) (i : Nat) :
+    i ∈ ((xs.mapIdx Prod.mk).filter fun e => p e.2).map Prod.fst ↔
+      ∃ x, xs[i]? = some x ∧ p x := by
+  rw [List.mem_map]
+  constructor
+  · rintro ⟨⟨j, x⟩, h, rfl⟩
+    obtain ⟨hm, hp⟩ := List.mem_filter.mp h
+    obtain ⟨k, hk, he⟩ := List.mem_mapIdx.mp hm
+    cases he
+    exact ⟨_, List.getElem?_eq_getElem hk, hp⟩
+  · rintro ⟨x, h, hp⟩
+    obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp h
+    exact ⟨(i, xs[i]), List.mem_filter.mpr ⟨List.mem_mapIdx.mpr ⟨i, hi, rfl⟩, hp⟩, rfl⟩
+
 end Simuliris.Stdpp
