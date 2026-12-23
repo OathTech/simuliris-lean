@@ -50,6 +50,35 @@ theorem placeGoal (l : Loc) (t : Tag) (T : Ty) (π : ThreadId)
   imodintro
   iexact H
 
+-- The general result rule imposes no relationship between the constructors.
+example (l : Loc) (tag : Tag) (T : Ty) (v : Value) (π : ThreadId)
+    (Φ : Result → Result → IProp GF) :
+    ⊢ Φ (.val v) (.place l tag T) -∗ simV Φ π (.val v) (.place l tag T) := by
+  iintro H
+  sim_val
+  imodintro
+  iexact H
+
+example (r : Result) (v : Value) (π : ThreadId) (Φ : Result → Result → IProp GF) :
+    ⊢ Φ r (.val v) -∗ simV (fun t s => iprop(|==> Φ t s)) π (wrappedResult r) (.val v) := by
+  iintro H
+  sim_val
+  imodintro
+  iexact H
+
+example (r : Result) (π : ThreadId) (Ψ : Expr → IProp GF) :
+    ⊢ Ψ (ofResult r) -∗ sourceRed (Λ := borLang) (wrappedResult r) π Ψ := by
+  iintro H
+  source_result_head
+  imodintro
+  iexact H
+
+example (e : Expr) (r : Result) (π : ThreadId) (Φ : Result → Result → IProp GF) :
+    ⊢ simV Φ π e (ofResult r) -∗ simV Φ π e (ofResult r) := by
+  iintro H
+  fail_if_success sim_val
+  iexact H
+
 theorem resultGoal (r s : Result) (π : ThreadId) :
     ⊢ rrel r s -∗ simV rrel π (ofResult r) (ofResult s) := by
   iintro H

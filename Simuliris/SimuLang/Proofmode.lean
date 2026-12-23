@@ -455,19 +455,15 @@ def solveValsCompareSafe : TacticM Unit := do
 
 elab &"solve_vals_compare_safe" : tactic => solveValsCompareSafe
 
-def valueOf (e : Expr) : MetaM Expr := do
+def valueOf (e : Expr) : MetaM (Expr × Expr) := do
   let e ← whnf e
   unless e.isAppOf ``SimpLang.Expr.val do throwError "expected a SimuLang value, got {e}"
-  return e.appArg!
+  return (e, e.appArg!)
 
 @[rocq_alias simuliris.simulang.proofmode.sim_value_head]
-def simValueHead : TacticM Unit := withMainContext do
-  let (post, target, source) ← simArgs (← expect .sim)
-  let t ← valueOf target
-  let u ← valueOf source
-  let rule := if absorbsUpdate (mkApp2 post t u) .sim then
-    ``tac_sim_value_no_bupd else ``tac_sim_value
-  applyRule rule [(`vₜ, t), (`vₛ, u)]
+def simValueHead : TacticM Unit :=
+  SimTactic.simValueHead valueOf fun t u absorbs =>
+    applyRule (if absorbs then ``tac_sim_value_no_bupd else ``tac_sim_value) [(`vₜ, t), (`vₛ, u)]
 
 elab &"sim_value_head" : tactic => simValueHead
 
@@ -508,11 +504,8 @@ def targetExprSimpl : TacticM Unit := do
 elab &"target_expr_simpl" : tactic => targetExprSimpl
 
 @[rocq_alias simuliris.simulang.proofmode.target_value_head]
-def targetValueHead : TacticM Unit := withMainContext do
-  let (e, post) ← redArgs (← expect .target)
-  let v ← valueOf e
-  applyRule (if absorbsUpdate (mkApp post (mkApp (mkConst ``SimpLang.Expr.val) v)) .target
-    then ``tac_target_red_base_no_bupd else ``tac_target_red_base)
+def targetValueHead : TacticM Unit :=
+  SimTactic.redValueHead .target valueOf ``tac_target_red_base ``tac_target_red_base_no_bupd
 
 elab &"target_value_head" : tactic => targetValueHead
 
@@ -532,14 +525,8 @@ def sourceExprSimpl : TacticM Unit := do
 elab &"source_expr_simpl" : tactic => sourceExprSimpl
 
 @[rocq_alias simuliris.simulang.proofmode.source_value_head]
-def sourceValueHead : TacticM Unit := withMainContext do
-  let (e, post) ← redArgs (← expect .source)
-  let v ← valueOf e
-  if absorbsUpdate (mkApp post (mkApp (mkConst ``SimpLang.Expr.val) v)) .source then
-    applyRule ``tac_source_red_base_no_bupd
-  else
-    applyRule ``tac_source_red_base
-    evalTactic (← `(tactic| try iintro %_ %_))
+def sourceValueHead : TacticM Unit :=
+  SimTactic.redValueHead .source valueOf ``tac_source_red_base ``tac_source_red_base_no_bupd
 
 elab &"source_value_head" : tactic => sourceValueHead
 

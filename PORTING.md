@@ -2442,9 +2442,13 @@ program and value arguments are available directly to clients.
 * Lines 185–546 (exception 2 for Ltac). Use `open scoped SimProof`
   inside StackedBorrows or open `Simuliris.StackedBorrows.SimProof`
   elsewhere. The switch, finish and bind tactics use the matching
-  lemma with a checked assignment. Unknown `ofResult` expressions
-  remain intact in simplification. A single pure step can leave a
-  condition. Before `PureExec` search, `exposeStep` reveals operation
+  lemma with a checked assignment. Both borrow modes keep abstract
+  `ofResult` expressions intact when simplifying. Their result tactics
+  recognize these through transparent wrappers. For `sim_val`, each
+  side is classified independently. A pair of values or places uses
+  the corresponding specialized rule. A mixed pair uses the existing
+  general result rule, so no equality of result constructors is
+  required. A single pure step can leave a condition. Before `PureExec` search, `exposeStep` reveals operation
   and binder constructors, including a singleton scalar in a projection
   index, case, dereference or binary operation. A let can bind a named
   `ofResult r` even when `r` is abstract. See `selectIndex` and

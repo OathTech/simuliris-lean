@@ -275,30 +275,19 @@ def toSource : TacticM Unit := do
 
 scoped elab (priority := high) &"to_source" : tactic => toSource
 
+def resultOf : Lean.Expr → MetaM (Lean.Expr × Lean.Expr) :=
+  SimTactic.borrowResult ``ofResult ``TreeBorrows.toResult
+
 @[rocq_alias simuliris.tree_borrows.early_proofmode.sim_result_head]
-def simResultHead : TacticM Unit := withMainContext do
-  let (post, target, source) ← simArgs (← expect .sim)
-  let t := target.consumeMData
-  let u := source.consumeMData
-  if t.isAppOf ``ofResult && u.isAppOf ``ofResult then
-    let rule := if absorbsUpdate (mkApp2 post t.appArg! u.appArg!) .sim then
-      ``tac_sim_result_no_bupd else ``tac_sim_result
-    applyRule rule [(`vₜ, t.appArg!), (`vₛ, u.appArg!)]
-  else
-    let t ← whnf t
-    let u ← whnf u
-    if t.isAppOf ``TreeBorrows.Expr.val && u.isAppOf ``TreeBorrows.Expr.val then
-      let vt := mkApp (mkConst ``Result.val) t.appArg!
-      let vs := mkApp (mkConst ``Result.val) u.appArg!
-      let rule := if absorbsUpdate (mkApp2 post vt vs) .sim then
-        ``tac_sim_value_no_bupd else ``tac_sim_value
-      applyRule rule [(`vₜ, t.appArg!), (`vₛ, u.appArg!)]
-    else if t.isAppOf ``TreeBorrows.Expr.place && u.isAppOf ``TreeBorrows.Expr.place then
-      let vt := mkAppN (mkConst ``Result.place) t.getAppArgs
-      let vs := mkAppN (mkConst ``Result.place) u.getAppArgs
-      applyRule (if absorbsUpdate (mkApp2 post vt vs) .sim then
-        ``tac_sim_place_no_bupd else ``tac_sim_place)
-    else throwError "expected two values, places or ofResult expressions"
+def simResultHead : TacticM Unit :=
+  SimTactic.simValueHead resultOf fun t u absorbs => do
+    if t.isAppOf ``Result.val && u.isAppOf ``Result.val then
+      applyRule (if absorbs then ``tac_sim_value_no_bupd else ``tac_sim_value)
+    else if t.isAppOf ``Result.place && u.isAppOf ``Result.place then
+      applyRule (if absorbs then ``tac_sim_place_no_bupd else ``tac_sim_place)
+    else
+      applyRule (if absorbs then ``tac_sim_result_no_bupd else ``tac_sim_result)
+        [(`vₜ, t), (`vₛ, u)]
 
 scoped elab (priority := high) &"sim_result_head" : tactic => simResultHead
 
@@ -334,12 +323,6 @@ def redExprEval : Judgment → Syntax → TacticM Unit :=
 
 scoped elab (priority := high) &"target_red_expr_eval" tac:tactic : tactic => redExprEval .target tac
 
-def redResult (e : Lean.Expr) : MetaM Lean.Expr := do
-  let e ← whnf e
-  unless e.isAppOf ``TreeBorrows.Expr.val || e.isAppOf ``TreeBorrows.Expr.place do
-    throwError "expected a value or place, got {e}"
-  return e
-
 @[rocq_alias simuliris.tree_borrows.early_proofmode.target_expr_simpl]
 def targetExprSimpl : TacticM Unit := do
   redExprEval .target (← exprSimp)
@@ -347,11 +330,8 @@ def targetExprSimpl : TacticM Unit := do
 scoped elab (priority := high) &"target_expr_simpl" : tactic => targetExprSimpl
 
 @[rocq_alias simuliris.tree_borrows.early_proofmode.target_result_head]
-def targetResultHead : TacticM Unit := withMainContext do
-  let (e, post) ← redArgs (← expect .target)
-  let v ← redResult e
-  applyRule (if absorbsUpdate (mkApp post v) .target
-    then ``tac_target_red_base_no_bupd else ``tac_target_red_base)
+def targetResultHead : TacticM Unit :=
+  SimTactic.redValueHead .target resultOf ``tac_target_red_base ``tac_target_red_base_no_bupd
 
 scoped elab (priority := high) &"target_result_head" : tactic => targetResultHead
 
@@ -370,14 +350,8 @@ def sourceExprSimpl : TacticM Unit := do
 scoped elab (priority := high) &"source_expr_simpl" : tactic => sourceExprSimpl
 
 @[rocq_alias simuliris.tree_borrows.early_proofmode.source_result_head]
-def sourceResultHead : TacticM Unit := withMainContext do
-  let (e, post) ← redArgs (← expect .source)
-  let v ← redResult e
-  if absorbsUpdate (mkApp post v) .source then
-    applyRule ``tac_source_red_base_no_bupd
-  else
-    applyRule ``tac_source_red_base
-    evalTactic (← `(tactic| try iintro %_ %_))
+def sourceResultHead : TacticM Unit :=
+  SimTactic.redValueHead .source resultOf ``tac_source_red_base ``tac_source_red_base_no_bupd
 
 scoped elab (priority := high) &"source_result_head" : tactic => sourceResultHead
 
