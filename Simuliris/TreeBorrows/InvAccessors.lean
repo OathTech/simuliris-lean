@@ -332,6 +332,27 @@ theorem protected_tags_bor_state_pre (P : Tag → Loc → Prop) (c : CallId) (σ
   | pub | unq => exact ⟨it, hl, fun _ => hn⟩
   | local_ => trivial
 
+private theorem read_own_on {σ : State} {H : TaggedHeap} {t : Tag}
+    {lrd lhl : Loc} {tk : TagKind} {sz : Nat} {scshl scsrd : Value} {it : Item} {tr : Tree Item}
+    (hctrl : ∀ l sc, heapletLookup H (t, l) = some sc → LocControlled l t tk sc σ)
+    (hh : H[(t, lhl.1)]? = some (listToHeaplet scshl lhl.2))
+    (hrr : readRange lrd.2 sz (listToHeaplet scshl lhl.2) = some scsrd) (hb : lhl.1 = lrd.1)
+    (htr : σ.strs[lrd.1]? = some tr) (hit : TreeLookup tr t it)
+    (hpre : ∀ i : Nat, i < scsrd.length → BorStatePre (lrd +ₗ i) t tk σ) :
+    ∀ i : Nat, i < scsrd.length → BorStateOwnOn (lrd +ₗ i) t tk σ it tr ∧
+      σ.shp[lrd +ₗ i]? = scsrd[i]? := by
+  intro i hi
+  have hsc := List.getElem?_eq_getElem hi
+  have hh' : heapletLookup H (t, lrd +ₗ i) = some scsrd[i] := by
+    dsimp only [heapletLookup, shiftLoc]
+    rw [← hb, hh, Option.bind_some]
+    exact read_range_lookup_nth _ _ _ _ _ hrr i _ hsc
+  obtain ⟨⟨it', tr', hit', htr', hown⟩, hmem⟩ := hctrl _ _ hh' (hpre i hi)
+  have he : tr' = tr := Option.some.inj (htr'.symm.trans htr)
+  subst tr'
+  cases RandomLemmas.tree_lookup_unique _ _ _ _ hit' hit
+  exact ⟨hown, hmem.trans hsc.symm⟩
+
 @[rocq_alias simuliris.tree_borrows.inv_accessors.bor_interp_readN_target_protected]
 theorem bor_interp_readN_target_protected (σₜ σₛ : State)
     (Mcall : CallMap) (Mtag : TagMap) (Mₜ Mₛ : TaggedHeap) (t : Tag) (lrd lhl : Loc)
@@ -348,48 +369,27 @@ theorem bor_interp_readN_target_protected (σₜ σₛ : State)
         ProtectorIsActive it.iprot σₜ.scs ∧ ∀ i : Nat, i < scsrd.length →
           BorStateOwnOn (lrd +ₗ i) t tk σₜ it tr ∧ σₜ.shp[lrd +ₗ i]? = scsrd[i]?⌝ := by
   unfold borInterpInner borAuth
-  iintro ⟨⟨Hc, HtagAuth, HtAuth, HsAuth⟩, Htainted, Hpub, #Hrel, %hc, %ht, %hws, %hwt⟩
-  iintro Hprot Hp Htag
+  iintro ⟨⟨Hc, HtagAuth, HtAuth, -⟩, -, -, -, %hc, %ht, -, -⟩ Hprot Hp Htag
   ihave %hTag := tkmap_lookup $$ HtagAuth Htag
   dsimp only [arrayTagTarget, arrayTag, callSetToken, callSetIs]
   ihave %hh := ghost_map_lookup $$ HtAuth Hp
   ihave %hc' := ghost_map_lookup $$ Hc Hprot
   change Mₜ[(t, lhl.1)]? = some (listToHeaplet scshl lhl.2) at hh
-  obtain ⟨_, _, _, htgt, hsrc, _⟩ := ht.1 _ _ hTag
+  obtain ⟨_, _, _, htgt, _, _⟩ := ht.1 _ _ hTag
   obtain ⟨hac, hc⟩ := hc.1 _ _ hc'
-  obtain ⟨hv, hc⟩ := hc _ _ hm
+  obtain ⟨_, hc⟩ := hc _ _ hm
   have hsz := read_range_length _ _ _ _ _ hrr
-  have hnsz : sz ≠ 0 := hsz ▸ hn
-  obtain ⟨ae₁, ha₁⟩ := hl lrd.2 (by dsimp [Range'Contains, Loc']; omega)
+  obtain ⟨_, ha₁⟩ := hl lrd.2 (by dsimp [Range'Contains, Loc']; omega)
   obtain ⟨it₁, ⟨tr₁, htr₁, hit₁⟩, hfor, _⟩ := hc _ _ ha₁
   change σₜ.strs[lrd.1]? = some tr₁ at htr₁
   iexists it₁, tr₁
   ipureintro
   refine ⟨htr₁, hit₁, ⟨c, hfor, hac⟩, ?_⟩
+  refine read_own_on htgt hh hrr hb htr₁ hit₁ ?_
   intro i hi
-  have hsc := List.getElem?_eq_getElem hi
-  have hschl := read_range_lookup_nth _ _ _ _ _ hrr i _ hsc
-  have bounds := list_to_heaplet_lookup_Some _ _ _ _ hschl
-  obtain ⟨ird, _⟩ : ∃ ird : Nat, lhl.2 + ird = lrd.2 + i :=
-    ⟨(lrd.2 + i - lhl.2).toNat, by unfold Loc' at *; omega⟩
-  have hh' : heapletLookup Mₜ (t, lrd +ₗ i) = some scsrd[i] := by
-    dsimp only [heapletLookup, shiftLoc]
-    rw [← hb, hh, Option.bind_some]
-    exact hschl
-  obtain ⟨ae, ha⟩ := hl (lrd.2 + i) (by dsimp [Range'Contains, Loc']; omega)
-  have hp := hc _ _ ha
-  obtain ⟨ho, hmem⟩ := htgt _ _ hh' (protected_tags_bor_state_pre _ _ _ _ _ _ _ hp)
-  obtain ⟨it, ⟨tr, htr, hit⟩, _⟩ := hp
-  have ht₁ : tr = tr₁ := Option.some.inj (htr.symm.trans htr₁)
-  subst tr
-  have hi₁ := RandomLemmas.tree_lookup_unique _ _ _ _ hit hit₁
-  subst it
-  obtain ⟨it', tr', hit', htr', hown⟩ := ho
-  have htrEq : tr' = tr₁ := Option.some.inj (htr'.symm.trans htr₁)
-  subst tr'
-  have hitEq := RandomLemmas.tree_lookup_unique _ _ _ _ hit' hit₁
-  subst it'
-  exact ⟨hown, hmem.trans hsc.symm⟩
+  obtain ⟨_, ha⟩ := hl (lrd.2 + i) (by dsimp [Range'Contains, Loc']; omega)
+  apply protected_tags_bor_state_pre _ _ _ _ _ _ _
+  exact hc _ _ ha
 
 @[rocq_alias simuliris.tree_borrows.inv_accessors.wf_trees_parents_not_disabled_self]
 theorem wf_trees_parents_not_disabled_self (trs : Trees) (C : CallIdSet) (tg : Tag) (it : Item)
@@ -510,21 +510,19 @@ theorem bor_interp_readN_source_protected (σₜ σₛ : State)
         ProtectorIsActive it.iprot σₛ.scs ∧ ∀ i : Nat, i < scsrd.length →
           BorStateOwnOn (lrd +ₗ i) t tk σₛ it tr ∧ σₛ.shp[lrd +ₗ i]? = scsrd[i]?⌝ := by
   unfold borInterpInner borAuth
-  iintro ⟨⟨Hc, HtagAuth, HtAuth, HsAuth⟩, Htainted, Hpub, #Hrel, %hc, %ht, %hws, %hwt⟩
-  iintro Hprot Hp Htag
+  iintro ⟨⟨Hc, HtagAuth, -, HsAuth⟩, -, -, #Hrel, %hc, %ht, %hws, %hwt⟩ Hprot Hp Htag
   unfold stateRel
-  icases Hrel with ⟨%hdom, %he, %hsnp, %hsnc, %hscs, -⟩
+  icases Hrel with ⟨-, %he, -, -, %hscs, -⟩
   ihave %hTag := tkmap_lookup $$ HtagAuth Htag
   dsimp only [arrayTagSource, arrayTag, callSetToken, callSetIs]
   ihave %hh := ghost_map_lookup $$ HsAuth Hp
   ihave %hc' := ghost_map_lookup $$ Hc Hprot
   change Mₛ[(t, lhl.1)]? = some (listToHeaplet scshl lhl.2) at hh
-  obtain ⟨_, _, _, htgt, hsrc, _⟩ := ht.1 _ _ hTag
+  obtain ⟨_, _, _, _, hsrc, _⟩ := ht.1 _ _ hTag
   obtain ⟨hac, hc⟩ := hc.1 _ _ hc'
-  obtain ⟨hv, hc⟩ := hc _ _ hm
+  obtain ⟨_, hc⟩ := hc _ _ hm
   have hsz := read_range_length _ _ _ _ _ hrr
-  have hnsz : sz ≠ 0 := hsz ▸ hn
-  obtain ⟨ae₁, ha₁⟩ := hl lrd.2 (by dsimp [Range'Contains, Loc']; omega)
+  obtain ⟨_, ha₁⟩ := hl lrd.2 (by dsimp [Range'Contains, Loc']; omega)
   obtain ⟨it₁, ⟨tr₁, htr₁, hit₁⟩, hfor, _⟩ := hc _ _ ha₁
   change σₜ.strs[lrd.1]? = some tr₁ at htr₁
   have he' := he lrd.1
@@ -538,27 +536,13 @@ theorem bor_interp_readN_source_protected (σₜ σₛ : State)
   iexists it₂, tr₂
   ipureintro
   refine ⟨htr₂, hit₂, ⟨c, by rw [hprot]; exact hfor, by rw [hscs]; exact hac⟩, ?_⟩
+  refine read_own_on hsrc hh hrr hb htr₂ hit₂ ?_
   intro i hi
-  have hsc := List.getElem?_eq_getElem hi
-  have hschl := read_range_lookup_nth _ _ _ _ _ hrr i _ hsc
-  have bounds := list_to_heaplet_lookup_Some _ _ _ _ hschl
-  obtain ⟨ird, _⟩ : ∃ ird : Nat, lhl.2 + ird = lrd.2 + i :=
-    ⟨(lrd.2 + i - lhl.2).toNat, by unfold Loc' at *; omega⟩
-  have hh' : heapletLookup Mₛ (t, lrd +ₗ i) = some scsrd[i] := by
-    dsimp only [heapletLookup, shiftLoc]
-    rw [← hb, hh, Option.bind_some]
-    exact hschl
-  obtain ⟨ae, ha⟩ := hl (lrd.2 + i) (by dsimp [Range'Contains, Loc']; omega)
-  have hp := hc _ _ ha
-  obtain ⟨ho, hmem⟩ := hsrc _ _ hh' (protected_tags_bor_state_pre _ _ _ _ _ _ _ (tag_protected_for_trees_equal _ σₛ.scs _ _ _ _ _ _ _
+  obtain ⟨_, ha⟩ := hl (lrd.2 + i) (by dsimp [Range'Contains, Loc']; omega)
+  apply protected_tags_bor_state_pre _ _ _ _ _ _ _
+  exact tag_protected_for_trees_equal _ σₛ.scs _ _ _ _ _ _ _
     hwt.treeUnq hws.treeUnq (by rw [hscs]; exact hwt.treeNotDisabled) hws.treeNotDisabled
-    (by rw [hscs]; exact hac) (trees_equal_sym _ _ _ he) hp))
-  obtain ⟨it', tr', hit', htr', hown⟩ := ho
-  have htrEq : tr' = tr₂ := Option.some.inj (htr'.symm.trans htr₂)
-  subst tr'
-  have hitEq := RandomLemmas.tree_lookup_unique _ _ _ _ hit' hit₂
-  subst it'
-  exact ⟨hown, hmem.trans hsc.symm⟩
+    (by rw [hscs]; exact hac) (trees_equal_sym _ _ _ he) (hc _ _ ha)
 
 @[rocq_alias simuliris.tree_borrows.inv_accessors.bor_interp_readN_target]
 theorem bor_interp_readN_target (σₜ σₛ : State)
@@ -618,21 +602,8 @@ private theorem read_after_access {b : Bool} {σ : State} {H : TaggedHeap} {t : 
   obtain ⟨tr, htr, ha⟩ := ha
   rw [TreesContain, TreesAtBlock, htr] at hcontains
   obtain ⟨it, hit⟩ := unique_implies_lookup (hw.1 _ _ htr t hcontains)
-  refine ⟨it, tr, htr, hit, ?_⟩
+  refine ⟨it, tr, htr, hit, read_own_on hctrl hh hrr hb htr hit ?_⟩
   intro i hi
-  have hsc := List.getElem?_eq_getElem hi
-  have hschl := read_range_lookup_nth _ _ _ _ _ hrr i _ hsc
-  have hh' : heapletLookup H (t, lrd +ₗ i) = some scsrd[i] := by
-    dsimp only [heapletLookup, shiftLoc]
-    rw [← hb, hh, Option.bind_some]
-    exact hschl
-  suffices hpre : BorStatePre (lrd +ₗ i) t tk σ by
-    obtain ⟨⟨it', tr', hit', htr', hown⟩, hmem⟩ := hctrl _ _ hh' hpre
-    have htrEq : tr' = tr := Option.some.inj (htr'.symm.trans htr)
-    subst tr'
-    have hitEq := RandomLemmas.tree_lookup_unique _ _ _ _ hit' hit
-    subst it'
-    exact ⟨hown, hmem.trans hsc.symm⟩
   suffices hnd : (itemLookup it (lrd.2 + i)).perm ≠ .disabled by
     cases tk with
     | local_ => trivial

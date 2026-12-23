@@ -234,6 +234,17 @@ theorem tree_lookup_unique (tr : Tree Item) (tg : Tag) (it₁ it₂ : Item)
 
 end RandomLemmas
 
+theorem TreesLookup.at_tree {trs : Trees} {blk : Block} {tg : Tag} {it : Item} {tr : Tree Item}
+    (hl : TreesLookup trs blk tg it) (htr : trs[blk]? = some tr) : TreeLookup tr tg it := by
+  obtain ⟨tr', htr', hit⟩ := hl
+  cases Option.some.inj (htr'.symm.trans htr)
+  exact hit
+
+theorem TreesLookup.unique {trs : Trees} {blk : Block} {tg : Tag} {it it' : Item}
+    (hl : TreesLookup trs blk tg it) (hl' : TreesLookup trs blk tg it') : it = it' := by
+  obtain ⟨tr, htr, hit⟩ := hl
+  exact RandomLemmas.tree_lookup_unique _ _ _ _ hit (hl'.at_tree htr)
+
 @[rocq_alias simuliris.tree_borrows.trees_equal.random_lemmas.parent_has_disabled_perm_is_pseudo_disabled]
 theorem parent_has_disabled_perm_is_pseudo_disabled (tr : Tree Item) (tg witness : Tag) (loc : Int)
     (h : ParentHasPerm .disabled tr tg witness loc) : DisabledInPractice C tr tg witness loc := by

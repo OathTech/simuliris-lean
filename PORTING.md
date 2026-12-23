@@ -3111,19 +3111,22 @@ program and value arguments are available directly to clients.
   read invokes the corresponding shape proof. Protected reads
   keep a single item across offsets. The source side transfers
   protection through tree equality, using the Cell and disabled
-  cases. The two post-access proofs share `read_after_access`.
-  A successful read gives the heaplet lookup directly at each
-  offset. Both statements retain the nonempty premise from Rocq,
-  marked `_hn` because the argument also works for an empty read.
+  cases. Both protected reads and both post-access proofs use
+  `read_own_on` to recover ownership from the lookup at each offset.
+  For post-access reads `read_after_access` obtains the precondition
+  from the successful node action. Both statements retain the
+  nonempty premise from Rocq, marked `_hn` because the argument
+  also works for an empty read.
 
 ## tree_borrows/tree_access_laws.v and tag_protected_laws.v
 
 * Tree access lines 18–431 derive both directions on maps, separating
   in-range accesses from other offsets and blocks. In the combined
   rule at lines 73–76, the two permission lookups are local to each
-  offset. The separate rules bind them under the lookup witness.
-  Reverse lookup uses preservation of tag counts, forward lookup
-  and uniqueness.
+  offset. The separate rules specialize the combined rule on the
+  affected block. A different block retains its original lookup.
+  Reverse lookup pulls the tag back by preservation of tag counts,
+  then uses the forward rule and uniqueness.
   The four single-tree proofs use singleton maps. Lines 432–509
   split the no-op and effect cases. `applyAccessPerm_eq_some_iff`
   supplies the transition and initialization facts.

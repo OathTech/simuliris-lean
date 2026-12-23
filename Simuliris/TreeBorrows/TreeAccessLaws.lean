@@ -70,7 +70,7 @@ theorem trees_rel_dec_refl (trs : Trees) (blk : Block) (tg : Tag) :
 theorem apply_trees_access_lookup_inout (b : Bool) (cids : CallIdSet) (trs : Trees) (kind : AccessKind)
     (blk : Block) (off1 : Int) (sz : Nat) (accTg luTg : Tag) (trs' : Trees) (itold : Item)
     (ha : applyWithinTrees (memoryAccessMaybeNonchildrenOnly b kind cids accTg (off1, sz))
-      blk trs = some trs') (hw : WfTrees trs)
+      blk trs = some trs') (_hw : WfTrees trs)
     (hl : TreesLookup trs blk luTg itold) :
     ∃ itnew, TreesLookup trs' blk luTg itnew ∧ itold.initp = itnew.initp ∧
       itold.iprot = itnew.iprot ∧ ∀ offi : Int,
@@ -80,37 +80,22 @@ theorem apply_trees_access_lookup_inout (b : Bool) (cids : CallIdSet) (trs : Tre
         maybeNonChildrenOnly b (applyAccessPerm kind) (treesRelDec trs blk accTg luTg)
           (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew) ∧
       (¬ (off1 ≤ offi ∧ offi < off1 + sz) → permold = permnew) := by
-  obtain ⟨_, _⟩ := hw
-  unfold applyWithinTrees at ha
-  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
-  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
-  cases ha
-  have he := trees_at_block_projection _ _ _ _
-    (trees_contain_trees_lookup_2 _ _ _ _ hl) htr
-  obtain ⟨tr₀, htr₀, _, hd⟩ := hl
-  have heq := Option.some.inj (htr₀.symm.trans htr)
-  subst tr₀
+  obtain ⟨tr, tr', htr, htr', hacc⟩ := (apply_within_trees_lookup _ _ _ _ ha).1
+  obtain ⟨he, hd⟩ := hl.at_tree htr
   obtain ⟨itnew, hit, he', hd'⟩ := apply_access_spec_per_node he hd hacc
   obtain ⟨_, hp, hi⟩ := item_apply_access_preserves_metadata _ _ hit.symm
-  refine ⟨itnew, ⟨tr', Std.ExtTreeMap.getElem?_insert_self, he', hd'⟩, hi, hp, ?_⟩
+  refine ⟨itnew, ⟨tr', htr', he', hd'⟩, hi, hp, ?_⟩
   intro offi
-  replace hit := hit.symm
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hit
-  obtain ⟨ps, hf, hit⟩ := Option.bind_eq_some_iff.mp hit
-  cases hit
-  have hs := mem_apply_range'_spec _ _ offi _ _ hf
+  have hs := (itemApplyAccess_spec offi hit.symm).2
   constructor
   · intro hin
     rw [ite_eq_left (show Range'Contains (off1, sz) offi from hin)] at hs
-    obtain ⟨v, hv, hv'⟩ := hs
-    have ht := tree_determined_specifies_tag _ _ _ he hd
-    dsimp only [itemLookup, treesRelDec]
-    rw [htr, hv, Option.getD_some, ← ht]
-    exact hv'
+    dsimp only [treesRelDec]
+    rw [htr, ← hp, ← tree_determined_specifies_tag _ _ _ he hd]
+    exact hs
   · intro hout
     rw [ite_eq_right (show ¬ Range'Contains (off1, sz) offi from hout)] at hs
-    dsimp only [itemLookup]
-    rw [hs]
+    exact hs.symm
 
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.apply_trees_access_lookup_general]
 theorem apply_trees_access_lookup_general (b : Bool) (offi : Int) (cids : CallIdSet) (trs : Trees) (kind : AccessKind)
@@ -124,30 +109,9 @@ theorem apply_trees_access_lookup_general (b : Bool) (offi : Int) (cids : CallId
       itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧
       maybeNonChildrenOnly b (applyAccessPerm kind) (treesRelDec trs blk accTg luTg)
         (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew := by
-  obtain ⟨_, _⟩ := hw
-  unfold applyWithinTrees at ha
-  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
-  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
-  cases ha
-  have he := trees_at_block_projection _ _ _ _
-    (trees_contain_trees_lookup_2 _ _ _ _ hl) htr
-  obtain ⟨tr₀, htr₀, _, hd⟩ := hl
-  have heq := Option.some.inj (htr₀.symm.trans htr)
-  subst tr₀
-  obtain ⟨itnew, hit, he', hd'⟩ := apply_access_spec_per_node he hd hacc
-  obtain ⟨_, hp, hi⟩ := item_apply_access_preserves_metadata _ _ hit.symm
-  refine ⟨itnew, ⟨tr', Std.ExtTreeMap.getElem?_insert_self, he', hd'⟩, hi, hp, ?_⟩
-  replace hit := hit.symm
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hit
-  obtain ⟨ps, hf, hit⟩ := Option.bind_eq_some_iff.mp hit
-  cases hit
-  have hs := mem_apply_range'_spec _ _ offi _ _ hf
-  rw [ite_eq_left (show Range'Contains (off1, sz) offi from hin)] at hs
-  obtain ⟨v, hv, hv'⟩ := hs
-  have ht := tree_determined_specifies_tag _ _ _ he hd
-  dsimp only [itemLookup, treesRelDec]
-  rw [htr, hv, Option.getD_some, ← ht]
-  exact hv'
+  obtain ⟨itnew, hl', hi, hp, hs⟩ :=
+    apply_trees_access_lookup_inout b cids trs kind blk off1 sz accTg luTg trs' itold ha hw hl
+  exact ⟨itnew, hl', hi, hp, (hs offi).1 hin⟩
 
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.apply_trees_access_lookup_outside]
 theorem apply_trees_access_lookup_outside (blki : Block) (offi : Int)
@@ -161,32 +125,14 @@ theorem apply_trees_access_lookup_outside (blki : Block) (offi : Int)
       let permold := itemLookup itold offi
       let permnew := itemLookup itnew offi
       itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧ permold = permnew := by
-  obtain ⟨_, _⟩ := hw
-  unfold applyWithinTrees at ha
-  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
-  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
-  cases ha
   by_cases hb : blki = blk
-  case neg =>
-    obtain ⟨tr₀, htr₀, ht⟩ := hl
-    exact ⟨itold, ⟨tr₀, by rw [lookup_insert_ne hb, htr₀], ht⟩, rfl, rfl, rfl⟩
-  subst blki
-  have he := trees_at_block_projection _ _ _ _
-    (trees_contain_trees_lookup_2 _ _ _ _ hl) htr
-  obtain ⟨tr₀, htr₀, _, hd⟩ := hl
-  have heq := Option.some.inj (htr₀.symm.trans htr)
-  subst tr₀
-  obtain ⟨itnew, hit, he', hd'⟩ := apply_access_spec_per_node he hd hacc
-  refine ⟨itnew, ⟨tr', Std.ExtTreeMap.getElem?_insert_self, he', hd'⟩, ?_⟩
-  replace hit := hit.symm
-  dsimp only [itemApplyAccess, permissionsApplyRange'] at hit
-  obtain ⟨ps, hf, hit⟩ := Option.bind_eq_some_iff.mp hit
-  cases hit
-  have hs := mem_apply_range'_spec _ _ offi _ _ hf
-  refine ⟨rfl, rfl, ?_⟩
-  rw [ite_eq_right (show ¬ Range'Contains (off1, sz) offi from fun h => hout ⟨rfl, h⟩)] at hs
-  dsimp only [itemLookup]
-  rw [hs]
+  · subst blki
+    obtain ⟨itnew, hl', hi, hp, hs⟩ :=
+      apply_trees_access_lookup_inout b cids trs kind blk off1 sz accTg luTg trs' itold ha hw hl
+    exact ⟨itnew, hl', hi, hp, (hs offi).2 (fun h => hout ⟨rfl, h⟩)⟩
+  · obtain ⟨tr, htr, hit⟩ := hl
+    rw [(apply_within_trees_lookup _ _ _ _ ha).2 blki (Ne.symm hb)] at htr
+    exact ⟨itold, ⟨tr, htr, hit⟩, rfl, rfl, rfl⟩
 
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.apply_trees_access_lookup_same_tag]
 theorem apply_trees_access_lookup_same_tag (cids : CallIdSet) (trs : Trees) (kind : AccessKind)
@@ -205,6 +151,20 @@ theorem apply_trees_access_lookup_same_tag (cids : CallIdSet) (trs : Trees) (kin
   rw [trees_rel_dec_refl] at hs
   exact ⟨itold, itnew, hl, hs⟩
 
+private theorem lookup_before_apply {trs trs' : Trees} {blk blki : Block} {tg : Tag} {it : Item}
+    {f : Tree Item → Option (Tree Item)} (ha : applyWithinTrees f blk trs = some trs')
+    (hf : PreserveTreeTagCount f) (hw : WfTrees trs) (hl : TreesLookup trs' blki tg it) :
+    ∃ old, TreesLookup trs blki tg old := by
+  obtain ⟨⟨tr, tr', htr, htr', hacc⟩, hother⟩ := apply_within_trees_lookup _ _ _ _ ha
+  by_cases hb : blk = blki
+  · subst blki
+    have hc := preserve_tag_count_contains_2 hf (hl.at_tree htr').1 hacc
+    obtain ⟨old, hold⟩ := unique_implies_lookup (hw.1 _ _ htr tg hc)
+    exact ⟨old, tr, htr, hold⟩
+  · obtain ⟨ti, hti, hi⟩ := hl
+    rw [← hother blki hb] at hti
+    exact ⟨it, ti, hti, hi⟩
+
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.apply_trees_access_lookup_general_rev]
 theorem apply_trees_access_lookup_general_rev (offi : Int)
     (cids : CallIdSet) (trs : Trees) (kind : AccessKind)
@@ -218,27 +178,10 @@ theorem apply_trees_access_lookup_general_rev (offi : Int)
       itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧
       maybeNonChildrenOnly b (applyAccessPerm kind) (treesRelDec trs blk accTg luTg)
         (decide (ProtectorIsActive itnew.iprot cids)) permold = some permnew := by
-  have hw' := apply_within_trees_wf ha (memory_access_tag_count _ _ _ _ _) hw
-  have ha' := ha
-  unfold applyWithinTrees at ha
-  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
-  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
-  cases ha
-  obtain ⟨tr₀, htr₀, hl⟩ := hl
-  rw [Std.ExtTreeMap.getElem?_insert_self] at htr₀
-  cases htr₀
-  have hu := wf_tree_tree_unique (hw'.1 _ _ Std.ExtTreeMap.getElem?_insert_self) _ hl.1
-  unfold TreeUnique at hu
-  rw [← memory_access_tag_count _ _ _ _ _ _ _ _ hacc] at hu
-  have he := unique_exists hu
-  obtain ⟨itold, hd⟩ := unique_lookup _ _ hu
-  have ho : TreesLookup trs blk luTg itold := ⟨tr, htr, he, hd⟩
-  obtain ⟨it', ⟨tr₁, htr₁, hl'⟩, hs⟩ :=
-    apply_trees_access_lookup_general _ _ _ _ _ _ _ _ _ _ _ _ ha' hw hin ho
-  rw [Std.ExtTreeMap.getElem?_insert_self] at htr₁
-  cases htr₁
-  have heq := RandomLemmas.tree_lookup_unique _ _ _ _ hl' hl
-  subst it'
+  obtain ⟨itold, ho⟩ := lookup_before_apply ha (memory_access_tag_count _ _ _ _ _) hw hl
+  obtain ⟨it', hl', hs⟩ :=
+    apply_trees_access_lookup_general b offi cids trs kind blk off1 sz accTg luTg trs' itold ha hw hin ho
+  cases hl'.unique hl
   exact ⟨itold, ho, hs⟩
 
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.apply_trees_access_lookup_outside_rev]
@@ -253,36 +196,10 @@ theorem apply_trees_access_lookup_outside_rev (blki : Block) (offi : Int)
       let permold := itemLookup itold offi
       let permnew := itemLookup itnew offi
       itold.initp = itnew.initp ∧ itold.iprot = itnew.iprot ∧ permold = permnew := by
-  have hw' := apply_within_trees_wf ha (memory_access_tag_count _ _ _ _ _) hw
-  have ha' := ha
-  unfold applyWithinTrees at ha
-  obtain ⟨tr, htr, ha⟩ := Option.bind_eq_some_iff.mp ha
-  obtain ⟨tr', hacc, ha⟩ := Option.bind_eq_some_iff.mp ha
-  cases ha
-  by_cases hb : blki = blk
-  case neg =>
-    obtain ⟨tr₀, htr₀, ht⟩ := hl
-    rw [lookup_insert_ne hb] at htr₀
-    exact ⟨itnew, ⟨tr₀, htr₀, ht⟩, rfl, rfl, rfl⟩
-  subst blki
-  have he := trees_at_block_projection _ _ _ _
-    (trees_contain_trees_lookup_2 _ _ _ _ hl) Std.ExtTreeMap.getElem?_insert_self
-  obtain ⟨tr₀, htr₀, hl⟩ := hl
-  rw [Std.ExtTreeMap.getElem?_insert_self] at htr₀
-  cases htr₀
-  have hu : TreeUnique luTg tr := by
-    have hu' := wf_tree_tree_unique (hw'.1 _ _ Std.ExtTreeMap.getElem?_insert_self) _ he
-    unfold TreeUnique
-    rw [tree_apply_access_same_count hacc]
-    exact hu'
-  obtain ⟨itold, hd⟩ := unique_lookup _ _ hu
-  have ho : TreesLookup trs blk luTg itold := ⟨tr, htr, unique_exists hu, hd⟩
-  obtain ⟨it', ⟨tr₁, htr₁, hl'⟩, hs⟩ :=
-    apply_trees_access_lookup_outside _ _ _ _ _ _ _ _ _ _ _ _ _ ha' hw hout ho
-  rw [Std.ExtTreeMap.getElem?_insert_self] at htr₁
-  cases htr₁
-  have heq := RandomLemmas.tree_lookup_unique _ _ _ _ hl' hl
-  subst it'
+  obtain ⟨itold, ho⟩ := lookup_before_apply ha (memory_access_tag_count _ _ _ _ _) hw hl
+  obtain ⟨it', hl', hs⟩ :=
+    apply_trees_access_lookup_outside blki offi cids trs kind blk off1 sz accTg luTg trs' itold b ha hw hout ho
+  cases hl'.unique hl
   exact ⟨itold, ho, hs⟩
 
 @[rocq_alias simuliris.tree_borrows.tree_access_laws.wf_tree_wf_singleton_any]
