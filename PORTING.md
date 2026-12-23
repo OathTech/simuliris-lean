@@ -1254,7 +1254,9 @@ program and value arguments are available directly to clients.
   which selects the `ValsCompareSafe` premise. See the named loop,
   `branch`, `equality` and `targetWriteRead` in the proof-mode test.
   A single pure step can leave a premise. Repetition stops before an
-  unresolved premise, and unrolling a loop is explicit. Application
+  unresolved premise, and unrolling a loop is explicit. Both `sim_pures`
+  forms accept a blocked simulation or reduction and reject unrelated
+  goals. Application
   poses a lemma once per attempt and searches evaluation contexts
   before the smart variant retries after pure steps. Each of
   `targetApplyCore`, `sourceApplyCore` and `simApplyCore` takes a

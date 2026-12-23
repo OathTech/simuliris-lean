@@ -13,6 +13,12 @@ local notation "sred" => sourceRed (Λ := simpLang)
 local notation "simE" => simExpr (Λ := simpLang)
 local notation "simV" => sim (Λ := simpLang)
 
+-- Repeating zero steps is valid only on a simulation or reduction goal.
+example (P : IProp GF) : P ⊢ P := by
+  fail_if_success sim_pures
+  fail_if_success sim_pures_int
+  exact Iris.BI.entails_refl
+
 example (π : ThreadId) (eₜ eₛ : Expr) (Φ : Val → Val → IProp GF) :
     ⊢ simV Φ π eₜ eₛ -∗ simV Φ π eₜ eₛ := by
   iintro H

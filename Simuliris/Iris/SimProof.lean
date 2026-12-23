@@ -268,4 +268,51 @@ def reachFocus (atFocus : Expr → Option Expr → (Expr → Expr → TacticM Un
     replaceMainGoal (← m.apply pr)
     unless discard do evalTactic (← exprSimp)
 
+/-- Look for the reduct and any premises by proof-mode instance search.
+Loop unrolling uses its explicit rule and bypasses this search. -/
+def pureExec (lang : Q(Language.{0,0,0,0,0})) (t : Q(Language.expr $lang)) :
+    TacticM (Expr × List MVarId) := do
+  let φ ← mkFreshExprMVarQ q(Prop)
+  let n ← mkFreshExprMVarQ q(Nat)
+  let t' ← mkFreshExprMVarQ q(Language.expr $lang)
+  let (hp, goals) ← ProofMode.synthInstance q(PureExec (Λ := $lang) $φ $n $t $t')
+  return (hp, goals.toList)
+
+/-- Discharge the side condition before committing to an automatic step.
+An explicit step can instead leave that obligation with the caller. -/
+def applyPure (rule : Name) (context : Name × Expr) (step : Expr × List MVarId)
+    (automatic : Bool) (solve finish : TacticM Unit) : TacticM Unit := do
+  let (hp, pending) := step
+  let_expr PureExec _ φ _ _ _ := ← instantiateMVars (← inferType hp)
+    | throwError "expected a pure step, got {hp}"
+  let cond ← mkFreshExprSyntheticOpaqueMVar φ
+  let solved ← observing? do
+    let gs ← run cond.mvarId! (withoutRecover solve)
+    guard gs.isEmpty
+  let extras ← pending.filterM (fun m => return !(← m.isAssigned))
+  guard (!automatic || (solved.isSome && extras.isEmpty))
+  applyRule rule [context, (`hp, hp), (`hφ, cond)]
+  finish
+  let rest ← getGoals
+  setGoals ((if solved.isNone then [cond.mvarId!] else []) ++ rest ++ extras)
+
+def repeatPure (step finish : TacticM Unit) : TacticM Unit := do
+  let some _ ← observing? step | return ← finish
+  while (← observing? step).isSome do pure ()
+
+/-- A side may be blocked or may already have reached its postcondition.
+These are normal stopping points only when we started with a simulation
+or reduction. -/
+def simPures (pures : Judgment → TacticM Unit) (finish : TacticM Unit) : TacticM Unit := focus do
+  let g ← current
+  if (judgment? g.goal).isNone then throwError "expected a simulation or reduction, got {g.goal}"
+  for action in [pures .target, pures .source, finish] do
+    if (← getUnsolvedGoals).isEmpty then return
+    discard <| observing? (withoutRecover action)
+
+def finishRed (simplify result simFinish : TacticM Unit) : TacticM Unit := do
+  simplify
+  if let some _ ← observing? result then
+    if let some .simExpr := judgment? (← current).goal then simFinish
+
 end Simuliris.SimTactic

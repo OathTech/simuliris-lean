@@ -320,10 +320,8 @@ def targetResultHead : TacticM Unit := withMainContext do
 scoped elab (priority := high) &"target_result_head" : tactic => targetResultHead
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.target_finish]
-def targetFinish : TacticM Unit := do
-  targetExprSimpl
-  if let some _ ← observing? targetResultHead then
-    if let some .simExpr := judgment? (← current).goal then simFinish
+def targetFinish : TacticM Unit :=
+  SimTactic.finishRed targetExprSimpl targetResultHead simFinish
 
 scoped elab (priority := high) &"target_finish" : tactic => targetFinish
 
@@ -348,10 +346,8 @@ def sourceResultHead : TacticM Unit := withMainContext do
 scoped elab (priority := high) &"source_result_head" : tactic => sourceResultHead
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.source_finish]
-def sourceFinish : TacticM Unit := do
-  sourceExprSimpl
-  if let some _ ← observing? sourceResultHead then
-    if let some .simExpr := judgment? (← current).goal then simFinish
+def sourceFinish : TacticM Unit :=
+  SimTactic.finishRed sourceExprSimpl sourceResultHead simFinish
 
 scoped elab (priority := high) &"source_finish" : tactic => sourceFinish
 
@@ -371,6 +367,10 @@ scoped elab (priority := high) &"solve_pure_sidecond" : tactic => solvePureSidec
 
 def focusExpr (stx : Syntax) : TacticM Q(StackedBorrows.Expr) :=
   SimTactic.focusExpr q(StackedBorrows.Expr) stx
+
+def atFocus {α : Type} (e : Q(StackedBorrows.Expr)) (pat : Option Q(StackedBorrows.Expr))
+    (cont : Q(StackedBorrows.Ectx) → Q(StackedBorrows.Expr) → TacticM α) : TacticM α :=
+  SimTactic.atFocus (reshapeExpr (m := TacticM)) e pat cont
 
 def selectSide (k : Judgment) : TacticM Unit :=
   if k == .target then toTarget else toSource
@@ -418,33 +418,14 @@ def pureStep (k : Judgment) (pat : Syntax) (autoStep := false) (unroll := false)
   selectSide k
   simplifySide k
   let (e, _) ← redArgs (← expect k)
-  let focus ← focusExpr pat
-  let some _ ← reshapeExpr (m := TacticM) e fun K t => do
-    guard (← withAssignableSyntheticOpaque (isDefEq focus t))
+  atFocus e (← focusExpr pat) fun K t => do
     let t ← exposeStep t
-    let (hp, pending) ← if unroll then do
+    let step ← if unroll then do
         let ~q(StackedBorrows.Expr.while_ $c $b) := t | failure
         pure (q(pure_while $c $b), [])
-      else do
-        let φ ← mkFreshExprMVarQ q(Prop)
-        let n ← mkFreshExprMVarQ q(Nat)
-        let t' ← mkFreshExprMVarQ q(StackedBorrows.Expr)
-        let (hp, goals) ← ProofMode.synthInstance q(PureExec (Λ := borLang) $φ $n $t $t')
-        pure (hp, goals.toList)
-    let φ := (← instantiateMVars (← inferType hp)).getAppArgs[1]!
-    let cond ← mkFreshExprSyntheticOpaqueMVar φ
-    let solved ← observing? do
-      let gs ← run cond.mvarId! (withAssignableSyntheticOpaque (withoutRecover solvePureSidecond))
-      guard gs.isEmpty
-    let extras ← pending.filterM (fun m => return !(← m.isAssigned))
-    guard (!autoStep || (solved.isSome && extras.isEmpty))
-    let kr := if k == .target then `Kₜ else `Kₛ
-    let rule := if k == .target then ``tac_target_red_pure else ``tac_source_red_pure
-    applyRule rule [(kr, K), (`hp, hp), (`hφ, cond)]
-    finishSide k
-    let rest ← getGoals
-    setGoals ((if solved.isNone then [cond.mvarId!] else []) ++ rest ++ extras)
-  | throwError "cannot reduce {focus} in {e}"
+      else SimTactic.pureExec q(borLang) t
+    let (rule, ctx) := if k == .target then (``tac_target_red_pure, `Kₜ) else (``tac_source_red_pure, `Kₛ)
+    SimTactic.applyPure rule (ctx, K) step autoStep (withAssignableSyntheticOpaque solvePureSidecond) (finishSide k)
 
 scoped elab (priority := high) &"target_pure" pat:term:max : tactic => pureStep .target pat
 
@@ -463,13 +444,7 @@ scoped macro (priority := high) &"target_case" : tactic =>
 scoped elab (priority := high) &"target_while" : tactic => do pureStep .target (← `(StackedBorrows.Expr.while_ _ _)) false true
 
 def pures (k : Judgment) : TacticM Unit := do
-  let mut progress := false
-  repeat
-    let pat ← `(_)
-    if let some _ ← observing? (pureStep k pat true) then
-      progress := true
-    else break
-  unless progress do finishSide k
+  SimTactic.repeatPure (pureStep k (← `(_)) true) (finishSide k)
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.target_pures]
 def targetPures : TacticM Unit := pures .target
@@ -498,20 +473,16 @@ def sourcePures : TacticM Unit := pures .source
 scoped elab (priority := high) &"source_pures" : tactic => sourcePures
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.sim_pures_int]
-def simPuresInt : TacticM Unit := do
-  evalTactic (← `(tactic| ((try target_pures); (try source_pures); try to_sim)))
+def simPuresInt : TacticM Unit :=
+  SimTactic.simPures pures toSim
 
 scoped elab (priority := high) &"sim_pures_int" : tactic => simPuresInt
 
 @[rocq_alias simuliris.stacked_borrows.proofmode.sim_pures]
-def simPures : TacticM Unit := do
-  evalTactic (← `(tactic| ((try target_pures); (try source_pures); try (to_sim; sim_finish))))
+def simPures : TacticM Unit :=
+  SimTactic.simPures pures (toSim *> simFinish)
 
 scoped elab (priority := high) &"sim_pures" : tactic => simPures
-
-def atFocus {α : Type} (e : Q(StackedBorrows.Expr)) (pat : Option Q(StackedBorrows.Expr))
-    (cont : Q(StackedBorrows.Ectx) → Q(StackedBorrows.Expr) → TacticM α) : TacticM α :=
-  SimTactic.atFocus (reshapeExpr (m := TacticM)) e pat cont
 
 def fillFunction (K : Q(StackedBorrows.Ectx)) : TacticM (Lean.Expr × Lean.Expr) := do
   let (f, h) ← evalExpr q(fun t => StackedBorrows.fill $K t) (← exprSimp)
