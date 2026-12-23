@@ -26,7 +26,9 @@ def solveTCFastDone : SynthTactic := fun e => do
   let_expr TCFastDone P := e | return .continue
   let P : Q(Prop) ← instantiateMVars P
   if P.getAppFn.isMVar then return .continue
-  let some pf ← observing? do
+  -- A matching hypothesis may prove an order constraint, but must
+  -- never choose the order by assigning an input metavariable.
+  let some pf ← observing? <| withNewMCtxDepth do
     let g ← mkFreshExprSyntheticOpaqueMVar P
     let gs ← runTacticOn g.mvarId! (← `(tactic| first
       | assumption

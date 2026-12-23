@@ -1050,9 +1050,11 @@ program and value arguments are available directly to clients.
   condition, then `safe_implies_weaken` to remove heap facts at lower
   priority. **Lean idiom (2).** `Std/TCFastDone.lean` ports the small
   std++ assumption, symmetry and reflexivity search as a proof mode
-  tactic instance. The ordinary Iris side-condition solver includes
-  simplification and is more permissive. `ipm_backtrack` lets lookup
-  continue when neither order hypothesis is present. The tests infer
+  tactic instance. Search runs at a fresh metavariable depth so a
+  hypothesis can prove the constraint without choosing a memory order.
+  `ipm_backtrack` lets lookup continue when neither order hypothesis
+  is present. The [backlog](BACKLOG.md) records what still prevents
+  using Iris's standard solver. The tests infer
   the fact before comparing types. In particular, under
   `∀ P σ, SafeImplies φ P e σ`, the same `φ` must work for all states.
   Compare `simulang/primitive_laws.v:277–287` (a known state) with

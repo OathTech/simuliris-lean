@@ -41,6 +41,16 @@ local elab "infer_step" : tactic => withMainContext do
   goal.assign pr
   replaceMainGoal []
 
+-- An unrelated concrete order must not be inferred for a caller's hole.
+open Lean Meta Elab Tactic Qq in
+example (h : Order.sc ≠ Order.na2) : Order.sc ≠ Order.na2 := by
+  run_tac withMainContext do
+    let o ← mkFreshExprMVarQ q(Order)
+    let constraint := q(Stdpp.TCFastDone ($o ≠ Order.na2))
+    if (← observing? (Iris.ProofMode.synthInstance constraint)).isSome then
+      throwError "discharged an unknown order constraint with {← instantiateMVars o}"
+  exact h
+
 variable (σ : State) (v w : Val) (P : SimpLang.Prog) (o : Order)
 
 example : SafeImplies (Λ := simpLang) (∃ l, v = .lit (.loc l)) P (.load o (.val v)) σ := by

@@ -12,7 +12,8 @@ results to Lean declarations. The [correspondence guide](PORTING.md)
 maps files and records differences, including the specialization of some
 interfaces to Iris-Lean's natural-number step indices. The
 [review brief](review/DISCUSSION.md) covers mixed-type heap metadata,
-tactic extension points and instance inference.
+tactic extension points and instance inference. The [backlog](BACKLOG.md)
+lists open issues and how to check a proposed fix.
 
 ## Build and check
 
