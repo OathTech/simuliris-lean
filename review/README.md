@@ -120,8 +120,8 @@ and follows the definition used for kernel reduction.
 
 The `SIMULIRIS_REVIEW_ALL_PROOFS=1` command also inspects declarations
 outside the proof dependencies in both module trees. Its runtime summary
-counts 65 `unsafe` implementations of generated `ctorIdx` functions and
-134 `partial` recursion helpers. The report checks each constructor
+counts 63 `unsafe` implementations of generated `ctorIdx` functions and
+124 `partial` recursion helpers. The report checks each constructor
 override against the inductive type and each `_unsafe_rec` name against
 a declaration in the same module. Other findings in this scan appear
 on lines beginning with `project`.
@@ -129,19 +129,19 @@ on lines beginning with `project`.
 The compiler generates recursion helpers even for total functions.
 A source `partial def` can elaborate to an opaque logical constant and
 a separate runtime implementation. Run
-`git grep -n 'partial def' -- Simuliris` to inspect the 12 source uses,
+`git grep -n 'partial def' -- Simuliris` to inspect the five source uses,
 all in tactic code. See `Lean/Elab/PreDefinition/Basic.lean` and
 `Lean/Elab/PreDefinition/Main.lean` in the pinned toolchain.
 
 At the pinned versions, the paired declarations and the full set of
 Lean theorems use only `propext`, `Classical.choice` and `Quot.sound`.
 Neither selection reaches unsafe or partial logical definitions.
-The theorem count includes 9,700 library and 1,965 client declarations.
+The theorem count includes 9,687 library and 1,967 client declarations.
 
 | Starting set | `extern` (all in `Init`) | `implemented_by` | Generated `ctorIdx` | Simuliris `ctorIdx` |
 | --- | ---: | ---: | ---: | ---: |
 | 5,295 paired declarations | 65 | 77 | 72 | 55 |
-| 11,665 Lean theorems | 65 | 84 | 79 | 62 |
+| 11,654 Lean theorems | 65 | 84 | 79 | 62 |
 
 All the project overrides are compiler-generated `ctorIdx` definitions.
 See `Lean/Meta/Constructions/CtorIdx.lean` in the toolchain for the

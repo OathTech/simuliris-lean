@@ -226,6 +226,12 @@ each group.
 
 ## Reading Rocq names
 
+Iris-Lean creates a deprecated declaration under `Rocq.simuliris` for
+each `rocq_alias` mapping. For example, searching for
+`simuliris.simulang.class_instances.safe_implies_ge` finds the rule for
+strict less-than. In proofs use `Simuliris.SimuLang.safe_implies_lt`.
+Renamed Lean declarations have no forwarding aliases.
+
 An ordinary Lean `module` client can import `Simuliris` for the entire
 library or import the defining file. All internal `Require Export`
 dependencies have public Lean imports. A plain Rocq `Require Import`
@@ -2466,9 +2472,10 @@ program and value arguments are available directly to clients.
   side is classified independently. A pair of values or places uses
   the corresponding specialized rule. A mixed pair uses the existing
   general result rule, so no equality of result constructors is
-  required. A single pure step can leave a condition. Before `PureExec` search, `exposeStep` reveals operation
-  and binder constructors, including a singleton scalar in a projection
-  index, case, dereference or binary operation. A let can bind a named
+  required. A single pure step can leave a condition. Before `PureExec`
+  search, `exposeStep` reveals operation and binder constructors,
+  including a singleton scalar in a projection index, case, dereference
+  or binary operation. A let can bind a named
   `ofResult r` even when `r` is abstract. See `selectIndex` and
   `namedSteps` in both borrow models.
   Repetition requires all conditions discharged, and while
